@@ -6205,16 +6205,20 @@ dissect_deribit_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_tree
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_letohs(tvb, offset + 2);
+
+        if (frame < 4) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_deribit_ordersapi_message(tvb, pinfo, tree, offset, parse);

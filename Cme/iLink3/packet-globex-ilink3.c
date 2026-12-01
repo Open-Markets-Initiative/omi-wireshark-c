@@ -770,6 +770,20 @@ globex_ilink3_format_decimal_9_64_nullable(char *buf, uint64_t raw)
     globex_ilink3_decimal_places(buf);
 }
 
+/* Format a nullable character, the label alone for the sentinel */
+static void
+globex_ilink3_format_nullable_char_x30(char *buf, uint32_t raw)
+{
+    uint64_t value = (uint32_t)raw;
+
+    if (value == '0' || value == 0) {
+        snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
+        return;
+    }
+
+    snprintf(buf, ITEM_LABEL_LENGTH, "%c", (char)value);
+}
+
 /* Format a nullable integer, the label alone for the sentinel */
 static void
 globex_ilink3_format_nullable_int32_127(char *buf, uint32_t raw)
@@ -810,20 +824,6 @@ globex_ilink3_format_nullable_int64_9223372036854775807(char *buf, uint64_t raw)
     }
 
     snprintf(buf, ITEM_LABEL_LENGTH, "%" PRId64, value);
-}
-
-/* Format a nullable integer, the label alone for the sentinel */
-static void
-globex_ilink3_format_nullable_uint32_0(char *buf, uint32_t raw)
-{
-    uint64_t value = (uint32_t)raw;
-
-    if (value == 0) {
-        snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
-        return;
-    }
-
-    snprintf(buf, ITEM_LABEL_LENGTH, "%" PRIu64, value);
 }
 
 /* Format a nullable integer, the label alone for the sentinel */
@@ -1473,6 +1473,13 @@ static const value_string globex_ilink3_cmta_giveup_cd_vals[] = {
 static unsigned
 parse_globex_ilink3_cmta_giveup_cd(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_cmta_giveup_cd, tvb, offset, GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_cmta_giveup_cd, tvb, offset, GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE, GLOBEX_ILINK3_CMTA_GIVEUP_CD_ENCODING);
 
     return offset + GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE;
@@ -1710,6 +1717,13 @@ static const value_string globex_ilink3_cust_order_handling_inst_vals[] = {
 static unsigned
 parse_globex_ilink3_cust_order_handling_inst(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_cust_order_handling_inst, tvb, offset, GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_cust_order_handling_inst, tvb, offset, GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE, GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_ENCODING);
 
     return offset + GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE;
@@ -1931,6 +1945,13 @@ static const value_string globex_ilink3_dk_reason_vals[] = {
 static unsigned
 parse_globex_ilink3_dk_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_dk_reason, tvb, offset, GLOBEX_ILINK3_DK_REASON_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_DK_REASON_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_dk_reason, tvb, offset, GLOBEX_ILINK3_DK_REASON_SIZE, GLOBEX_ILINK3_DK_REASON_ENCODING);
 
     return offset + GLOBEX_ILINK3_DK_REASON_SIZE;
@@ -2203,6 +2224,13 @@ static const value_string globex_ilink3_execution_mode_vals[] = {
 static unsigned
 parse_globex_ilink3_execution_mode(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_execution_mode, tvb, offset, GLOBEX_ILINK3_EXECUTION_MODE_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_EXECUTION_MODE_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_execution_mode, tvb, offset, GLOBEX_ILINK3_EXECUTION_MODE_SIZE, GLOBEX_ILINK3_EXECUTION_MODE_ENCODING);
 
     return offset + GLOBEX_ILINK3_EXECUTION_MODE_SIZE;
@@ -3240,6 +3268,13 @@ static const value_string globex_ilink3_mass_action_ord_typ_vals[] = {
 static unsigned
 parse_globex_ilink3_mass_action_ord_typ(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_mass_action_ord_typ, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_mass_action_ord_typ, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE, GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_ENCODING);
 
     return offset + GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE;
@@ -4145,6 +4180,13 @@ static const value_string globex_ilink3_ord_type_optional_vals[] = {
 static unsigned
 parse_globex_ilink3_ord_type_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_ord_type_optional, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_ord_type_optional, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_ENCODING);
 
     return offset + GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE;
@@ -5827,6 +5869,13 @@ static const value_string globex_ilink3_self_match_prevention_instruction_vals[]
 static unsigned
 parse_globex_ilink3_self_match_prevention_instruction(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a null character */
+    if (tvb_get_uint8(tvb, offset) == 0x00) {
+        proto_tree_add_uint_format_value(tree, hf_globex_ilink3_self_match_prevention_instruction, tvb, offset, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_globex_ilink3_self_match_prevention_instruction, tvb, offset, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_ENCODING);
 
     return offset + GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE;
@@ -19325,16 +19374,20 @@ dissect_globex_ilink3_client_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_letohs(tvb, offset);
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_globex_ilink3_client_packet_message(tvb, pinfo, tree, offset, parse);
@@ -19417,16 +19470,20 @@ dissect_globex_ilink3_server_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_letohs(tvb, offset);
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_globex_ilink3_server_packet_message(tvb, pinfo, tree, offset, parse);
@@ -22029,7 +22086,7 @@ proto_register_globex_ilink3(void)
               GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_FILTER,
               GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_TYPE,
               GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_DISPLAY,
-              CF_FUNC(globex_ilink3_format_nullable_uint32_0),
+              CF_FUNC(globex_ilink3_format_nullable_char_x30),
               GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_MASK,
               GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_DESCRIPTION,
               HFILL } },

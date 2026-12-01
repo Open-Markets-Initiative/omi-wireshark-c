@@ -576,7 +576,7 @@ parse_iexequities_topssnap_extension_number(tvbuff_t *tvb, packet_info *pinfo _U
 #define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME        "First Message Sequence Number"
 #define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Sequence of the first message in the segment"
 #define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER      "iexequities.topssnap.firstmessagesequencenumber"
-#define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_TOPSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -884,7 +884,7 @@ parse_iexequities_topssnap_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, p
 #define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_NAME        "Minimum Sequence Number"
 #define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_DESCRIPTION "Minimum sequence number useable by the client, zero returns the latest snapshot available"
 #define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_FILTER      "iexequities.topssnap.minimumsequencenumber"
-#define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_TOPSSNAP_MINIMUM_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -1257,7 +1257,7 @@ parse_iexequities_topssnap_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tre
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_NAME        "Snapshot Length"
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_DESCRIPTION "Length in bytes of the complete Snapshot Response including the Snapshot Start message, all Snapshot Data messages, and the Snapshot End message"
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_FILTER      "iexequities.topssnap.snapshotlength"
-#define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_TYPE        FT_INT64
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_MASK        0x0
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
@@ -1275,7 +1275,7 @@ parse_iexequities_topssnap_snapshot_length(tvbuff_t *tvb, packet_info *pinfo _U_
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_NAME        "Snapshot Sequence Number"
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_DESCRIPTION "Sequence at which the snapshot was created"
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_FILTER      "iexequities.topssnap.snapshotsequencenumber"
-#define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_TOPSSNAP_SNAPSHOT_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -1293,7 +1293,7 @@ parse_iexequities_topssnap_snapshot_sequence_number(tvbuff_t *tvb, packet_info *
 #define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_NAME        "Stream Offset"
 #define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_DESCRIPTION "Byte offset of the data stream"
 #define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_FILTER      "iexequities.topssnap.streamoffset"
-#define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_TYPE        FT_INT64
 #define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_MASK        0x0
 #define IEXEQUITIES_TOPSSNAP_STREAM_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
@@ -1396,7 +1396,7 @@ parse_iexequities_topssnap_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 #define IEXEQUITIES_TOPSSNAP_TRADE_ID_NAME        "Trade Id"
 #define IEXEQUITIES_TOPSSNAP_TRADE_ID_DESCRIPTION "IEX Generated Identifier"
 #define IEXEQUITIES_TOPSSNAP_TRADE_ID_FILTER      "iexequities.topssnap.tradeid"
-#define IEXEQUITIES_TOPSSNAP_TRADE_ID_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPSSNAP_TRADE_ID_TYPE        FT_INT64
 #define IEXEQUITIES_TOPSSNAP_TRADE_ID_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPSSNAP_TRADE_ID_MASK        0x0
 #define IEXEQUITIES_TOPSSNAP_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
@@ -2034,16 +2034,20 @@ dissect_iexequities_topssnap_messages(tvbuff_t *tvb, packet_info *pinfo, proto_t
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_letohs(tvb, offset) + IEXEQUITIES_TOPSSNAP_MESSAGE_ADJUSTMENT;
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_iexequities_topssnap_message(tvb, pinfo, tree, offset, parse);

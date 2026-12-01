@@ -589,7 +589,7 @@ parse_iexequities_deep_extension_number(tvbuff_t *tvb, packet_info *pinfo _U_, p
 #define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME        "First Message Sequence Number"
 #define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Sequence of the first message in the segment"
 #define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER      "iexequities.deep.firstmessagesequencenumber"
-#define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_DEEP_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -1181,7 +1181,7 @@ parse_iexequities_deep_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *t
 #define IEXEQUITIES_DEEP_STREAM_OFFSET_NAME        "Stream Offset"
 #define IEXEQUITIES_DEEP_STREAM_OFFSET_DESCRIPTION "Byte offset of the data stream"
 #define IEXEQUITIES_DEEP_STREAM_OFFSET_FILTER      "iexequities.deep.streamoffset"
-#define IEXEQUITIES_DEEP_STREAM_OFFSET_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEP_STREAM_OFFSET_TYPE        FT_INT64
 #define IEXEQUITIES_DEEP_STREAM_OFFSET_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEP_STREAM_OFFSET_MASK        0x0
 #define IEXEQUITIES_DEEP_STREAM_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
@@ -1276,7 +1276,7 @@ parse_iexequities_deep_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
 #define IEXEQUITIES_DEEP_TRADE_ID_NAME        "Trade Id"
 #define IEXEQUITIES_DEEP_TRADE_ID_DESCRIPTION "IEX Generated Identifier. Trade ID is also"
 #define IEXEQUITIES_DEEP_TRADE_ID_FILTER      "iexequities.deep.tradeid"
-#define IEXEQUITIES_DEEP_TRADE_ID_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEP_TRADE_ID_TYPE        FT_INT64
 #define IEXEQUITIES_DEEP_TRADE_ID_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEP_TRADE_ID_MASK        0x0
 #define IEXEQUITIES_DEEP_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN

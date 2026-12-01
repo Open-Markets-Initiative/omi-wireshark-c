@@ -409,7 +409,7 @@ parse_iexequities_deepplussnap_detail(tvbuff_t *tvb, packet_info *pinfo _U_, pro
 #define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME        "First Message Sequence Number"
 #define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Sequence of the first message in the segment"
 #define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER      "iexequities.deepplussnap.firstmessagesequencenumber"
-#define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -636,7 +636,7 @@ parse_iexequities_deepplussnap_message_type(tvbuff_t *tvb, packet_info *pinfo _U
 #define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_NAME        "Minimum Sequence Number"
 #define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_DESCRIPTION "Minimum sequence number useable by the client, zero returns the latest snapshot available"
 #define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_FILTER      "iexequities.deepplussnap.minimumsequencenumber"
-#define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_MINIMUM_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -685,7 +685,7 @@ parse_iexequities_deepplussnap_operational_halt_status(tvbuff_t *tvb, packet_inf
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_NAME        "Order Id"
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_DESCRIPTION "Order ID of new order"
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_FILTER      "iexequities.deepplussnap.orderid"
-#define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
@@ -703,7 +703,7 @@ parse_iexequities_deepplussnap_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, p
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_NAME        "Order Id Reference"
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_DESCRIPTION "Order ID of the referenced order"
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_FILTER      "iexequities.deepplussnap.orderidreference"
-#define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_ORDER_ID_REFERENCE_ENCODING    ENC_LITTLE_ENDIAN
@@ -1015,7 +1015,7 @@ parse_iexequities_deepplussnap_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_NAME        "Snapshot Length"
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_DESCRIPTION "Length in bytes of the complete Snapshot Response including the Snapshot Start message, all Snapshot Data messages, and the Snapshot End message"
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_FILTER      "iexequities.deepplussnap.snapshotlength"
-#define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
@@ -1033,7 +1033,7 @@ parse_iexequities_deepplussnap_snapshot_length(tvbuff_t *tvb, packet_info *pinfo
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_NAME        "Snapshot Sequence Number"
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_DESCRIPTION "Sequence at which the snapshot was created"
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_FILTER      "iexequities.deepplussnap.snapshotsequencenumber"
-#define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_SNAPSHOT_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -1051,7 +1051,7 @@ parse_iexequities_deepplussnap_snapshot_sequence_number(tvbuff_t *tvb, packet_in
 #define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_NAME        "Stream Offset"
 #define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_DESCRIPTION "Byte offset of the data stream"
 #define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_FILTER      "iexequities.deepplussnap.streamoffset"
-#define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_STREAM_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
@@ -1146,7 +1146,7 @@ parse_iexequities_deepplussnap_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, 
 #define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_NAME        "Trade Id"
 #define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_DESCRIPTION "IEX Generated Identifier"
 #define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_FILTER      "iexequities.deepplussnap.tradeid"
-#define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_TYPE        FT_UINT64
+#define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_TYPE        FT_INT64
 #define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_DISPLAY     BASE_DEC
 #define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_MASK        0x0
 #define IEXEQUITIES_DEEPPLUSSNAP_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
@@ -1805,16 +1805,20 @@ dissect_iexequities_deepplussnap_messages(tvbuff_t *tvb, packet_info *pinfo, pro
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_letohs(tvb, offset) + IEXEQUITIES_DEEPPLUSSNAP_MESSAGE_ADJUSTMENT;
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_iexequities_deepplussnap_message(tvb, pinfo, tree, offset, parse);

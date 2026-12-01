@@ -12,7 +12,6 @@ jobs:
 
   build:
 
-    # The image the dissectors compile in, rebuilt when what it installs changes
     name: Publish the build image
     runs-on: ubuntu-latest
     permissions:

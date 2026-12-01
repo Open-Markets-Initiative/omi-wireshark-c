@@ -682,7 +682,7 @@ parse_iexequities_tops_extension_number_v164(tvbuff_t *tvb, packet_info *pinfo _
 #define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME        "First Message Sequence Number"
 #define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Sequence of the first message in the segment"
 #define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER      "iexequities.tops.firstmessagesequencenumber"
-#define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_INT64
 #define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
 #define IEXEQUITIES_TOPS_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
@@ -1291,7 +1291,7 @@ parse_iexequities_tops_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *t
 #define IEXEQUITIES_TOPS_STREAM_OFFSET_NAME        "Stream Offset"
 #define IEXEQUITIES_TOPS_STREAM_OFFSET_DESCRIPTION "Byte offset of the data stream"
 #define IEXEQUITIES_TOPS_STREAM_OFFSET_FILTER      "iexequities.tops.streamoffset"
-#define IEXEQUITIES_TOPS_STREAM_OFFSET_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPS_STREAM_OFFSET_TYPE        FT_INT64
 #define IEXEQUITIES_TOPS_STREAM_OFFSET_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPS_STREAM_OFFSET_MASK        0x0
 #define IEXEQUITIES_TOPS_STREAM_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
@@ -1394,7 +1394,7 @@ parse_iexequities_tops_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
 #define IEXEQUITIES_TOPS_TRADE_ID_NAME        "Trade Id"
 #define IEXEQUITIES_TOPS_TRADE_ID_DESCRIPTION "IEX Generated Identifier"
 #define IEXEQUITIES_TOPS_TRADE_ID_FILTER      "iexequities.tops.tradeid"
-#define IEXEQUITIES_TOPS_TRADE_ID_TYPE        FT_UINT64
+#define IEXEQUITIES_TOPS_TRADE_ID_TYPE        FT_INT64
 #define IEXEQUITIES_TOPS_TRADE_ID_DISPLAY     BASE_DEC
 #define IEXEQUITIES_TOPS_TRADE_ID_MASK        0x0
 #define IEXEQUITIES_TOPS_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN

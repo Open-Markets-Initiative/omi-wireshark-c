@@ -97,6 +97,7 @@ static int hf_nsmequities_totalview_buy_sell_indicator;
 static int hf_nsmequities_totalview_canceled_shares;
 static int hf_nsmequities_totalview_canceled_shares_v32;
 static int hf_nsmequities_totalview_canceled_shares_v10;
+static int hf_nsmequities_totalview_cancelled_shares;
 static int hf_nsmequities_totalview_client_packet_type;
 static int hf_nsmequities_totalview_contra_broker_code;
 static int hf_nsmequities_totalview_cross_price;
@@ -207,7 +208,6 @@ static int hf_nsmequities_totalview_shares_v10;
 static int hf_nsmequities_totalview_short_sale_threshold_indicator;
 static int hf_nsmequities_totalview_side;
 static int hf_nsmequities_totalview_soup_lf;
-static int hf_nsmequities_totalview_soup_lf_v10;
 static int hf_nsmequities_totalview_stock;
 static int hf_nsmequities_totalview_stock_v40;
 static int hf_nsmequities_totalview_stock_halted;
@@ -1160,7 +1160,7 @@ parse_nsmequities_totalview_buy_sell_indicator(tvbuff_t *tvb, packet_info *pinfo
 
 /* Canceled Shares */
 #define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_NAME        "Canceled Shares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DESCRIPTION "The number of shares being removed from the display size of the order as the result of a cancellation"
+#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DESCRIPTION "The number of shares being removed from the display size of the order as the result of a cancellation."
 #define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_FILTER      "nsmequities.totalview.canceledshares"
 #define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_TYPE        FT_UINT32
 #define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DISPLAY     BASE_DEC
@@ -1218,6 +1218,24 @@ parse_nsmequities_totalview_canceled_shares_v10(tvbuff_t *tvb, packet_info *pinf
     proto_tree_add_uint64(tree, hf_nsmequities_totalview_canceled_shares_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE, value);
 
     return offset + NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE;
+}
+
+/* Cancelled Shares */
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_NAME        "Cancelled Shares"
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DESCRIPTION "The number of shares being removed from the display size of the order as the result of a cancellation"
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_FILTER      "nsmequities.totalview.cancelledshares"
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_TYPE        FT_UINT32
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DISPLAY     BASE_DEC
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_MASK        0x0
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_ENCODING    ENC_BIG_ENDIAN
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE        4
+
+static unsigned
+parse_nsmequities_totalview_cancelled_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_cancelled_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_ENCODING);
+
+    return offset + NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE;
 }
 
 /* Client Packet Type values the dispatch switches on */
@@ -4056,29 +4074,6 @@ parse_nsmequities_totalview_soup_lf(tvbuff_t *tvb, packet_info *pinfo _U_, proto
     return offset + NSMEQUITIES_TOTALVIEW_SOUP_LF_SIZE;
 }
 
-/* Soup Lf V10 */
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_NAME        "Soup Lf"
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_DESCRIPTION "Terminating line feed character"
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_FILTER      "nsmequities.totalview.souplf"
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_TYPE        FT_UINT8
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_SIZE        1
-
-static const value_string nsmequities_totalview_soup_lf_v10_vals[] = {
-    { 10, "Line Feed" },
-    { 0, NULL }
-};
-
-static unsigned
-parse_nsmequities_totalview_soup_lf_v10(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    proto_tree_add_item(tree, hf_nsmequities_totalview_soup_lf_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_SIZE, NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_ENCODING);
-
-    return offset + NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_SIZE;
-}
-
 /* Stock */
 #define NSMEQUITIES_TOTALVIEW_STOCK_NAME        "Stock"
 #define NSMEQUITIES_TOTALVIEW_STOCK_DESCRIPTION "Denotes the security symbol for the issue in the NASDAQ execution system."
@@ -5040,7 +5035,7 @@ dissect_nsmequities_totalview_order_cancel(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_order_reference_number(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_totalview_canceled_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_cancelled_shares(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9703,16 +9698,20 @@ dissect_nsmequities_totalview_client_packet_messages(tvbuff_t *tvb, packet_info 
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_ntohs(tvb, offset) + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT;
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_nsmequities_totalview_client_packet_message(tvb, pinfo, tree, offset, parse);
@@ -9802,16 +9801,20 @@ dissect_nsmequities_totalview_server_packet_messages(tvbuff_t *tvb, packet_info 
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_ntohs(tvb, offset) + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT;
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_nsmequities_totalview_server_packet_message(tvb, pinfo, tree, offset, parse);
@@ -10570,6 +10573,15 @@ proto_register_nsmequities_totalview(void)
               NULL,
               NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_MASK,
               NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_DESCRIPTION,
+              HFILL } },
+        { &hf_nsmequities_totalview_cancelled_shares,
+            { NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_NAME,
+              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_FILTER,
+              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_TYPE,
+              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DISPLAY,
+              NULL,
+              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_MASK,
+              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DESCRIPTION,
               HFILL } },
         { &hf_nsmequities_totalview_client_packet_type,
             { NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_NAME,
@@ -11560,15 +11572,6 @@ proto_register_nsmequities_totalview(void)
               VALS(nsmequities_totalview_soup_lf_vals),
               NSMEQUITIES_TOTALVIEW_SOUP_LF_MASK,
               NSMEQUITIES_TOTALVIEW_SOUP_LF_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_soup_lf_v10,
-            { NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_NAME,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_FILTER,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_TYPE,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_DISPLAY,
-              VALS(nsmequities_totalview_soup_lf_v10_vals),
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_MASK,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_V10_DESCRIPTION,
               HFILL } },
         { &hf_nsmequities_totalview_stock,
             { NSMEQUITIES_TOTALVIEW_STOCK_NAME,

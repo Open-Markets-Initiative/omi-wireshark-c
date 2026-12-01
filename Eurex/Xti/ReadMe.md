@@ -1,0 +1,41 @@
+[![Eurex](https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/blob/main/Organizations/Eurex/Images/Logo.png)](https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Organizations/Eurex)
+
+# T7 Xti
+
+Registered as `T7 XTI` (`T7.XTI`), display filter `t7.xti`.
+
+- Transport: TCP
+- Recognition: TCP by content, environment by none
+
+| Version | Model | Effective |
+| --- | --- | --- |
+| 15.0 | `Eurex.T7.Xti.Fbe.v15.0` | 2026-11-09 |
+| 14.1 | `Eurex.T7.Xti.Fbe.v14.1` | 2026-05-18 |
+| 14.0 | `Eurex.T7.Xti.Fbe.v14.0` | 2025-11-10 |
+| 13.1 | `Eurex.T7.Xti.Fbe.v13.1` | 2025-05-19 |
+| 13.0 | `Eurex.T7.Xti.Fbe.v13.0` | 2024-11-18 |
+| 12.1 | `Eurex.T7.Xti.Fbe.v12.1` | 2024-05-13 |
+| 12.0 | `Eurex.T7.Xti.Fbe.v12.0` | 2023-11-20 |
+| 11.1 | `Eurex.T7.Xti.Fbe.v11.1` | 2023-05-22 |
+| 11.0 | `Eurex.T7.Xti.Fbe.v11.0` | 2022-11-21 |
+| 10.1 | `Eurex.T7.Xti.Fbe.v10.1` | 2022-06-27 |
+| 10.0 | `Eurex.T7.Xti.Fbe.v10.0` | 2021-11-22 |
+| 9.1 | `Eurex.T7.Xti.Fbe.v9.1` | 2021-06-28 |
+| 9.0 | `Eurex.T7.Xti.Fbe.v9.0` | 2020-11-23 |
+| 8.1 | `Eurex.T7.Xti.Fbe.v8.1` | 2020-06-29 |
+| 8.0 | `Eurex.T7.Xti.Fbe.v8.0` | 2019-11-18 |
+| 7.1 | `Eurex.T7.Xti.Fbe.v7.1` | 2019-05-27 |
+| 7.0 | `Eurex.T7.Xti.Fbe.v7.0` | 2018-12-03 |
+| 6.1 | `Eurex.T7.Xti.Fbe.v6.1` | 2018-06-18 |
+| 6.0 | `Eurex.T7.Xti.Fbe.v6.0` | 2017-12-04 |
+| 5.0 | `Eurex.T7.Xti.Fbe.v5.0` | 2017-06-26 |
+
+`packet-t7-xti.c` is generated, edits belong in the model or the configuration it
+was generated from, never in the C, which is overwritten on the next run.
+
+[Omi.Directory]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative "Open Markets Initiative"
+[Omi.Glossary]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/About "Omi Glossary"
+[Omi.Repositories]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Repositories "Open Markets Initiative Repositories"
+[Wireshark.Lua.Repository]: https://github.com/Open-Markets-Initiative/omi-wireshark-lua "Omi Lua Wireshark Dissectors"
+[Lean.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-lean4-definitions "Omi Lean Definitions"
+[Eurex.Organization]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Organizations/Eurex "Eurex"

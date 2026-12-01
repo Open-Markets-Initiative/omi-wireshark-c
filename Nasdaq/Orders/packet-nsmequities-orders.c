@@ -6270,16 +6270,20 @@ dissect_nsmequities_orders_client_packet_messages(tvbuff_t *tvb, packet_info *pi
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_ntohs(tvb, offset) + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT;
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_nsmequities_orders_client_packet_message(tvb, pinfo, tree, offset, parse);
@@ -6361,16 +6365,20 @@ dissect_nsmequities_orders_server_packet_messages(tvbuff_t *tvb, packet_info *pi
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_ntohs(tvb, offset) + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT;
+
+        if (frame < 2) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_nsmequities_orders_server_packet_message(tvb, pinfo, tree, offset, parse);

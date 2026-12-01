@@ -16869,7 +16869,7 @@ dissect_globex_mdp3_client_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE + tvb_get_letohs(tvb, offset + GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE + 14) + GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT;
@@ -16878,7 +16878,7 @@ dissect_globex_mdp3_client_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset = dissect_globex_mdp3_client_tcp_packet_header(tvb, pinfo, tree, offset);
@@ -16977,7 +16977,7 @@ dissect_globex_mdp3_server_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE + tvb_get_letohs(tvb, offset + GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE + 14) + GLOBEX_MDP3_SERVER_TCP_PACKET_MESSAGE_ADJUSTMENT;
@@ -16986,7 +16986,7 @@ dissect_globex_mdp3_server_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset = dissect_globex_mdp3_server_tcp_packet_header(tvb, pinfo, tree, offset);

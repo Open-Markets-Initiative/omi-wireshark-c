@@ -93,7 +93,6 @@ static int hf_coinbasederivatives_ordersapi_fill_price;
 static int hf_coinbasederivatives_ordersapi_fill_price_v13;
 static int hf_coinbasederivatives_ordersapi_fill_qty;
 static int hf_coinbasederivatives_ordersapi_filled_vwap;
-static int hf_coinbasederivatives_ordersapi_filled_vwap_v13;
 static int hf_coinbasederivatives_ordersapi_from_sequence_number;
 static int hf_coinbasederivatives_ordersapi_gap_fill_padding;
 static int hf_coinbasederivatives_ordersapi_good_til_date;
@@ -848,7 +847,7 @@ parse_coinbasederivatives_ordersapi_fill_price(tvbuff_t *tvb, packet_info *pinfo
 #define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DESCRIPTION "fillPrice"
 #define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.fillprice"
 #define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DISPLAY     BASE_DEC
+#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DISPLAY     BASE_CUSTOM
 #define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_MASK        0x0
 #define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
 #define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_SIZE        8
@@ -895,24 +894,6 @@ parse_coinbasederivatives_ordersapi_filled_vwap(tvbuff_t *tvb, packet_info *pinf
     proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_filled_vwap, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_ENCODING);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE;
-}
-
-/* Filled Vwap V13 */
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_NAME        "Filled Vwap"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_DESCRIPTION "filledVwap"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_FILTER      "coinbasederivatives.ordersapi.filledvwap"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_SIZE        8
-
-static unsigned
-parse_coinbasederivatives_ordersapi_filled_vwap_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_filled_vwap_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_ENCODING);
-
-    return offset + COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_SIZE;
 }
 
 /* From Sequence Number */
@@ -1166,7 +1147,7 @@ parse_coinbasederivatives_ordersapi_leg_1_fill_price(tvbuff_t *tvb, packet_info 
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DESCRIPTION "leg1FillPrice"
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.leg1fillprice"
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DISPLAY     BASE_DEC
+#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DISPLAY     BASE_CUSTOM
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_MASK        0x0
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_SIZE        8
@@ -1202,7 +1183,7 @@ parse_coinbasederivatives_ordersapi_leg_2_fill_price(tvbuff_t *tvb, packet_info 
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DESCRIPTION "leg2FillPrice"
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.leg2fillprice"
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DISPLAY     BASE_DEC
+#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DISPLAY     BASE_CUSTOM
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_MASK        0x0
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
 #define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_SIZE        8
@@ -1238,7 +1219,7 @@ parse_coinbasederivatives_ordersapi_limit_price(tvbuff_t *tvb, packet_info *pinf
 #define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DESCRIPTION "limitPrice"
 #define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.limitprice"
 #define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DISPLAY     BASE_DEC
+#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DISPLAY     BASE_CUSTOM
 #define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_MASK        0x0
 #define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
 #define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_SIZE        8
@@ -3284,7 +3265,7 @@ dissect_coinbasederivatives_ordersapi_order_filled_v13(tvbuff_t *tvb, packet_inf
     offset = parse_coinbasederivatives_ordersapi_client_order_id(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_correlation_id(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_order_id(tvb, pinfo, tree, offset);
-    offset = parse_coinbasederivatives_ordersapi_filled_vwap_v13(tvb, pinfo, tree, offset);
+    offset = parse_coinbasederivatives_ordersapi_filled_vwap(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_total_filled(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_available_qty(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_fill_price_v13(tvb, pinfo, tree, offset);
@@ -3305,7 +3286,7 @@ dissect_coinbasederivatives_ordersapi_spread_order_filled_v13(tvbuff_t *tvb, pac
     offset = parse_coinbasederivatives_ordersapi_client_order_id(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_correlation_id(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_order_id(tvb, pinfo, tree, offset);
-    offset = parse_coinbasederivatives_ordersapi_filled_vwap_v13(tvb, pinfo, tree, offset);
+    offset = parse_coinbasederivatives_ordersapi_filled_vwap(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_total_filled(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_available_qty(tvb, pinfo, tree, offset);
     offset = parse_coinbasederivatives_ordersapi_fill_price_v13(tvb, pinfo, tree, offset);
@@ -4307,16 +4288,20 @@ dissect_coinbasederivatives_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         unsigned frame = tvb_get_letohs(tvb, offset + 2);
+
+        if (frame < 4) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
-            return offset;
+            return tvb_captured_length(tvb);
         }
 
         offset += dissect_coinbasederivatives_ordersapi_message(tvb, pinfo, tree, offset, parse);
@@ -4597,7 +4582,7 @@ proto_register_coinbasederivatives_ordersapi(void)
               COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_FILTER,
               COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_TYPE,
               COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DISPLAY,
-              NULL,
+              CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
               COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_MASK,
               COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DESCRIPTION,
               HFILL } },
@@ -4618,15 +4603,6 @@ proto_register_coinbasederivatives_ordersapi(void)
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
               COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_MASK,
               COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_DESCRIPTION,
-              HFILL } },
-        { &hf_coinbasederivatives_ordersapi_filled_vwap_v13,
-            { COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_DISPLAY,
-              NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_V13_DESCRIPTION,
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_from_sequence_number,
             { COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_NAME,
@@ -4741,7 +4717,7 @@ proto_register_coinbasederivatives_ordersapi(void)
               COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_FILTER,
               COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_TYPE,
               COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DISPLAY,
-              NULL,
+              CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
               COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_MASK,
               COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DESCRIPTION,
               HFILL } },
@@ -4759,7 +4735,7 @@ proto_register_coinbasederivatives_ordersapi(void)
               COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_FILTER,
               COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_TYPE,
               COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DISPLAY,
-              NULL,
+              CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
               COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_MASK,
               COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DESCRIPTION,
               HFILL } },
@@ -4777,7 +4753,7 @@ proto_register_coinbasederivatives_ordersapi(void)
               COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_FILTER,
               COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_TYPE,
               COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DISPLAY,
-              NULL,
+              CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
               COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_MASK,
               COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DESCRIPTION,
               HFILL } },
@@ -4831,7 +4807,7 @@ proto_register_coinbasederivatives_ordersapi(void)
               COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_FILTER,
               COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_TYPE,
               COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_DISPLAY,
-              CF_FUNC(coinbasederivatives_ordersapi_format_nullable_int64_minus9223372036854775808),
+              CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64_nullable),
               COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_MASK,
               COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_DESCRIPTION,
               HFILL } },
