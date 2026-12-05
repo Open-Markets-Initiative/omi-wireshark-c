@@ -13369,6 +13369,11 @@ dissect_t7_eobi_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, uns
         expert_add_info(pinfo, message, &ei_t7_eobi_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (body_len == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return body_len;
 }
 
@@ -13394,6 +13399,11 @@ dissect_t7_eobi_message_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + body_len) {
         expert_add_info(pinfo, message, &ei_t7_eobi_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (body_len == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return body_len;

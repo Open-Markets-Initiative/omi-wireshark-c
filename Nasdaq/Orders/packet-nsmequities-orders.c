@@ -598,6 +598,19 @@ nsmequities_orders_format_decimal_4_64_unsigned(char *buf, uint64_t raw)
     nsmequities_orders_decimal_places(buf);
 }
 
+/* Is every byte a space: blank digits, which spell no number */
+static bool
+nsmequities_orders_is_spaces(tvbuff_t *tvb, unsigned offset, unsigned size)
+{
+    for (unsigned index = 0; index < size; index++) {
+        if (tvb_get_uint8(tvb, offset + index) != 0x20) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 /*
  * NsmEquities Orders Fields
  */
@@ -615,6 +628,13 @@ nsmequities_orders_format_decimal_4_64_unsigned(char *buf, uint64_t raw)
 static unsigned
 parse_nsmequities_orders_accepted_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_orders_is_spaces(tvb, offset, NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_orders_accepted_sequence_number, tvb, offset, NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1693,6 +1713,13 @@ parse_nsmequities_orders_expire_time(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 static unsigned
 parse_nsmequities_orders_firm(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a space */
+    if (tvb_get_uint8(tvb, offset) == 0x20) {
+        proto_tree_add_string_format_value(tree, hf_nsmequities_orders_firm, tvb, offset, NSMEQUITIES_ORDERS_FIRM_SIZE, "", "%s", "No Value");
+
+        return offset + NSMEQUITIES_ORDERS_FIRM_SIZE;
+    }
+
     char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_FIRM_SIZE, NSMEQUITIES_ORDERS_FIRM_ENCODING);
 
     /* The spaces filling the field out are no part of the value */
@@ -1744,6 +1771,13 @@ static const value_string nsmequities_orders_handle_inst_vals[] = {
 static unsigned
 parse_nsmequities_orders_handle_inst(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a space */
+    if (tvb_get_uint8(tvb, offset) == 0x20) {
+        proto_tree_add_uint_format_value(tree, hf_nsmequities_orders_handle_inst, tvb, offset, NSMEQUITIES_ORDERS_HANDLE_INST_SIZE, (uint32_t)0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_ORDERS_HANDLE_INST_SIZE;
+    }
+
     proto_tree_add_item(tree, hf_nsmequities_orders_handle_inst, tvb, offset, NSMEQUITIES_ORDERS_HANDLE_INST_SIZE, NSMEQUITIES_ORDERS_HANDLE_INST_ENCODING);
 
     return offset + NSMEQUITIES_ORDERS_HANDLE_INST_SIZE;
@@ -3069,6 +3103,13 @@ parse_nsmequities_orders_replacement_order_token(tvbuff_t *tvb, packet_info *pin
 static unsigned
 parse_nsmequities_orders_requested_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_orders_is_spaces(tvb, offset, NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_orders_requested_sequence_number, tvb, offset, NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3342,6 +3383,13 @@ parse_nsmequities_orders_stock(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 static unsigned
 parse_nsmequities_orders_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a space */
+    if (tvb_get_uint8(tvb, offset) == 0x20) {
+        proto_tree_add_string_format_value(tree, hf_nsmequities_orders_symbol, tvb, offset, NSMEQUITIES_ORDERS_SYMBOL_SIZE, "", "%s", "No Value");
+
+        return offset + NSMEQUITIES_ORDERS_SYMBOL_SIZE;
+    }
+
     char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_SYMBOL_SIZE, NSMEQUITIES_ORDERS_SYMBOL_ENCODING);
 
     /* The spaces filling the field out are no part of the value */
@@ -6253,6 +6301,11 @@ dissect_nsmequities_orders_client_packet_message(tvbuff_t *tvb, packet_info *pin
         expert_add_info(pinfo, message, &ei_nsmequities_orders_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (packet_length + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return packet_length + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT;
 }
 
@@ -6346,6 +6399,11 @@ dissect_nsmequities_orders_server_packet_message(tvbuff_t *tvb, packet_info *pin
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_nsmequities_orders_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT;

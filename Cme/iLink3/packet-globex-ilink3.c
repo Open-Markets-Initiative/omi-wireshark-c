@@ -19357,6 +19357,11 @@ dissect_globex_ilink3_client_packet_message(tvbuff_t *tvb, packet_info *pinfo, p
         expert_add_info(pinfo, message, &ei_globex_ilink3_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return message_length;
 }
 
@@ -19451,6 +19456,11 @@ dissect_globex_ilink3_server_packet_message(tvbuff_t *tvb, packet_info *pinfo, p
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + message_length) {
         expert_add_info(pinfo, message, &ei_globex_ilink3_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return message_length;

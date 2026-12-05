@@ -833,6 +833,19 @@ nsmequities_totalview_decimal_text(wmem_allocator_t *pool, const char *text)
     return *at == '.' ? wmem_strdup_printf(pool, "%s0%s", sign, at) : wmem_strdup_printf(pool, "%s%s", sign, at);
 }
 
+/* Is every byte a space: blank digits, which spell no number */
+static bool
+nsmequities_totalview_is_spaces(tvbuff_t *tvb, unsigned offset, unsigned size)
+{
+    for (unsigned index = 0; index < size; index++) {
+        if (tvb_get_uint8(tvb, offset + index) != 0x20) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 /* Broadcast endpoints from the connectivity model */
 typedef struct nsmequities_totalview_endpoint {
     uint8_t address[4];
@@ -899,6 +912,13 @@ nsmequities_totalview_endpoint_of(packet_info *pinfo)
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_accepted_sequence_number, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -924,6 +944,13 @@ parse_nsmequities_totalview_accepted_sequence_number(tvbuff_t *tvb, packet_info 
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_accepted_sequence_number_v502023, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -949,6 +976,13 @@ parse_nsmequities_totalview_accepted_sequence_number_v502023(tvbuff_t *tvb, pack
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_accepted_sequence_number_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -971,6 +1005,13 @@ parse_nsmequities_totalview_accepted_sequence_number_v32(tvbuff_t *tvb, packet_i
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_accepted_sequence_number_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1189,6 +1230,13 @@ parse_nsmequities_totalview_canceled_shares(tvbuff_t *tvb, packet_info *pinfo _U
 static unsigned
 parse_nsmequities_totalview_canceled_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_canceled_shares_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1211,6 +1259,13 @@ parse_nsmequities_totalview_canceled_shares_v32(tvbuff_t *tvb, packet_info *pinf
 static unsigned
 parse_nsmequities_totalview_canceled_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_canceled_shares_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1285,6 +1340,13 @@ parse_nsmequities_totalview_client_packet_type(tvbuff_t *tvb, packet_info *pinfo
 static unsigned
 parse_nsmequities_totalview_contra_broker_code(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when its first byte is a space */
+    if (tvb_get_uint8(tvb, offset) == 0x20) {
+        proto_tree_add_string_format_value(tree, hf_nsmequities_totalview_contra_broker_code, tvb, offset, NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE, "", "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE;
+    }
+
     char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE, NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_ENCODING);
 
     /* The spaces filling the field out are no part of the value */
@@ -1326,6 +1388,13 @@ parse_nsmequities_totalview_cross_price(tvbuff_t *tvb, packet_info *pinfo _U_, p
 static unsigned
 parse_nsmequities_totalview_cross_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_SIZE)) {
+        proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_cross_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_SIZE, 0.0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_SIZE, ENC_ASCII);
 
     double value = (double)strtoll(text, NULL, 10) / 1e4;
@@ -1366,6 +1435,13 @@ parse_nsmequities_totalview_cross_shares(tvbuff_t *tvb, packet_info *pinfo _U_, 
 static unsigned
 parse_nsmequities_totalview_cross_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_cross_shares_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1434,6 +1510,13 @@ parse_nsmequities_totalview_current_reference_price(tvbuff_t *tvb, packet_info *
 static unsigned
 parse_nsmequities_totalview_current_reference_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE)) {
+        proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_current_reference_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE, 0.0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE, ENC_ASCII);
 
     double value = (double)strtoll(text, NULL, 10) / 1e4;
@@ -1582,6 +1665,13 @@ parse_nsmequities_totalview_executed_shares(tvbuff_t *tvb, packet_info *pinfo _U
 static unsigned
 parse_nsmequities_totalview_executed_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_executed_shares_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1604,6 +1694,13 @@ parse_nsmequities_totalview_executed_shares_v32(tvbuff_t *tvb, packet_info *pinf
 static unsigned
 parse_nsmequities_totalview_executed_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_executed_shares_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1644,6 +1741,13 @@ parse_nsmequities_totalview_execution_price(tvbuff_t *tvb, packet_info *pinfo _U
 static unsigned
 parse_nsmequities_totalview_execution_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_SIZE)) {
+        proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_execution_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_SIZE, 0.0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_SIZE, ENC_ASCII);
 
     double value = (double)strtoll(text, NULL, 10) / 1e4;
@@ -1684,6 +1788,13 @@ parse_nsmequities_totalview_far_price(tvbuff_t *tvb, packet_info *pinfo _U_, pro
 static unsigned
 parse_nsmequities_totalview_far_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_SIZE)) {
+        proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_far_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_SIZE, 0.0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_SIZE, ENC_ASCII);
 
     double value = (double)strtoll(text, NULL, 10) / 1e4;
@@ -1784,6 +1895,13 @@ parse_nsmequities_totalview_imbalance_shares(tvbuff_t *tvb, packet_info *pinfo _
 static unsigned
 parse_nsmequities_totalview_imbalance_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_imbalance_shares_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -2358,6 +2476,13 @@ parse_nsmequities_totalview_match_number(tvbuff_t *tvb, packet_info *pinfo _U_, 
 static unsigned
 parse_nsmequities_totalview_match_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_match_number_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -2380,6 +2505,13 @@ parse_nsmequities_totalview_match_number_v32(tvbuff_t *tvb, packet_info *pinfo, 
 static unsigned
 parse_nsmequities_totalview_match_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_match_number_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -2829,6 +2961,13 @@ parse_nsmequities_totalview_near_price(tvbuff_t *tvb, packet_info *pinfo _U_, pr
 static unsigned
 parse_nsmequities_totalview_near_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_SIZE)) {
+        proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_near_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_SIZE, 0.0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_SIZE, ENC_ASCII);
 
     double value = (double)strtoll(text, NULL, 10) / 1e4;
@@ -2869,6 +3008,13 @@ parse_nsmequities_totalview_new_order_reference_number(tvbuff_t *tvb, packet_inf
 static unsigned
 parse_nsmequities_totalview_new_order_reference_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_new_order_reference_number_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -2957,6 +3103,13 @@ parse_nsmequities_totalview_order_reference_number(tvbuff_t *tvb, packet_info *p
 static unsigned
 parse_nsmequities_totalview_order_reference_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_order_reference_number_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -2979,6 +3132,13 @@ parse_nsmequities_totalview_order_reference_number_v32(tvbuff_t *tvb, packet_inf
 static unsigned
 parse_nsmequities_totalview_order_reference_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_order_reference_number_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3019,6 +3179,13 @@ parse_nsmequities_totalview_original_order_reference_number(tvbuff_t *tvb, packe
 static unsigned
 parse_nsmequities_totalview_original_order_reference_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_original_order_reference_number_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3077,6 +3244,13 @@ parse_nsmequities_totalview_paired_shares(tvbuff_t *tvb, packet_info *pinfo _U_,
 static unsigned
 parse_nsmequities_totalview_paired_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_paired_shares_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3163,6 +3337,13 @@ parse_nsmequities_totalview_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_t
 static unsigned
 parse_nsmequities_totalview_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_V32_SIZE)) {
+        proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_V32_SIZE, 0.0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_PRICE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_V32_SIZE, ENC_ASCII);
 
     double value = (double)strtoll(text, NULL, 10) / 1e4;
@@ -3466,6 +3647,13 @@ parse_nsmequities_totalview_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo
 static unsigned
 parse_nsmequities_totalview_requested_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_requested_sequence_number, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3488,6 +3676,13 @@ parse_nsmequities_totalview_requested_sequence_number(tvbuff_t *tvb, packet_info
 static unsigned
 parse_nsmequities_totalview_requested_sequence_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_requested_sequence_number_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3510,6 +3705,13 @@ parse_nsmequities_totalview_requested_sequence_number_v32(tvbuff_t *tvb, packet_
 static unsigned
 parse_nsmequities_totalview_requested_sequence_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_requested_sequence_number_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3623,6 +3825,13 @@ parse_nsmequities_totalview_round_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_
 static unsigned
 parse_nsmequities_totalview_round_lot_size_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_round_lot_size_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3971,6 +4180,13 @@ parse_nsmequities_totalview_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
 static unsigned
 parse_nsmequities_totalview_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_V32_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_shares_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_V32_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_SHARES_V32_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_V32_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -3993,6 +4209,13 @@ parse_nsmequities_totalview_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 parse_nsmequities_totalview_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (nsmequities_totalview_is_spaces(tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_V10_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_nsmequities_totalview_shares_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_V10_SIZE, 0, "%s", "No Value");
+
+        return offset + NSMEQUITIES_TOTALVIEW_SHARES_V10_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_V10_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -9681,6 +9904,11 @@ dissect_nsmequities_totalview_client_packet_message(tvbuff_t *tvb, packet_info *
         expert_add_info(pinfo, message, &ei_nsmequities_totalview_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (packet_length + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return packet_length + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT;
 }
 
@@ -9782,6 +10010,11 @@ dissect_nsmequities_totalview_server_packet_message(tvbuff_t *tvb, packet_info *
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_nsmequities_totalview_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT;
@@ -9950,6 +10183,11 @@ dissect_nsmequities_totalview_packet_message(tvbuff_t *tvb, packet_info *pinfo, 
         expert_add_info(pinfo, message, &ei_nsmequities_totalview_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT;
 }
 
@@ -9999,6 +10237,11 @@ dissect_nsmequities_totalview_packet_message_v30(tvbuff_t *tvb, packet_info *pin
         expert_add_info(pinfo, message, &ei_nsmequities_totalview_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT;
 }
 
@@ -10046,6 +10289,11 @@ dissect_nsmequities_totalview_packet_message_v20a(tvbuff_t *tvb, packet_info *pi
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_nsmequities_totalview_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT;

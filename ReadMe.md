@@ -2,6 +2,8 @@
 
 # Omi Wireshark C Dissectors
 
+[![Build (Linux)](https://github.com/Open-Markets-Initiative/omi-wireshark-c/actions/workflows/build-linux.yml/badge.svg)](https://github.com/Open-Markets-Initiative/omi-wireshark-c/actions/workflows/build-linux.yml) [![Build (Windows)](https://github.com/Open-Markets-Initiative/omi-wireshark-c/actions/workflows/build-windows.yml/badge.svg)](https://github.com/Open-Markets-Initiative/omi-wireshark-c/actions/workflows/build-windows.yml)
+
 Omi generated C Wireshark dissectors are designed to cover an individual protocol.
 Versions are aggregated into one set of identifiers: one field set and one filter
 namespace per protocol.
@@ -46,6 +48,21 @@ Take those to avoid compiling, these for the speed.
 Each model also generates a [Lean 4 definition][Lean.Definitions.Repository], one module
 per protocol version, with theorems relating every decoder to its encoder.
 
+The same models are also checked in:
+
+- [Rocq][Rocq.Definitions.Repository]: Rocq Prover definitions, with proofs
+- [TLA+][TlaPlus.Definitions.Repository]: model checked with TLC
+- [Promela][Promela.Definitions.Repository]: model checked with Spin
+
+## Other Definitions
+
+The same models generate definitions for other parsers and data planes:
+
+- [Kaitai Struct][Kaitai.Definitions.Repository]: binary format definitions
+- [Spicy][Spicy.Definitions.Repository]: grammars for the Spicy toolchain and Zeek
+- [DFDL][Dfdl.Definitions.Repository]: Data Format Description Language schemas
+- [P4][P4.Definitions.Repository]: software and hardware data planes
+
 ## Support Wireshark
 
 Wireshark is free and open source, maintained under the nonprofit Wireshark Foundation,
@@ -68,3 +85,10 @@ regulations, see [Omi Directory][Omi.Directory].
 [Omi.Repositories]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Repositories "Open Markets Initiative Repositories"
 [Wireshark.Lua.Repository]: https://github.com/Open-Markets-Initiative/omi-wireshark-lua "Omi Lua Wireshark Dissectors"
 [Lean.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-lean4-definitions "Omi Lean Definitions"
+[Rocq.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-rocq-definitions "Omi Rocq Definitions"
+[TlaPlus.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-tlaplus-definitions "Omi TLA+ Definitions"
+[Promela.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-promela-definitions "Omi Promela Definitions"
+[Kaitai.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-kaitai-struct-definitions "Omi Kaitai Struct Definitions"
+[Spicy.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-spicy-definitions "Omi Spicy Definitions"
+[Dfdl.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-dfdl-definitions "Omi Dfdl Definitions"
+[P4.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-p4-definitions "Omi P4 Definitions"

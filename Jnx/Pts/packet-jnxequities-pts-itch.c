@@ -502,6 +502,19 @@ jnxequities_pts_itch_format_decimal_1_32_unsigned(char *buf, uint32_t raw)
     jnxequities_pts_itch_decimal_places(buf);
 }
 
+/* Is every byte a space: blank digits, which spell no number */
+static bool
+jnxequities_pts_itch_is_spaces(tvbuff_t *tvb, unsigned offset, unsigned size)
+{
+    for (unsigned index = 0; index < size; index++) {
+        if (tvb_get_uint8(tvb, offset + index) != 0x20) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 /*
  * JnxEquities Pts Fields
  */
@@ -519,6 +532,13 @@ jnxequities_pts_itch_format_decimal_1_32_unsigned(char *buf, uint32_t raw)
 static unsigned
 parse_jnxequities_pts_itch_accepted_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (jnxequities_pts_itch_is_spaces(tvb, offset, JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_jnxequities_pts_itch_accepted_sequence_number, tvb, offset, JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_SIZE, 0, "%s", "No Value");
+
+        return offset + JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -1170,6 +1190,13 @@ parse_jnxequities_pts_itch_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo 
 static unsigned
 parse_jnxequities_pts_itch_requested_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    /* Holds no value when every byte is a space */
+    if (jnxequities_pts_itch_is_spaces(tvb, offset, JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_SIZE)) {
+        proto_tree_add_uint64_format_value(tree, hf_jnxequities_pts_itch_requested_sequence_number, tvb, offset, JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_SIZE, 0, "%s", "No Value");
+
+        return offset + JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_SIZE;
+    }
+
     const char *text = (const char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_SIZE, ENC_ASCII);
 
     uint64_t value = (uint64_t)strtoull(text, NULL, 10);
@@ -2193,6 +2220,11 @@ dissect_jnxequities_pts_itch_client_packet_message(tvbuff_t *tvb, packet_info *p
         expert_add_info(pinfo, message, &ei_jnxequities_pts_itch_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (packet_length + JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return packet_length + JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_MESSAGE_ADJUSTMENT;
 }
 
@@ -2288,6 +2320,11 @@ dissect_jnxequities_pts_itch_server_packet_message(tvbuff_t *tvb, packet_info *p
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + JNXEQUITIES_PTS_ITCH_SERVER_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_jnxequities_pts_itch_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (packet_length + JNXEQUITIES_PTS_ITCH_SERVER_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return packet_length + JNXEQUITIES_PTS_ITCH_SERVER_PACKET_MESSAGE_ADJUSTMENT;
@@ -2399,6 +2436,11 @@ dissect_jnxequities_pts_itch_packet_message(tvbuff_t *tvb, packet_info *pinfo, p
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + message_length + JNXEQUITIES_PTS_ITCH_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_jnxequities_pts_itch_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + JNXEQUITIES_PTS_ITCH_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return message_length + JNXEQUITIES_PTS_ITCH_PACKET_MESSAGE_ADJUSTMENT;

@@ -6188,6 +6188,11 @@ dissect_deribit_ordersapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
         expert_add_info(pinfo, message, &ei_deribit_ordersapi_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return message_length;
 }
 

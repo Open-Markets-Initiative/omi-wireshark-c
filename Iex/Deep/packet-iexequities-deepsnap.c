@@ -1971,6 +1971,11 @@ dissect_iexequities_deepsnap_message(tvbuff_t *tvb, packet_info *pinfo, proto_tr
         expert_add_info(pinfo, message, &ei_iexequities_deepsnap_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + IEXEQUITIES_DEEPSNAP_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return message_length + IEXEQUITIES_DEEPSNAP_MESSAGE_ADJUSTMENT;
 }
 

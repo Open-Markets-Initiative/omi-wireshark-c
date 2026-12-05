@@ -383,6 +383,7 @@ static int hf_t7_eti_pad2;
 static int hf_t7_eti_pad2v1;
 static int hf_t7_eti_pad2v2;
 static int hf_t7_eti_pad2v3;
+static int hf_t7_eti_pad2v4;
 static int hf_t7_eti_pad3;
 static int hf_t7_eti_pad3v1;
 static int hf_t7_eti_pad4;
@@ -8707,6 +8708,15 @@ parse_t7_eti_package_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 #define T7_ETI_PAD_2V_3_ENCODING ENC_NA
 #define T7_ETI_PAD_2V_3_SIZE     2
 
+/* Pad2v4 */
+#define T7_ETI_PAD_2V_4_NAME     "Pad2v4"
+#define T7_ETI_PAD_2V_4_FILTER   "t7.eti.pad2v4"
+#define T7_ETI_PAD_2V_4_TYPE     FT_BYTES
+#define T7_ETI_PAD_2V_4_DISPLAY  BASE_NONE
+#define T7_ETI_PAD_2V_4_MASK     0x0
+#define T7_ETI_PAD_2V_4_ENCODING ENC_NA
+#define T7_ETI_PAD_2V_4_SIZE     2
+
 /* Pad3 */
 #define T7_ETI_PAD_3_NAME     "Pad3"
 #define T7_ETI_PAD_3_FIX      39030
@@ -16882,6 +16892,7 @@ static unsigned dissect_t7_eti_modify_order_single_short_request(tvbuff_t *tvb, 
 static unsigned dissect_t7_eti_modify_tes_trade_request_v140(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_complex_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_complex_short_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_new_order_request_v140(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_single_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_single_short_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limits_definition_request_v140(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17054,6 +17065,7 @@ static unsigned dissect_t7_eti_new_order_short_request_v120(tvbuff_t *tvb, packe
 static unsigned dissect_t7_eti_new_order_single_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_single_short_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limits_definition_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_enter_quote_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_hit_quote_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_compression_run_status_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_upload_tes_trade_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17065,6 +17077,9 @@ static unsigned dissect_t7_eti_basket_execution_broadcast_v120(tvbuff_t *tvb, pa
 static unsigned dissect_t7_eti_clip_deletion_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_mm_parameter_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_session_list_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17073,7 +17088,10 @@ static unsigned dissect_t7_eti_logon_response_v120(tvbuff_t *tvb, packet_info *p
 static unsigned dissect_t7_eti_order_exec_report_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_open_negotiation_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_quote_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_approve_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17103,6 +17121,7 @@ static unsigned dissect_t7_eti_modify_tes_trade_request_v111(tvbuff_t *tvb, pack
 static unsigned dissect_t7_eti_new_order_complex_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_single_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limits_definition_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_enter_quote_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_hit_quote_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_upload_tes_trade_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_add_complex_instrument_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17113,6 +17132,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v111(tvbuff_t *tvb, 
 static unsigned dissect_t7_eti_clip_deletion_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17126,8 +17148,11 @@ static unsigned dissect_t7_eti_order_exec_notification_v111(tvbuff_t *tvb, packe
 static unsigned dissect_t7_eti_order_exec_report_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_open_negotiation_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_quote_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_approve_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17153,6 +17178,7 @@ static unsigned dissect_t7_eti_modify_tes_trade_request_v110(tvbuff_t *tvb, pack
 static unsigned dissect_t7_eti_new_order_complex_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_single_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limits_definition_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_enter_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_hit_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_upload_tes_trade_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_add_complex_instrument_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17163,6 +17189,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v110(tvbuff_t *tvb, 
 static unsigned dissect_t7_eti_clip_deletion_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17177,8 +17206,11 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v110(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_party_action_report_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_limits_rpt_grp_comp_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t index);
+static unsigned dissect_t7_eti_quote_activation_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_open_negotiation_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_quote_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_approve_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_tes_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17206,6 +17238,7 @@ static unsigned dissect_t7_eti_leg_ord_grp_comp_v101(tvbuff_t *tvb, packet_info 
 static unsigned dissect_t7_eti_modify_tes_trade_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_new_order_complex_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limits_definition_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_enter_quote_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_hit_quote_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_open_negotiation_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_target_parties_comp_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t index);
@@ -17219,6 +17252,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v101(tvbuff_t *tvb, 
 static unsigned dissect_t7_eti_clip_deletion_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17233,8 +17269,10 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v101(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_party_action_report_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_limits_rpt_grp_comp_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t index);
+static unsigned dissect_t7_eti_quote_activation_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_requester_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_open_negotiation_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17262,6 +17300,7 @@ static unsigned dissect_t7_eti_mass_quote_request_v100(tvbuff_t *tvb, packet_inf
 static unsigned dissect_t7_eti_modify_basket_trade_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_modify_tes_trade_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limits_definition_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_enter_quote_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_hit_quote_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_open_negotiation_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_update_negotiation_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17274,6 +17313,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v100(tvbuff_t *tvb, 
 static unsigned dissect_t7_eti_clip_deletion_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17287,8 +17329,10 @@ static unsigned dissect_t7_eti_order_exec_notification_v100(tvbuff_t *tvb, packe
 static unsigned dissect_t7_eti_order_exec_report_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_requester_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_open_negotiation_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17338,6 +17382,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v91(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_clip_deletion_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17357,11 +17404,13 @@ static unsigned dissect_t7_eti_order_exec_response_v91(tvbuff_t *tvb, packet_inf
 static unsigned dissect_t7_eti_party_action_report_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_limits_rpt_grp_comp_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t index);
+static unsigned dissect_t7_eti_quote_activation_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_create_deal_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_deal_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_deal_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_requester_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_status_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17408,6 +17457,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v90(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_clip_deletion_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17426,11 +17478,13 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v90(tvbuff_t *tvb, pa
 static unsigned dissect_t7_eti_order_exec_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_create_deal_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_deal_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_deal_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_requester_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_status_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17478,6 +17532,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v81(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_clip_deletion_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17496,11 +17553,13 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v81(tvbuff_t *tvb, pa
 static unsigned dissect_t7_eti_order_exec_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_create_deal_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_deal_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_deal_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_srqs_inquire_smart_respondent_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_requester_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_negotiation_status_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17549,6 +17608,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v80(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_clip_deletion_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17567,6 +17629,7 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v80(tvbuff_t *tvb, pa
 static unsigned dissect_t7_eti_order_exec_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_create_deal_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17629,6 +17692,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v71(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_clip_deletion_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17649,6 +17715,7 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v71(tvbuff_t *tvb, pa
 static unsigned dissect_t7_eti_order_exec_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_create_deal_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17694,6 +17761,9 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v70(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_clip_deletion_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_execution_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_clip_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_nr_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_order_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_logout_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_forced_user_logout_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_inquire_enrichment_rule_id_list_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17713,6 +17783,7 @@ static unsigned dissect_t7_eti_order_exec_report_broadcast_v70(tvbuff_t *tvb, pa
 static unsigned dissect_t7_eti_order_exec_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_party_action_report_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_pre_trade_risk_limit_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_quote_activation_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_reject_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_risk_notification_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_srqs_create_deal_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17768,6 +17839,7 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v61(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_cross_request_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_nr_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_response_header_me_comp_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_quote_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17852,6 +17924,7 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v60(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_cross_request_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_nr_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_quote_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_order_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17930,6 +18003,7 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v50(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_cross_request_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_nr_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_quote_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_order_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -17989,6 +18063,7 @@ static unsigned dissect_t7_eti_broadcast_error_notification_v25(tvbuff_t *tvb, p
 static unsigned dissect_t7_eti_cross_request_response_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_broadcast_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_nr_response_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_t7_eti_delete_all_order_quote_event_broadcast_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_order_response_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_all_quote_response_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_t7_eti_delete_order_broadcast_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -18508,7 +18583,7 @@ dissect_t7_eti_basket_roll_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_no_old_basket_instrmt_match_sides(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_new_basket_instrmt_match_sides(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
     offset = dissect_t7_eti_old_basket_data_grp_comp(tvb, pinfo, tree, offset);
     offset = dissect_t7_eti_new_basket_data_grp_comp(tvb, pinfo, tree, offset);
 
@@ -18892,7 +18967,7 @@ dissect_t7_eti_enter_basket_trade_request(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_t7_eti_basket_anonymity(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Basket Root Party Grp Comp: No Basket Root Party Grps entries */
     uint32_t no_basket_root_party_grps = tvb_get_uint8(tvb, start + 37);
@@ -19342,7 +19417,7 @@ dissect_t7_eti_logon_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_t7_eti_party_id_session_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_password(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -19714,7 +19789,7 @@ dissect_t7_eti_modify_order_short_request(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -19866,7 +19941,7 @@ dissect_t7_eti_new_order_short_request(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -20063,7 +20138,7 @@ dissect_t7_eti_srqs_enter_quote_request(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -21019,7 +21094,7 @@ dissect_t7_eti_basket_execution_broadcast(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_t7_eti_no_instrmt_match_sides(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_side_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Basket Exec Grp Comp: No Instrmt Match Sides entries */
     uint32_t no_instrmt_match_sides = tvb_get_uint8(tvb, start + 74);
@@ -21325,7 +21400,7 @@ dissect_t7_eti_clip_execution_notification(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 135);
@@ -21569,7 +21644,7 @@ dissect_t7_eti_delete_all_order_quote_event_broadcast(tvbuff_t *tvb, packet_info
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -21753,7 +21828,7 @@ dissect_t7_eti_delete_order_nr_response(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -21776,7 +21851,7 @@ dissect_t7_eti_delete_order_response(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -22676,7 +22751,7 @@ dissect_t7_eti_quote_activation_notification(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
@@ -23111,7 +23186,7 @@ dissect_t7_eti_srqs_inquire_smart_respondent_response(tvbuff_t *tvb, packet_info
     offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Smart Party Detail Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
@@ -23297,7 +23372,7 @@ dissect_t7_eti_srqs_open_negotiation_notification(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_order_origination_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_charge_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 158);
@@ -23866,7 +23941,7 @@ dissect_t7_eti_tes_delete_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -23887,7 +23962,7 @@ dissect_t7_eti_tes_execution_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -24088,7 +24163,7 @@ dissect_t7_eti_tes_upload_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 133);
@@ -25288,6 +25363,73 @@ dissect_t7_eti_new_order_complex_short_request(tvbuff_t *tvb, packet_info *pinfo
     return offset;
 }
 
+/* New Order Request V140 */
+static unsigned
+dissect_t7_eti_new_order_request_v140(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    offset = parse_t7_eti_network_msg_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_request_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_stop_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_client_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_match_inst_cross_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_expire_date(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_session_sub_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_self_match_prevention_instruction(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cross_match_instruction(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_appl_seq_indicator(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_price_validity_check_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_value_check_type_value(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_origination(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_order_origination_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_beneficiary(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_position_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_position_effect(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cust_order_handling_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_1(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_2(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_fix_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_end_client_identification(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_risk_reduction(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
+    offset = parse_t7_eti_party_id_investment_decision_maker(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_liquidity_provision(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_leg_onbooks(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1, tvb, offset, T7_ETI_PAD_1_SIZE, T7_ETI_PAD_1_ENCODING); } offset += T7_ETI_PAD_1_SIZE;
+    offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Leg Ord Grp Comp: No Leg Onbooks entries */
+    uint32_t no_leg_onbooks = tvb_get_uint8(tvb, start + 237);
+
+    for (uint32_t index = 0; index < no_leg_onbooks; index++) {
+        offset = dissect_t7_eti_leg_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* New Order Single Request */
 static unsigned
 dissect_t7_eti_new_order_single_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -25708,7 +25850,7 @@ dissect_t7_eti_quote_activation_notification_v140(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
@@ -26011,7 +26153,7 @@ dissect_t7_eti_tes_upload_broadcast_v140(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -26656,7 +26798,7 @@ dissect_t7_eti_modify_order_short_request_v131(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -26989,7 +27131,7 @@ dissect_t7_eti_new_order_short_request_v131(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -27905,7 +28047,7 @@ dissect_t7_eti_tes_upload_broadcast_v131(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -28008,7 +28150,7 @@ dissect_t7_eti_basket_roll_request_v130(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_t7_eti_no_old_basket_side_alloc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_new_basket_side_alloc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Basket Root Party Grp Comp: No Basket Root Party Grps entries */
     uint32_t no_basket_root_party_grps = tvb_get_uint8(tvb, start + 29);
@@ -28520,7 +28662,7 @@ dissect_t7_eti_modify_order_short_request_v130(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -28786,7 +28928,7 @@ dissect_t7_eti_new_order_short_request_v130(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -29209,7 +29351,7 @@ dissect_t7_eti_clip_execution_notification_v130(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -29756,7 +29898,7 @@ dissect_t7_eti_tes_upload_broadcast_v130(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -30293,7 +30435,7 @@ dissect_t7_eti_modify_order_short_request_v121(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -30444,7 +30586,7 @@ dissect_t7_eti_new_order_short_request_v121(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_time_in_force(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad1v1, tvb, offset, T7_ETI_PAD_1V_1_SIZE, T7_ETI_PAD_1V_1_ENCODING); } offset += T7_ETI_PAD_1V_1_SIZE;
     offset = parse_t7_eti_check_sum_correction(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     return offset;
 }
@@ -30815,7 +30957,7 @@ dissect_t7_eti_clip_execution_notification_v121(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -31433,7 +31575,7 @@ dissect_t7_eti_tes_upload_broadcast_v121(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v4, tvb, offset, T7_ETI_PAD_2V_4_SIZE, T7_ETI_PAD_2V_4_ENCODING); } offset += T7_ETI_PAD_2V_4_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -32553,7 +32695,7 @@ dissect_t7_eti_new_order_single_request_v120(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_fix_cl_ord_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_end_client_identification(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -32616,6 +32758,49 @@ dissect_t7_eti_pre_trade_risk_limits_definition_request_v120(tvbuff_t *tvb, pack
     for (uint32_t index = 0; index < no_risk_limits_qty; index++) {
         offset = dissect_t7_eti_risk_limit_qty_grp_comp(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Srqs Enter Quote Request V120 */
+static unsigned
+dissect_t7_eti_srqs_enter_quote_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_t7_eti_network_msg_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_request_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_client_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_valid_until_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_liquidity_provision(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_1(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_2(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_position_effect(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_beneficiary(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cust_order_handling_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_order_origination_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_position_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -32685,7 +32870,7 @@ dissect_t7_eti_tes_compression_run_status_request(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compression_action(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_publish_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -33025,7 +33210,7 @@ dissect_t7_eti_clip_execution_notification_v120(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -33066,6 +33251,68 @@ dissect_t7_eti_clip_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V120 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V120 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V120 */
+static unsigned
+dissect_t7_eti_delete_order_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -33319,6 +33566,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v120(tvbuff_t *tvb, packet_info *pi
     return offset;
 }
 
+/* Quote Activation Notification V120 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Risk Notification Broadcast V120 */
 static unsigned
 dissect_t7_eti_risk_notification_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -33336,6 +33611,83 @@ dissect_t7_eti_risk_notification_broadcast_v120(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_requesting_party_entering_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_requesting_party_clearing_firm(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad5, tvb, offset, T7_ETI_PAD_5_SIZE, T7_ETI_PAD_5_ENCODING); } offset += T7_ETI_PAD_5_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V120 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Srqs Open Negotiation Notification V120 */
+static unsigned
+dissect_t7_eti_srqs_open_negotiation_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transact_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_start_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_leaves_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_last_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_last_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_expire_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_request_ratio(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_quote_ratio(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_number_of_respondents(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_quote_ratio_position(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_respondent_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_aggregation_trans_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_condition(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_target_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_target_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_order_origination_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_charge_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Quot Req Legs Grp Comp: No Legs entries */
+    uint32_t no_legs = tvb_get_uint8(tvb, start + 158);
+
+    for (uint32_t index = 0; index < no_legs; index++) {
+        offset = dissect_t7_eti_quot_req_legs_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -33636,7 +33988,7 @@ dissect_t7_eti_tes_delete_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -33658,7 +34010,7 @@ dissect_t7_eti_tes_execution_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -33789,7 +34141,7 @@ dissect_t7_eti_tes_upload_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 149);
@@ -34440,7 +34792,7 @@ dissect_t7_eti_modify_order_single_request_v111(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_fix_cl_ord_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_end_client_identification_v111(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -34623,6 +34975,49 @@ dissect_t7_eti_pre_trade_risk_limits_definition_request_v111(tvbuff_t *tvb, pack
     for (uint32_t index = 0; index < no_risk_limits_qty; index++) {
         offset = dissect_t7_eti_risk_limit_qty_grp_comp(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Srqs Enter Quote Request V111 */
+static unsigned
+dissect_t7_eti_srqs_enter_quote_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_t7_eti_network_msg_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_request_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_client_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_valid_until_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_liquidity_provision(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_1(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_2(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_position_effect(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_beneficiary(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cust_order_handling_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_order_origination_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_position_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -34979,7 +35374,7 @@ dissect_t7_eti_clip_execution_notification_v111(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -35020,6 +35415,68 @@ dissect_t7_eti_clip_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V111 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V111 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V111 */
+static unsigned
+dissect_t7_eti_delete_order_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -35388,6 +35845,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v111(tvbuff_t *tvb, packet_info *pi
     return offset;
 }
 
+/* Quote Activation Notification V111 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Reject V111 */
 static unsigned
 dissect_t7_eti_reject_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -35421,6 +35906,83 @@ dissect_t7_eti_risk_notification_broadcast_v111(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_requesting_party_entering_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_requesting_party_clearing_firm(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad5, tvb, offset, T7_ETI_PAD_5_SIZE, T7_ETI_PAD_5_ENCODING); } offset += T7_ETI_PAD_5_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V111 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Srqs Open Negotiation Notification V111 */
+static unsigned
+dissect_t7_eti_srqs_open_negotiation_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transact_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_start_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_leaves_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_last_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_last_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_expire_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_request_ratio(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_quote_ratio(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_number_of_respondents(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_quote_ratio_position(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_respondent_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_aggregation_trans_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_condition(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_target_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_target_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_order_origination_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_charge_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Quot Req Legs Grp Comp: No Legs entries */
+    uint32_t no_legs = tvb_get_uint8(tvb, start + 158);
+
+    for (uint32_t index = 0; index < no_legs; index++) {
+        offset = dissect_t7_eti_quot_req_legs_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -35685,7 +36247,7 @@ dissect_t7_eti_tes_delete_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -35707,7 +36269,7 @@ dissect_t7_eti_tes_execution_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -35837,7 +36399,7 @@ dissect_t7_eti_tes_upload_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -35968,7 +36530,7 @@ dissect_t7_eti_add_complex_instrument_request_v110(tvbuff_t *tvb, packet_info *p
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_leg_onbooks(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Leg Onbooks entries */
     uint32_t no_leg_onbooks = tvb_get_uint8(tvb, start + 27);
@@ -36651,6 +37213,49 @@ dissect_t7_eti_pre_trade_risk_limits_definition_request_v110(tvbuff_t *tvb, pack
     return offset;
 }
 
+/* Srqs Enter Quote Request V110 */
+static unsigned
+dissect_t7_eti_srqs_enter_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_t7_eti_network_msg_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_request_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_client_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_valid_until_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_liquidity_provision(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_1(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_2(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_position_effect(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_beneficiary(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cust_order_handling_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_order_origination_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_position_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
 /* Srqs Hit Quote Request V110 */
 static unsigned
 dissect_t7_eti_srqs_hit_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -36692,7 +37297,7 @@ dissect_t7_eti_srqs_hit_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Srqs Hit Quote Grp Comp: No Srqs Quote Grps entries */
     uint32_t no_srqs_quote_grps = tvb_get_uint8(tvb, start + 81);
@@ -37001,7 +37606,7 @@ dissect_t7_eti_clip_execution_notification_v110(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -37041,6 +37646,68 @@ dissect_t7_eti_clip_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V110 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V110 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V110 */
+static unsigned
+dissect_t7_eti_delete_order_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -37194,7 +37861,7 @@ dissect_t7_eti_logon_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -37437,6 +38104,34 @@ dissect_t7_eti_risk_limits_rpt_grp_comp_v110(tvbuff_t *tvb, packet_info *pinfo, 
     return offset;
 }
 
+/* Quote Activation Notification V110 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Reject V110 */
 static unsigned
 dissect_t7_eti_reject_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -37470,6 +38165,83 @@ dissect_t7_eti_risk_notification_broadcast_v110(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_requesting_party_entering_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_requesting_party_clearing_firm(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad5, tvb, offset, T7_ETI_PAD_5_SIZE, T7_ETI_PAD_5_ENCODING); } offset += T7_ETI_PAD_5_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V110 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Srqs Open Negotiation Notification V110 */
+static unsigned
+dissect_t7_eti_srqs_open_negotiation_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transact_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_start_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_leaves_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_last_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_last_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_expire_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_request_ratio(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_quote_ratio(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_number_of_respondents(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_to_quote_ratio_position(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_respondent_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trade_aggregation_trans_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_condition(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_target_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_target_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_order_origination_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_charge_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Quot Req Legs Grp Comp: No Legs entries */
+    uint32_t no_legs = tvb_get_uint8(tvb, start + 158);
+
+    for (uint32_t index = 0; index < no_legs; index++) {
+        offset = dissect_t7_eti_quot_req_legs_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -37734,7 +38506,7 @@ dissect_t7_eti_tes_delete_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -37756,7 +38528,7 @@ dissect_t7_eti_tes_execution_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -37884,7 +38656,7 @@ dissect_t7_eti_tes_upload_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -38014,7 +38786,7 @@ dissect_t7_eti_add_complex_instrument_request_v101(tvbuff_t *tvb, packet_info *p
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -38726,6 +39498,49 @@ dissect_t7_eti_pre_trade_risk_limits_definition_request_v101(tvbuff_t *tvb, pack
     return offset;
 }
 
+/* Srqs Enter Quote Request V101 */
+static unsigned
+dissect_t7_eti_srqs_enter_quote_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_t7_eti_network_msg_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_request_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_client_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_valid_until_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_liquidity_provision(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_1(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_2(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_position_effect(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_beneficiary(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cust_order_handling_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_order_origination_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_position_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
 /* Srqs Hit Quote Request V101 */
 static unsigned
 dissect_t7_eti_srqs_hit_quote_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -38767,7 +39582,7 @@ dissect_t7_eti_srqs_hit_quote_request_v101(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Srqs Hit Quote Grp Comp: No Srqs Quote Grps entries */
     uint32_t no_srqs_quote_grps = tvb_get_uint8(tvb, start + 81);
@@ -38817,7 +39632,7 @@ dissect_t7_eti_srqs_open_negotiation_request_v101(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_order_origination_trader(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 84);
@@ -39209,7 +40024,7 @@ dissect_t7_eti_clip_execution_notification_v101(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -39249,6 +40064,68 @@ dissect_t7_eti_clip_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V101 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V101 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V101 */
+static unsigned
+dissect_t7_eti_delete_order_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -39402,7 +40279,7 @@ dissect_t7_eti_logon_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -39644,6 +40521,34 @@ dissect_t7_eti_risk_limits_rpt_grp_comp_v101(tvbuff_t *tvb, packet_info *pinfo, 
     return offset;
 }
 
+/* Quote Activation Notification V101 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Reject V101 */
 static unsigned
 dissect_t7_eti_reject_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -39676,6 +40581,28 @@ dissect_t7_eti_risk_notification_broadcast_v101(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_requesting_party_entering_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_requesting_party_clearing_firm(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad6, tvb, offset, T7_ETI_PAD_6_SIZE, T7_ETI_PAD_6_ENCODING); } offset += T7_ETI_PAD_6_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V101 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -39936,7 +40863,7 @@ dissect_t7_eti_service_availability_market_broadcast_v101(tvbuff_t *tvb, packet_
     offset = parse_t7_eti_selective_request_for_quote_service_trade_date(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_selective_request_for_quote_service_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_selective_request_for_quote_rtm_service_status(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -40151,7 +41078,7 @@ dissect_t7_eti_tes_delete_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -40173,7 +41100,7 @@ dissect_t7_eti_tes_execution_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -40301,7 +41228,7 @@ dissect_t7_eti_tes_upload_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 141);
@@ -40431,7 +41358,7 @@ dissect_t7_eti_add_complex_instrument_request_v100(tvbuff_t *tvb, packet_info *p
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -40939,6 +41866,49 @@ dissect_t7_eti_pre_trade_risk_limits_definition_request_v100(tvbuff_t *tvb, pack
     return offset;
 }
 
+/* Srqs Enter Quote Request V100 */
+static unsigned
+dissect_t7_eti_srqs_enter_quote_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_t7_eti_network_msg_id(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_request_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_px(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_underlying_delta_percentage(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_bid_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_offer_size(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_client_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_quote_ref_price(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_valid_until_time(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_attribute_liquidity_provision(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_1(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_2(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_position_effect(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_beneficiary(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cust_order_handling_inst(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_order_origination_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_position_account(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
 /* Srqs Hit Quote Request V100 */
 static unsigned
 dissect_t7_eti_srqs_hit_quote_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -40980,7 +41950,7 @@ dissect_t7_eti_srqs_hit_quote_request_v100(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Srqs Hit Quote Grp Comp: No Srqs Quote Grps entries */
     uint32_t no_srqs_quote_grps = tvb_get_uint8(tvb, start + 81);
@@ -41030,7 +42000,7 @@ dissect_t7_eti_srqs_open_negotiation_request_v100(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_order_origination_trader(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 84);
@@ -41387,7 +42357,7 @@ dissect_t7_eti_clip_execution_notification_v100(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -41427,6 +42397,68 @@ dissect_t7_eti_clip_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V100 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V100 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V100 */
+static unsigned
+dissect_t7_eti_delete_order_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -41580,7 +42612,7 @@ dissect_t7_eti_logon_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -41792,6 +42824,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v100(tvbuff_t *tvb, packet_info *pi
     return offset;
 }
 
+/* Quote Activation Notification V100 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Reject V100 */
 static unsigned
 dissect_t7_eti_reject_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -41824,6 +42884,28 @@ dissect_t7_eti_risk_notification_broadcast_v100(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_requesting_party_entering_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_requesting_party_clearing_firm(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad6, tvb, offset, T7_ETI_PAD_6_SIZE, T7_ETI_PAD_6_ENCODING); } offset += T7_ETI_PAD_6_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V100 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -42084,7 +43166,7 @@ dissect_t7_eti_service_availability_market_broadcast_v100(tvbuff_t *tvb, packet_
     offset = parse_t7_eti_selective_request_for_quote_service_trade_date(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_selective_request_for_quote_service_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_selective_request_for_quote_rtm_service_status(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -42299,7 +43381,7 @@ dissect_t7_eti_tes_delete_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -42321,7 +43403,7 @@ dissect_t7_eti_tes_execution_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -42589,7 +43671,7 @@ dissect_t7_eti_trade_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_t7_eti_root_party_clearing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_regulatory_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_root_party_id_execution_venue(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -42608,7 +43690,7 @@ dissect_t7_eti_add_complex_instrument_request_v91(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -43142,7 +44224,7 @@ dissect_t7_eti_modify_order_complex_short_request_v91(tvbuff_t *tvb, packet_info
     offset = parse_t7_eti_order_origination(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -43252,7 +44334,7 @@ dissect_t7_eti_new_order_complex_short_request_v91(tvbuff_t *tvb, packet_info *p
     offset = parse_t7_eti_order_origination(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -43353,7 +44435,7 @@ dissect_t7_eti_srqs_enter_quote_request_v91(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -43399,7 +44481,7 @@ dissect_t7_eti_srqs_hit_quote_request_v91(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -43808,7 +44890,7 @@ dissect_t7_eti_clip_execution_notification_v91(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -43848,6 +44930,68 @@ dissect_t7_eti_clip_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V91 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V91 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V91 */
+static unsigned
+dissect_t7_eti_delete_order_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -44001,7 +45145,7 @@ dissect_t7_eti_logon_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -44221,7 +45365,7 @@ dissect_t7_eti_order_exec_report_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 341);
@@ -44364,6 +45508,34 @@ dissect_t7_eti_risk_limits_rpt_grp_comp_v91(tvbuff_t *tvb, packet_info *pinfo, p
     if (t7_eti_show_padding) { proto_tree_add_item(group, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
 
     proto_item_set_len(item, offset - start);
+
+    return offset;
+}
+
+/* Quote Activation Notification V91 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -44526,6 +45698,28 @@ dissect_t7_eti_srqs_deal_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_t7_eti_firm_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad4, tvb, offset, T7_ETI_PAD_4_SIZE, T7_ETI_PAD_4_ENCODING); } offset += T7_ETI_PAD_4_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V91 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -44760,7 +45954,7 @@ dissect_t7_eti_srqs_quote_notification_v91(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quoting_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_party_id_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
@@ -45006,7 +46200,7 @@ dissect_t7_eti_tes_delete_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -45028,7 +46222,7 @@ dissect_t7_eti_tes_execution_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trd_rpt_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_message_event_source(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -45272,7 +46466,7 @@ dissect_t7_eti_trade_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_root_party_clearing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_regulatory_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_root_party_id_execution_venue(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -45291,7 +46485,7 @@ dissect_t7_eti_add_complex_instrument_request_v90(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -45788,7 +46982,7 @@ dissect_t7_eti_modify_basket_trade_request_v90(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_basket_side_alloc_v90(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Basket Root Party Grp Comp: No Basket Root Party Grps entries */
     uint32_t no_basket_root_party_grps = tvb_get_uint8(tvb, start + 45);
@@ -45837,7 +47031,7 @@ dissect_t7_eti_modify_tes_trade_request_v90(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 62);
@@ -45920,7 +47114,7 @@ dissect_t7_eti_srqs_enter_quote_request_v90(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -45966,7 +47160,7 @@ dissect_t7_eti_srqs_hit_quote_request_v90(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -46434,7 +47628,7 @@ dissect_t7_eti_clip_execution_notification_v90(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -46474,6 +47668,68 @@ dissect_t7_eti_clip_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V90 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V90 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V90 */
+static unsigned
+dissect_t7_eti_delete_order_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -46627,7 +47883,7 @@ dissect_t7_eti_logon_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -46847,7 +48103,7 @@ dissect_t7_eti_order_exec_report_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 341);
@@ -46960,6 +48216,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v90(tvbuff_t *tvb, packet_info *pin
 
     for (uint32_t index = 0; index < no_risk_limits; index++) {
         offset = dissect_t7_eti_risk_limits_rpt_grp_comp_v91(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Quote Activation Notification V90 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
     }
 
     return offset;
@@ -47123,6 +48407,28 @@ dissect_t7_eti_srqs_deal_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_t7_eti_firm_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad4, tvb, offset, T7_ETI_PAD_4_SIZE, T7_ETI_PAD_4_ENCODING); } offset += T7_ETI_PAD_4_SIZE;
+
+    return offset;
+}
+
+/* Srqs Inquire Smart Respondent Response V90 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
 
     return offset;
 }
@@ -47362,7 +48668,7 @@ dissect_t7_eti_srqs_quote_notification_v90(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quoting_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_party_id_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
@@ -47896,7 +49202,7 @@ dissect_t7_eti_trade_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_root_party_clearing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_regulatory_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_root_party_id_execution_venue(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -47915,7 +49221,7 @@ dissect_t7_eti_add_complex_instrument_request_v81(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -48014,7 +49320,7 @@ dissect_t7_eti_approve_basket_trade_request_v81(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_side_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Basket Side Alloc Ext Grp Comp: No Basket Side Alloc entries */
     uint32_t no_basket_side_alloc = tvb_get_uint8(tvb, start + 43);
@@ -48151,7 +49457,7 @@ dissect_t7_eti_delete_clip_request_v81(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_cross_request_id(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad4, tvb, offset, T7_ETI_PAD_4_SIZE, T7_ETI_PAD_4_ENCODING); } offset += T7_ETI_PAD_4_SIZE;
 
@@ -48433,7 +49739,7 @@ dissect_t7_eti_modify_basket_trade_request_v81(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_basket_side_alloc_v90(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Basket Root Party Grp Comp: No Basket Root Party Grps entries */
     uint32_t no_basket_root_party_grps = tvb_get_uint8(tvb, start + 45);
@@ -48621,7 +49927,7 @@ dissect_t7_eti_srqs_hit_quote_request_v81(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -48659,7 +49965,7 @@ dissect_t7_eti_srqs_open_negotiation_request_v81(tvbuff_t *tvb, packet_info *pin
     offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quote_req_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 84);
@@ -49073,7 +50379,7 @@ dissect_t7_eti_clip_execution_notification_v81(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -49114,6 +50420,68 @@ dissect_t7_eti_clip_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V81 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V81 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V81 */
+static unsigned
+dissect_t7_eti_delete_order_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -49268,7 +50636,7 @@ dissect_t7_eti_logon_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -49488,7 +50856,7 @@ dissect_t7_eti_order_exec_report_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 341);
@@ -49601,6 +50969,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v81(tvbuff_t *tvb, packet_info *pin
 
     for (uint32_t index = 0; index < no_risk_limits; index++) {
         offset = dissect_t7_eti_risk_limits_rpt_grp_comp_v91(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Quote Activation Notification V81 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
     }
 
     return offset;
@@ -49767,6 +51163,28 @@ dissect_t7_eti_srqs_deal_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_t
     return offset;
 }
 
+/* Srqs Inquire Smart Respondent Response V81 */
+static unsigned
+dissect_t7_eti_srqs_inquire_smart_respondent_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_party_details(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Smart Party Detail Grp Comp: No Party Details entries */
+    uint32_t no_party_details = tvb_get_letohs(tvb, start + 30);
+
+    for (uint32_t index = 0; index < no_party_details; index++) {
+        offset = dissect_t7_eti_smart_party_detail_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Srqs Negotiation Notification V81 */
 static unsigned
 dissect_t7_eti_srqs_negotiation_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -49903,7 +51321,7 @@ dissect_t7_eti_srqs_open_negotiation_notification_v81(tvbuff_t *tvb, packet_info
     offset = parse_t7_eti_target_party_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 149);
@@ -49992,7 +51410,7 @@ dissect_t7_eti_srqs_quote_notification_v81(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_t7_eti_negotiation_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quoting_status(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trading_capacity(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_party_id_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_executing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
@@ -50548,7 +51966,7 @@ dissect_t7_eti_trade_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_root_party_clearing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_regulatory_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_root_party_id_execution_venue(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -50567,7 +51985,7 @@ dissect_t7_eti_add_complex_instrument_request_v80(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -50666,7 +52084,7 @@ dissect_t7_eti_approve_basket_trade_request_v80(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_side_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Basket Side Alloc Ext Grp Comp: No Basket Side Alloc entries */
     uint32_t no_basket_side_alloc = tvb_get_uint8(tvb, start + 43);
@@ -50755,7 +52173,7 @@ dissect_t7_eti_delete_clip_request_v80(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_cross_request_id(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad4, tvb, offset, T7_ETI_PAD_4_SIZE, T7_ETI_PAD_4_ENCODING); } offset += T7_ETI_PAD_4_SIZE;
 
@@ -51063,7 +52481,7 @@ dissect_t7_eti_modify_basket_trade_request_v80(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_basket_side_alloc_v90(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Basket Root Party Grp Comp: No Basket Root Party Grps entries */
     uint32_t no_basket_root_party_grps = tvb_get_uint8(tvb, start + 45);
@@ -51288,7 +52706,7 @@ dissect_t7_eti_srqs_open_negotiation_request_v80(tvbuff_t *tvb, packet_info *pin
     offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_quote_req_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 85);
@@ -51749,7 +53167,7 @@ dissect_t7_eti_clip_execution_notification_v80(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -51790,6 +53208,68 @@ dissect_t7_eti_clip_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V80 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V80 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V80 */
+static unsigned
+dissect_t7_eti_delete_order_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -51944,7 +53424,7 @@ dissect_t7_eti_logon_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -52164,7 +53644,7 @@ dissect_t7_eti_order_exec_report_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 341);
@@ -52282,6 +53762,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v80(tvbuff_t *tvb, packet_info *pin
     return offset;
 }
 
+/* Quote Activation Notification V80 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
 /* Reject V80 */
 static unsigned
 dissect_t7_eti_reject_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -52367,7 +53875,7 @@ dissect_t7_eti_srqs_create_deal_notification_v80(tvbuff_t *tvb, packet_info *pin
     offset = parse_t7_eti_party_id_location_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_take_up_trading_firm(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 138);
@@ -52576,7 +54084,7 @@ dissect_t7_eti_srqs_open_negotiation_notification_v80(tvbuff_t *tvb, packet_info
     offset = parse_t7_eti_target_party_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_free_text_5(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Quot Req Legs Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 142);
@@ -53206,7 +54714,7 @@ dissect_t7_eti_trade_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_t7_eti_root_party_clearing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_regulatory_trade_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_root_party_id_execution_venue(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -53225,7 +54733,7 @@ dissect_t7_eti_add_complex_instrument_request_v71(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -53414,7 +54922,7 @@ dissect_t7_eti_delete_clip_request_v71(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_cross_request_id(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad4, tvb, offset, T7_ETI_PAD_4_SIZE, T7_ETI_PAD_4_ENCODING); } offset += T7_ETI_PAD_4_SIZE;
 
@@ -53439,7 +54947,7 @@ dissect_t7_eti_delete_order_complex_request_v71(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_fix_cl_ord_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -54060,7 +55568,7 @@ dissect_t7_eti_new_order_complex_request_v71(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_fix_cl_ord_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 231);
@@ -54515,7 +56023,7 @@ dissect_t7_eti_basket_approve_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_party_entering_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_basket_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Basket Root Party Grp Comp: No Basket Root Party Grps entries */
     uint32_t no_basket_root_party_grps = tvb_get_uint8(tvb, start + 64);
@@ -54693,7 +56201,7 @@ dissect_t7_eti_clip_execution_notification_v71(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -54734,6 +56242,68 @@ dissect_t7_eti_clip_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V71 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V71 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V71 */
+static unsigned
+dissect_t7_eti_delete_order_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -54888,7 +56458,7 @@ dissect_t7_eti_logon_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -55159,7 +56729,7 @@ dissect_t7_eti_order_exec_report_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 341);
@@ -55272,6 +56842,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v71(tvbuff_t *tvb, packet_info *pin
 
     for (uint32_t index = 0; index < no_risk_limits; index++) {
         offset = dissect_t7_eti_risk_limits_rpt_grp_comp_v91(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Quote Activation Notification V71 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
     }
 
     return offset;
@@ -56142,7 +57740,7 @@ dissect_t7_eti_add_complex_instrument_request_v70(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -56253,7 +57851,7 @@ dissect_t7_eti_delete_clip_request_v70(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_executing_trader_qualifier(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_id_investment_decision_maker_qualifier(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
     offset = parse_t7_eti_cross_request_id(tvb, pinfo, tree, offset);
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad4, tvb, offset, T7_ETI_PAD_4_SIZE, T7_ETI_PAD_4_ENCODING); } offset += T7_ETI_PAD_4_SIZE;
 
@@ -56500,7 +58098,7 @@ dissect_t7_eti_modify_tes_trade_request_v70(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 62);
@@ -56773,7 +58371,7 @@ dissect_t7_eti_upload_tes_trade_request_v70(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Ext Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 107);
@@ -56928,7 +58526,7 @@ dissect_t7_eti_clip_execution_notification_v70(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_match_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_fills(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 119);
@@ -56969,6 +58567,68 @@ dissect_t7_eti_clip_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     for (uint32_t index = 0; index < no_sides; index++) {
         offset = dissect_t7_eti_cross_request_ack_side_grp_comp_v130(tvb, pinfo, tree, offset, index + 1);
     }
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V70 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Nr Response V70 */
+static unsigned
+dissect_t7_eti_delete_order_nr_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    return offset;
+}
+
+/* Delete Order Response V70 */
+static unsigned
+dissect_t7_eti_delete_order_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_response_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_order_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_orig_cl_ord_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cum_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_cxl_qty(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_ord_status(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_restatement_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_transaction_delay_indicator(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -57123,7 +58783,7 @@ dissect_t7_eti_logon_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -57367,7 +59027,7 @@ dissect_t7_eti_order_exec_report_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 341);
@@ -57480,6 +59140,34 @@ dissect_t7_eti_pre_trade_risk_limit_response_v70(tvbuff_t *tvb, packet_info *pin
 
     for (uint32_t index = 0; index < no_risk_limits; index++) {
         offset = dissect_t7_eti_risk_limits_rpt_grp_comp_v91(tvb, pinfo, tree, offset, index + 1);
+    }
+
+    return offset;
+}
+
+/* Quote Activation Notification V70 */
+static unsigned
+dissect_t7_eti_quote_activation_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_trader(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_no_not_affected_securities(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_party_id_entering_firm(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
+
+    /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
+    uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
+
+    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+        offset = dissect_t7_eti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
     }
 
     return offset;
@@ -57642,7 +59330,7 @@ dissect_t7_eti_srqs_negotiation_notification_v70(tvbuff_t *tvb, packet_info *pin
     offset = parse_t7_eti_target_party_executing_firm(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_target_party_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -58304,7 +59992,7 @@ dissect_t7_eti_add_complex_instrument_request_v61(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -58676,7 +60364,7 @@ dissect_t7_eti_modify_order_complex_request_v61(tvbuff_t *tvb, packet_info *pinf
     offset = parse_t7_eti_free_text_3(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_fix_cl_ord_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 247);
@@ -58829,7 +60517,7 @@ dissect_t7_eti_modify_tes_trade_request_v61(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 62);
@@ -59452,7 +61140,7 @@ dissect_t7_eti_delete_all_order_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
@@ -59471,6 +61159,22 @@ dissect_t7_eti_delete_all_order_nr_response_v61(tvbuff_t *tvb, packet_info *pinf
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
     offset = dissect_t7_eti_nr_response_header_me_comp_v61(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V61 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -59818,7 +61522,7 @@ dissect_t7_eti_logon_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -60155,7 +61859,7 @@ dissect_t7_eti_order_exec_report_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 325);
@@ -60842,7 +62546,7 @@ dissect_t7_eti_tes_approve_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Trd Instrmnt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 148);
@@ -61243,7 +62947,7 @@ dissect_t7_eti_add_complex_instrument_request_v60(tvbuff_t *tvb, packet_info *pi
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_compliance_text(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Instrmt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 27);
@@ -61565,7 +63269,7 @@ dissect_t7_eti_modify_tes_trade_request_v60(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_text(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_trade_report_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 54);
@@ -61994,7 +63698,7 @@ dissect_t7_eti_delete_all_order_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_side(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
@@ -62013,6 +63717,22 @@ dissect_t7_eti_delete_all_order_nr_response_v60(tvbuff_t *tvb, packet_info *pinf
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
     offset = dissect_t7_eti_nr_response_header_me_comp_v61(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V60 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -62282,7 +64002,7 @@ dissect_t7_eti_logon_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_t7_eti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     return offset;
 }
@@ -62537,7 +64257,7 @@ dissect_t7_eti_order_exec_report_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_t7_eti_no_legs(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_triggered(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_crossed_indicator(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Leg Ord Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 325);
@@ -62645,7 +64365,7 @@ dissect_t7_eti_quote_activation_notification_v60(tvbuff_t *tvb, packet_info *pin
     offset = parse_t7_eti_product_complex(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_type(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
@@ -62916,7 +64636,7 @@ dissect_t7_eti_srqs_negotiation_requester_notification_v60(tvbuff_t *tvb, packet
     offset = parse_t7_eti_party_executing_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_party_entering_trader(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_firm_negotiation_id(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 80);
@@ -63127,7 +64847,7 @@ dissect_t7_eti_tes_approve_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_t7_eti_underlying_security_desc(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_currency(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_underlying_issuer(tvb, pinfo, tree, offset);
-    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v3, tvb, offset, T7_ETI_PAD_2V_3_SIZE, T7_ETI_PAD_2V_3_ENCODING); } offset += T7_ETI_PAD_2V_3_SIZE;
 
     /* Trd Instrmnt Leg Grp Comp: No Legs entries */
     uint32_t no_legs = tvb_get_uint8(tvb, start + 140);
@@ -64350,6 +66070,22 @@ dissect_t7_eti_delete_all_order_nr_response_v50(tvbuff_t *tvb, packet_info *pinf
     if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
     offset = dissect_t7_eti_nr_response_header_me_comp_v61(tvb, pinfo, tree, offset);
     offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Delete All Order Quote Event Broadcast V50 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
 
     return offset;
 }
@@ -66029,6 +67765,22 @@ dissect_t7_eti_delete_all_order_nr_response_v25(tvbuff_t *tvb, packet_info *pinf
     return offset;
 }
 
+/* Delete All Order Quote Event Broadcast V25 */
+static unsigned
+dissect_t7_eti_delete_all_order_quote_event_broadcast_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2, tvb, offset, T7_ETI_PAD_2_SIZE, T7_ETI_PAD_2_ENCODING); } offset += T7_ETI_PAD_2_SIZE;
+    offset = dissect_t7_eti_rbc_header_me_comp(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_report_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_security_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_market_segment_id(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_mass_action_reason(tvb, pinfo, tree, offset);
+    offset = parse_t7_eti_exec_inst(tvb, pinfo, tree, offset);
+    if (t7_eti_show_padding) { proto_tree_add_item(tree, hf_t7_eti_pad2v2, tvb, offset, T7_ETI_PAD_2V_2_SIZE, T7_ETI_PAD_2V_2_ENCODING); } offset += T7_ETI_PAD_2V_2_SIZE;
+
+    return offset;
+}
+
 /* Delete All Order Response V25 */
 static unsigned
 dissect_t7_eti_delete_all_order_response_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -67403,7 +69155,7 @@ dissect_t7_eti_client_packet_client_payload_v140(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_NEW_ORDER_COMPLEX_SHORT_REQUEST:
         return dissect_t7_eti_new_order_complex_short_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_NEW_ORDER_REQUEST:
-        return dissect_t7_eti_new_order_request(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_new_order_request_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_NEW_ORDER_SHORT_REQUEST:
         return dissect_t7_eti_new_order_short_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_NEW_ORDER_SINGLE_REQUEST:
@@ -68304,7 +70056,7 @@ dissect_t7_eti_client_packet_client_payload_v120(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_REVERSE_TES_TRADE_REQUEST:
         return dissect_t7_eti_reverse_tes_trade_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_ENTER_QUOTE_REQUEST:
-        return dissect_t7_eti_srqs_enter_quote_request(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_enter_quote_request_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_HIT_QUOTE_REQUEST:
         return dissect_t7_eti_srqs_hit_quote_request_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_REQUEST:
@@ -68504,7 +70256,7 @@ dissect_t7_eti_client_packet_client_payload_v111(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_REVERSE_TES_TRADE_REQUEST:
         return dissect_t7_eti_reverse_tes_trade_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_ENTER_QUOTE_REQUEST:
-        return dissect_t7_eti_srqs_enter_quote_request(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_enter_quote_request_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_HIT_QUOTE_REQUEST:
         return dissect_t7_eti_srqs_hit_quote_request_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_REQUEST:
@@ -68696,7 +70448,7 @@ dissect_t7_eti_client_packet_client_payload_v110(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_REVERSE_TES_TRADE_REQUEST:
         return dissect_t7_eti_reverse_tes_trade_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_ENTER_QUOTE_REQUEST:
-        return dissect_t7_eti_srqs_enter_quote_request(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_enter_quote_request_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_HIT_QUOTE_REQUEST:
         return dissect_t7_eti_srqs_hit_quote_request_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_REQUEST:
@@ -68883,7 +70635,7 @@ dissect_t7_eti_client_packet_client_payload_v101(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_REVERSE_TES_TRADE_REQUEST:
         return dissect_t7_eti_reverse_tes_trade_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_ENTER_QUOTE_REQUEST:
-        return dissect_t7_eti_srqs_enter_quote_request(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_enter_quote_request_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_HIT_QUOTE_REQUEST:
         return dissect_t7_eti_srqs_hit_quote_request_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_REQUEST:
@@ -69068,7 +70820,7 @@ dissect_t7_eti_client_packet_client_payload_v100(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_REVERSE_TES_TRADE_REQUEST:
         return dissect_t7_eti_reverse_tes_trade_request(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_ENTER_QUOTE_REQUEST:
-        return dissect_t7_eti_srqs_enter_quote_request(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_enter_quote_request_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_HIT_QUOTE_REQUEST:
         return dissect_t7_eti_srqs_hit_quote_request_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_REQUEST:
@@ -72518,7 +74270,7 @@ dissect_t7_eti_server_packet_server_payload_v120(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -72528,9 +74280,9 @@ dissect_t7_eti_server_packet_server_payload_v120(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -72584,7 +74336,7 @@ dissect_t7_eti_server_packet_server_payload_v120(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -72606,7 +74358,7 @@ dissect_t7_eti_server_packet_server_payload_v120(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -72614,7 +74366,7 @@ dissect_t7_eti_server_packet_server_payload_v120(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_STATUS_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_status_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_OPEN_NEGOTIATION_NOTIFICATION:
-        return dissect_t7_eti_srqs_open_negotiation_notification(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_open_negotiation_notification_v120(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_OPEN_NEGOTIATION_REQUESTER_NOTIFICATION:
         return dissect_t7_eti_srqs_open_negotiation_requester_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_QUOTE_NOTIFICATION:
@@ -72807,7 +74559,7 @@ dissect_t7_eti_server_packet_server_payload_v111(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -72817,9 +74569,9 @@ dissect_t7_eti_server_packet_server_payload_v111(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -72871,7 +74623,7 @@ dissect_t7_eti_server_packet_server_payload_v111(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -72893,7 +74645,7 @@ dissect_t7_eti_server_packet_server_payload_v111(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -72901,7 +74653,7 @@ dissect_t7_eti_server_packet_server_payload_v111(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_STATUS_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_status_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_OPEN_NEGOTIATION_NOTIFICATION:
-        return dissect_t7_eti_srqs_open_negotiation_notification(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_open_negotiation_notification_v111(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_OPEN_NEGOTIATION_REQUESTER_NOTIFICATION:
         return dissect_t7_eti_srqs_open_negotiation_requester_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_QUOTE_NOTIFICATION:
@@ -73092,7 +74844,7 @@ dissect_t7_eti_server_packet_server_payload_v110(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -73102,9 +74854,9 @@ dissect_t7_eti_server_packet_server_payload_v110(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -73154,7 +74906,7 @@ dissect_t7_eti_server_packet_server_payload_v110(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -73176,7 +74928,7 @@ dissect_t7_eti_server_packet_server_payload_v110(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -73184,7 +74936,7 @@ dissect_t7_eti_server_packet_server_payload_v110(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_STATUS_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_status_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_OPEN_NEGOTIATION_NOTIFICATION:
-        return dissect_t7_eti_srqs_open_negotiation_notification(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_open_negotiation_notification_v110(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_OPEN_NEGOTIATION_REQUESTER_NOTIFICATION:
         return dissect_t7_eti_srqs_open_negotiation_requester_notification(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_QUOTE_NOTIFICATION:
@@ -73370,7 +75122,7 @@ dissect_t7_eti_server_packet_server_payload_v101(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -73380,9 +75132,9 @@ dissect_t7_eti_server_packet_server_payload_v101(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -73432,7 +75184,7 @@ dissect_t7_eti_server_packet_server_payload_v101(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -73454,7 +75206,7 @@ dissect_t7_eti_server_packet_server_payload_v101(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification_v101(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -73642,7 +75394,7 @@ dissect_t7_eti_server_packet_server_payload_v100(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -73652,9 +75404,9 @@ dissect_t7_eti_server_packet_server_payload_v100(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -73704,7 +75456,7 @@ dissect_t7_eti_server_packet_server_payload_v100(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -73726,7 +75478,7 @@ dissect_t7_eti_server_packet_server_payload_v100(tvbuff_t *tvb, packet_info *pin
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification_v100(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -73914,7 +75666,7 @@ dissect_t7_eti_server_packet_server_payload_v91(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -73924,9 +75676,9 @@ dissect_t7_eti_server_packet_server_payload_v91(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -73976,7 +75728,7 @@ dissect_t7_eti_server_packet_server_payload_v91(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -73998,7 +75750,7 @@ dissect_t7_eti_server_packet_server_payload_v91(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification_v91(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -74185,7 +75937,7 @@ dissect_t7_eti_server_packet_server_payload_v90(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -74195,9 +75947,9 @@ dissect_t7_eti_server_packet_server_payload_v90(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -74245,7 +75997,7 @@ dissect_t7_eti_server_packet_server_payload_v90(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -74267,7 +76019,7 @@ dissect_t7_eti_server_packet_server_payload_v90(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification_v90(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -74451,7 +76203,7 @@ dissect_t7_eti_server_packet_server_payload_v81(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -74461,9 +76213,9 @@ dissect_t7_eti_server_packet_server_payload_v81(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -74511,7 +76263,7 @@ dissect_t7_eti_server_packet_server_payload_v81(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -74533,7 +76285,7 @@ dissect_t7_eti_server_packet_server_payload_v81(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_SRQS_DEAL_RESPONSE:
         return dissect_t7_eti_srqs_deal_response_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_INQUIRE_SMART_RESPONDENT_RESPONSE:
-        return dissect_t7_eti_srqs_inquire_smart_respondent_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_srqs_inquire_smart_respondent_response_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_NOTIFICATION:
         return dissect_t7_eti_srqs_negotiation_notification_v81(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_SRQS_NEGOTIATION_REQUESTER_NOTIFICATION:
@@ -74710,7 +76462,7 @@ dissect_t7_eti_server_packet_server_payload_v80(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v80(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -74720,9 +76472,9 @@ dissect_t7_eti_server_packet_server_payload_v80(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v80(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v80(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v80(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -74770,7 +76522,7 @@ dissect_t7_eti_server_packet_server_payload_v80(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v80(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v80(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -74967,7 +76719,7 @@ dissect_t7_eti_server_packet_server_payload_v71(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v71(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -74977,9 +76729,9 @@ dissect_t7_eti_server_packet_server_payload_v71(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v71(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v71(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v71(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -75027,7 +76779,7 @@ dissect_t7_eti_server_packet_server_payload_v71(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v71(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v71(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -75209,7 +76961,7 @@ dissect_t7_eti_server_packet_server_payload_v70(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v70(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -75219,9 +76971,9 @@ dissect_t7_eti_server_packet_server_payload_v70(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_BROADCAST:
         return dissect_t7_eti_delete_order_broadcast(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_NR_RESPONSE:
-        return dissect_t7_eti_delete_order_nr_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_nr_response_v70(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ORDER_RESPONSE:
-        return dissect_t7_eti_delete_order_response(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_order_response_v70(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_LOGOUT_NOTIFICATION:
         return dissect_t7_eti_forced_logout_notification_v70(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_FORCED_USER_LOGOUT_NOTIFICATION:
@@ -75269,7 +77021,7 @@ dissect_t7_eti_server_packet_server_payload_v70(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_PRE_TRADE_RISK_LIMIT_RESPONSE:
         return dissect_t7_eti_pre_trade_risk_limit_response_v70(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_NOTIFICATION:
-        return dissect_t7_eti_quote_activation_notification_v140(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_quote_activation_notification_v70(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_ACTIVATION_RESPONSE:
         return dissect_t7_eti_quote_activation_response_v140(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_QUOTE_EXECUTION_REPORT:
@@ -75442,7 +77194,7 @@ dissect_t7_eti_server_packet_server_payload_v61(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response_v61(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v61(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response_v61(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -75675,7 +77427,7 @@ dissect_t7_eti_server_packet_server_payload_v60(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response_v60(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v60(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response_v60(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -75896,7 +77648,7 @@ dissect_t7_eti_server_packet_server_payload_v50(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response_v50(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v50(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response_v50(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -76081,7 +77833,7 @@ dissect_t7_eti_server_packet_server_payload_v25(tvbuff_t *tvb, packet_info *pinf
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_NR_RESPONSE:
         return dissect_t7_eti_delete_all_order_nr_response_v25(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_QUOTE_EVENT_BROADCAST:
-        return dissect_t7_eti_delete_all_order_quote_event_broadcast(tvb, pinfo, tree, offset);
+        return dissect_t7_eti_delete_all_order_quote_event_broadcast_v25(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_ORDER_RESPONSE:
         return dissect_t7_eti_delete_all_order_response_v25(tvb, pinfo, tree, offset);
     case T7_ETI_TEMPLATE_ID_DELETE_ALL_QUOTE_BROADCAST:
@@ -76771,6 +78523,11 @@ dissect_t7_eti_client_packet_message(tvbuff_t *tvb, packet_info *pinfo, proto_tr
         expert_add_info(pinfo, message, &ei_t7_eti_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (body_len == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return body_len;
 }
 
@@ -76861,6 +78618,11 @@ dissect_t7_eti_server_packet_message(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + body_len) {
         expert_add_info(pinfo, message, &ei_t7_eti_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (body_len == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return body_len;
@@ -79929,6 +81691,15 @@ proto_register_t7_eti(void)
               T7_ETI_PAD_2V_3_DISPLAY,
               NULL,
               T7_ETI_PAD_2V_3_MASK,
+              NULL,
+              HFILL } },
+        { &hf_t7_eti_pad2v4,
+            { T7_ETI_PAD_2V_4_NAME,
+              T7_ETI_PAD_2V_4_FILTER,
+              T7_ETI_PAD_2V_4_TYPE,
+              T7_ETI_PAD_2V_4_DISPLAY,
+              NULL,
+              T7_ETI_PAD_2V_4_MASK,
               NULL,
               HFILL } },
         { &hf_t7_eti_pad3,

@@ -16767,6 +16767,11 @@ dissect_globex_mdp3_udp_packet_message(tvbuff_t *tvb, packet_info *pinfo, proto_
         expert_add_info(pinfo, message, &ei_globex_mdp3_length);
     }
 
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_size == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
     return message_size;
 }
 
@@ -16850,6 +16855,11 @@ dissect_globex_mdp3_client_tcp_packet_message(tvbuff_t *tvb, packet_info *pinfo,
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + message_size + GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_globex_mdp3_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_size + GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return message_size + GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT;
@@ -16958,6 +16968,11 @@ dissect_globex_mdp3_server_tcp_packet_message(tvbuff_t *tvb, packet_info *pinfo,
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + message_size + GLOBEX_MDP3_SERVER_TCP_PACKET_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_globex_mdp3_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_size + GLOBEX_MDP3_SERVER_TCP_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return message_size + GLOBEX_MDP3_SERVER_TCP_PACKET_MESSAGE_ADJUSTMENT;

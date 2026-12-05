@@ -759,7 +759,7 @@ parse_iexequities_deepplussnap_price(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 #define IEXEQUITIES_DEEPPLUSSNAP_PRIORITY_FILTER      "iexequities.deepplussnap.priority"
 #define IEXEQUITIES_DEEPPLUSSNAP_PRIORITY_TYPE        FT_BOOLEAN
 #define IEXEQUITIES_DEEPPLUSSNAP_PRIORITY_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUSSNAP_PRIORITY_MASK        0x80
+#define IEXEQUITIES_DEEPPLUSSNAP_PRIORITY_MASK        0x01
 
 /* Reason */
 #define IEXEQUITIES_DEEPPLUSSNAP_REASON_NAME        "Reason"
@@ -1216,7 +1216,7 @@ parse_iexequities_deepplussnap_trading_status(tvbuff_t *tvb, packet_info *pinfo 
 #define IEXEQUITIES_DEEPPLUSSNAP_UNUSED_7_FILTER      "iexequities.deepplussnap.unused7"
 #define IEXEQUITIES_DEEPPLUSSNAP_UNUSED_7_TYPE        FT_UINT8
 #define IEXEQUITIES_DEEPPLUSSNAP_UNUSED_7_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUSSNAP_UNUSED_7_MASK        0x7F
+#define IEXEQUITIES_DEEPPLUSSNAP_UNUSED_7_MASK        0xFE
 
 /* Version */
 #define IEXEQUITIES_DEEPPLUSSNAP_VERSION_NAME        "Version"
@@ -1284,8 +1284,8 @@ parse_iexequities_deepplussnap_security_directory_flags(tvbuff_t *tvb, packet_in
 #define IEXEQUITIES_DEEPPLUSSNAP_MODIFY_FLAGS_SIZE     1
 
 static int * const iexequities_deepplussnap_modify_flags_fields[] = {
-    &hf_iexequities_deepplussnap_priority,
     &hf_iexequities_deepplussnap_unused_7,
+    &hf_iexequities_deepplussnap_priority,
     NULL
 };
 
@@ -1786,6 +1786,11 @@ dissect_iexequities_deepplussnap_message(tvbuff_t *tvb, packet_info *pinfo, prot
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + message_length + IEXEQUITIES_DEEPPLUSSNAP_MESSAGE_ADJUSTMENT) {
         expert_add_info(pinfo, message, &ei_iexequities_deepplussnap_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + IEXEQUITIES_DEEPPLUSSNAP_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
     }
 
     return message_length + IEXEQUITIES_DEEPPLUSSNAP_MESSAGE_ADJUSTMENT;
