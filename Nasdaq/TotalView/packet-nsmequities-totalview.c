@@ -42,11 +42,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -67,7 +65,7 @@ static int proto_nsmequities_totalview;
  */
 
 #define NSMEQUITIES_TOTALVIEW_PROTOCOL_NAME "Nasdaq TotalView Itch"
-#define NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT "NSMEQUITIES.TOTALVIEW"
+#define NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT "NSMEQUITIES/TOTALVIEW"
 #define NSMEQUITIES_TOTALVIEW_PROTOCOL_FILTER "nsmequities.totalview"
 
 /*

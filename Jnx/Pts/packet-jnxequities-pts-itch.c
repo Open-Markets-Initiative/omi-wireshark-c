@@ -28,11 +28,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -53,7 +51,7 @@ static int proto_jnxequities_pts_itch;
  */
 
 #define JNXEQUITIES_PTS_ITCH_PROTOCOL_NAME "Jnx Pts Itch"
-#define JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT "JNXEQUITIES.PTS.ITCH"
+#define JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT "JNXEQUITIES/PTS/ITCH"
 #define JNXEQUITIES_PTS_ITCH_PROTOCOL_FILTER "jnxequities.pts.itch"
 
 /*

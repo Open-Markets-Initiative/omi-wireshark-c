@@ -2,7 +2,7 @@
 
 # IexEquities Deep
 
-Registered as `IEXEQUITIES DEEP` (`IEXEQUITIES.DEEPSNAP`), display filter `iexequities.deepsnap`.
+Registered as `IEXEQUITIES DEEP` (`IEXEQUITIES/DEEPSNAP`), display filter `iexequities.deepsnap`.
 
 - Transport: TCP
 - Ports: 11379, 33379

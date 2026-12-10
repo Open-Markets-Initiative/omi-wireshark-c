@@ -35,11 +35,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -59,7 +57,7 @@ static int proto_globex_mdp3;
  */
 
 #define GLOBEX_MDP3_PROTOCOL_NAME "Cme Mdp3"
-#define GLOBEX_MDP3_PROTOCOL_SHORT "GLOBEX.MDP3"
+#define GLOBEX_MDP3_PROTOCOL_SHORT "GLOBEX/MDP3"
 #define GLOBEX_MDP3_PROTOCOL_FILTER "globex.mdp3"
 
 /*

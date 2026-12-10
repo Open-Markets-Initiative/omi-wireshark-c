@@ -29,11 +29,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 #include <math.h>
 
 #include <epan/packet.h>
@@ -53,7 +51,7 @@ static int proto_deribit_marketdataapi;
  */
 
 #define DERIBIT_MARKETDATAAPI_PROTOCOL_NAME "Deribit MarketDataApi"
-#define DERIBIT_MARKETDATAAPI_PROTOCOL_SHORT "DERIBIT.MARKETDATAAPI"
+#define DERIBIT_MARKETDATAAPI_PROTOCOL_SHORT "DERIBIT/MARKETDATAAPI"
 #define DERIBIT_MARKETDATAAPI_PROTOCOL_FILTER "deribit.marketdataapi"
 
 /*

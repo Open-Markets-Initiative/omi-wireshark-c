@@ -15,9 +15,9 @@ set(CUSTOM_DISSECTOR_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-coinbasederivatives-ordersapi.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-deribit-marketdataapi.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-deribit-ordersapi.c
-	${CMAKE_CURRENT_SOURCE_DIR}/packet-t7-eobi.c
-	${CMAKE_CURRENT_SOURCE_DIR}/packet-t7-eti.c
-	${CMAKE_CURRENT_SOURCE_DIR}/packet-t7-xti.c
+	${CMAKE_CURRENT_SOURCE_DIR}/packet-eobi.c
+	${CMAKE_CURRENT_SOURCE_DIR}/packet-eti.c
+	${CMAKE_CURRENT_SOURCE_DIR}/packet-xti.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-deep.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-deepplus.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-deepplussnap.c

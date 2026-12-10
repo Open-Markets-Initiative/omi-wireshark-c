@@ -2,7 +2,7 @@
 
 # IexEquities DeepPlus
 
-Registered as `IEXEQUITIES DEEPPLUS` (`IEXEQUITIES.DEEPPLUSSNAP`), display filter `iexequities.deepplussnap`.
+Registered as `IEXEQUITIES DEEPPLUS` (`IEXEQUITIES/DEEPPLUSSNAP`), display filter `iexequities.deepplussnap`.
 
 - Transport: TCP
 - Ports: 11379, 33381

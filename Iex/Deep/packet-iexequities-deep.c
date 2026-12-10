@@ -29,11 +29,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -52,7 +50,7 @@ static int proto_iexequities_deep;
  */
 
 #define IEXEQUITIES_DEEP_PROTOCOL_NAME "IEX DEEP"
-#define IEXEQUITIES_DEEP_PROTOCOL_SHORT "IEXEQUITIES.DEEP"
+#define IEXEQUITIES_DEEP_PROTOCOL_SHORT "IEXEQUITIES/DEEP"
 #define IEXEQUITIES_DEEP_PROTOCOL_FILTER "iexequities.deep"
 
 /*

@@ -2,7 +2,7 @@
 
 # Deribit OrdersApi
 
-Registered as `DERIBIT ORDERSAPI` (`DERIBIT.ORDERSAPI`), display filter `deribit.ordersapi`.
+Registered as `DERIBIT ORDERSAPI` (`DERIBIT/ORDERSAPI`), display filter `deribit.ordersapi`.
 
 - Transport: TCP
 - Ports: 4210, 4211, 4212, 4213, 4214

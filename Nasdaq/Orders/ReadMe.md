@@ -2,7 +2,7 @@
 
 # NsmEquities Orders
 
-Registered as `NSMEQUITIES ORDERS` (`NSMEQUITIES.ORDERS`), display filter `nsmequities.orders`.
+Registered as `NSMEQUITIES ORDERS` (`NSMEQUITIES/ORDERS`), display filter `nsmequities.orders`.
 
 - Transport: TCP
 - Ports: 8001, 8003

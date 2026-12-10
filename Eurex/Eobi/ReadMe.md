@@ -2,7 +2,7 @@
 
 # T7 Eobi
 
-Registered as `T7 EOBI` (`T7.EOBI`), display filter `t7.eobi`.
+Registered as `T7 EOBI` (`EOBI`), display filter `eobi`.
 
 - Transport: UDP
 - Ports: 59000, 59001, 59032, 59033, 59500, 59501, 59532, 59533
@@ -35,7 +35,7 @@ Registered as `T7 EOBI` (`T7.EOBI`), display filter `t7.eobi`.
 | 3.0 | `Eurex.T7.Eobi.Fbe.v3.0` | 2015-11-23 |
 | 2.5 | `Eurex.T7.Eobi.Fbe.v2.5` | 2014-11-24 |
 
-`packet-t7-eobi.c` is generated, edits belong in the model or the configuration it
+`packet-eobi.c` is generated, edits belong in the model or the configuration it
 was generated from, never in the C, which is overwritten on the next run.
 
 [Omi.Directory]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative "Open Markets Initiative"

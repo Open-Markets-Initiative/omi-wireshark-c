@@ -2,7 +2,7 @@
 
 # JnxEquities Pts
 
-Registered as `JNXEQUITIES PTS` (`JNXEQUITIES.PTS.ITCH`), display filter `jnxequities.pts.itch`.
+Registered as `JNXEQUITIES PTS` (`JNXEQUITIES/PTS/ITCH`), display filter `jnxequities.pts.itch`.
 
 - Transport: TCP, UDP
 - Ports: 11002, 15001, 15002

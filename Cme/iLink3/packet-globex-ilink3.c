@@ -35,11 +35,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -59,7 +57,7 @@ static int proto_globex_ilink3;
  */
 
 #define GLOBEX_ILINK3_PROTOCOL_NAME "Cme iLink3"
-#define GLOBEX_ILINK3_PROTOCOL_SHORT "GLOBEX.ILINK3"
+#define GLOBEX_ILINK3_PROTOCOL_SHORT "GLOBEX/ILINK3"
 #define GLOBEX_ILINK3_PROTOCOL_FILTER "globex.ilink3"
 
 /*

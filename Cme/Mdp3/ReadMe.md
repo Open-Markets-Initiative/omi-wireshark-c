@@ -2,7 +2,7 @@
 
 # Globex Mdp3
 
-Registered as `GLOBEX MDP3` (`GLOBEX.MDP3`), display filter `globex.mdp3`.
+Registered as `GLOBEX MDP3` (`GLOBEX/MDP3`), display filter `globex.mdp3`.
 
 - Transport: UDP, TCP
 - Ports: 14310, 14314, 14315, 14340, 14361, 14382, 15320, 15340, 15360

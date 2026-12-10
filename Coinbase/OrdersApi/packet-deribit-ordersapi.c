@@ -32,11 +32,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -55,7 +53,7 @@ static int proto_deribit_ordersapi;
  */
 
 #define DERIBIT_ORDERSAPI_PROTOCOL_NAME "Deribit OrdersApi"
-#define DERIBIT_ORDERSAPI_PROTOCOL_SHORT "DERIBIT.ORDERSAPI"
+#define DERIBIT_ORDERSAPI_PROTOCOL_SHORT "DERIBIT/ORDERSAPI"
 #define DERIBIT_ORDERSAPI_PROTOCOL_FILTER "deribit.ordersapi"
 
 /*

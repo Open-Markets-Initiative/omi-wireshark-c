@@ -2,7 +2,7 @@
 
 # T7 Eti
 
-Registered as `T7 ETI` (`T7.ETI`), display filter `t7.eti`.
+Registered as `T7 ETI` (`ETI`), display filter `eti`.
 
 - Transport: TCP
 - Recognition: TCP by content, environment by none
@@ -31,7 +31,7 @@ Registered as `T7 ETI` (`T7.ETI`), display filter `t7.eti`.
 | 5.0 | `Eurex.T7.Eti.Fbe.v5.0` | 2017-06-19 |
 | 2.5 | `Eurex.T7.Eti.Fbe.v2.5` | 2014-11-24 |
 
-`packet-t7-eti.c` is generated, edits belong in the model or the configuration it
+`packet-eti.c` is generated, edits belong in the model or the configuration it
 was generated from, never in the C, which is overwritten on the next run.
 
 [Omi.Directory]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative "Open Markets Initiative"

@@ -2,7 +2,7 @@
 
 # IexEquities Tops
 
-Registered as `IEXEQUITIES TOPS` (`IEXEQUITIES.TOPSSNAP`), display filter `iexequities.topssnap`.
+Registered as `IEXEQUITIES TOPS` (`IEXEQUITIES/TOPSSNAP`), display filter `iexequities.topssnap`.
 
 - Transport: TCP
 - Ports: 11380, 33380

@@ -2,7 +2,7 @@
 
 # T7 Xti
 
-Registered as `T7 XTI` (`T7.XTI`), display filter `t7.xti`.
+Registered as `T7 XTI` (`XTI`), display filter `xti`.
 
 - Transport: TCP
 - Recognition: TCP by content, environment by none
@@ -30,7 +30,7 @@ Registered as `T7 XTI` (`T7.XTI`), display filter `t7.xti`.
 | 6.0 | `Eurex.T7.Xti.Fbe.v6.0` | 2017-12-04 |
 | 5.0 | `Eurex.T7.Xti.Fbe.v5.0` | 2017-06-26 |
 
-`packet-t7-xti.c` is generated, edits belong in the model or the configuration it
+`packet-xti.c` is generated, edits belong in the model or the configuration it
 was generated from, never in the C, which is overwritten on the next run.
 
 [Omi.Directory]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative "Open Markets Initiative"

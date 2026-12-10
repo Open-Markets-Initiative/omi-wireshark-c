@@ -2,7 +2,7 @@
 
 # Globex iLink3
 
-Registered as `GLOBEX ILINK3` (`GLOBEX.ILINK3`), display filter `globex.ilink3`.
+Registered as `GLOBEX ILINK3` (`GLOBEX/ILINK3`), display filter `globex.ilink3`.
 
 - Transport: TCP
 - Recognition: TCP by content, environment by none

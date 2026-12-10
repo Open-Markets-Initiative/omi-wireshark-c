@@ -31,11 +31,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -54,7 +52,7 @@ static int proto_coinbasederivatives_marketdataapi;
  */
 
 #define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_NAME "CoinbaseDerivatives MarketDataApi"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_SHORT "COINBASEDERIVATIVES.MARKETDATAAPI"
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_SHORT "COINBASEDERIVATIVES/MARKETDATAAPI"
 #define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_FILTER "coinbasederivatives.marketdataapi"
 
 /*

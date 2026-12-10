@@ -2,7 +2,7 @@
 
 # NsmEquities TotalView
 
-Registered as `NSMEQUITIES TOTALVIEW` (`NSMEQUITIES.TOTALVIEW`), display filter `nsmequities.totalview`.
+Registered as `NSMEQUITIES TOTALVIEW` (`NSMEQUITIES/TOTALVIEW`), display filter `nsmequities.totalview`.
 
 - Transport: TCP, UDP
 - Ports: 18070, 26400, 26477, 18170, 36987

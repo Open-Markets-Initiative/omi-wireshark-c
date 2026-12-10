@@ -2,7 +2,7 @@
 
 # Deribit MarketDataApi
 
-Registered as `DERIBIT MARKETDATAAPI` (`DERIBIT.MARKETDATAAPI`), display filter `deribit.marketdataapi`.
+Registered as `DERIBIT MARKETDATAAPI` (`DERIBIT/MARKETDATAAPI`), display filter `deribit.marketdataapi`.
 
 - Transport: UDP
 - Ports: 4240, 4241, 4242, 4243, 4244, 4245, 4246, 4247

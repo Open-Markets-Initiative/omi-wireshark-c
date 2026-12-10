@@ -33,11 +33,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include <config.h>
+#include "config.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <wireshark.h>
 
 #include <epan/packet.h>
 #include <epan/expert.h>
@@ -57,7 +55,7 @@ static int proto_coinbasederivatives_ordersapi;
  */
 
 #define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_NAME "CoinbaseDerivatives OrdersApi"
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_SHORT "COINBASEDERIVATIVES.ORDERSAPI"
+#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_SHORT "COINBASEDERIVATIVES/ORDERSAPI"
 #define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_FILTER "coinbasederivatives.ordersapi"
 
 /*
