@@ -48,14 +48,6 @@ static dissector_handle_t nsmequities_orders_handle;
 static int proto_nsmequities_orders;
 
 /*
- * NsmEquities Orders Protocol
- */
-
-#define NSMEQUITIES_ORDERS_PROTOCOL_NAME "Nasdaq Ouch Orders"
-#define NSMEQUITIES_ORDERS_PROTOCOL_SHORT "NSMEQUITIES/ORDERS"
-#define NSMEQUITIES_ORDERS_PROTOCOL_FILTER "nsmequities.orders"
-
-/*
  * NsmEquities Orders Header
  */
 
@@ -171,7 +163,6 @@ static int hf_nsmequities_orders_symbol;
 static int hf_nsmequities_orders_time_in_force;
 static int hf_nsmequities_orders_time_in_force_v422018;
 static int hf_nsmequities_orders_timestamp;
-static int hf_nsmequities_orders_timestamp_v422018;
 static int hf_nsmequities_orders_trade_now;
 static int hf_nsmequities_orders_unsequenced_message_type;
 static int hf_nsmequities_orders_user_ref_idx;
@@ -182,31 +173,6 @@ static int hf_nsmequities_orders_utc;
 static int hf_nsmequities_orders_local;
 static int hf_nsmequities_orders_elapsed_nanoseconds;
 static int hf_nsmequities_orders_sequenced_data_packet_sequence_number;
-
-/* The number a Sequenced Data Packet takes, counted on from the stream's anchor */
-#define NSMEQUITIES_ORDERS_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_NAME "Sequenced Data Packet Sequence Number"
-#define NSMEQUITIES_ORDERS_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_FILTER "nsmequities.orders.sequenceddatapacketsequencenumber"
-#define NSMEQUITIES_ORDERS_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_DESCRIPTION "The sequenced message's number, counted on from the first the login accepted"
-
-/* The time of day a timestamp reads as, beneath the instant it names */
-#define NSMEQUITIES_ORDERS_TIME_OF_DAY_NAME "Time Of Day"
-#define NSMEQUITIES_ORDERS_TIME_OF_DAY_FILTER "nsmequities.orders.timeofday"
-#define NSMEQUITIES_ORDERS_TIME_OF_DAY_DESCRIPTION "Time of day composed from the second the feed established and the count within it"
-
-/* The instant a time of day names, dated by the frame that carried it */
-#define NSMEQUITIES_ORDERS_UTC_NAME "Utc"
-#define NSMEQUITIES_ORDERS_UTC_FILTER "nsmequities.orders.utc"
-#define NSMEQUITIES_ORDERS_UTC_DESCRIPTION "The instant the time of day names, dated by the frame that carried the message"
-
-/* The same instant as the reader's own clock reads it */
-#define NSMEQUITIES_ORDERS_LOCAL_NAME "Local"
-#define NSMEQUITIES_ORDERS_LOCAL_FILTER "nsmequities.orders.local"
-#define NSMEQUITIES_ORDERS_LOCAL_DESCRIPTION "The instant the time of day names, in the reader's own timezone"
-
-/* The count the wire carries, under the reading of it */
-#define NSMEQUITIES_ORDERS_ELAPSED_NANOSECONDS_NAME "Nanoseconds"
-#define NSMEQUITIES_ORDERS_ELAPSED_NANOSECONDS_FILTER "nsmequities.orders.elapsed.nanoseconds"
-#define NSMEQUITIES_ORDERS_ELAPSED_NANOSECONDS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
 
 /*
  * NsmEquities Orders Subtrees
@@ -247,21 +213,12 @@ static int ett_nsmequities_orders_enable_order_entry_response_appendage;
  * NsmEquities Orders Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define NSMEQUITIES_ORDERS_LENGTH_EXPERT_FILTER "nsmequities.orders.length.invalid"
-#define NSMEQUITIES_ORDERS_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define NSMEQUITIES_ORDERS_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define NSMEQUITIES_ORDERS_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_nsmequities_orders_length;
 
 /*
  * NsmEquities Orders Preferences
  */
 
-#define NSMEQUITIES_ORDERS_VERSION_PREFERENCE_NAME "version"
-#define NSMEQUITIES_ORDERS_VERSION_PREFERENCE_TITLE "Protocol version"
-#define NSMEQUITIES_ORDERS_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define NSMEQUITIES_ORDERS_VERSION_AUTOMATIC 0
 #define NSMEQUITIES_ORDERS_VERSION_5_0     1
@@ -294,21 +251,9 @@ static int nsmequities_orders_pref_version = NSMEQUITIES_ORDERS_VERSION_AUTOMATI
 #define NSMEQUITIES_ORDERS_EFFECTIVE_5_0 UINT64_C(1668384000) /* 2022-11-14 */
 
 /* Show preferences, one per message and struct */
-#define NSMEQUITIES_ORDERS_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define NSMEQUITIES_ORDERS_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define NSMEQUITIES_ORDERS_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define NSMEQUITIES_ORDERS_SHOW_SESSION_MESSAGES_PREFERENCE_NAME "show.sessionmessages"
-#define NSMEQUITIES_ORDERS_SHOW_SESSION_MESSAGES_PREFERENCE_TITLE "Show Session Messages"
-#define NSMEQUITIES_ORDERS_SHOW_SESSION_MESSAGES_PREFERENCE_DESCRIPTION "Show Session Messages in the protocol tree"
 
-#define NSMEQUITIES_ORDERS_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define NSMEQUITIES_ORDERS_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define NSMEQUITIES_ORDERS_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define NSMEQUITIES_ORDERS_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define NSMEQUITIES_ORDERS_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define NSMEQUITIES_ORDERS_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool nsmequities_orders_show_headers = true;
 static bool nsmequities_orders_show_session_messages = true;
@@ -316,16 +261,10 @@ static bool nsmequities_orders_show_application_messages = true;
 static bool nsmequities_orders_show_structs = true;
 
 /* Decimal places shown, the wire precision by default */
-#define NSMEQUITIES_ORDERS_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define NSMEQUITIES_ORDERS_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define NSMEQUITIES_ORDERS_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned nsmequities_orders_pref_decimal_places = 4;
 
 /* Timestamp read as a time of day, which is the default */
-#define NSMEQUITIES_ORDERS_READ_TIMESTAMP_PREFERENCE_NAME "read.timestamp"
-#define NSMEQUITIES_ORDERS_READ_TIMESTAMP_PREFERENCE_TITLE "Read Timestamp as a time"
-#define NSMEQUITIES_ORDERS_READ_TIMESTAMP_PREFERENCE_DESCRIPTION "Read Timestamp as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_orders_pref_read_timestamp = true;
 
@@ -334,15 +273,6 @@ static bool nsmequities_orders_pref_read_timestamp = true;
 #define NSMEQUITIES_ORDERS_ROLE_INITIATOR 1
 #define NSMEQUITIES_ORDERS_ROLE_ACCEPTOR 2
 
-#define NSMEQUITIES_ORDERS_ASSUME_ROLE_PREFERENCE_NAME "role.assume"
-#define NSMEQUITIES_ORDERS_ASSUME_ROLE_PREFERENCE_TITLE "Assume role"
-#define NSMEQUITIES_ORDERS_ASSUME_ROLE_PREFERENCE_DESCRIPTION "Connection role assumed for every frame, for captures that start mid conversation"
-#define NSMEQUITIES_ORDERS_ACCEPTOR_PORT_PREFERENCE_NAME "role.acceptorport"
-#define NSMEQUITIES_ORDERS_ACCEPTOR_PORT_PREFERENCE_TITLE "Acceptor port"
-#define NSMEQUITIES_ORDERS_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION "Port the acceptor listens on, 0 resolves each frame's role from its conversation"
-#define NSMEQUITIES_ORDERS_SWAP_SIDES_PREFERENCE_NAME "role.swapsides"
-#define NSMEQUITIES_ORDERS_SWAP_SIDES_PREFERENCE_TITLE "Swap sides"
-#define NSMEQUITIES_ORDERS_SWAP_SIDES_PREFERENCE_DESCRIPTION "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation"
 
 static int nsmequities_orders_pref_assume_role = NSMEQUITIES_ORDERS_ROLE_RESOLVE;
 static unsigned nsmequities_orders_pref_acceptor_port = 0;
@@ -356,9 +286,6 @@ static const enum_val_t nsmequities_orders_assume_role_vals[] = {
 };
 
 /* Ports the feed arrives on, assigned per deployment */
-#define NSMEQUITIES_ORDERS_PORTS_PREFERENCE_NAME "ports"
-#define NSMEQUITIES_ORDERS_PORTS_PREFERENCE_TITLE "Ports"
-#define NSMEQUITIES_ORDERS_PORTS_PREFERENCE_DESCRIPTION "Ports this feed arrives on, set to the ports the exchange assigned this deployment"
 #define NSMEQUITIES_ORDERS_PORTS_PREFERENCE_DEFAULT "8001,8003"
 #define NSMEQUITIES_ORDERS_PORTS_PREFERENCE_MAXIMUM 65535
 
@@ -614,14 +541,7 @@ nsmequities_orders_is_spaces(tvbuff_t *tvb, unsigned offset, unsigned size)
  */
 
 /* Accepted Sequence Number */
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_NAME        "Accepted Sequence Number"
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_DESCRIPTION "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces."
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_FILTER      "nsmequities.orders.acceptedsequencenumber"
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_SIZE        20
+#define NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_SIZE 20
 
 static unsigned
 parse_nsmequities_orders_accepted_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -646,19 +566,12 @@ parse_nsmequities_orders_accepted_sequence_number(tvbuff_t *tvb, packet_info *pi
 }
 
 /* Accepted Session */
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_NAME        "Accepted Session"
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_DESCRIPTION "The session ID of the session that is now logged into. Left padded with spaces."
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_FILTER      "nsmequities.orders.acceptedsession"
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_MASK        0x0
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_SIZE        10
+#define NSMEQUITIES_ORDERS_ACCEPTED_SESSION_SIZE 10
 
 static unsigned
 parse_nsmequities_orders_accepted_session(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ACCEPTED_SESSION_SIZE, NSMEQUITIES_ORDERS_ACCEPTED_SESSION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ACCEPTED_SESSION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -672,14 +585,7 @@ parse_nsmequities_orders_accepted_session(tvbuff_t *tvb, packet_info *pinfo, pro
 #define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Account Query Optional Field */
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_NAME        "Account Query Optional Field"
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_FILTER      "nsmequities.orders.accountqueryoptionalfield"
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_account_query_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -689,7 +595,7 @@ static const value_string nsmequities_orders_account_query_optional_field_vals[]
 static unsigned
 parse_nsmequities_orders_account_query_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_account_query_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_account_query_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_SIZE;
 }
@@ -698,14 +604,7 @@ parse_nsmequities_orders_account_query_optional_field(tvbuff_t *tvb, packet_info
 #define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Account Query Response Optional Field */
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_NAME        "Account Query Response Optional Field"
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.accountqueryresponseoptionalfield"
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_account_query_response_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -715,7 +614,7 @@ static const value_string nsmequities_orders_account_query_response_optional_fie
 static unsigned
 parse_nsmequities_orders_account_query_response_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_account_query_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_account_query_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_SIZE;
 }
@@ -724,14 +623,7 @@ parse_nsmequities_orders_account_query_response_optional_field(tvbuff_t *tvb, pa
 #define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Aiq Canceled Optional Field */
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_NAME        "Aiq Canceled Optional Field"
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_FILTER      "nsmequities.orders.aiqcanceledoptionalfield"
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_aiq_canceled_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -741,38 +633,24 @@ static const value_string nsmequities_orders_aiq_canceled_optional_field_vals[] 
 static unsigned
 parse_nsmequities_orders_aiq_canceled_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_aiq_canceled_optional_field, tvb, offset, NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_aiq_canceled_optional_field, tvb, offset, NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_SIZE;
 }
 
 /* Aiq Group Id */
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_NAME        "Aiq Group Id"
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_DESCRIPTION "Specified to enable self match prevention at a more granular level within a given matching level"
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_FILTER      "nsmequities.orders.aiqgroupid"
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_MASK        0x0
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_SIZE        2
+#define NSMEQUITIES_ORDERS_AIQ_GROUP_ID_SIZE 2
 
 static unsigned
 parse_nsmequities_orders_aiq_group_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_aiq_group_id, tvb, offset, NSMEQUITIES_ORDERS_AIQ_GROUP_ID_SIZE, NSMEQUITIES_ORDERS_AIQ_GROUP_ID_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_aiq_group_id, tvb, offset, NSMEQUITIES_ORDERS_AIQ_GROUP_ID_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_AIQ_GROUP_ID_SIZE;
 }
 
 /* Aiq Strategy */
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_NAME        "Aiq Strategy"
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_DESCRIPTION "AIQ strategy used on the cancelled order."
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_FILTER      "nsmequities.orders.aiqstrategy"
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_MASK        0x0
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_SIZE        1
+#define NSMEQUITIES_ORDERS_AIQ_STRATEGY_SIZE 1
 
 static const value_string nsmequities_orders_aiq_strategy_vals[] = {
     { '*', "Use Port Default" },
@@ -803,55 +681,35 @@ static const value_string nsmequities_orders_aiq_strategy_vals[] = {
 static unsigned
 parse_nsmequities_orders_aiq_strategy(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_aiq_strategy, tvb, offset, NSMEQUITIES_ORDERS_AIQ_STRATEGY_SIZE, NSMEQUITIES_ORDERS_AIQ_STRATEGY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_aiq_strategy, tvb, offset, NSMEQUITIES_ORDERS_AIQ_STRATEGY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_AIQ_STRATEGY_SIZE;
 }
 
 /* Appendage Length */
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_NAME        "Appendage Length"
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_DESCRIPTION "The length of the remaining Optional Appendage field."
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_FILTER      "nsmequities.orders.appendagelength"
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_TYPE        FT_UINT16
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_MASK        0x0
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_SIZE        2
+#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_nsmequities_orders_appendage_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_appendage_length, tvb, offset, NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_SIZE, NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_appendage_length, tvb, offset, NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_SIZE;
 }
 
 /* Appendage Length V50 */
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_NAME        "Appendage Length"
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_DESCRIPTION "The length of the remaining Optional Appendage field."
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_FILTER      "nsmequities.orders.appendagelength"
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_TYPE        FT_UINT16
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_MASK        0x0
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_SIZE        2
+#define NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_SIZE 2
 
 static unsigned
 parse_nsmequities_orders_appendage_length_v50(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_appendage_length_v50, tvb, offset, NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_SIZE, NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_appendage_length_v50, tvb, offset, NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_SIZE;
 }
 
 /* Bbo Weight Indicator */
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_NAME     "Bbo Weight Indicator"
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_FILTER   "nsmequities.orders.bboweightindicator"
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_MASK     0x0
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_SIZE     1
+#define NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_SIZE 1
 
 static const value_string nsmequities_orders_bbo_weight_indicator_vals[] = {
     { '0', "0-0.2%" },
@@ -867,7 +725,7 @@ static const value_string nsmequities_orders_bbo_weight_indicator_vals[] = {
 static unsigned
 parse_nsmequities_orders_bbo_weight_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_bbo_weight_indicator, tvb, offset, NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_SIZE, NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_bbo_weight_indicator, tvb, offset, NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_SIZE;
 }
@@ -876,14 +734,7 @@ parse_nsmequities_orders_bbo_weight_indicator(tvbuff_t *tvb, packet_info *pinfo 
 #define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Broken Trade Optional Field */
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_NAME        "Broken Trade Optional Field"
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.brokentradeoptionalfield"
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_broken_trade_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -893,20 +744,13 @@ static const value_string nsmequities_orders_broken_trade_optional_field_vals[] 
 static unsigned
 parse_nsmequities_orders_broken_trade_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_broken_trade_optional_field, tvb, offset, NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_broken_trade_optional_field, tvb, offset, NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_SIZE;
 }
 
 /* Broken Trade Reason */
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_NAME        "Broken Trade Reason"
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_DESCRIPTION "The reason the trade was broken."
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_FILTER      "nsmequities.orders.brokentradereason"
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_MASK        0x0
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_SIZE        1
+#define NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_SIZE 1
 
 static const value_string nsmequities_orders_broken_trade_reason_vals[] = {
     { 'E', "Erroneous" },
@@ -919,19 +763,13 @@ static const value_string nsmequities_orders_broken_trade_reason_vals[] = {
 static unsigned
 parse_nsmequities_orders_broken_trade_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_broken_trade_reason, tvb, offset, NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_SIZE, NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_broken_trade_reason, tvb, offset, NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_SIZE;
 }
 
 /* Buy Sell Indicator */
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_NAME     "Buy Sell Indicator"
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_FILTER   "nsmequities.orders.buysellindicator"
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_MASK     0x0
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_SIZE     1
+#define NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_SIZE 1
 
 static const value_string nsmequities_orders_buy_sell_indicator_vals[] = {
     { 'B', "Buy" },
@@ -944,7 +782,7 @@ static const value_string nsmequities_orders_buy_sell_indicator_vals[] = {
 static unsigned
 parse_nsmequities_orders_buy_sell_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_buy_sell_indicator, tvb, offset, NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_SIZE, NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_buy_sell_indicator, tvb, offset, NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_SIZE;
 }
@@ -953,14 +791,7 @@ parse_nsmequities_orders_buy_sell_indicator(tvbuff_t *tvb, packet_info *pinfo _U
 #define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Cancel Order Optional Field */
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_NAME        "Cancel Order Optional Field"
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_FILTER      "nsmequities.orders.cancelorderoptionalfield"
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_cancel_order_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -970,20 +801,13 @@ static const value_string nsmequities_orders_cancel_order_optional_field_vals[] 
 static unsigned
 parse_nsmequities_orders_cancel_order_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_SIZE;
 }
 
 /* Cancel Order Reason */
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_NAME        "Cancel Order Reason"
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_DESCRIPTION "Reason the order was reduced or canceled."
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_FILTER      "nsmequities.orders.cancelorderreason"
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_MASK        0x0
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_SIZE        1
+#define NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_SIZE 1
 
 static const value_string nsmequities_orders_cancel_order_reason_vals[] = {
     { 'U', "User Requested Cancel" },
@@ -1007,7 +831,7 @@ static const value_string nsmequities_orders_cancel_order_reason_vals[] = {
 static unsigned
 parse_nsmequities_orders_cancel_order_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_order_reason, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_SIZE, NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_order_reason, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_SIZE;
 }
@@ -1016,14 +840,7 @@ parse_nsmequities_orders_cancel_order_reason(tvbuff_t *tvb, packet_info *pinfo _
 #define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Cancel Pending Optional Field */
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_NAME        "Cancel Pending Optional Field"
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_FILTER      "nsmequities.orders.cancelpendingoptionalfield"
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_cancel_pending_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1033,7 +850,7 @@ static const value_string nsmequities_orders_cancel_pending_optional_field_vals[
 static unsigned
 parse_nsmequities_orders_cancel_pending_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_pending_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_pending_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_SIZE;
 }
@@ -1042,14 +859,7 @@ parse_nsmequities_orders_cancel_pending_optional_field(tvbuff_t *tvb, packet_inf
 #define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Cancel Reject Optional Field */
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_NAME        "Cancel Reject Optional Field"
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_FILTER      "nsmequities.orders.cancelrejectoptionalfield"
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_cancel_reject_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1059,7 +869,7 @@ static const value_string nsmequities_orders_cancel_reject_optional_field_vals[]
 static unsigned
 parse_nsmequities_orders_cancel_reject_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_reject_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_cancel_reject_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_SIZE;
 }
@@ -1068,14 +878,7 @@ parse_nsmequities_orders_cancel_reject_optional_field(tvbuff_t *tvb, packet_info
 #define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Canceled Message Optional Field */
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_NAME        "Canceled Message Optional Field"
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.canceledmessageoptionalfield"
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_canceled_message_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1085,19 +888,13 @@ static const value_string nsmequities_orders_canceled_message_optional_field_val
 static unsigned
 parse_nsmequities_orders_canceled_message_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_canceled_message_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_canceled_message_optional_field, tvb, offset, NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_SIZE;
 }
 
 /* Capacity */
-#define NSMEQUITIES_ORDERS_CAPACITY_NAME     "Capacity"
-#define NSMEQUITIES_ORDERS_CAPACITY_FILTER   "nsmequities.orders.capacity"
-#define NSMEQUITIES_ORDERS_CAPACITY_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_CAPACITY_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_CAPACITY_MASK     0x0
-#define NSMEQUITIES_ORDERS_CAPACITY_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_CAPACITY_SIZE     1
+#define NSMEQUITIES_ORDERS_CAPACITY_SIZE 1
 
 static const value_string nsmequities_orders_capacity_vals[] = {
     { 'O', "Other" },
@@ -1110,25 +907,18 @@ static const value_string nsmequities_orders_capacity_vals[] = {
 static unsigned
 parse_nsmequities_orders_capacity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_capacity, tvb, offset, NSMEQUITIES_ORDERS_CAPACITY_SIZE, NSMEQUITIES_ORDERS_CAPACITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_capacity, tvb, offset, NSMEQUITIES_ORDERS_CAPACITY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CAPACITY_SIZE;
 }
 
 /* ClOrdId */
-#define NSMEQUITIES_ORDERS_CLORDID_NAME        "ClOrdId"
-#define NSMEQUITIES_ORDERS_CLORDID_DESCRIPTION "Customer order identifier. ClOrdID will not be checked for day-uniqueness for each OUCH account."
-#define NSMEQUITIES_ORDERS_CLORDID_FILTER      "nsmequities.orders.clordid"
-#define NSMEQUITIES_ORDERS_CLORDID_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_CLORDID_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_CLORDID_MASK        0x0
-#define NSMEQUITIES_ORDERS_CLORDID_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_CLORDID_SIZE        14
+#define NSMEQUITIES_ORDERS_CLORDID_SIZE 14
 
 static unsigned
 parse_nsmequities_orders_clordid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_CLORDID_SIZE, NSMEQUITIES_ORDERS_CLORDID_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_CLORDID_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1146,14 +936,7 @@ parse_nsmequities_orders_clordid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 #define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_LOGOUT_REQUEST_PACKET   'O'
 
 /* Client Packet Type */
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_NAME        "Packet Type"
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_DESCRIPTION "Code identifying this packet type sent by the client"
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_FILTER      "nsmequities.orders.clientpackettype"
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_client_packet_type_vals[] = {
     { NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
@@ -1167,20 +950,13 @@ static const value_string nsmequities_orders_client_packet_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_client_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_client_packet_type, tvb, offset, NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_SIZE, NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_client_packet_type, tvb, offset, NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_SIZE;
 }
 
 /* Cross Type */
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_NAME        "Cross Type"
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_DESCRIPTION "CrossType"
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_FILTER      "nsmequities.orders.crosstype"
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_CROSS_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_CROSS_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_cross_type_vals[] = {
     { 'N', "Continuous Market" },
@@ -1197,20 +973,13 @@ static const value_string nsmequities_orders_cross_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_cross_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_cross_type, tvb, offset, NSMEQUITIES_ORDERS_CROSS_TYPE_SIZE, NSMEQUITIES_ORDERS_CROSS_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_cross_type, tvb, offset, NSMEQUITIES_ORDERS_CROSS_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CROSS_TYPE_SIZE;
 }
 
 /* Customer Type */
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_NAME        "Customer Type"
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_DESCRIPTION "CustomerType"
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_FILTER      "nsmequities.orders.customertype"
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_customer_type_vals[] = {
     { 'R', "Retail Designated Order" },
@@ -1222,20 +991,13 @@ static const value_string nsmequities_orders_customer_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_customer_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_customer_type, tvb, offset, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_SIZE, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_customer_type, tvb, offset, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CUSTOMER_TYPE_SIZE;
 }
 
 /* Customer Type V422018 */
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_NAME        "Customer Type"
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_DESCRIPTION "Indicates if the order is a retail designated order (optional field)"
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_FILTER      "nsmequities.orders.customertype"
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_MASK        0x0
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE        1
+#define NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE 1
 
 static const value_string nsmequities_orders_customer_type_v422018_vals[] = {
     { 'R', "Retail Designated Order" },
@@ -1247,34 +1009,18 @@ static const value_string nsmequities_orders_customer_type_v422018_vals[] = {
 static unsigned
 parse_nsmequities_orders_customer_type_v422018(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_customer_type_v422018, tvb, offset, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_customer_type_v422018, tvb, offset, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE;
 }
 
-/* Debug Text */
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_NAME        "Debug Text"
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_DESCRIPTION "Free form human readable text"
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_FILTER      "nsmequities.orders.debugtext"
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_MASK        0x0
-#define NSMEQUITIES_ORDERS_DEBUG_TEXT_ENCODING    ENC_NA
-
 /* Decrement Shares */
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_NAME        "Decrement Shares"
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_DESCRIPTION "The number of shares just decremented from the order. This number is incremental, not cumulative."
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_FILTER      "nsmequities.orders.decrementshares"
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_MASK        0x0
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_SIZE        4
+#define NSMEQUITIES_ORDERS_DECREMENT_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_decrement_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_decrement_shares, tvb, offset, NSMEQUITIES_ORDERS_DECREMENT_SHARES_SIZE, NSMEQUITIES_ORDERS_DECREMENT_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_decrement_shares, tvb, offset, NSMEQUITIES_ORDERS_DECREMENT_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DECREMENT_SHARES_SIZE;
 }
@@ -1283,14 +1029,7 @@ parse_nsmequities_orders_decrement_shares(tvbuff_t *tvb, packet_info *pinfo _U_,
 #define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Disable Order Entry Request Optional Field */
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_NAME        "Disable Order Entry Request Optional Field"
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_FILTER      "nsmequities.orders.disableorderentryrequestoptionalfield"
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_disable_order_entry_request_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1300,7 +1039,7 @@ static const value_string nsmequities_orders_disable_order_entry_request_optiona
 static unsigned
 parse_nsmequities_orders_disable_order_entry_request_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_disable_order_entry_request_optional_field, tvb, offset, NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_disable_order_entry_request_optional_field, tvb, offset, NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE;
 }
@@ -1309,14 +1048,7 @@ parse_nsmequities_orders_disable_order_entry_request_optional_field(tvbuff_t *tv
 #define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Disable Order Entry Response Optional Field */
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_NAME        "Disable Order Entry Response Optional Field"
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.disableorderentryresponseoptionalfield"
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_disable_order_entry_response_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1326,56 +1058,35 @@ static const value_string nsmequities_orders_disable_order_entry_response_option
 static unsigned
 parse_nsmequities_orders_disable_order_entry_response_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_disable_order_entry_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_disable_order_entry_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE;
 }
 
 /* Discretion Peg Offset */
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_NAME        "Discretion Peg Offset"
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_DESCRIPTION "Offset amount for the pegged value of the Discretionary Price."
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_FILTER      "nsmequities.orders.discretionpegoffset"
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_TYPE        FT_INT32
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_SIZE        4
+#define NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_discretion_peg_offset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_discretion_peg_offset, tvb, offset, NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_SIZE, NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_discretion_peg_offset, tvb, offset, NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_SIZE;
 }
 
 /* Discretion Price */
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_NAME        "Discretion Price"
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_DESCRIPTION "Discretion price for Discretionary Order."
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_FILTER      "nsmequities.orders.discretionprice"
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_SIZE        8
+#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_discretion_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_discretion_price, tvb, offset, NSMEQUITIES_ORDERS_DISCRETION_PRICE_SIZE, NSMEQUITIES_ORDERS_DISCRETION_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_discretion_price, tvb, offset, NSMEQUITIES_ORDERS_DISCRETION_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DISCRETION_PRICE_SIZE;
 }
 
 /* Discretion Price Type */
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_NAME        "Discretion Price Type"
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_DESCRIPTION "DiscretionPriceType"
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_FILTER      "nsmequities.orders.discretionpricetype"
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_discretion_price_type_vals[] = {
     { 'L', "Limit" },
@@ -1388,19 +1099,13 @@ static const value_string nsmequities_orders_discretion_price_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_discretion_price_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_discretion_price_type, tvb, offset, NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_SIZE, NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_discretion_price_type, tvb, offset, NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_SIZE;
 }
 
 /* Display */
-#define NSMEQUITIES_ORDERS_DISPLAY_NAME     "Display"
-#define NSMEQUITIES_ORDERS_DISPLAY_FILTER   "nsmequities.orders.display"
-#define NSMEQUITIES_ORDERS_DISPLAY_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_DISPLAY_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_DISPLAY_MASK     0x0
-#define NSMEQUITIES_ORDERS_DISPLAY_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_DISPLAY_SIZE     1
+#define NSMEQUITIES_ORDERS_DISPLAY_SIZE 1
 
 static const value_string nsmequities_orders_display_vals[] = {
     { 'A', "Attributable" },
@@ -1423,43 +1128,29 @@ static const value_string nsmequities_orders_display_vals[] = {
 static unsigned
 parse_nsmequities_orders_display(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_display, tvb, offset, NSMEQUITIES_ORDERS_DISPLAY_SIZE, NSMEQUITIES_ORDERS_DISPLAY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_display, tvb, offset, NSMEQUITIES_ORDERS_DISPLAY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_DISPLAY_SIZE;
 }
 
 /* Display Price */
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_NAME        "Display Price"
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_DESCRIPTION "Used in the Order Restated Message only. Represents an update of an order's displayed price."
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_FILTER      "nsmequities.orders.displayprice"
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_SIZE        8
+#define NSMEQUITIES_ORDERS_DISPLAY_PRICE_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_display_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_display_price, tvb, offset, NSMEQUITIES_ORDERS_DISPLAY_PRICE_SIZE, NSMEQUITIES_ORDERS_DISPLAY_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_display_price, tvb, offset, NSMEQUITIES_ORDERS_DISPLAY_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DISPLAY_PRICE_SIZE;
 }
 
 /* Display Quantity */
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_NAME        "Display Quantity"
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_DESCRIPTION "Used in the Order Restated Message only. Represents an update of an order's displayed quantity (i.e. an order with reserves)."
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_FILTER      "nsmequities.orders.displayquantity"
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_MASK        0x0
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_SIZE        4
+#define NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_display_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_display_quantity, tvb, offset, NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_SIZE, NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_display_quantity, tvb, offset, NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_SIZE;
 }
@@ -1468,14 +1159,7 @@ parse_nsmequities_orders_display_quantity(tvbuff_t *tvb, packet_info *pinfo _U_,
 #define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Enable Order Entry Request Optional Field */
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_NAME        "Enable Order Entry Request Optional Field"
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_FILTER      "nsmequities.orders.enableorderentryrequestoptionalfield"
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_enable_order_entry_request_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1485,7 +1169,7 @@ static const value_string nsmequities_orders_enable_order_entry_request_optional
 static unsigned
 parse_nsmequities_orders_enable_order_entry_request_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_enable_order_entry_request_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_enable_order_entry_request_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_SIZE;
 }
@@ -1494,14 +1178,7 @@ parse_nsmequities_orders_enable_order_entry_request_optional_field(tvbuff_t *tvb
 #define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Enable Order Entry Response Optional Field */
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_NAME        "Enable Order Entry Response Optional Field"
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.enableorderentryresponseoptionalfield"
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_enable_order_entry_response_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -1511,7 +1188,7 @@ static const value_string nsmequities_orders_enable_order_entry_response_optiona
 static unsigned
 parse_nsmequities_orders_enable_order_entry_response_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_enable_order_entry_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_enable_order_entry_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_SIZE;
 }
@@ -1539,14 +1216,7 @@ parse_nsmequities_orders_enable_order_entry_response_optional_field(tvbuff_t *tv
 #define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_AIQ_GROUP_ID        30
 
 /* Enter Order Optional Field */
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_NAME        "Enter Order Optional Field"
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_FILTER      "nsmequities.orders.enterorderoptionalfield"
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_enter_order_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_FIRM, "Firm" },
@@ -1575,19 +1245,13 @@ static const value_string nsmequities_orders_enter_order_optional_field_vals[] =
 static unsigned
 parse_nsmequities_orders_enter_order_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_enter_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_enter_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_SIZE;
 }
 
 /* Event Code */
-#define NSMEQUITIES_ORDERS_EVENT_CODE_NAME     "Event Code"
-#define NSMEQUITIES_ORDERS_EVENT_CODE_FILTER   "nsmequities.orders.eventcode"
-#define NSMEQUITIES_ORDERS_EVENT_CODE_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_EVENT_CODE_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_EVENT_CODE_MASK     0x0
-#define NSMEQUITIES_ORDERS_EVENT_CODE_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_EVENT_CODE_SIZE     1
+#define NSMEQUITIES_ORDERS_EVENT_CODE_SIZE 1
 
 static const value_string nsmequities_orders_event_code_vals[] = {
     { 'S', "Start Of Day" },
@@ -1598,79 +1262,51 @@ static const value_string nsmequities_orders_event_code_vals[] = {
 static unsigned
 parse_nsmequities_orders_event_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_event_code, tvb, offset, NSMEQUITIES_ORDERS_EVENT_CODE_SIZE, NSMEQUITIES_ORDERS_EVENT_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_event_code, tvb, offset, NSMEQUITIES_ORDERS_EVENT_CODE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_EVENT_CODE_SIZE;
 }
 
 /* Executed Shares */
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_NAME        "Executed Shares"
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_DESCRIPTION "Incremental number of shares executed"
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_FILTER      "nsmequities.orders.executedshares"
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_MASK        0x0
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_SIZE        4
+#define NSMEQUITIES_ORDERS_EXECUTED_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_executed_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_executed_shares, tvb, offset, NSMEQUITIES_ORDERS_EXECUTED_SHARES_SIZE, NSMEQUITIES_ORDERS_EXECUTED_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_executed_shares, tvb, offset, NSMEQUITIES_ORDERS_EXECUTED_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_EXECUTED_SHARES_SIZE;
 }
 
 /* Execution Price */
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_NAME        "Execution Price"
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_DESCRIPTION "Price at which the trade would have occurred"
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_FILTER      "nsmequities.orders.executionprice"
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_MASK        0x0
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_SIZE        8
+#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_execution_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_execution_price, tvb, offset, NSMEQUITIES_ORDERS_EXECUTION_PRICE_SIZE, NSMEQUITIES_ORDERS_EXECUTION_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_execution_price, tvb, offset, NSMEQUITIES_ORDERS_EXECUTION_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_EXECUTION_PRICE_SIZE;
 }
 
 /* Execution Price V422018 */
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_NAME        "Execution Price"
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_DESCRIPTION "Price at which the trade would have occurred"
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_FILTER      "nsmequities.orders.executionprice"
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_MASK        0x0
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_SIZE        4
+#define NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_execution_price_v422018(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_execution_price_v422018, tvb, offset, NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_SIZE, NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_execution_price_v422018, tvb, offset, NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_SIZE;
 }
 
 /* Existing Order Token */
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_NAME        "Existing Order Token"
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_DESCRIPTION "This must be filled out with the exact Order Token sent on the Enter Order Message or last Replace Order Message."
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_FILTER      "nsmequities.orders.existingordertoken"
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_MASK        0x0
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_SIZE        14
+#define NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_SIZE 14
 
 static unsigned
 parse_nsmequities_orders_existing_order_token(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_SIZE, NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1681,32 +1317,18 @@ parse_nsmequities_orders_existing_order_token(tvbuff_t *tvb, packet_info *pinfo,
 }
 
 /* Expire Time */
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_NAME        "Expire Time"
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_DESCRIPTION "Seconds to live. Must be less than 86400 (number of seconds in a day)"
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_FILTER      "nsmequities.orders.expiretime"
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_MASK        0x0
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_EXPIRE_TIME_SIZE        4
+#define NSMEQUITIES_ORDERS_EXPIRE_TIME_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_expire_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_expire_time, tvb, offset, NSMEQUITIES_ORDERS_EXPIRE_TIME_SIZE, NSMEQUITIES_ORDERS_EXPIRE_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_expire_time, tvb, offset, NSMEQUITIES_ORDERS_EXPIRE_TIME_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_EXPIRE_TIME_SIZE;
 }
 
 /* Firm */
-#define NSMEQUITIES_ORDERS_FIRM_NAME        "Firm"
-#define NSMEQUITIES_ORDERS_FIRM_DESCRIPTION "This field should contain all caps. Firm identifier for the order entry firm. One logical OUCH account can potentially enter orders for multiple firms in a Service Bureau configuration."
-#define NSMEQUITIES_ORDERS_FIRM_FILTER      "nsmequities.orders.firm"
-#define NSMEQUITIES_ORDERS_FIRM_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_FIRM_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_FIRM_MASK        0x0
-#define NSMEQUITIES_ORDERS_FIRM_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_FIRM_SIZE        4
+#define NSMEQUITIES_ORDERS_FIRM_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_firm(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1718,7 +1340,7 @@ parse_nsmequities_orders_firm(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
         return offset + NSMEQUITIES_ORDERS_FIRM_SIZE;
     }
 
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_FIRM_SIZE, NSMEQUITIES_ORDERS_FIRM_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_FIRM_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1729,32 +1351,18 @@ parse_nsmequities_orders_firm(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
 }
 
 /* Group Id */
-#define NSMEQUITIES_ORDERS_GROUP_ID_NAME        "Group Id"
-#define NSMEQUITIES_ORDERS_GROUP_ID_DESCRIPTION "Customer Group ID – identifies specific entity"
-#define NSMEQUITIES_ORDERS_GROUP_ID_FILTER      "nsmequities.orders.groupid"
-#define NSMEQUITIES_ORDERS_GROUP_ID_TYPE        FT_UINT16
-#define NSMEQUITIES_ORDERS_GROUP_ID_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_GROUP_ID_MASK        0x0
-#define NSMEQUITIES_ORDERS_GROUP_ID_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_GROUP_ID_SIZE        2
+#define NSMEQUITIES_ORDERS_GROUP_ID_SIZE 2
 
 static unsigned
 parse_nsmequities_orders_group_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_group_id, tvb, offset, NSMEQUITIES_ORDERS_GROUP_ID_SIZE, NSMEQUITIES_ORDERS_GROUP_ID_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_group_id, tvb, offset, NSMEQUITIES_ORDERS_GROUP_ID_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_GROUP_ID_SIZE;
 }
 
 /* Handle Inst */
-#define NSMEQUITIES_ORDERS_HANDLE_INST_NAME        "Handle Inst"
-#define NSMEQUITIES_ORDERS_HANDLE_INST_DESCRIPTION "HandleInst"
-#define NSMEQUITIES_ORDERS_HANDLE_INST_FILTER      "nsmequities.orders.handleinst"
-#define NSMEQUITIES_ORDERS_HANDLE_INST_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_HANDLE_INST_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_HANDLE_INST_MASK        0x0
-#define NSMEQUITIES_ORDERS_HANDLE_INST_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_HANDLE_INST_SIZE        1
+#define NSMEQUITIES_ORDERS_HANDLE_INST_SIZE 1
 
 static const value_string nsmequities_orders_handle_inst_vals[] = {
     { 'I', "Imbalance Only" },
@@ -1776,20 +1384,13 @@ parse_nsmequities_orders_handle_inst(tvbuff_t *tvb, packet_info *pinfo _U_, prot
         return offset + NSMEQUITIES_ORDERS_HANDLE_INST_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_nsmequities_orders_handle_inst, tvb, offset, NSMEQUITIES_ORDERS_HANDLE_INST_SIZE, NSMEQUITIES_ORDERS_HANDLE_INST_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_handle_inst, tvb, offset, NSMEQUITIES_ORDERS_HANDLE_INST_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_HANDLE_INST_SIZE;
 }
 
 /* Inter Market Sweep Eligibility */
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_NAME        "Inter Market Sweep Eligibility"
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_DESCRIPTION "InterMarket Sweep Eligibility"
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_FILTER      "nsmequities.orders.intermarketsweepeligibility"
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_MASK        0x0
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_SIZE        1
+#define NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_SIZE 1
 
 static const value_string nsmequities_orders_inter_market_sweep_eligibility_vals[] = {
     { 'Y', "Eligible" },
@@ -1800,19 +1401,13 @@ static const value_string nsmequities_orders_inter_market_sweep_eligibility_vals
 static unsigned
 parse_nsmequities_orders_inter_market_sweep_eligibility(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_inter_market_sweep_eligibility, tvb, offset, NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_SIZE, NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_inter_market_sweep_eligibility, tvb, offset, NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_SIZE;
 }
 
 /* Intermarket Sweep Eligibility */
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_NAME     "Intermarket Sweep Eligibility"
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_FILTER   "nsmequities.orders.intermarketsweepeligibility"
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_MASK     0x0
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_SIZE     1
+#define NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_SIZE 1
 
 static const value_string nsmequities_orders_intermarket_sweep_eligibility_vals[] = {
     { 'Y', "Eligible" },
@@ -1824,20 +1419,13 @@ static const value_string nsmequities_orders_intermarket_sweep_eligibility_vals[
 static unsigned
 parse_nsmequities_orders_intermarket_sweep_eligibility(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_intermarket_sweep_eligibility, tvb, offset, NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_SIZE, NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_intermarket_sweep_eligibility, tvb, offset, NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_SIZE;
 }
 
 /* Liquidity Flag */
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_NAME        "Liquidity Flag"
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_DESCRIPTION "Liquidity flag the order would have received."
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_FILTER      "nsmequities.orders.liquidityflag"
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_MASK        0x0
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_SIZE        1
+#define NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_SIZE 1
 
 static const value_string nsmequities_orders_liquidity_flag_vals[] = {
     { 'A', "Added" },
@@ -1881,25 +1469,18 @@ static const value_string nsmequities_orders_liquidity_flag_vals[] = {
 static unsigned
 parse_nsmequities_orders_liquidity_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_liquidity_flag, tvb, offset, NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_SIZE, NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_liquidity_flag, tvb, offset, NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_SIZE;
 }
 
 /* Locate Broker */
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_NAME        "Locate Broker"
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_DESCRIPTION "Broker code from which the locate has been acquired for short sale orders"
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_FILTER      "nsmequities.orders.locatebroker"
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_MASK        0x0
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_LOCATE_BROKER_SIZE        4
+#define NSMEQUITIES_ORDERS_LOCATE_BROKER_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_locate_broker(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_LOCATE_BROKER_SIZE, NSMEQUITIES_ORDERS_LOCATE_BROKER_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_LOCATE_BROKER_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1915,14 +1496,7 @@ parse_nsmequities_orders_locate_broker(tvbuff_t *tvb, packet_info *pinfo, proto_
 #define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Mass Cancel Request Optional Field */
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_NAME        "Mass Cancel Request Optional Field"
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_FILTER      "nsmequities.orders.masscancelrequestoptionalfield"
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_mass_cancel_request_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_SIDE, "Side" },
@@ -1934,7 +1508,7 @@ static const value_string nsmequities_orders_mass_cancel_request_optional_field_
 static unsigned
 parse_nsmequities_orders_mass_cancel_request_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_mass_cancel_request_optional_field, tvb, offset, NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_mass_cancel_request_optional_field, tvb, offset, NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_SIZE;
 }
@@ -1945,14 +1519,7 @@ parse_nsmequities_orders_mass_cancel_request_optional_field(tvbuff_t *tvb, packe
 #define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Mass Cancel Response Optional Field */
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_NAME        "Mass Cancel Response Optional Field"
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.masscancelresponseoptionalfield"
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_mass_cancel_response_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_SIDE, "Side" },
@@ -1964,79 +1531,51 @@ static const value_string nsmequities_orders_mass_cancel_response_optional_field
 static unsigned
 parse_nsmequities_orders_mass_cancel_response_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_mass_cancel_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_mass_cancel_response_optional_field, tvb, offset, NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_SIZE;
 }
 
 /* Match Number */
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_NAME        "Match Number"
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_DESCRIPTION "Assigned by the exchange to identify the trade. Both the buy and the sell executions participating in the trade will share the same match number."
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_FILTER      "nsmequities.orders.matchnumber"
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_MASK        0x0
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_MATCH_NUMBER_SIZE        8
+#define NSMEQUITIES_ORDERS_MATCH_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_match_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_match_number, tvb, offset, NSMEQUITIES_ORDERS_MATCH_NUMBER_SIZE, NSMEQUITIES_ORDERS_MATCH_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_match_number, tvb, offset, NSMEQUITIES_ORDERS_MATCH_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MATCH_NUMBER_SIZE;
 }
 
 /* Max Floor */
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_NAME        "Max Floor"
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_DESCRIPTION "Represents the portion of your order that you wish to have displayed."
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_FILTER      "nsmequities.orders.maxfloor"
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_MASK        0x0
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_MAX_FLOOR_SIZE        4
+#define NSMEQUITIES_ORDERS_MAX_FLOOR_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_max_floor(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_max_floor, tvb, offset, NSMEQUITIES_ORDERS_MAX_FLOOR_SIZE, NSMEQUITIES_ORDERS_MAX_FLOOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_max_floor, tvb, offset, NSMEQUITIES_ORDERS_MAX_FLOOR_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MAX_FLOOR_SIZE;
 }
 
 /* Min Qty */
-#define NSMEQUITIES_ORDERS_MIN_QTY_NAME        "Min Qty"
-#define NSMEQUITIES_ORDERS_MIN_QTY_DESCRIPTION "MinQty must be a round lot."
-#define NSMEQUITIES_ORDERS_MIN_QTY_FILTER      "nsmequities.orders.minqty"
-#define NSMEQUITIES_ORDERS_MIN_QTY_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_MIN_QTY_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MIN_QTY_MASK        0x0
-#define NSMEQUITIES_ORDERS_MIN_QTY_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_MIN_QTY_SIZE        4
+#define NSMEQUITIES_ORDERS_MIN_QTY_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_min_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_min_qty, tvb, offset, NSMEQUITIES_ORDERS_MIN_QTY_SIZE, NSMEQUITIES_ORDERS_MIN_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_min_qty, tvb, offset, NSMEQUITIES_ORDERS_MIN_QTY_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MIN_QTY_SIZE;
 }
 
 /* Minimum Quantity */
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_NAME        "Minimum Quantity"
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_DESCRIPTION "Specifies the minimum acceptable quantity to execute"
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_FILTER      "nsmequities.orders.minimumquantity"
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_MASK        0x0
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_SIZE        4
+#define NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_minimum_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_minimum_quantity, tvb, offset, NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_SIZE, NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_minimum_quantity, tvb, offset, NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_SIZE;
 }
@@ -2047,14 +1586,7 @@ parse_nsmequities_orders_minimum_quantity(tvbuff_t *tvb, packet_info *pinfo _U_,
 #define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_LOCATE_BROKER  26
 
 /* Modify Order Optional Field */
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_NAME        "Modify Order Optional Field"
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_FILTER      "nsmequities.orders.modifyorderoptionalfield"
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_modify_order_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -2066,43 +1598,29 @@ static const value_string nsmequities_orders_modify_order_optional_field_vals[] 
 static unsigned
 parse_nsmequities_orders_modify_order_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_modify_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_modify_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_SIZE;
 }
 
 /* Next User Ref Num */
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_NAME        "Next User Ref Num"
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_DESCRIPTION "The next available UserRefNum"
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_FILTER      "nsmequities.orders.nextuserrefnum"
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_MASK        0x0
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_SIZE        4
+#define NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_next_user_ref_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_next_user_ref_num, tvb, offset, NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_SIZE, NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_next_user_ref_num, tvb, offset, NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_SIZE;
 }
 
 /* Optional Field Length */
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_NAME        "Optional Field Length"
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_DESCRIPTION "Appendage Length Type"
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_FILTER      "nsmequities.orders.optionalfieldlength"
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_MASK        0x0
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_SIZE        1
+#define NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_SIZE 1
 
 static unsigned
 parse_nsmequities_orders_optional_field_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_optional_field_length, tvb, offset, NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_SIZE, NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_optional_field_length, tvb, offset, NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_SIZE;
 }
@@ -2131,14 +1649,7 @@ parse_nsmequities_orders_optional_field_length(tvbuff_t *tvb, packet_info *pinfo
 #define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_AIQ_GROUP_ID         30
 
 /* Order Accepted Optional Field */
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_NAME        "Order Accepted Optional Field"
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_FILTER      "nsmequities.orders.orderacceptedoptionalfield"
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_order_accepted_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_FIRM, "Firm" },
@@ -2168,25 +1679,18 @@ static const value_string nsmequities_orders_order_accepted_optional_field_vals[
 static unsigned
 parse_nsmequities_orders_order_accepted_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_accepted_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_accepted_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_SIZE;
 }
 
 /* Order Cancel Reason */
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_NAME        "Order Cancel Reason"
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_DESCRIPTION "Reason the order was reduced or canceled. For an AIQ Cancel message, this value will always be “Q”."
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_FILTER      "nsmequities.orders.ordercancelreason"
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_SIZE 1
 
 static unsigned
 parse_nsmequities_orders_order_cancel_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_cancel_reason, tvb, offset, NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_SIZE, NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_cancel_reason, tvb, offset, NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_SIZE;
 }
@@ -2195,14 +1699,7 @@ parse_nsmequities_orders_order_cancel_reason(tvbuff_t *tvb, packet_info *pinfo _
 #define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Order Executed Optional Field */
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_NAME        "Order Executed Optional Field"
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_FILTER      "nsmequities.orders.orderexecutedoptionalfield"
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_order_executed_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -2212,7 +1709,7 @@ static const value_string nsmequities_orders_order_executed_optional_field_vals[
 static unsigned
 parse_nsmequities_orders_order_executed_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_executed_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_executed_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_SIZE;
 }
@@ -2223,14 +1720,7 @@ parse_nsmequities_orders_order_executed_optional_field(tvbuff_t *tvb, packet_inf
 #define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_LOCATE_BROKER  26
 
 /* Order Modified Optional Field */
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_NAME        "Order Modified Optional Field"
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_FILTER      "nsmequities.orders.ordermodifiedoptionalfield"
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_order_modified_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -2242,7 +1732,7 @@ static const value_string nsmequities_orders_order_modified_optional_field_vals[
 static unsigned
 parse_nsmequities_orders_order_modified_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_modified_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_modified_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_SIZE;
 }
@@ -2251,14 +1741,7 @@ parse_nsmequities_orders_order_modified_optional_field(tvbuff_t *tvb, packet_inf
 #define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Order Priority Update Optional Field */
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_NAME        "Order Priority Update Optional Field"
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.orderpriorityupdateoptionalfield"
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_order_priority_update_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -2268,25 +1751,18 @@ static const value_string nsmequities_orders_order_priority_update_optional_fiel
 static unsigned
 parse_nsmequities_orders_order_priority_update_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_priority_update_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_priority_update_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_SIZE;
 }
 
 /* Order Reference Number */
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_NAME        "Order Reference Number"
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_DESCRIPTION "The day-unique Order Reference Number assigned by NASDAQ to this order"
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_FILTER      "nsmequities.orders.orderreferencenumber"
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_SIZE        8
+#define NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_order_reference_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_reference_number, tvb, offset, NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_SIZE, NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_reference_number, tvb, offset, NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_SIZE;
 }
@@ -2298,14 +1774,7 @@ parse_nsmequities_orders_order_reference_number(tvbuff_t *tvb, packet_info *pinf
 #define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_USERREFIDX         28
 
 /* Order Restated Optional Field */
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_NAME        "Order Restated Optional Field"
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_FILTER      "nsmequities.orders.orderrestatedoptionalfield"
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_order_restated_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_DISPLAY_QUANTITY, "Display Quantity" },
@@ -2318,20 +1787,13 @@ static const value_string nsmequities_orders_order_restated_optional_field_vals[
 static unsigned
 parse_nsmequities_orders_order_restated_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_restated_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_restated_optional_field, tvb, offset, NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_SIZE;
 }
 
 /* Order Restated Reason */
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_NAME        "Order Restated Reason"
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_DESCRIPTION "The reason for this order being restated"
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_FILTER      "nsmequities.orders.orderrestatedreason"
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_SIZE        1
+#define NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_SIZE 1
 
 static const value_string nsmequities_orders_order_restated_reason_vals[] = {
     { 'R', "Refresh Of Display" },
@@ -2342,19 +1804,13 @@ static const value_string nsmequities_orders_order_restated_reason_vals[] = {
 static unsigned
 parse_nsmequities_orders_order_restated_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_restated_reason, tvb, offset, NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_SIZE, NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_restated_reason, tvb, offset, NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_SIZE;
 }
 
 /* Order State */
-#define NSMEQUITIES_ORDERS_ORDER_STATE_NAME     "Order State"
-#define NSMEQUITIES_ORDERS_ORDER_STATE_FILTER   "nsmequities.orders.orderstate"
-#define NSMEQUITIES_ORDERS_ORDER_STATE_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_ORDER_STATE_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_ORDER_STATE_MASK     0x0
-#define NSMEQUITIES_ORDERS_ORDER_STATE_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_ORDER_STATE_SIZE     1
+#define NSMEQUITIES_ORDERS_ORDER_STATE_SIZE 1
 
 static const value_string nsmequities_orders_order_state_vals[] = {
     { 'L', "Order Live" },
@@ -2365,25 +1821,18 @@ static const value_string nsmequities_orders_order_state_vals[] = {
 static unsigned
 parse_nsmequities_orders_order_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_order_state, tvb, offset, NSMEQUITIES_ORDERS_ORDER_STATE_SIZE, NSMEQUITIES_ORDERS_ORDER_STATE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_order_state, tvb, offset, NSMEQUITIES_ORDERS_ORDER_STATE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_ORDER_STATE_SIZE;
 }
 
 /* Order Token */
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_NAME        "Order Token"
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_DESCRIPTION "As described above in Data Types. You can put any information you like. Token must be day-unique for each OUCH account."
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_FILTER      "nsmequities.orders.ordertoken"
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_ORDER_TOKEN_SIZE        14
+#define NSMEQUITIES_ORDERS_ORDER_TOKEN_SIZE 14
 
 static unsigned
 parse_nsmequities_orders_order_token(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ORDER_TOKEN_SIZE, NSMEQUITIES_ORDERS_ORDER_TOKEN_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ORDER_TOKEN_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -2394,55 +1843,34 @@ parse_nsmequities_orders_order_token(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 }
 
 /* Orig User Ref Num */
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_NAME        "Orig User Ref Num"
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_DESCRIPTION "This must be filled out with the Order UserRefNum sent on the Enter Order Message or last Replace Order Message."
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_FILTER      "nsmequities.orders.origuserrefnum"
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_MASK        0x0
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_SIZE        4
+#define NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_orig_user_ref_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_orig_user_ref_num, tvb, offset, NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_SIZE, NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_orig_user_ref_num, tvb, offset, NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_SIZE;
 }
 
 /* Packet Length */
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_NAME        "Packet Length"
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_DESCRIPTION "Length of data message not including this field"
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_FILTER      "nsmequities.orders.packetlength"
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_TYPE        FT_UINT16
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_MASK        0x0
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_PACKET_LENGTH_SIZE        2
+#define NSMEQUITIES_ORDERS_PACKET_LENGTH_SIZE 2
 
 static unsigned
 parse_nsmequities_orders_packet_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_packet_length, tvb, offset, NSMEQUITIES_ORDERS_PACKET_LENGTH_SIZE, NSMEQUITIES_ORDERS_PACKET_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_packet_length, tvb, offset, NSMEQUITIES_ORDERS_PACKET_LENGTH_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_PACKET_LENGTH_SIZE;
 }
 
 /* Password */
-#define NSMEQUITIES_ORDERS_PASSWORD_NAME        "Password"
-#define NSMEQUITIES_ORDERS_PASSWORD_DESCRIPTION "Login password"
-#define NSMEQUITIES_ORDERS_PASSWORD_FILTER      "nsmequities.orders.password"
-#define NSMEQUITIES_ORDERS_PASSWORD_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_PASSWORD_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_PASSWORD_MASK        0x0
-#define NSMEQUITIES_ORDERS_PASSWORD_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_PASSWORD_SIZE        10
+#define NSMEQUITIES_ORDERS_PASSWORD_SIZE 10
 
 static unsigned
 parse_nsmequities_orders_password(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_PASSWORD_SIZE, NSMEQUITIES_ORDERS_PASSWORD_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_PASSWORD_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -2453,32 +1881,18 @@ parse_nsmequities_orders_password(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 }
 
 /* Peg Offset */
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_NAME        "Peg Offset"
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_DESCRIPTION "Offset amount for the pegged value."
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_FILTER      "nsmequities.orders.pegoffset"
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_TYPE        FT_INT32
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_MASK        0x0
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_PEG_OFFSET_SIZE        4
+#define NSMEQUITIES_ORDERS_PEG_OFFSET_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_peg_offset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_peg_offset, tvb, offset, NSMEQUITIES_ORDERS_PEG_OFFSET_SIZE, NSMEQUITIES_ORDERS_PEG_OFFSET_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_peg_offset, tvb, offset, NSMEQUITIES_ORDERS_PEG_OFFSET_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_PEG_OFFSET_SIZE;
 }
 
 /* Post Only */
-#define NSMEQUITIES_ORDERS_POST_ONLY_NAME        "Post Only"
-#define NSMEQUITIES_ORDERS_POST_ONLY_DESCRIPTION "PostOnly"
-#define NSMEQUITIES_ORDERS_POST_ONLY_FILTER      "nsmequities.orders.postonly"
-#define NSMEQUITIES_ORDERS_POST_ONLY_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_POST_ONLY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_POST_ONLY_MASK        0x0
-#define NSMEQUITIES_ORDERS_POST_ONLY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_POST_ONLY_SIZE        1
+#define NSMEQUITIES_ORDERS_POST_ONLY_SIZE 1
 
 static const value_string nsmequities_orders_post_only_vals[] = {
     { 'P', "Post Only" },
@@ -2489,25 +1903,18 @@ static const value_string nsmequities_orders_post_only_vals[] = {
 static unsigned
 parse_nsmequities_orders_post_only(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_post_only, tvb, offset, NSMEQUITIES_ORDERS_POST_ONLY_SIZE, NSMEQUITIES_ORDERS_POST_ONLY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_post_only, tvb, offset, NSMEQUITIES_ORDERS_POST_ONLY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_POST_ONLY_SIZE;
 }
 
 /* Previous Order Token */
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_NAME        "Previous Order Token"
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_DESCRIPTION "The Order Token of the order that was replaced"
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_FILTER      "nsmequities.orders.previousordertoken"
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_MASK        0x0
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_SIZE        14
+#define NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_SIZE 14
 
 static unsigned
 parse_nsmequities_orders_previous_order_token(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_SIZE, NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -2518,50 +1925,29 @@ parse_nsmequities_orders_previous_order_token(tvbuff_t *tvb, packet_info *pinfo,
 }
 
 /* Price */
-#define NSMEQUITIES_ORDERS_PRICE_NAME        "Price"
-#define NSMEQUITIES_ORDERS_PRICE_DESCRIPTION "The price of the order."
-#define NSMEQUITIES_ORDERS_PRICE_FILTER      "nsmequities.orders.price"
-#define NSMEQUITIES_ORDERS_PRICE_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_PRICE_MASK        0x0
-#define NSMEQUITIES_ORDERS_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_PRICE_SIZE        8
+#define NSMEQUITIES_ORDERS_PRICE_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_price, tvb, offset, NSMEQUITIES_ORDERS_PRICE_SIZE, NSMEQUITIES_ORDERS_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_price, tvb, offset, NSMEQUITIES_ORDERS_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_PRICE_SIZE;
 }
 
 /* Price V422018 */
-#define NSMEQUITIES_ORDERS_PRICE_V422018_NAME        "Price"
-#define NSMEQUITIES_ORDERS_PRICE_V422018_DESCRIPTION "The price of the order. Please refer to the section in Data Types for more clarification."
-#define NSMEQUITIES_ORDERS_PRICE_V422018_FILTER      "nsmequities.orders.price"
-#define NSMEQUITIES_ORDERS_PRICE_V422018_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_PRICE_V422018_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_PRICE_V422018_MASK        0x0
-#define NSMEQUITIES_ORDERS_PRICE_V422018_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_PRICE_V422018_SIZE        4
+#define NSMEQUITIES_ORDERS_PRICE_V422018_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_price_v422018(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_price_v422018, tvb, offset, NSMEQUITIES_ORDERS_PRICE_V422018_SIZE, NSMEQUITIES_ORDERS_PRICE_V422018_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_price_v422018, tvb, offset, NSMEQUITIES_ORDERS_PRICE_V422018_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_PRICE_V422018_SIZE;
 }
 
 /* Price Type */
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_NAME        "Price Type"
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_DESCRIPTION "PriceType"
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_FILTER      "nsmequities.orders.pricetype"
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_PRICE_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_PRICE_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_price_type_vals[] = {
     { 'L', "Limit" },
@@ -2576,74 +1962,46 @@ static const value_string nsmequities_orders_price_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_price_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_price_type, tvb, offset, NSMEQUITIES_ORDERS_PRICE_TYPE_SIZE, NSMEQUITIES_ORDERS_PRICE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_price_type, tvb, offset, NSMEQUITIES_ORDERS_PRICE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_PRICE_TYPE_SIZE;
 }
 
 /* Quantity */
-#define NSMEQUITIES_ORDERS_QUANTITY_NAME        "Quantity"
-#define NSMEQUITIES_ORDERS_QUANTITY_DESCRIPTION "Total number of shares. Must be greater than zero and less than 1,000,000."
-#define NSMEQUITIES_ORDERS_QUANTITY_FILTER      "nsmequities.orders.quantity"
-#define NSMEQUITIES_ORDERS_QUANTITY_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_QUANTITY_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_QUANTITY_MASK        0x0
-#define NSMEQUITIES_ORDERS_QUANTITY_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_QUANTITY_SIZE        4
+#define NSMEQUITIES_ORDERS_QUANTITY_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_quantity, tvb, offset, NSMEQUITIES_ORDERS_QUANTITY_SIZE, NSMEQUITIES_ORDERS_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_quantity, tvb, offset, NSMEQUITIES_ORDERS_QUANTITY_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_QUANTITY_SIZE;
 }
 
 /* Quantity Prevented From Trading */
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_NAME        "Quantity Prevented From Trading"
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_DESCRIPTION "Shares that would have executed if the trade would have occurred. Depending on AIQ type and the sizes of orders in question the value for this field could either be the same or different than the Decrement Shares field. For “Decrement both” they are always the same. For “Cancel oldest” they will be different if the incoming order is smaller than the resting order."
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_FILTER      "nsmequities.orders.quantitypreventedfromtrading"
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_MASK        0x0
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_SIZE        4
+#define NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_quantity_prevented_from_trading(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_quantity_prevented_from_trading, tvb, offset, NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_SIZE, NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_quantity_prevented_from_trading, tvb, offset, NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_SIZE;
 }
 
 /* Random Reserves */
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_NAME        "Random Reserves"
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_DESCRIPTION "Shares to do random reserve with."
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_FILTER      "nsmequities.orders.randomreserves"
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_MASK        0x0
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_SIZE        4
+#define NSMEQUITIES_ORDERS_RANDOM_RESERVES_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_random_reserves(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_random_reserves, tvb, offset, NSMEQUITIES_ORDERS_RANDOM_RESERVES_SIZE, NSMEQUITIES_ORDERS_RANDOM_RESERVES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_random_reserves, tvb, offset, NSMEQUITIES_ORDERS_RANDOM_RESERVES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_RANDOM_RESERVES_SIZE;
 }
 
 /* Reason */
-#define NSMEQUITIES_ORDERS_REASON_NAME        "Reason"
-#define NSMEQUITIES_ORDERS_REASON_DESCRIPTION "Only value currently allowed is: N = Adjusted to NAV"
-#define NSMEQUITIES_ORDERS_REASON_FILTER      "nsmequities.orders.reason"
-#define NSMEQUITIES_ORDERS_REASON_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_REASON_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_REASON_MASK        0x0
-#define NSMEQUITIES_ORDERS_REASON_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REASON_SIZE        1
+#define NSMEQUITIES_ORDERS_REASON_SIZE 1
 
 static const value_string nsmequities_orders_reason_vals[] = {
     { 'N', "Adjusted To Nav" },
@@ -2653,38 +2011,24 @@ static const value_string nsmequities_orders_reason_vals[] = {
 static unsigned
 parse_nsmequities_orders_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_reason, tvb, offset, NSMEQUITIES_ORDERS_REASON_SIZE, NSMEQUITIES_ORDERS_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_reason, tvb, offset, NSMEQUITIES_ORDERS_REASON_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_REASON_SIZE;
 }
 
 /* Reference Price */
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_NAME        "Reference Price"
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_DESCRIPTION "The reference price associated with the execution"
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_FILTER      "nsmequities.orders.referenceprice"
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_MASK        0x0
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_SIZE        4
+#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_reference_price, tvb, offset, NSMEQUITIES_ORDERS_REFERENCE_PRICE_SIZE, NSMEQUITIES_ORDERS_REFERENCE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_reference_price, tvb, offset, NSMEQUITIES_ORDERS_REFERENCE_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_REFERENCE_PRICE_SIZE;
 }
 
 /* Reference Price Type */
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_NAME        "Reference Price Type"
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_DESCRIPTION "Only value currently supported is: I = Intraday Indicative Value"
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_FILTER      "nsmequities.orders.referencepricetype"
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_reference_price_type_vals[] = {
     { 'I', "Intraday Indicative Value" },
@@ -2694,20 +2038,13 @@ static const value_string nsmequities_orders_reference_price_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_reference_price_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_reference_price_type, tvb, offset, NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_SIZE, NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_reference_price_type, tvb, offset, NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_SIZE;
 }
 
 /* Reject Reason Code */
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_NAME        "Reject Reason Code"
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_DESCRIPTION "Login Reject Codes"
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_FILTER      "nsmequities.orders.rejectreasoncode"
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_MASK        0x0
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_SIZE        1
+#define NSMEQUITIES_ORDERS_REJECT_REASON_CODE_SIZE 1
 
 static const value_string nsmequities_orders_reject_reason_code_vals[] = {
     { 'A', "Not Authorized" },
@@ -2718,7 +2055,7 @@ static const value_string nsmequities_orders_reject_reason_code_vals[] = {
 static unsigned
 parse_nsmequities_orders_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_reject_reason_code, tvb, offset, NSMEQUITIES_ORDERS_REJECT_REASON_CODE_SIZE, NSMEQUITIES_ORDERS_REJECT_REASON_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_reject_reason_code, tvb, offset, NSMEQUITIES_ORDERS_REJECT_REASON_CODE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_REJECT_REASON_CODE_SIZE;
 }
@@ -2727,14 +2064,7 @@ parse_nsmequities_orders_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo _U
 #define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_USERREFIDX 28
 
 /* Rejected Order Optional Field */
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_NAME        "Rejected Order Optional Field"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_FILTER      "nsmequities.orders.rejectedorderoptionalfield"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_rejected_order_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_USERREFIDX, "UserRefIdx" },
@@ -2744,20 +2074,13 @@ static const value_string nsmequities_orders_rejected_order_optional_field_vals[
 static unsigned
 parse_nsmequities_orders_rejected_order_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_rejected_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_rejected_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_SIZE;
 }
 
 /* Rejected Order Reason */
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_NAME        "Rejected Order Reason"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_DESCRIPTION "The reason the order was rejected."
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_FILTER      "nsmequities.orders.rejectedorderreason"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_TYPE        FT_UINT16
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_MASK        0x0
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_SIZE        2
+#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_SIZE 2
 
 static const value_string nsmequities_orders_rejected_order_reason_vals[] = {
     { 0x0001, "Quote Unavailable" },
@@ -2848,20 +2171,13 @@ static const value_string nsmequities_orders_rejected_order_reason_vals[] = {
 static unsigned
 parse_nsmequities_orders_rejected_order_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_rejected_order_reason, tvb, offset, NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_SIZE, NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_rejected_order_reason, tvb, offset, NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_SIZE;
 }
 
 /* Rejected Order Reason V422018 */
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_NAME        "Rejected Order Reason"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_DESCRIPTION "The reason the order was rejected. See currently supported Rejected Order Reasons below. Clients should anticipate additions to this list and thus support all capital letters of the English alphabet."
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_FILTER      "nsmequities.orders.rejectedorderreason"
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_MASK        0x0
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_SIZE        1
+#define NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_SIZE 1
 
 static const value_string nsmequities_orders_rejected_order_reason_v422018_vals[] = {
     { 0x0001, "Quote Unavailable" },
@@ -2952,7 +2268,7 @@ static const value_string nsmequities_orders_rejected_order_reason_v422018_vals[
 static unsigned
 parse_nsmequities_orders_rejected_order_reason_v422018(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_rejected_order_reason_v422018, tvb, offset, NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_SIZE, NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_rejected_order_reason_v422018, tvb, offset, NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_SIZE;
 }
@@ -2978,14 +2294,7 @@ parse_nsmequities_orders_rejected_order_reason_v422018(tvbuff_t *tvb, packet_inf
 #define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_AIQ_GROUP_ID        30
 
 /* Replace Order Optional Field */
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_NAME        "Replace Order Optional Field"
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_FILTER      "nsmequities.orders.replaceorderoptionalfield"
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_replace_order_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_MINQTY, "MinQty" },
@@ -3012,7 +2321,7 @@ static const value_string nsmequities_orders_replace_order_optional_field_vals[]
 static unsigned
 parse_nsmequities_orders_replace_order_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_replace_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_replace_order_optional_field, tvb, offset, NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_SIZE;
 }
@@ -3032,14 +2341,7 @@ parse_nsmequities_orders_replace_order_optional_field(tvbuff_t *tvb, packet_info
 #define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_AIQ_GROUP_ID         30
 
 /* Replaced Message Optional Field */
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_NAME        "Replaced Message Optional Field"
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_DESCRIPTION "Appendage Id"
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_FILTER      "nsmequities.orders.replacedmessageoptionalfield"
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_MASK        0x0
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_SIZE        1
+#define NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_SIZE 1
 
 static const value_string nsmequities_orders_replaced_message_optional_field_vals[] = {
     { NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_FIRM, "Firm" },
@@ -3060,25 +2362,18 @@ static const value_string nsmequities_orders_replaced_message_optional_field_val
 static unsigned
 parse_nsmequities_orders_replaced_message_optional_field(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_replaced_message_optional_field, tvb, offset, NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_SIZE, NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_replaced_message_optional_field, tvb, offset, NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_SIZE;
 }
 
 /* Replacement Order Token */
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_NAME        "Replacement Order Token"
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_DESCRIPTION "The Replacement Order Token field as entered"
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_FILTER      "nsmequities.orders.replacementordertoken"
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_MASK        0x0
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_SIZE        14
+#define NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_SIZE 14
 
 static unsigned
 parse_nsmequities_orders_replacement_order_token(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_SIZE, NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3089,14 +2384,7 @@ parse_nsmequities_orders_replacement_order_token(tvbuff_t *tvb, packet_info *pin
 }
 
 /* Requested Sequence Number */
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_NAME        "Requested Sequence Number"
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_DESCRIPTION "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message."
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_FILTER      "nsmequities.orders.requestedsequencenumber"
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_SIZE        20
+#define NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_SIZE 20
 
 static unsigned
 parse_nsmequities_orders_requested_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3118,19 +2406,12 @@ parse_nsmequities_orders_requested_sequence_number(tvbuff_t *tvb, packet_info *p
 }
 
 /* Requested Session */
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_NAME        "Requested Session"
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_DESCRIPTION "Specifies the session the client would like to log into, or all blanks to log into the currently active session."
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_FILTER      "nsmequities.orders.requestedsession"
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_MASK        0x0
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_SIZE        10
+#define NSMEQUITIES_ORDERS_REQUESTED_SESSION_SIZE 10
 
 static unsigned
 parse_nsmequities_orders_requested_session(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_REQUESTED_SESSION_SIZE, NSMEQUITIES_ORDERS_REQUESTED_SESSION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_REQUESTED_SESSION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -3141,18 +2422,12 @@ parse_nsmequities_orders_requested_session(tvbuff_t *tvb, packet_info *pinfo, pr
 }
 
 /* Route */
-#define NSMEQUITIES_ORDERS_ROUTE_NAME     "Route"
-#define NSMEQUITIES_ORDERS_ROUTE_FILTER   "nsmequities.orders.route"
-#define NSMEQUITIES_ORDERS_ROUTE_TYPE     FT_STRING
-#define NSMEQUITIES_ORDERS_ROUTE_DISPLAY  BASE_NONE
-#define NSMEQUITIES_ORDERS_ROUTE_MASK     0x0
-#define NSMEQUITIES_ORDERS_ROUTE_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_ROUTE_SIZE     4
+#define NSMEQUITIES_ORDERS_ROUTE_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_route(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ROUTE_SIZE, NSMEQUITIES_ORDERS_ROUTE_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_ROUTE_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3163,19 +2438,12 @@ parse_nsmequities_orders_route(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 }
 
 /* Secondary Ord Ref Num */
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_NAME        "Secondary Ord Ref Num"
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_DESCRIPTION "An alternative order reference number used when publishing the order on the Nasdaq market data feeds (identifying, for example, the displayed portion of a reserve order)"
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_FILTER      "nsmequities.orders.secondaryordrefnum"
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_TYPE        FT_UINT64
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_MASK        0x0
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_SIZE        8
+#define NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_secondary_ord_ref_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_secondary_ord_ref_num, tvb, offset, NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_SIZE, NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_secondary_ord_ref_num, tvb, offset, NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_SIZE;
 }
@@ -3202,14 +2470,7 @@ parse_nsmequities_orders_secondary_ord_ref_num(tvbuff_t *tvb, packet_info *pinfo
 #define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SEQUENCED_TRADE_NOW          'N'
 
 /* Sequenced Message Type */
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_NAME        "Sequenced Message Type"
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_DESCRIPTION "Value identifying sequenced message type"
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_FILTER      "nsmequities.orders.sequencedmessagetype"
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_sequenced_message_type_vals[] = {
     { NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
@@ -3237,7 +2498,7 @@ static const value_string nsmequities_orders_sequenced_message_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_sequenced_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_sequenced_message_type, tvb, offset, NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SIZE, NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_sequenced_message_type, tvb, offset, NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SIZE;
 }
@@ -3251,14 +2512,7 @@ parse_nsmequities_orders_sequenced_message_type(tvbuff_t *tvb, packet_info *pinf
 #define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET   'Z'
 
 /* Server Packet Type */
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_NAME        "Packet Type"
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_DESCRIPTION "Code identifying this packet type sent by the server"
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_FILTER      "nsmequities.orders.serverpackettype"
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_server_packet_type_vals[] = {
     { NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
@@ -3273,38 +2527,24 @@ static const value_string nsmequities_orders_server_packet_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_server_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_server_packet_type, tvb, offset, NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_SIZE, NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_server_packet_type, tvb, offset, NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_SIZE;
 }
 
 /* Shares */
-#define NSMEQUITIES_ORDERS_SHARES_NAME        "Shares"
-#define NSMEQUITIES_ORDERS_SHARES_DESCRIPTION "Total number of shares. Must be greater than zero and less than 1,000,000"
-#define NSMEQUITIES_ORDERS_SHARES_FILTER      "nsmequities.orders.shares"
-#define NSMEQUITIES_ORDERS_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_SHARES_MASK        0x0
-#define NSMEQUITIES_ORDERS_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_SHARES_SIZE        4
+#define NSMEQUITIES_ORDERS_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_shares, tvb, offset, NSMEQUITIES_ORDERS_SHARES_SIZE, NSMEQUITIES_ORDERS_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_shares, tvb, offset, NSMEQUITIES_ORDERS_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_SHARES_SIZE;
 }
 
 /* Shares Located */
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_NAME        "Shares Located"
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_DESCRIPTION "Shares located for short sale order"
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_FILTER      "nsmequities.orders.shareslocated"
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_MASK        0x0
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_SHARES_LOCATED_SIZE        1
+#define NSMEQUITIES_ORDERS_SHARES_LOCATED_SIZE 1
 
 static const value_string nsmequities_orders_shares_located_vals[] = {
     { 'Y', "Yes" },
@@ -3315,19 +2555,13 @@ static const value_string nsmequities_orders_shares_located_vals[] = {
 static unsigned
 parse_nsmequities_orders_shares_located(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_shares_located, tvb, offset, NSMEQUITIES_ORDERS_SHARES_LOCATED_SIZE, NSMEQUITIES_ORDERS_SHARES_LOCATED_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_shares_located, tvb, offset, NSMEQUITIES_ORDERS_SHARES_LOCATED_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_SHARES_LOCATED_SIZE;
 }
 
 /* Side */
-#define NSMEQUITIES_ORDERS_SIDE_NAME     "Side"
-#define NSMEQUITIES_ORDERS_SIDE_FILTER   "nsmequities.orders.side"
-#define NSMEQUITIES_ORDERS_SIDE_TYPE     FT_CHAR
-#define NSMEQUITIES_ORDERS_SIDE_DISPLAY  BASE_HEX
-#define NSMEQUITIES_ORDERS_SIDE_MASK     0x0
-#define NSMEQUITIES_ORDERS_SIDE_ENCODING ENC_ASCII
-#define NSMEQUITIES_ORDERS_SIDE_SIZE     1
+#define NSMEQUITIES_ORDERS_SIDE_SIZE 1
 
 static const value_string nsmequities_orders_side_vals[] = {
     { 'B', "Buy" },
@@ -3340,25 +2574,18 @@ static const value_string nsmequities_orders_side_vals[] = {
 static unsigned
 parse_nsmequities_orders_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_side, tvb, offset, NSMEQUITIES_ORDERS_SIDE_SIZE, NSMEQUITIES_ORDERS_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_side, tvb, offset, NSMEQUITIES_ORDERS_SIDE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_SIDE_SIZE;
 }
 
 /* Stock */
-#define NSMEQUITIES_ORDERS_STOCK_NAME        "Stock"
-#define NSMEQUITIES_ORDERS_STOCK_DESCRIPTION "Stock Symbol"
-#define NSMEQUITIES_ORDERS_STOCK_FILTER      "nsmequities.orders.stock"
-#define NSMEQUITIES_ORDERS_STOCK_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_STOCK_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_STOCK_MASK        0x0
-#define NSMEQUITIES_ORDERS_STOCK_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_STOCK_SIZE        8
+#define NSMEQUITIES_ORDERS_STOCK_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_stock(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_STOCK_SIZE, NSMEQUITIES_ORDERS_STOCK_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_STOCK_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3369,14 +2596,7 @@ parse_nsmequities_orders_stock(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 }
 
 /* Symbol */
-#define NSMEQUITIES_ORDERS_SYMBOL_NAME        "Symbol"
-#define NSMEQUITIES_ORDERS_SYMBOL_DESCRIPTION "Stock Symbol"
-#define NSMEQUITIES_ORDERS_SYMBOL_FILTER      "nsmequities.orders.symbol"
-#define NSMEQUITIES_ORDERS_SYMBOL_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_SYMBOL_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_SYMBOL_MASK        0x0
-#define NSMEQUITIES_ORDERS_SYMBOL_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_SYMBOL_SIZE        8
+#define NSMEQUITIES_ORDERS_SYMBOL_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3388,7 +2608,7 @@ parse_nsmequities_orders_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
         return offset + NSMEQUITIES_ORDERS_SYMBOL_SIZE;
     }
 
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_SYMBOL_SIZE, NSMEQUITIES_ORDERS_SYMBOL_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_SYMBOL_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3399,14 +2619,7 @@ parse_nsmequities_orders_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
 }
 
 /* Time In Force */
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_NAME        "Time In Force"
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_DESCRIPTION "Corresponds to TimeInForce (59) in Nasdaq FIX"
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_FILTER      "nsmequities.orders.timeinforce"
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_MASK        0x0
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_SIZE        1
+#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_SIZE 1
 
 static const value_string nsmequities_orders_time_in_force_vals[] = {
     { '0', "Day" },
@@ -3422,20 +2635,13 @@ static const value_string nsmequities_orders_time_in_force_vals[] = {
 static unsigned
 parse_nsmequities_orders_time_in_force(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_time_in_force, tvb, offset, NSMEQUITIES_ORDERS_TIME_IN_FORCE_SIZE, NSMEQUITIES_ORDERS_TIME_IN_FORCE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_time_in_force, tvb, offset, NSMEQUITIES_ORDERS_TIME_IN_FORCE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_TIME_IN_FORCE_SIZE;
 }
 
 /* Time In Force V422018 */
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_NAME        "Time In Force"
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_DESCRIPTION "The number of seconds that this order should live before being automatically canceled. Special values for Time in Force are listed in Data Types above."
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_FILTER      "nsmequities.orders.timeinforce"
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_MASK        0x0
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_SIZE        4
+#define NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_SIZE 4
 
 static const value_string nsmequities_orders_time_in_force_v422018_vals[] = {
     { 0, "Day" },
@@ -3451,20 +2657,13 @@ static const value_string nsmequities_orders_time_in_force_v422018_vals[] = {
 static unsigned
 parse_nsmequities_orders_time_in_force_v422018(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_time_in_force_v422018, tvb, offset, NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_SIZE, NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_time_in_force_v422018, tvb, offset, NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_SIZE;
 }
 
 /* Timestamp */
-#define NSMEQUITIES_ORDERS_TIMESTAMP_NAME        "Timestamp"
-#define NSMEQUITIES_ORDERS_TIMESTAMP_DESCRIPTION "Expressed as nanoseconds since midnight"
-#define NSMEQUITIES_ORDERS_TIMESTAMP_FILTER      "nsmequities.orders.timestamp"
-#define NSMEQUITIES_ORDERS_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_ORDERS_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_ORDERS_TIMESTAMP_MASK        0x0
-#define NSMEQUITIES_ORDERS_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_TIMESTAMP_SIZE        8
+#define NSMEQUITIES_ORDERS_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_nsmequities_orders_timestamp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3502,61 +2701,8 @@ parse_nsmequities_orders_timestamp(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     return offset + NSMEQUITIES_ORDERS_TIMESTAMP_SIZE;
 }
 
-/* Timestamp V422018 */
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_NAME        "Timestamp"
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_DESCRIPTION "Timestamp – reflected as the number of nanoseconds past midnight."
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_FILTER      "nsmequities.orders.timestamp"
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_MASK        0x0
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_ENCODING    ENC_TIME_NSECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE        8
-
-static unsigned
-parse_nsmequities_orders_timestamp_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
-{
-    uint64_t counted = tvb_get_ntoh64(tvb, offset);
-
-    if (!nsmequities_orders_pref_read_timestamp) {
-        proto_tree_add_uint64(tree, hf_nsmequities_orders_elapsed_nanoseconds, tvb, offset, NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE, counted);
-
-        return offset + NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE;
-    }
-
-    nstime_t time = {
-        .secs = (time_t)(counted / 1000000000),
-        .nsecs = (int)(counted % 1000000000) * 1,
-    };
-
-    nstime_t instant;
-
-    nsmequities_orders_utc(pinfo, (uint64_t)time.secs, (uint32_t)time.nsecs, &instant);
-
-    /* The instant reads unambiguously, the time of day it was sent at does not */
-    proto_item *reading = proto_tree_add_time(tree, hf_nsmequities_orders_timestamp_v422018, tvb, offset, NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE, &instant);
-
-    proto_tree *readings = proto_item_add_subtree(reading, ett_nsmequities_orders_timestamp);
-
-    char clock[32];
-
-    nsmequities_orders_time_of_day_label(clock, sizeof(clock), &time);
-
-    proto_item_set_generated(proto_tree_add_time_format_value(readings, hf_nsmequities_orders_time_of_day, tvb, offset, NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE, &time, "%s", clock));
-    proto_item_set_generated(proto_tree_add_time(readings, hf_nsmequities_orders_local, tvb, offset, NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE, &instant));
-    proto_tree_add_uint64(readings, hf_nsmequities_orders_elapsed_nanoseconds, tvb, offset, NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE, counted);
-
-    return offset + NSMEQUITIES_ORDERS_TIMESTAMP_V422018_SIZE;
-}
-
 /* Trade Now */
-#define NSMEQUITIES_ORDERS_TRADE_NOW_NAME        "Trade Now"
-#define NSMEQUITIES_ORDERS_TRADE_NOW_DESCRIPTION "TradeNow"
-#define NSMEQUITIES_ORDERS_TRADE_NOW_FILTER      "nsmequities.orders.tradenow"
-#define NSMEQUITIES_ORDERS_TRADE_NOW_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_TRADE_NOW_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_TRADE_NOW_MASK        0x0
-#define NSMEQUITIES_ORDERS_TRADE_NOW_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_TRADE_NOW_SIZE        1
+#define NSMEQUITIES_ORDERS_TRADE_NOW_SIZE 1
 
 static const value_string nsmequities_orders_trade_now_vals[] = {
     { 'Y', "Yes" },
@@ -3567,7 +2713,7 @@ static const value_string nsmequities_orders_trade_now_vals[] = {
 static unsigned
 parse_nsmequities_orders_trade_now(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_trade_now, tvb, offset, NSMEQUITIES_ORDERS_TRADE_NOW_SIZE, NSMEQUITIES_ORDERS_TRADE_NOW_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_trade_now, tvb, offset, NSMEQUITIES_ORDERS_TRADE_NOW_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_TRADE_NOW_SIZE;
 }
@@ -3584,14 +2730,7 @@ parse_nsmequities_orders_trade_now(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
 #define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_TRADE_NOW                   'N'
 
 /* Unsequenced Message Type */
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_NAME        "Unsequenced Message Type"
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_DESCRIPTION "Value identifying unsequenced message type"
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_FILTER      "nsmequities.orders.unsequencedmessagetype"
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_MASK        0x0
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_SIZE        1
+#define NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_SIZE 1
 
 static const value_string nsmequities_orders_unsequenced_message_type_vals[] = {
     { NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_ENTER_ORDER, "Enter Order Message" },
@@ -3609,61 +2748,40 @@ static const value_string nsmequities_orders_unsequenced_message_type_vals[] = {
 static unsigned
 parse_nsmequities_orders_unsequenced_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_unsequenced_message_type, tvb, offset, NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_SIZE, NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_unsequenced_message_type, tvb, offset, NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_SIZE;
 }
 
 /* User Ref Idx */
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_NAME        "User Ref Idx"
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_DESCRIPTION "User Reference Index – identifies the channel within the given port"
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_FILTER      "nsmequities.orders.userrefidx"
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_TYPE        FT_UINT8
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_MASK        0x0
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_ORDERS_USER_REF_IDX_SIZE        1
+#define NSMEQUITIES_ORDERS_USER_REF_IDX_SIZE 1
 
 static unsigned
 parse_nsmequities_orders_user_ref_idx(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_user_ref_idx, tvb, offset, NSMEQUITIES_ORDERS_USER_REF_IDX_SIZE, NSMEQUITIES_ORDERS_USER_REF_IDX_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_user_ref_idx, tvb, offset, NSMEQUITIES_ORDERS_USER_REF_IDX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_USER_REF_IDX_SIZE;
 }
 
 /* User Ref Num */
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_NAME        "User Ref Num"
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_DESCRIPTION "UserRefNum must be day-unique and strictly increasing for each OUCH account."
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_FILTER      "nsmequities.orders.userrefnum"
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_TYPE        FT_UINT32
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_DISPLAY     BASE_DEC
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_MASK        0x0
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_ORDERS_USER_REF_NUM_SIZE        4
+#define NSMEQUITIES_ORDERS_USER_REF_NUM_SIZE 4
 
 static unsigned
 parse_nsmequities_orders_user_ref_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_orders_user_ref_num, tvb, offset, NSMEQUITIES_ORDERS_USER_REF_NUM_SIZE, NSMEQUITIES_ORDERS_USER_REF_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_orders_user_ref_num, tvb, offset, NSMEQUITIES_ORDERS_USER_REF_NUM_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_ORDERS_USER_REF_NUM_SIZE;
 }
 
 /* Username */
-#define NSMEQUITIES_ORDERS_USERNAME_NAME        "Username"
-#define NSMEQUITIES_ORDERS_USERNAME_DESCRIPTION "Session username"
-#define NSMEQUITIES_ORDERS_USERNAME_FILTER      "nsmequities.orders.username"
-#define NSMEQUITIES_ORDERS_USERNAME_TYPE        FT_STRING
-#define NSMEQUITIES_ORDERS_USERNAME_DISPLAY     BASE_NONE
-#define NSMEQUITIES_ORDERS_USERNAME_MASK        0x0
-#define NSMEQUITIES_ORDERS_USERNAME_ENCODING    ENC_ASCII
-#define NSMEQUITIES_ORDERS_USERNAME_SIZE        6
+#define NSMEQUITIES_ORDERS_USERNAME_SIZE 6
 
 static unsigned
 parse_nsmequities_orders_username(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_USERNAME_SIZE, NSMEQUITIES_ORDERS_USERNAME_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_ORDERS_USERNAME_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3742,7 +2860,6 @@ static unsigned dissect_nsmequities_orders_cancel_order_v422018(tvbuff_t *tvb, p
 static unsigned dissect_nsmequities_orders_modify_order_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_trade_now(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_sequenced_data_packet_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_system_event_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_accepted(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_replaced_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_canceled_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -4978,21 +4095,11 @@ dissect_nsmequities_orders_sequenced_data_packet_v422018(tvbuff_t *tvb, packet_i
     return offset;
 }
 
-/* System Event Message */
-static unsigned
-dissect_nsmequities_orders_system_event_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
-{
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_event_code(tvb, pinfo, tree, offset);
-
-    return offset;
-}
-
 /* Accepted Message */
 static unsigned
 dissect_nsmequities_orders_accepted(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_buy_sell_indicator(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_shares(tvb, pinfo, tree, offset);
@@ -5016,7 +4123,7 @@ dissect_nsmequities_orders_accepted(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_nsmequities_orders_replaced_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_replacement_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_buy_sell_indicator(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_shares(tvb, pinfo, tree, offset);
@@ -5041,7 +4148,7 @@ dissect_nsmequities_orders_replaced_v422018(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_nsmequities_orders_canceled_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_decrement_shares(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_cancel_order_reason(tvb, pinfo, tree, offset);
@@ -5053,7 +4160,7 @@ dissect_nsmequities_orders_canceled_v422018(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_nsmequities_orders_aiq_cancelled(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_decrement_shares(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_cancel_order_reason(tvb, pinfo, tree, offset);
@@ -5068,7 +4175,7 @@ dissect_nsmequities_orders_aiq_cancelled(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_nsmequities_orders_executed(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_executed_shares(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_execution_price_v422018(tvb, pinfo, tree, offset);
@@ -5082,7 +4189,7 @@ dissect_nsmequities_orders_executed(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_nsmequities_orders_broken_trade_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_match_number(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_broken_trade_reason(tvb, pinfo, tree, offset);
@@ -5094,7 +4201,7 @@ dissect_nsmequities_orders_broken_trade_v422018(tvbuff_t *tvb, packet_info *pinf
 static unsigned
 dissect_nsmequities_orders_executed_with_reference_price(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_executed_shares(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_execution_price_v422018(tvb, pinfo, tree, offset);
@@ -5110,7 +4217,7 @@ dissect_nsmequities_orders_executed_with_reference_price(tvbuff_t *tvb, packet_i
 static unsigned
 dissect_nsmequities_orders_trade_correction(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_executed_shares(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_execution_price_v422018(tvb, pinfo, tree, offset);
@@ -5125,7 +4232,7 @@ dissect_nsmequities_orders_trade_correction(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_nsmequities_orders_rejected_order_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_rejected_order_reason_v422018(tvb, pinfo, tree, offset);
 
@@ -5136,7 +4243,7 @@ dissect_nsmequities_orders_rejected_order_v422018(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_cancel_pending_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5146,7 +4253,7 @@ dissect_nsmequities_orders_cancel_pending_v422018(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_cancel_reject_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5156,7 +4263,7 @@ dissect_nsmequities_orders_cancel_reject_v422018(tvbuff_t *tvb, packet_info *pin
 static unsigned
 dissect_nsmequities_orders_order_priority_update_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_price_v422018(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_display(tvb, pinfo, tree, offset);
@@ -5169,7 +4276,7 @@ dissect_nsmequities_orders_order_priority_update_v422018(tvbuff_t *tvb, packet_i
 static unsigned
 dissect_nsmequities_orders_order_modified_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_buy_sell_indicator(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_shares(tvb, pinfo, tree, offset);
@@ -5181,7 +4288,7 @@ dissect_nsmequities_orders_order_modified_v422018(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_sequenced_trade_now(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_timestamp_v422018(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_token(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5726,7 +4833,7 @@ dissect_nsmequities_orders_sequenced_message_v422018(tvbuff_t *tvb, packet_info 
 {
     switch (sequenced_message_type) {
     case NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT:
-        return dissect_nsmequities_orders_system_event_v422018(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_orders_system_event(tvb, pinfo, tree, offset);
     case NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_ORDER_ACCEPTED:
         return dissect_nsmequities_orders_accepted(tvb, pinfo, tree, offset);
     case NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_REPLACED:
@@ -6350,7 +5457,7 @@ dissect_nsmequities_orders_client_packet_messages(tvbuff_t *tvb, packet_info *pi
 static int
 dissect_nsmequities_orders_client_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, NSMEQUITIES_ORDERS_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "NSMEQUITIES/ORDERS");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_nsmequities_orders, tvb, 0, -1, ENC_NA);
@@ -6450,7 +5557,7 @@ dissect_nsmequities_orders_server_packet_messages(tvbuff_t *tvb, packet_info *pi
 static int
 dissect_nsmequities_orders_server_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, NSMEQUITIES_ORDERS_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "NSMEQUITIES/ORDERS");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_nsmequities_orders, tvb, 0, -1, ENC_NA);
@@ -6656,1054 +5763,1045 @@ proto_register_nsmequities_orders(void)
 
         /* Fields */
         { &hf_nsmequities_orders_accepted_sequence_number,
-            { NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_FILTER,
-              NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_TYPE,
-              NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_DISPLAY,
+            { "Accepted Sequence Number",
+              "nsmequities.orders.acceptedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_MASK,
-              NSMEQUITIES_ORDERS_ACCEPTED_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces.",
               HFILL } },
         { &hf_nsmequities_orders_accepted_session,
-            { NSMEQUITIES_ORDERS_ACCEPTED_SESSION_NAME,
-              NSMEQUITIES_ORDERS_ACCEPTED_SESSION_FILTER,
-              NSMEQUITIES_ORDERS_ACCEPTED_SESSION_TYPE,
-              NSMEQUITIES_ORDERS_ACCEPTED_SESSION_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_ACCEPTED_SESSION_MASK,
-              NSMEQUITIES_ORDERS_ACCEPTED_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_account_query_optional_field,
-            { NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_account_query_optional_field_vals),
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_account_query_response_optional_field,
-            { NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_account_query_response_optional_field_vals),
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ACCOUNT_QUERY_RESPONSE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_aiq_canceled_optional_field,
-            { NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_aiq_canceled_optional_field_vals),
-              NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_AIQ_CANCELED_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_aiq_group_id,
-            { NSMEQUITIES_ORDERS_AIQ_GROUP_ID_NAME,
-              NSMEQUITIES_ORDERS_AIQ_GROUP_ID_FILTER,
-              NSMEQUITIES_ORDERS_AIQ_GROUP_ID_TYPE,
-              NSMEQUITIES_ORDERS_AIQ_GROUP_ID_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_AIQ_GROUP_ID_MASK,
-              NSMEQUITIES_ORDERS_AIQ_GROUP_ID_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_aiq_strategy,
-            { NSMEQUITIES_ORDERS_AIQ_STRATEGY_NAME,
-              NSMEQUITIES_ORDERS_AIQ_STRATEGY_FILTER,
-              NSMEQUITIES_ORDERS_AIQ_STRATEGY_TYPE,
-              NSMEQUITIES_ORDERS_AIQ_STRATEGY_DISPLAY,
-              VALS(nsmequities_orders_aiq_strategy_vals),
-              NSMEQUITIES_ORDERS_AIQ_STRATEGY_MASK,
-              NSMEQUITIES_ORDERS_AIQ_STRATEGY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_appendage_length,
-            { NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_NAME,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_FILTER,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_TYPE,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_MASK,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_appendage_length_v50,
-            { NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_NAME,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_FILTER,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_TYPE,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_MASK,
-              NSMEQUITIES_ORDERS_APPENDAGE_LENGTH_V50_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_bbo_weight_indicator,
-            { NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_NAME,
-              NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_FILTER,
-              NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_TYPE,
-              NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_DISPLAY,
-              VALS(nsmequities_orders_bbo_weight_indicator_vals),
-              NSMEQUITIES_ORDERS_BBO_WEIGHT_INDICATOR_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_broken_trade_optional_field,
-            { NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_broken_trade_optional_field_vals),
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_broken_trade_reason,
-            { NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_NAME,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_FILTER,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_TYPE,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_DISPLAY,
-              VALS(nsmequities_orders_broken_trade_reason_vals),
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_MASK,
-              NSMEQUITIES_ORDERS_BROKEN_TRADE_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_buy_sell_indicator,
-            { NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_NAME,
-              NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_FILTER,
-              NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_TYPE,
-              NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_DISPLAY,
-              VALS(nsmequities_orders_buy_sell_indicator_vals),
-              NSMEQUITIES_ORDERS_BUY_SELL_INDICATOR_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_cancel_order_optional_field,
-            { NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_cancel_order_optional_field_vals),
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_cancel_order_reason,
-            { NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_NAME,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_FILTER,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_TYPE,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_DISPLAY,
-              VALS(nsmequities_orders_cancel_order_reason_vals),
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_MASK,
-              NSMEQUITIES_ORDERS_CANCEL_ORDER_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_cancel_pending_optional_field,
-            { NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_cancel_pending_optional_field_vals),
-              NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_CANCEL_PENDING_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_cancel_reject_optional_field,
-            { NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_cancel_reject_optional_field_vals),
-              NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_CANCEL_REJECT_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_canceled_message_optional_field,
-            { NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_canceled_message_optional_field_vals),
-              NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_CANCELED_MESSAGE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_capacity,
-            { NSMEQUITIES_ORDERS_CAPACITY_NAME,
-              NSMEQUITIES_ORDERS_CAPACITY_FILTER,
-              NSMEQUITIES_ORDERS_CAPACITY_TYPE,
-              NSMEQUITIES_ORDERS_CAPACITY_DISPLAY,
-              VALS(nsmequities_orders_capacity_vals),
-              NSMEQUITIES_ORDERS_CAPACITY_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_clordid,
-            { NSMEQUITIES_ORDERS_CLORDID_NAME,
-              NSMEQUITIES_ORDERS_CLORDID_FILTER,
-              NSMEQUITIES_ORDERS_CLORDID_TYPE,
-              NSMEQUITIES_ORDERS_CLORDID_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_CLORDID_MASK,
-              NSMEQUITIES_ORDERS_CLORDID_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_client_packet_type,
-            { NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_NAME,
-              NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_DISPLAY,
-              VALS(nsmequities_orders_client_packet_type_vals),
-              NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_MASK,
-              NSMEQUITIES_ORDERS_CLIENT_PACKET_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_cross_type,
-            { NSMEQUITIES_ORDERS_CROSS_TYPE_NAME,
-              NSMEQUITIES_ORDERS_CROSS_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_CROSS_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_CROSS_TYPE_DISPLAY,
-              VALS(nsmequities_orders_cross_type_vals),
-              NSMEQUITIES_ORDERS_CROSS_TYPE_MASK,
-              NSMEQUITIES_ORDERS_CROSS_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_customer_type,
-            { NSMEQUITIES_ORDERS_CUSTOMER_TYPE_NAME,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_DISPLAY,
-              VALS(nsmequities_orders_customer_type_vals),
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_MASK,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_customer_type_v422018,
-            { NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_NAME,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_FILTER,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_TYPE,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_DISPLAY,
-              VALS(nsmequities_orders_customer_type_v422018_vals),
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_MASK,
-              NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_debug_text,
-            { NSMEQUITIES_ORDERS_DEBUG_TEXT_NAME,
-              NSMEQUITIES_ORDERS_DEBUG_TEXT_FILTER,
-              NSMEQUITIES_ORDERS_DEBUG_TEXT_TYPE,
-              NSMEQUITIES_ORDERS_DEBUG_TEXT_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_DEBUG_TEXT_MASK,
-              NSMEQUITIES_ORDERS_DEBUG_TEXT_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_decrement_shares,
-            { NSMEQUITIES_ORDERS_DECREMENT_SHARES_NAME,
-              NSMEQUITIES_ORDERS_DECREMENT_SHARES_FILTER,
-              NSMEQUITIES_ORDERS_DECREMENT_SHARES_TYPE,
-              NSMEQUITIES_ORDERS_DECREMENT_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_DECREMENT_SHARES_MASK,
-              NSMEQUITIES_ORDERS_DECREMENT_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_disable_order_entry_request_optional_field,
-            { NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_disable_order_entry_request_optional_field_vals),
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_disable_order_entry_response_optional_field,
-            { NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_disable_order_entry_response_optional_field_vals),
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_DISABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_discretion_peg_offset,
-            { NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_NAME,
-              NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_FILTER,
-              NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_TYPE,
-              NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_32),
-              NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_MASK,
-              NSMEQUITIES_ORDERS_DISCRETION_PEG_OFFSET_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_discretion_price,
-            { NSMEQUITIES_ORDERS_DISCRETION_PRICE_NAME,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_FILTER,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_MASK,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_discretion_price_type,
-            { NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_NAME,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_DISPLAY,
-              VALS(nsmequities_orders_discretion_price_type_vals),
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_MASK,
-              NSMEQUITIES_ORDERS_DISCRETION_PRICE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_display,
-            { NSMEQUITIES_ORDERS_DISPLAY_NAME,
-              NSMEQUITIES_ORDERS_DISPLAY_FILTER,
-              NSMEQUITIES_ORDERS_DISPLAY_TYPE,
-              NSMEQUITIES_ORDERS_DISPLAY_DISPLAY,
-              VALS(nsmequities_orders_display_vals),
-              NSMEQUITIES_ORDERS_DISPLAY_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_display_price,
-            { NSMEQUITIES_ORDERS_DISPLAY_PRICE_NAME,
-              NSMEQUITIES_ORDERS_DISPLAY_PRICE_FILTER,
-              NSMEQUITIES_ORDERS_DISPLAY_PRICE_TYPE,
-              NSMEQUITIES_ORDERS_DISPLAY_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
-              NSMEQUITIES_ORDERS_DISPLAY_PRICE_MASK,
-              NSMEQUITIES_ORDERS_DISPLAY_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_display_quantity,
-            { NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_NAME,
-              NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_FILTER,
-              NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_TYPE,
-              NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_MASK,
-              NSMEQUITIES_ORDERS_DISPLAY_QUANTITY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_enable_order_entry_request_optional_field,
-            { NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_enable_order_entry_request_optional_field_vals),
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_REQUEST_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_enable_order_entry_response_optional_field,
-            { NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_enable_order_entry_response_optional_field_vals),
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ENABLE_ORDER_ENTRY_RESPONSE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_enter_order_optional_field,
-            { NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_enter_order_optional_field_vals),
-              NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ENTER_ORDER_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_event_code,
-            { NSMEQUITIES_ORDERS_EVENT_CODE_NAME,
-              NSMEQUITIES_ORDERS_EVENT_CODE_FILTER,
-              NSMEQUITIES_ORDERS_EVENT_CODE_TYPE,
-              NSMEQUITIES_ORDERS_EVENT_CODE_DISPLAY,
-              VALS(nsmequities_orders_event_code_vals),
-              NSMEQUITIES_ORDERS_EVENT_CODE_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_executed_shares,
-            { NSMEQUITIES_ORDERS_EXECUTED_SHARES_NAME,
-              NSMEQUITIES_ORDERS_EXECUTED_SHARES_FILTER,
-              NSMEQUITIES_ORDERS_EXECUTED_SHARES_TYPE,
-              NSMEQUITIES_ORDERS_EXECUTED_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_EXECUTED_SHARES_MASK,
-              NSMEQUITIES_ORDERS_EXECUTED_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_execution_price,
-            { NSMEQUITIES_ORDERS_EXECUTION_PRICE_NAME,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_FILTER,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_TYPE,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_MASK,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_execution_price_v422018,
-            { NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_NAME,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_FILTER,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_TYPE,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_32_unsigned),
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_MASK,
-              NSMEQUITIES_ORDERS_EXECUTION_PRICE_V422018_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_existing_order_token,
-            { NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_NAME,
-              NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_FILTER,
-              NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_TYPE,
-              NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_MASK,
-              NSMEQUITIES_ORDERS_EXISTING_ORDER_TOKEN_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_expire_time,
-            { NSMEQUITIES_ORDERS_EXPIRE_TIME_NAME,
-              NSMEQUITIES_ORDERS_EXPIRE_TIME_FILTER,
-              NSMEQUITIES_ORDERS_EXPIRE_TIME_TYPE,
-              NSMEQUITIES_ORDERS_EXPIRE_TIME_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_EXPIRE_TIME_MASK,
-              NSMEQUITIES_ORDERS_EXPIRE_TIME_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_firm,
-            { NSMEQUITIES_ORDERS_FIRM_NAME,
-              NSMEQUITIES_ORDERS_FIRM_FILTER,
-              NSMEQUITIES_ORDERS_FIRM_TYPE,
-              NSMEQUITIES_ORDERS_FIRM_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_FIRM_MASK,
-              NSMEQUITIES_ORDERS_FIRM_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_group_id,
-            { NSMEQUITIES_ORDERS_GROUP_ID_NAME,
-              NSMEQUITIES_ORDERS_GROUP_ID_FILTER,
-              NSMEQUITIES_ORDERS_GROUP_ID_TYPE,
-              NSMEQUITIES_ORDERS_GROUP_ID_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_GROUP_ID_MASK,
-              NSMEQUITIES_ORDERS_GROUP_ID_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_handle_inst,
-            { NSMEQUITIES_ORDERS_HANDLE_INST_NAME,
-              NSMEQUITIES_ORDERS_HANDLE_INST_FILTER,
-              NSMEQUITIES_ORDERS_HANDLE_INST_TYPE,
-              NSMEQUITIES_ORDERS_HANDLE_INST_DISPLAY,
-              VALS(nsmequities_orders_handle_inst_vals),
-              NSMEQUITIES_ORDERS_HANDLE_INST_MASK,
-              NSMEQUITIES_ORDERS_HANDLE_INST_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_inter_market_sweep_eligibility,
-            { NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_NAME,
-              NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_FILTER,
-              NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_TYPE,
-              NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_DISPLAY,
-              VALS(nsmequities_orders_inter_market_sweep_eligibility_vals),
-              NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_MASK,
-              NSMEQUITIES_ORDERS_INTER_MARKET_SWEEP_ELIGIBILITY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_intermarket_sweep_eligibility,
-            { NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_NAME,
-              NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_FILTER,
-              NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_TYPE,
-              NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_DISPLAY,
-              VALS(nsmequities_orders_intermarket_sweep_eligibility_vals),
-              NSMEQUITIES_ORDERS_INTERMARKET_SWEEP_ELIGIBILITY_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_liquidity_flag,
-            { NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_NAME,
-              NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_FILTER,
-              NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_TYPE,
-              NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_DISPLAY,
-              VALS(nsmequities_orders_liquidity_flag_vals),
-              NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_MASK,
-              NSMEQUITIES_ORDERS_LIQUIDITY_FLAG_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_locate_broker,
-            { NSMEQUITIES_ORDERS_LOCATE_BROKER_NAME,
-              NSMEQUITIES_ORDERS_LOCATE_BROKER_FILTER,
-              NSMEQUITIES_ORDERS_LOCATE_BROKER_TYPE,
-              NSMEQUITIES_ORDERS_LOCATE_BROKER_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_LOCATE_BROKER_MASK,
-              NSMEQUITIES_ORDERS_LOCATE_BROKER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_mass_cancel_request_optional_field,
-            { NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_mass_cancel_request_optional_field_vals),
-              NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_REQUEST_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_mass_cancel_response_optional_field,
-            { NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_mass_cancel_response_optional_field_vals),
-              NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_MASS_CANCEL_RESPONSE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_match_number,
-            { NSMEQUITIES_ORDERS_MATCH_NUMBER_NAME,
-              NSMEQUITIES_ORDERS_MATCH_NUMBER_FILTER,
-              NSMEQUITIES_ORDERS_MATCH_NUMBER_TYPE,
-              NSMEQUITIES_ORDERS_MATCH_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_MATCH_NUMBER_MASK,
-              NSMEQUITIES_ORDERS_MATCH_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_max_floor,
-            { NSMEQUITIES_ORDERS_MAX_FLOOR_NAME,
-              NSMEQUITIES_ORDERS_MAX_FLOOR_FILTER,
-              NSMEQUITIES_ORDERS_MAX_FLOOR_TYPE,
-              NSMEQUITIES_ORDERS_MAX_FLOOR_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_MAX_FLOOR_MASK,
-              NSMEQUITIES_ORDERS_MAX_FLOOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_min_qty,
-            { NSMEQUITIES_ORDERS_MIN_QTY_NAME,
-              NSMEQUITIES_ORDERS_MIN_QTY_FILTER,
-              NSMEQUITIES_ORDERS_MIN_QTY_TYPE,
-              NSMEQUITIES_ORDERS_MIN_QTY_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_MIN_QTY_MASK,
-              NSMEQUITIES_ORDERS_MIN_QTY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_minimum_quantity,
-            { NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_NAME,
-              NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_FILTER,
-              NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_TYPE,
-              NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_MASK,
-              NSMEQUITIES_ORDERS_MINIMUM_QUANTITY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_modify_order_optional_field,
-            { NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_modify_order_optional_field_vals),
-              NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_MODIFY_ORDER_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_next_user_ref_num,
-            { NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_NAME,
-              NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_FILTER,
-              NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_TYPE,
-              NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_MASK,
-              NSMEQUITIES_ORDERS_NEXT_USER_REF_NUM_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_optional_field_length,
-            { NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_NAME,
-              NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_FILTER,
-              NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_TYPE,
-              NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_MASK,
-              NSMEQUITIES_ORDERS_OPTIONAL_FIELD_LENGTH_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_accepted_optional_field,
-            { NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_order_accepted_optional_field_vals),
-              NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ORDER_ACCEPTED_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_cancel_reason,
-            { NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_NAME,
-              NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_MASK,
-              NSMEQUITIES_ORDERS_ORDER_CANCEL_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_executed_optional_field,
-            { NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_order_executed_optional_field_vals),
-              NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ORDER_EXECUTED_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_modified_optional_field,
-            { NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_order_modified_optional_field_vals),
-              NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ORDER_MODIFIED_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_priority_update_optional_field,
-            { NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_order_priority_update_optional_field_vals),
-              NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ORDER_PRIORITY_UPDATE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_reference_number,
-            { NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_NAME,
-              NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_MASK,
-              NSMEQUITIES_ORDERS_ORDER_REFERENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_restated_optional_field,
-            { NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_order_restated_optional_field_vals),
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_restated_reason,
-            { NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_NAME,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_DISPLAY,
-              VALS(nsmequities_orders_order_restated_reason_vals),
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_MASK,
-              NSMEQUITIES_ORDERS_ORDER_RESTATED_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_order_state,
-            { NSMEQUITIES_ORDERS_ORDER_STATE_NAME,
-              NSMEQUITIES_ORDERS_ORDER_STATE_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_STATE_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_STATE_DISPLAY,
-              VALS(nsmequities_orders_order_state_vals),
-              NSMEQUITIES_ORDERS_ORDER_STATE_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_order_token,
-            { NSMEQUITIES_ORDERS_ORDER_TOKEN_NAME,
-              NSMEQUITIES_ORDERS_ORDER_TOKEN_FILTER,
-              NSMEQUITIES_ORDERS_ORDER_TOKEN_TYPE,
-              NSMEQUITIES_ORDERS_ORDER_TOKEN_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_ORDER_TOKEN_MASK,
-              NSMEQUITIES_ORDERS_ORDER_TOKEN_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_orig_user_ref_num,
-            { NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_NAME,
-              NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_FILTER,
-              NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_TYPE,
-              NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_MASK,
-              NSMEQUITIES_ORDERS_ORIG_USER_REF_NUM_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_packet_length,
-            { NSMEQUITIES_ORDERS_PACKET_LENGTH_NAME,
-              NSMEQUITIES_ORDERS_PACKET_LENGTH_FILTER,
-              NSMEQUITIES_ORDERS_PACKET_LENGTH_TYPE,
-              NSMEQUITIES_ORDERS_PACKET_LENGTH_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_PACKET_LENGTH_MASK,
-              NSMEQUITIES_ORDERS_PACKET_LENGTH_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_password,
-            { NSMEQUITIES_ORDERS_PASSWORD_NAME,
-              NSMEQUITIES_ORDERS_PASSWORD_FILTER,
-              NSMEQUITIES_ORDERS_PASSWORD_TYPE,
-              NSMEQUITIES_ORDERS_PASSWORD_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_PASSWORD_MASK,
-              NSMEQUITIES_ORDERS_PASSWORD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_peg_offset,
-            { NSMEQUITIES_ORDERS_PEG_OFFSET_NAME,
-              NSMEQUITIES_ORDERS_PEG_OFFSET_FILTER,
-              NSMEQUITIES_ORDERS_PEG_OFFSET_TYPE,
-              NSMEQUITIES_ORDERS_PEG_OFFSET_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_32),
-              NSMEQUITIES_ORDERS_PEG_OFFSET_MASK,
-              NSMEQUITIES_ORDERS_PEG_OFFSET_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_post_only,
-            { NSMEQUITIES_ORDERS_POST_ONLY_NAME,
-              NSMEQUITIES_ORDERS_POST_ONLY_FILTER,
-              NSMEQUITIES_ORDERS_POST_ONLY_TYPE,
-              NSMEQUITIES_ORDERS_POST_ONLY_DISPLAY,
-              VALS(nsmequities_orders_post_only_vals),
-              NSMEQUITIES_ORDERS_POST_ONLY_MASK,
-              NSMEQUITIES_ORDERS_POST_ONLY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_previous_order_token,
-            { NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_NAME,
-              NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_FILTER,
-              NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_TYPE,
-              NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_MASK,
-              NSMEQUITIES_ORDERS_PREVIOUS_ORDER_TOKEN_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_price,
-            { NSMEQUITIES_ORDERS_PRICE_NAME,
-              NSMEQUITIES_ORDERS_PRICE_FILTER,
-              NSMEQUITIES_ORDERS_PRICE_TYPE,
-              NSMEQUITIES_ORDERS_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
-              NSMEQUITIES_ORDERS_PRICE_MASK,
-              NSMEQUITIES_ORDERS_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_price_v422018,
-            { NSMEQUITIES_ORDERS_PRICE_V422018_NAME,
-              NSMEQUITIES_ORDERS_PRICE_V422018_FILTER,
-              NSMEQUITIES_ORDERS_PRICE_V422018_TYPE,
-              NSMEQUITIES_ORDERS_PRICE_V422018_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_32_unsigned),
-              NSMEQUITIES_ORDERS_PRICE_V422018_MASK,
-              NSMEQUITIES_ORDERS_PRICE_V422018_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_price_type,
-            { NSMEQUITIES_ORDERS_PRICE_TYPE_NAME,
-              NSMEQUITIES_ORDERS_PRICE_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_PRICE_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_PRICE_TYPE_DISPLAY,
-              VALS(nsmequities_orders_price_type_vals),
-              NSMEQUITIES_ORDERS_PRICE_TYPE_MASK,
-              NSMEQUITIES_ORDERS_PRICE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_quantity,
-            { NSMEQUITIES_ORDERS_QUANTITY_NAME,
-              NSMEQUITIES_ORDERS_QUANTITY_FILTER,
-              NSMEQUITIES_ORDERS_QUANTITY_TYPE,
-              NSMEQUITIES_ORDERS_QUANTITY_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_QUANTITY_MASK,
-              NSMEQUITIES_ORDERS_QUANTITY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_quantity_prevented_from_trading,
-            { NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_NAME,
-              NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_FILTER,
-              NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_TYPE,
-              NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_MASK,
-              NSMEQUITIES_ORDERS_QUANTITY_PREVENTED_FROM_TRADING_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_random_reserves,
-            { NSMEQUITIES_ORDERS_RANDOM_RESERVES_NAME,
-              NSMEQUITIES_ORDERS_RANDOM_RESERVES_FILTER,
-              NSMEQUITIES_ORDERS_RANDOM_RESERVES_TYPE,
-              NSMEQUITIES_ORDERS_RANDOM_RESERVES_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_RANDOM_RESERVES_MASK,
-              NSMEQUITIES_ORDERS_RANDOM_RESERVES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_reason,
-            { NSMEQUITIES_ORDERS_REASON_NAME,
-              NSMEQUITIES_ORDERS_REASON_FILTER,
-              NSMEQUITIES_ORDERS_REASON_TYPE,
-              NSMEQUITIES_ORDERS_REASON_DISPLAY,
-              VALS(nsmequities_orders_reason_vals),
-              NSMEQUITIES_ORDERS_REASON_MASK,
-              NSMEQUITIES_ORDERS_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_reference_price,
-            { NSMEQUITIES_ORDERS_REFERENCE_PRICE_NAME,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_FILTER,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_orders_format_decimal_4_32_unsigned),
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_MASK,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_reference_price_type,
-            { NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_NAME,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_DISPLAY,
-              VALS(nsmequities_orders_reference_price_type_vals),
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_MASK,
-              NSMEQUITIES_ORDERS_REFERENCE_PRICE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_reject_reason_code,
-            { NSMEQUITIES_ORDERS_REJECT_REASON_CODE_NAME,
-              NSMEQUITIES_ORDERS_REJECT_REASON_CODE_FILTER,
-              NSMEQUITIES_ORDERS_REJECT_REASON_CODE_TYPE,
-              NSMEQUITIES_ORDERS_REJECT_REASON_CODE_DISPLAY,
-              VALS(nsmequities_orders_reject_reason_code_vals),
-              NSMEQUITIES_ORDERS_REJECT_REASON_CODE_MASK,
-              NSMEQUITIES_ORDERS_REJECT_REASON_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_rejected_order_optional_field,
-            { NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_rejected_order_optional_field_vals),
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_rejected_order_reason,
-            { NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_NAME,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_FILTER,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_TYPE,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_DISPLAY,
-              VALS(nsmequities_orders_rejected_order_reason_vals),
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_MASK,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_rejected_order_reason_v422018,
-            { NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_NAME,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_FILTER,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_TYPE,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_DISPLAY,
-              VALS(nsmequities_orders_rejected_order_reason_v422018_vals),
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_MASK,
-              NSMEQUITIES_ORDERS_REJECTED_ORDER_REASON_V422018_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_replace_order_optional_field,
-            { NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_replace_order_optional_field_vals),
-              NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_REPLACE_ORDER_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_replaced_message_optional_field,
-            { NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_NAME,
-              NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_FILTER,
-              NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_TYPE,
-              NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_DISPLAY,
-              VALS(nsmequities_orders_replaced_message_optional_field_vals),
-              NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_MASK,
-              NSMEQUITIES_ORDERS_REPLACED_MESSAGE_OPTIONAL_FIELD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_replacement_order_token,
-            { NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_NAME,
-              NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_FILTER,
-              NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_TYPE,
-              NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_MASK,
-              NSMEQUITIES_ORDERS_REPLACEMENT_ORDER_TOKEN_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_requested_sequence_number,
-            { NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_FILTER,
-              NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_TYPE,
-              NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_MASK,
-              NSMEQUITIES_ORDERS_REQUESTED_SEQUENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_requested_session,
-            { NSMEQUITIES_ORDERS_REQUESTED_SESSION_NAME,
-              NSMEQUITIES_ORDERS_REQUESTED_SESSION_FILTER,
-              NSMEQUITIES_ORDERS_REQUESTED_SESSION_TYPE,
-              NSMEQUITIES_ORDERS_REQUESTED_SESSION_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_REQUESTED_SESSION_MASK,
-              NSMEQUITIES_ORDERS_REQUESTED_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_route,
-            { NSMEQUITIES_ORDERS_ROUTE_NAME,
-              NSMEQUITIES_ORDERS_ROUTE_FILTER,
-              NSMEQUITIES_ORDERS_ROUTE_TYPE,
-              NSMEQUITIES_ORDERS_ROUTE_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_ROUTE_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_secondary_ord_ref_num,
-            { NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_NAME,
-              NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_FILTER,
-              NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_TYPE,
-              NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_MASK,
-              NSMEQUITIES_ORDERS_SECONDARY_ORD_REF_NUM_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_sequenced_message_type,
-            { NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_NAME,
-              NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_DISPLAY,
-              VALS(nsmequities_orders_sequenced_message_type_vals),
-              NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_MASK,
-              NSMEQUITIES_ORDERS_SEQUENCED_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_server_packet_type,
-            { NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_NAME,
-              NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_DISPLAY,
-              VALS(nsmequities_orders_server_packet_type_vals),
-              NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_MASK,
-              NSMEQUITIES_ORDERS_SERVER_PACKET_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_shares,
-            { NSMEQUITIES_ORDERS_SHARES_NAME,
-              NSMEQUITIES_ORDERS_SHARES_FILTER,
-              NSMEQUITIES_ORDERS_SHARES_TYPE,
-              NSMEQUITIES_ORDERS_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_SHARES_MASK,
-              NSMEQUITIES_ORDERS_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_shares_located,
-            { NSMEQUITIES_ORDERS_SHARES_LOCATED_NAME,
-              NSMEQUITIES_ORDERS_SHARES_LOCATED_FILTER,
-              NSMEQUITIES_ORDERS_SHARES_LOCATED_TYPE,
-              NSMEQUITIES_ORDERS_SHARES_LOCATED_DISPLAY,
-              VALS(nsmequities_orders_shares_located_vals),
-              NSMEQUITIES_ORDERS_SHARES_LOCATED_MASK,
-              NSMEQUITIES_ORDERS_SHARES_LOCATED_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_side,
-            { NSMEQUITIES_ORDERS_SIDE_NAME,
-              NSMEQUITIES_ORDERS_SIDE_FILTER,
-              NSMEQUITIES_ORDERS_SIDE_TYPE,
-              NSMEQUITIES_ORDERS_SIDE_DISPLAY,
-              VALS(nsmequities_orders_side_vals),
-              NSMEQUITIES_ORDERS_SIDE_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_orders_stock,
-            { NSMEQUITIES_ORDERS_STOCK_NAME,
-              NSMEQUITIES_ORDERS_STOCK_FILTER,
-              NSMEQUITIES_ORDERS_STOCK_TYPE,
-              NSMEQUITIES_ORDERS_STOCK_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_STOCK_MASK,
-              NSMEQUITIES_ORDERS_STOCK_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_symbol,
-            { NSMEQUITIES_ORDERS_SYMBOL_NAME,
-              NSMEQUITIES_ORDERS_SYMBOL_FILTER,
-              NSMEQUITIES_ORDERS_SYMBOL_TYPE,
-              NSMEQUITIES_ORDERS_SYMBOL_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_SYMBOL_MASK,
-              NSMEQUITIES_ORDERS_SYMBOL_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_time_in_force,
-            { NSMEQUITIES_ORDERS_TIME_IN_FORCE_NAME,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_FILTER,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_TYPE,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_DISPLAY,
-              VALS(nsmequities_orders_time_in_force_vals),
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_MASK,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_time_in_force_v422018,
-            { NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_NAME,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_FILTER,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_TYPE,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_DISPLAY,
-              VALS(nsmequities_orders_time_in_force_v422018_vals),
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_MASK,
-              NSMEQUITIES_ORDERS_TIME_IN_FORCE_V422018_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_timestamp,
-            { NSMEQUITIES_ORDERS_TIMESTAMP_NAME,
-              NSMEQUITIES_ORDERS_TIMESTAMP_FILTER,
-              NSMEQUITIES_ORDERS_TIMESTAMP_TYPE,
-              NSMEQUITIES_ORDERS_TIMESTAMP_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_TIMESTAMP_MASK,
-              NSMEQUITIES_ORDERS_TIMESTAMP_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_timestamp_v422018,
-            { NSMEQUITIES_ORDERS_TIMESTAMP_V422018_NAME,
-              NSMEQUITIES_ORDERS_TIMESTAMP_V422018_FILTER,
-              NSMEQUITIES_ORDERS_TIMESTAMP_V422018_TYPE,
-              NSMEQUITIES_ORDERS_TIMESTAMP_V422018_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_TIMESTAMP_V422018_MASK,
-              NSMEQUITIES_ORDERS_TIMESTAMP_V422018_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_trade_now,
-            { NSMEQUITIES_ORDERS_TRADE_NOW_NAME,
-              NSMEQUITIES_ORDERS_TRADE_NOW_FILTER,
-              NSMEQUITIES_ORDERS_TRADE_NOW_TYPE,
-              NSMEQUITIES_ORDERS_TRADE_NOW_DISPLAY,
-              VALS(nsmequities_orders_trade_now_vals),
-              NSMEQUITIES_ORDERS_TRADE_NOW_MASK,
-              NSMEQUITIES_ORDERS_TRADE_NOW_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_unsequenced_message_type,
-            { NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_NAME,
-              NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_FILTER,
-              NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_TYPE,
-              NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_DISPLAY,
-              VALS(nsmequities_orders_unsequenced_message_type_vals),
-              NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_MASK,
-              NSMEQUITIES_ORDERS_UNSEQUENCED_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_user_ref_idx,
-            { NSMEQUITIES_ORDERS_USER_REF_IDX_NAME,
-              NSMEQUITIES_ORDERS_USER_REF_IDX_FILTER,
-              NSMEQUITIES_ORDERS_USER_REF_IDX_TYPE,
-              NSMEQUITIES_ORDERS_USER_REF_IDX_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_USER_REF_IDX_MASK,
-              NSMEQUITIES_ORDERS_USER_REF_IDX_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_user_ref_num,
-            { NSMEQUITIES_ORDERS_USER_REF_NUM_NAME,
-              NSMEQUITIES_ORDERS_USER_REF_NUM_FILTER,
-              NSMEQUITIES_ORDERS_USER_REF_NUM_TYPE,
-              NSMEQUITIES_ORDERS_USER_REF_NUM_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_USER_REF_NUM_MASK,
-              NSMEQUITIES_ORDERS_USER_REF_NUM_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_orders_username,
-            { NSMEQUITIES_ORDERS_USERNAME_NAME,
-              NSMEQUITIES_ORDERS_USERNAME_FILTER,
-              NSMEQUITIES_ORDERS_USERNAME_TYPE,
-              NSMEQUITIES_ORDERS_USERNAME_DISPLAY,
-              NULL,
-              NSMEQUITIES_ORDERS_USERNAME_MASK,
-              NSMEQUITIES_ORDERS_USERNAME_DESCRIPTION,
-              HFILL } },
-
-        /* Generated */
-        { &hf_nsmequities_orders_time_of_day,
-            { NSMEQUITIES_ORDERS_TIME_OF_DAY_NAME,
-              NSMEQUITIES_ORDERS_TIME_OF_DAY_FILTER,
-              FT_RELATIVE_TIME,
+            { "Accepted Session",
+              "nsmequities.orders.acceptedsession",
+              FT_STRING,
               BASE_NONE,
               NULL,
               0x0,
-              NSMEQUITIES_ORDERS_TIME_OF_DAY_DESCRIPTION,
+              "The session ID of the session that is now logged into. Left padded with spaces.",
               HFILL } },
-
-        { &hf_nsmequities_orders_utc,
-            { NSMEQUITIES_ORDERS_UTC_NAME,
-              NSMEQUITIES_ORDERS_UTC_FILTER,
+        { &hf_nsmequities_orders_account_query_optional_field,
+            { "Account Query Optional Field",
+              "nsmequities.orders.accountqueryoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_account_query_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_account_query_response_optional_field,
+            { "Account Query Response Optional Field",
+              "nsmequities.orders.accountqueryresponseoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_account_query_response_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_aiq_canceled_optional_field,
+            { "Aiq Canceled Optional Field",
+              "nsmequities.orders.aiqcanceledoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_aiq_canceled_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_aiq_group_id,
+            { "Aiq Group Id",
+              "nsmequities.orders.aiqgroupid",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Specified to enable self match prevention at a more granular level within a given matching level",
+              HFILL } },
+        { &hf_nsmequities_orders_aiq_strategy,
+            { "Aiq Strategy",
+              "nsmequities.orders.aiqstrategy",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_aiq_strategy_vals),
+              0x0,
+              "AIQ strategy used on the cancelled order.",
+              HFILL } },
+        { &hf_nsmequities_orders_appendage_length,
+            { "Appendage Length",
+              "nsmequities.orders.appendagelength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The length of the remaining Optional Appendage field.",
+              HFILL } },
+        { &hf_nsmequities_orders_appendage_length_v50,
+            { "Appendage Length",
+              "nsmequities.orders.appendagelength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The length of the remaining Optional Appendage field.",
+              HFILL } },
+        { &hf_nsmequities_orders_bbo_weight_indicator,
+            { "Bbo Weight Indicator",
+              "nsmequities.orders.bboweightindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_bbo_weight_indicator_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_broken_trade_optional_field,
+            { "Broken Trade Optional Field",
+              "nsmequities.orders.brokentradeoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_broken_trade_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_broken_trade_reason,
+            { "Broken Trade Reason",
+              "nsmequities.orders.brokentradereason",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_broken_trade_reason_vals),
+              0x0,
+              "The reason the trade was broken.",
+              HFILL } },
+        { &hf_nsmequities_orders_buy_sell_indicator,
+            { "Buy Sell Indicator",
+              "nsmequities.orders.buysellindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_buy_sell_indicator_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_cancel_order_optional_field,
+            { "Cancel Order Optional Field",
+              "nsmequities.orders.cancelorderoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_cancel_order_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_cancel_order_reason,
+            { "Cancel Order Reason",
+              "nsmequities.orders.cancelorderreason",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_cancel_order_reason_vals),
+              0x0,
+              "Reason the order was reduced or canceled.",
+              HFILL } },
+        { &hf_nsmequities_orders_cancel_pending_optional_field,
+            { "Cancel Pending Optional Field",
+              "nsmequities.orders.cancelpendingoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_cancel_pending_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_cancel_reject_optional_field,
+            { "Cancel Reject Optional Field",
+              "nsmequities.orders.cancelrejectoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_cancel_reject_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_canceled_message_optional_field,
+            { "Canceled Message Optional Field",
+              "nsmequities.orders.canceledmessageoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_canceled_message_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_capacity,
+            { "Capacity",
+              "nsmequities.orders.capacity",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_capacity_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_clordid,
+            { "ClOrdId",
+              "nsmequities.orders.clordid",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Customer order identifier. ClOrdID will not be checked for day-uniqueness for each OUCH account.",
+              HFILL } },
+        { &hf_nsmequities_orders_client_packet_type,
+            { "Packet Type",
+              "nsmequities.orders.clientpackettype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_client_packet_type_vals),
+              0x0,
+              "Code identifying this packet type sent by the client",
+              HFILL } },
+        { &hf_nsmequities_orders_cross_type,
+            { "Cross Type",
+              "nsmequities.orders.crosstype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_cross_type_vals),
+              0x0,
+              "CrossType",
+              HFILL } },
+        { &hf_nsmequities_orders_customer_type,
+            { "Customer Type",
+              "nsmequities.orders.customertype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_customer_type_vals),
+              0x0,
+              "CustomerType",
+              HFILL } },
+        { &hf_nsmequities_orders_customer_type_v422018,
+            { "Customer Type",
+              "nsmequities.orders.customertype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_customer_type_v422018_vals),
+              0x0,
+              "Indicates if the order is a retail designated order (optional field)",
+              HFILL } },
+        { &hf_nsmequities_orders_debug_text,
+            { "Debug Text",
+              "nsmequities.orders.debugtext",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Free form human readable text",
+              HFILL } },
+        { &hf_nsmequities_orders_decrement_shares,
+            { "Decrement Shares",
+              "nsmequities.orders.decrementshares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares just decremented from the order. This number is incremental, not cumulative.",
+              HFILL } },
+        { &hf_nsmequities_orders_disable_order_entry_request_optional_field,
+            { "Disable Order Entry Request Optional Field",
+              "nsmequities.orders.disableorderentryrequestoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_disable_order_entry_request_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_disable_order_entry_response_optional_field,
+            { "Disable Order Entry Response Optional Field",
+              "nsmequities.orders.disableorderentryresponseoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_disable_order_entry_response_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_discretion_peg_offset,
+            { "Discretion Peg Offset",
+              "nsmequities.orders.discretionpegoffset",
+              FT_INT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_32),
+              0x0,
+              "Offset amount for the pegged value of the Discretionary Price.",
+              HFILL } },
+        { &hf_nsmequities_orders_discretion_price,
+            { "Discretion Price",
+              "nsmequities.orders.discretionprice",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
+              0x0,
+              "Discretion price for Discretionary Order.",
+              HFILL } },
+        { &hf_nsmequities_orders_discretion_price_type,
+            { "Discretion Price Type",
+              "nsmequities.orders.discretionpricetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_discretion_price_type_vals),
+              0x0,
+              "DiscretionPriceType",
+              HFILL } },
+        { &hf_nsmequities_orders_display,
+            { "Display",
+              "nsmequities.orders.display",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_display_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_display_price,
+            { "Display Price",
+              "nsmequities.orders.displayprice",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
+              0x0,
+              "Used in the Order Restated Message only. Represents an update of an order's displayed price.",
+              HFILL } },
+        { &hf_nsmequities_orders_display_quantity,
+            { "Display Quantity",
+              "nsmequities.orders.displayquantity",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Used in the Order Restated Message only. Represents an update of an order's displayed quantity (i.e. an order with reserves).",
+              HFILL } },
+        { &hf_nsmequities_orders_enable_order_entry_request_optional_field,
+            { "Enable Order Entry Request Optional Field",
+              "nsmequities.orders.enableorderentryrequestoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_enable_order_entry_request_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_enable_order_entry_response_optional_field,
+            { "Enable Order Entry Response Optional Field",
+              "nsmequities.orders.enableorderentryresponseoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_enable_order_entry_response_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_enter_order_optional_field,
+            { "Enter Order Optional Field",
+              "nsmequities.orders.enterorderoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_enter_order_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_event_code,
+            { "Event Code",
+              "nsmequities.orders.eventcode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_event_code_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_executed_shares,
+            { "Executed Shares",
+              "nsmequities.orders.executedshares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Incremental number of shares executed",
+              HFILL } },
+        { &hf_nsmequities_orders_execution_price,
+            { "Execution Price",
+              "nsmequities.orders.executionprice",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
+              0x0,
+              "Price at which the trade would have occurred",
+              HFILL } },
+        { &hf_nsmequities_orders_execution_price_v422018,
+            { "Execution Price",
+              "nsmequities.orders.executionprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_32_unsigned),
+              0x0,
+              "Price at which the trade would have occurred",
+              HFILL } },
+        { &hf_nsmequities_orders_existing_order_token,
+            { "Existing Order Token",
+              "nsmequities.orders.existingordertoken",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "This must be filled out with the exact Order Token sent on the Enter Order Message or last Replace Order Message.",
+              HFILL } },
+        { &hf_nsmequities_orders_expire_time,
+            { "Expire Time",
+              "nsmequities.orders.expiretime",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Seconds to live. Must be less than 86400 (number of seconds in a day)",
+              HFILL } },
+        { &hf_nsmequities_orders_firm,
+            { "Firm",
+              "nsmequities.orders.firm",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "This field should contain all caps. Firm identifier for the order entry firm. One logical OUCH account can potentially enter orders for multiple firms in a Service Bureau configuration.",
+              HFILL } },
+        { &hf_nsmequities_orders_group_id,
+            { "Group Id",
+              "nsmequities.orders.groupid",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Customer Group ID – identifies specific entity",
+              HFILL } },
+        { &hf_nsmequities_orders_handle_inst,
+            { "Handle Inst",
+              "nsmequities.orders.handleinst",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_handle_inst_vals),
+              0x0,
+              "HandleInst",
+              HFILL } },
+        { &hf_nsmequities_orders_inter_market_sweep_eligibility,
+            { "Inter Market Sweep Eligibility",
+              "nsmequities.orders.intermarketsweepeligibility",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_inter_market_sweep_eligibility_vals),
+              0x0,
+              "InterMarket Sweep Eligibility",
+              HFILL } },
+        { &hf_nsmequities_orders_intermarket_sweep_eligibility,
+            { "Intermarket Sweep Eligibility",
+              "nsmequities.orders.intermarketsweepeligibility",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_intermarket_sweep_eligibility_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_liquidity_flag,
+            { "Liquidity Flag",
+              "nsmequities.orders.liquidityflag",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_liquidity_flag_vals),
+              0x0,
+              "Liquidity flag the order would have received.",
+              HFILL } },
+        { &hf_nsmequities_orders_locate_broker,
+            { "Locate Broker",
+              "nsmequities.orders.locatebroker",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Broker code from which the locate has been acquired for short sale orders",
+              HFILL } },
+        { &hf_nsmequities_orders_mass_cancel_request_optional_field,
+            { "Mass Cancel Request Optional Field",
+              "nsmequities.orders.masscancelrequestoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_mass_cancel_request_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_mass_cancel_response_optional_field,
+            { "Mass Cancel Response Optional Field",
+              "nsmequities.orders.masscancelresponseoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_mass_cancel_response_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_match_number,
+            { "Match Number",
+              "nsmequities.orders.matchnumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Assigned by the exchange to identify the trade. Both the buy and the sell executions participating in the trade will share the same match number.",
+              HFILL } },
+        { &hf_nsmequities_orders_max_floor,
+            { "Max Floor",
+              "nsmequities.orders.maxfloor",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Represents the portion of your order that you wish to have displayed.",
+              HFILL } },
+        { &hf_nsmequities_orders_min_qty,
+            { "Min Qty",
+              "nsmequities.orders.minqty",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "MinQty must be a round lot.",
+              HFILL } },
+        { &hf_nsmequities_orders_minimum_quantity,
+            { "Minimum Quantity",
+              "nsmequities.orders.minimumquantity",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Specifies the minimum acceptable quantity to execute",
+              HFILL } },
+        { &hf_nsmequities_orders_modify_order_optional_field,
+            { "Modify Order Optional Field",
+              "nsmequities.orders.modifyorderoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_modify_order_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_next_user_ref_num,
+            { "Next User Ref Num",
+              "nsmequities.orders.nextuserrefnum",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The next available UserRefNum",
+              HFILL } },
+        { &hf_nsmequities_orders_optional_field_length,
+            { "Optional Field Length",
+              "nsmequities.orders.optionalfieldlength",
+              FT_UINT8,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Appendage Length Type",
+              HFILL } },
+        { &hf_nsmequities_orders_order_accepted_optional_field,
+            { "Order Accepted Optional Field",
+              "nsmequities.orders.orderacceptedoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_order_accepted_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_order_cancel_reason,
+            { "Order Cancel Reason",
+              "nsmequities.orders.ordercancelreason",
+              FT_CHAR,
+              BASE_HEX,
+              NULL,
+              0x0,
+              "Reason the order was reduced or canceled. For an AIQ Cancel message, this value will always be “Q”.",
+              HFILL } },
+        { &hf_nsmequities_orders_order_executed_optional_field,
+            { "Order Executed Optional Field",
+              "nsmequities.orders.orderexecutedoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_order_executed_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_order_modified_optional_field,
+            { "Order Modified Optional Field",
+              "nsmequities.orders.ordermodifiedoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_order_modified_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_order_priority_update_optional_field,
+            { "Order Priority Update Optional Field",
+              "nsmequities.orders.orderpriorityupdateoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_order_priority_update_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_order_reference_number,
+            { "Order Reference Number",
+              "nsmequities.orders.orderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The day-unique Order Reference Number assigned by NASDAQ to this order",
+              HFILL } },
+        { &hf_nsmequities_orders_order_restated_optional_field,
+            { "Order Restated Optional Field",
+              "nsmequities.orders.orderrestatedoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_order_restated_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_order_restated_reason,
+            { "Order Restated Reason",
+              "nsmequities.orders.orderrestatedreason",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_order_restated_reason_vals),
+              0x0,
+              "The reason for this order being restated",
+              HFILL } },
+        { &hf_nsmequities_orders_order_state,
+            { "Order State",
+              "nsmequities.orders.orderstate",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_order_state_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_order_token,
+            { "Order Token",
+              "nsmequities.orders.ordertoken",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "As described above in Data Types. You can put any information you like. Token must be day-unique for each OUCH account.",
+              HFILL } },
+        { &hf_nsmequities_orders_orig_user_ref_num,
+            { "Orig User Ref Num",
+              "nsmequities.orders.origuserrefnum",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "This must be filled out with the Order UserRefNum sent on the Enter Order Message or last Replace Order Message.",
+              HFILL } },
+        { &hf_nsmequities_orders_packet_length,
+            { "Packet Length",
+              "nsmequities.orders.packetlength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Length of data message not including this field",
+              HFILL } },
+        { &hf_nsmequities_orders_password,
+            { "Password",
+              "nsmequities.orders.password",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Login password",
+              HFILL } },
+        { &hf_nsmequities_orders_peg_offset,
+            { "Peg Offset",
+              "nsmequities.orders.pegoffset",
+              FT_INT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_32),
+              0x0,
+              "Offset amount for the pegged value.",
+              HFILL } },
+        { &hf_nsmequities_orders_post_only,
+            { "Post Only",
+              "nsmequities.orders.postonly",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_post_only_vals),
+              0x0,
+              "PostOnly",
+              HFILL } },
+        { &hf_nsmequities_orders_previous_order_token,
+            { "Previous Order Token",
+              "nsmequities.orders.previousordertoken",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The Order Token of the order that was replaced",
+              HFILL } },
+        { &hf_nsmequities_orders_price,
+            { "Price",
+              "nsmequities.orders.price",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_64_unsigned),
+              0x0,
+              "The price of the order.",
+              HFILL } },
+        { &hf_nsmequities_orders_price_v422018,
+            { "Price",
+              "nsmequities.orders.price",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_32_unsigned),
+              0x0,
+              "The price of the order. Please refer to the section in Data Types for more clarification.",
+              HFILL } },
+        { &hf_nsmequities_orders_price_type,
+            { "Price Type",
+              "nsmequities.orders.pricetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_price_type_vals),
+              0x0,
+              "PriceType",
+              HFILL } },
+        { &hf_nsmequities_orders_quantity,
+            { "Quantity",
+              "nsmequities.orders.quantity",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Total number of shares. Must be greater than zero and less than 1,000,000.",
+              HFILL } },
+        { &hf_nsmequities_orders_quantity_prevented_from_trading,
+            { "Quantity Prevented From Trading",
+              "nsmequities.orders.quantitypreventedfromtrading",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Shares that would have executed if the trade would have occurred. Depending on AIQ type and the sizes of orders in question the value for this field could either be the same or different than the Decrement Shares field. For “Decrement both” they are always the same. For “Cancel oldest” they will be different if the incoming order is smaller than the resting order.",
+              HFILL } },
+        { &hf_nsmequities_orders_random_reserves,
+            { "Random Reserves",
+              "nsmequities.orders.randomreserves",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Shares to do random reserve with.",
+              HFILL } },
+        { &hf_nsmequities_orders_reason,
+            { "Reason",
+              "nsmequities.orders.reason",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_reason_vals),
+              0x0,
+              "Only value currently allowed is: N = Adjusted to NAV",
+              HFILL } },
+        { &hf_nsmequities_orders_reference_price,
+            { "Reference Price",
+              "nsmequities.orders.referenceprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_orders_format_decimal_4_32_unsigned),
+              0x0,
+              "The reference price associated with the execution",
+              HFILL } },
+        { &hf_nsmequities_orders_reference_price_type,
+            { "Reference Price Type",
+              "nsmequities.orders.referencepricetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_reference_price_type_vals),
+              0x0,
+              "Only value currently supported is: I = Intraday Indicative Value",
+              HFILL } },
+        { &hf_nsmequities_orders_reject_reason_code,
+            { "Reject Reason Code",
+              "nsmequities.orders.rejectreasoncode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_reject_reason_code_vals),
+              0x0,
+              "Login Reject Codes",
+              HFILL } },
+        { &hf_nsmequities_orders_rejected_order_optional_field,
+            { "Rejected Order Optional Field",
+              "nsmequities.orders.rejectedorderoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_rejected_order_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_rejected_order_reason,
+            { "Rejected Order Reason",
+              "nsmequities.orders.rejectedorderreason",
+              FT_UINT16,
+              BASE_DEC,
+              VALS(nsmequities_orders_rejected_order_reason_vals),
+              0x0,
+              "The reason the order was rejected.",
+              HFILL } },
+        { &hf_nsmequities_orders_rejected_order_reason_v422018,
+            { "Rejected Order Reason",
+              "nsmequities.orders.rejectedorderreason",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_rejected_order_reason_v422018_vals),
+              0x0,
+              "The reason the order was rejected. See currently supported Rejected Order Reasons below. Clients should anticipate additions to this list and thus support all capital letters of the English alphabet.",
+              HFILL } },
+        { &hf_nsmequities_orders_replace_order_optional_field,
+            { "Replace Order Optional Field",
+              "nsmequities.orders.replaceorderoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_replace_order_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_replaced_message_optional_field,
+            { "Replaced Message Optional Field",
+              "nsmequities.orders.replacedmessageoptionalfield",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_orders_replaced_message_optional_field_vals),
+              0x0,
+              "Appendage Id",
+              HFILL } },
+        { &hf_nsmequities_orders_replacement_order_token,
+            { "Replacement Order Token",
+              "nsmequities.orders.replacementordertoken",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The Replacement Order Token field as entered",
+              HFILL } },
+        { &hf_nsmequities_orders_requested_sequence_number,
+            { "Requested Sequence Number",
+              "nsmequities.orders.requestedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message.",
+              HFILL } },
+        { &hf_nsmequities_orders_requested_session,
+            { "Requested Session",
+              "nsmequities.orders.requestedsession",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Specifies the session the client would like to log into, or all blanks to log into the currently active session.",
+              HFILL } },
+        { &hf_nsmequities_orders_route,
+            { "Route",
+              "nsmequities.orders.route",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_secondary_ord_ref_num,
+            { "Secondary Ord Ref Num",
+              "nsmequities.orders.secondaryordrefnum",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "An alternative order reference number used when publishing the order on the Nasdaq market data feeds (identifying, for example, the displayed portion of a reserve order)",
+              HFILL } },
+        { &hf_nsmequities_orders_sequenced_message_type,
+            { "Sequenced Message Type",
+              "nsmequities.orders.sequencedmessagetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_sequenced_message_type_vals),
+              0x0,
+              "Value identifying sequenced message type",
+              HFILL } },
+        { &hf_nsmequities_orders_server_packet_type,
+            { "Packet Type",
+              "nsmequities.orders.serverpackettype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_server_packet_type_vals),
+              0x0,
+              "Code identifying this packet type sent by the server",
+              HFILL } },
+        { &hf_nsmequities_orders_shares,
+            { "Shares",
+              "nsmequities.orders.shares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Total number of shares. Must be greater than zero and less than 1,000,000",
+              HFILL } },
+        { &hf_nsmequities_orders_shares_located,
+            { "Shares Located",
+              "nsmequities.orders.shareslocated",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_shares_located_vals),
+              0x0,
+              "Shares located for short sale order",
+              HFILL } },
+        { &hf_nsmequities_orders_side,
+            { "Side",
+              "nsmequities.orders.side",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_side_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_orders_stock,
+            { "Stock",
+              "nsmequities.orders.stock",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Stock Symbol",
+              HFILL } },
+        { &hf_nsmequities_orders_symbol,
+            { "Symbol",
+              "nsmequities.orders.symbol",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Stock Symbol",
+              HFILL } },
+        { &hf_nsmequities_orders_time_in_force,
+            { "Time In Force",
+              "nsmequities.orders.timeinforce",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_time_in_force_vals),
+              0x0,
+              "Corresponds to TimeInForce (59) in Nasdaq FIX",
+              HFILL } },
+        { &hf_nsmequities_orders_time_in_force_v422018,
+            { "Time In Force",
+              "nsmequities.orders.timeinforce",
+              FT_UINT32,
+              BASE_DEC,
+              VALS(nsmequities_orders_time_in_force_v422018_vals),
+              0x0,
+              "The number of seconds that this order should live before being automatically canceled. Special values for Time in Force are listed in Data Types above.",
+              HFILL } },
+        { &hf_nsmequities_orders_timestamp,
+            { "Timestamp",
+              "nsmequities.orders.timestamp",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_UTC,
               NULL,
               0x0,
-              NSMEQUITIES_ORDERS_UTC_DESCRIPTION,
+              "Expressed as nanoseconds since midnight",
+              HFILL } },
+        { &hf_nsmequities_orders_trade_now,
+            { "Trade Now",
+              "nsmequities.orders.tradenow",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_trade_now_vals),
+              0x0,
+              "TradeNow",
+              HFILL } },
+        { &hf_nsmequities_orders_unsequenced_message_type,
+            { "Unsequenced Message Type",
+              "nsmequities.orders.unsequencedmessagetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_orders_unsequenced_message_type_vals),
+              0x0,
+              "Value identifying unsequenced message type",
+              HFILL } },
+        { &hf_nsmequities_orders_user_ref_idx,
+            { "User Ref Idx",
+              "nsmequities.orders.userrefidx",
+              FT_UINT8,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "User Reference Index – identifies the channel within the given port",
+              HFILL } },
+        { &hf_nsmequities_orders_user_ref_num,
+            { "User Ref Num",
+              "nsmequities.orders.userrefnum",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "UserRefNum must be day-unique and strictly increasing for each OUCH account.",
+              HFILL } },
+        { &hf_nsmequities_orders_username,
+            { "Username",
+              "nsmequities.orders.username",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Session username",
+              HFILL } },
+
+        /* Generated */
+        { &hf_nsmequities_orders_time_of_day,
+            { "Time Of Day",
+              "nsmequities.orders.timeofday",
+              FT_RELATIVE_TIME,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Time of day composed from the second the feed established and the count within it",
+              HFILL } },
+
+        { &hf_nsmequities_orders_utc,
+            { "Utc",
+              "nsmequities.orders.utc",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "The instant the time of day names, dated by the frame that carried the message",
               HFILL } },
 
         { &hf_nsmequities_orders_local,
-            { NSMEQUITIES_ORDERS_LOCAL_NAME,
-              NSMEQUITIES_ORDERS_LOCAL_FILTER,
+            { "Local",
+              "nsmequities.orders.local",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_LOCAL,
               NULL,
               0x0,
-              NSMEQUITIES_ORDERS_LOCAL_DESCRIPTION,
+              "The instant the time of day names, in the reader's own timezone",
               HFILL } },
 
         { &hf_nsmequities_orders_elapsed_nanoseconds,
-            { NSMEQUITIES_ORDERS_ELAPSED_NANOSECONDS_NAME,
-              NSMEQUITIES_ORDERS_ELAPSED_NANOSECONDS_FILTER,
+            { "Nanoseconds",
+              "nsmequities.orders.elapsed.nanoseconds",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_ORDERS_ELAPSED_NANOSECONDS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_nsmequities_orders_sequenced_data_packet_sequence_number,
-            { NSMEQUITIES_ORDERS_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_ORDERS_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_FILTER,
+            { "Sequenced Data Packet Sequence Number",
+              "nsmequities.orders.sequenceddatapacketsequencenumber",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_ORDERS_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_DESCRIPTION,
+              "The sequenced message's number, counted on from the first the login accepted",
               HFILL } },
     };
 
@@ -7742,14 +6840,14 @@ proto_register_nsmequities_orders(void)
 
     static ei_register_info ei[] = {
         { &ei_nsmequities_orders_length,
-            { NSMEQUITIES_ORDERS_LENGTH_EXPERT_FILTER,
-              NSMEQUITIES_ORDERS_LENGTH_EXPERT_GROUP,
-              NSMEQUITIES_ORDERS_LENGTH_EXPERT_SEVERITY,
-              NSMEQUITIES_ORDERS_LENGTH_EXPERT_SUMMARY,
+            { "nsmequities.orders.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_nsmequities_orders = proto_register_protocol(NSMEQUITIES_ORDERS_PROTOCOL_NAME, NSMEQUITIES_ORDERS_PROTOCOL_SHORT, NSMEQUITIES_ORDERS_PROTOCOL_FILTER);
+    proto_nsmequities_orders = proto_register_protocol("Nasdaq Ouch Orders", "NSMEQUITIES/ORDERS", "nsmequities.orders");
 
     proto_register_field_array(proto_nsmequities_orders, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -7761,78 +6859,78 @@ proto_register_nsmequities_orders(void)
 
     prefs_register_enum_preference(
         preferences,
-        NSMEQUITIES_ORDERS_VERSION_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_VERSION_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &nsmequities_orders_pref_version,
         nsmequities_orders_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_ORDERS_SHOW_HEADERS_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_SHOW_HEADERS_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &nsmequities_orders_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_ORDERS_SHOW_SESSION_MESSAGES_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_SHOW_SESSION_MESSAGES_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_SHOW_SESSION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.sessionmessages",
+        "Show Session Messages",
+        "Show Session Messages in the protocol tree",
         &nsmequities_orders_show_session_messages);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_ORDERS_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &nsmequities_orders_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_ORDERS_SHOW_STRUCTS_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_SHOW_STRUCTS_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &nsmequities_orders_show_structs);
 
     prefs_register_uint_preference(
         preferences,
-        NSMEQUITIES_ORDERS_DECIMAL_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_DECIMAL_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &nsmequities_orders_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_ORDERS_READ_TIMESTAMP_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_READ_TIMESTAMP_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_READ_TIMESTAMP_PREFERENCE_DESCRIPTION,
+        "read.timestamp",
+        "Read Timestamp as a time",
+        "Read Timestamp as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else",
         &nsmequities_orders_pref_read_timestamp);
 
     prefs_register_enum_preference(
         preferences,
-        NSMEQUITIES_ORDERS_ASSUME_ROLE_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_ASSUME_ROLE_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_ASSUME_ROLE_PREFERENCE_DESCRIPTION,
+        "role.assume",
+        "Assume role",
+        "Connection role assumed for every frame, for captures that start mid conversation",
         &nsmequities_orders_pref_assume_role,
         nsmequities_orders_assume_role_vals,
         false);
 
     prefs_register_uint_preference(
         preferences,
-        NSMEQUITIES_ORDERS_ACCEPTOR_PORT_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_ACCEPTOR_PORT_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION,
+        "role.acceptorport",
+        "Acceptor port",
+        "Port the acceptor listens on, 0 resolves each frame's role from its conversation",
         10,
         &nsmequities_orders_pref_acceptor_port);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_ORDERS_SWAP_SIDES_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_SWAP_SIDES_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_SWAP_SIDES_PREFERENCE_DESCRIPTION,
+        "role.swapsides",
+        "Swap sides",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
         &nsmequities_orders_pref_swap_sides);
 
     range_convert_str(
@@ -7842,13 +6940,13 @@ proto_register_nsmequities_orders(void)
         NSMEQUITIES_ORDERS_PORTS_PREFERENCE_MAXIMUM);
     prefs_register_range_preference(
         preferences,
-        NSMEQUITIES_ORDERS_PORTS_PREFERENCE_NAME,
-        NSMEQUITIES_ORDERS_PORTS_PREFERENCE_TITLE,
-        NSMEQUITIES_ORDERS_PORTS_PREFERENCE_DESCRIPTION,
+        "ports",
+        "Ports",
+        "Ports this feed arrives on, set to the ports the exchange assigned this deployment",
         &nsmequities_orders_pref_ports,
         NSMEQUITIES_ORDERS_PORTS_PREFERENCE_MAXIMUM);
 
-    nsmequities_orders_handle = register_dissector(NSMEQUITIES_ORDERS_PROTOCOL_FILTER, dissect_nsmequities_orders, proto_nsmequities_orders);
+    nsmequities_orders_handle = register_dissector("nsmequities.orders", dissect_nsmequities_orders, proto_nsmequities_orders);
 }
 
 void

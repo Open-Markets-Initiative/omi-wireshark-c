@@ -49,14 +49,6 @@ static dissector_handle_t deribit_ordersapi_handle;
 static int proto_deribit_ordersapi;
 
 /*
- * Deribit OrdersApi Protocol
- */
-
-#define DERIBIT_ORDERSAPI_PROTOCOL_NAME "Deribit OrdersApi"
-#define DERIBIT_ORDERSAPI_PROTOCOL_SHORT "DERIBIT/ORDERSAPI"
-#define DERIBIT_ORDERSAPI_PROTOCOL_FILTER "deribit.ordersapi"
-
-/*
  * Deribit OrdersApi Header
  */
 
@@ -256,21 +248,12 @@ static int ett_deribit_ordersapi_mass_quote_request_message_quotes_group_v10;
  * Deribit OrdersApi Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define DERIBIT_ORDERSAPI_LENGTH_EXPERT_FILTER "deribit.ordersapi.length.invalid"
-#define DERIBIT_ORDERSAPI_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define DERIBIT_ORDERSAPI_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define DERIBIT_ORDERSAPI_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_deribit_ordersapi_length;
 
 /*
  * Deribit OrdersApi Preferences
  */
 
-#define DERIBIT_ORDERSAPI_VERSION_PREFERENCE_NAME "version"
-#define DERIBIT_ORDERSAPI_VERSION_PREFERENCE_TITLE "Protocol version"
-#define DERIBIT_ORDERSAPI_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define DERIBIT_ORDERSAPI_VERSION_AUTOMATIC 0
 #define DERIBIT_ORDERSAPI_VERSION_1_5     1
@@ -318,47 +301,26 @@ static int deribit_ordersapi_pref_version = DERIBIT_ORDERSAPI_VERSION_AUTOMATIC;
 #define DERIBIT_ORDERSAPI_EFFECTIVE_1_0 UINT64_C(1778025600) /* 2026-05-06 */
 
 /* Show preferences, one per message and struct */
-#define DERIBIT_ORDERSAPI_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define DERIBIT_ORDERSAPI_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define DERIBIT_ORDERSAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define DERIBIT_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define DERIBIT_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define DERIBIT_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define DERIBIT_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define DERIBIT_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define DERIBIT_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool deribit_ordersapi_show_headers = true;
 static bool deribit_ordersapi_show_application_messages = true;
 static bool deribit_ordersapi_show_structs = true;
 
 /* Show padding preference */
-#define DERIBIT_ORDERSAPI_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define DERIBIT_ORDERSAPI_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define DERIBIT_ORDERSAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool deribit_ordersapi_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define DERIBIT_ORDERSAPI_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define DERIBIT_ORDERSAPI_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define DERIBIT_ORDERSAPI_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned deribit_ordersapi_pref_decimal_places = 9;
 
 /* Entries of a repeating group are numbered */
-#define DERIBIT_ORDERSAPI_INDEXES_PREFERENCE_NAME "show.indexes"
-#define DERIBIT_ORDERSAPI_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define DERIBIT_ORDERSAPI_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool deribit_ordersapi_pref_show_indexes = true;
 
 /* Ports the feed arrives on, assigned per deployment */
-#define DERIBIT_ORDERSAPI_PORTS_PREFERENCE_NAME "ports"
-#define DERIBIT_ORDERSAPI_PORTS_PREFERENCE_TITLE "Ports"
-#define DERIBIT_ORDERSAPI_PORTS_PREFERENCE_DESCRIPTION "Ports this feed arrives on, set to the ports the exchange assigned this deployment"
 #define DERIBIT_ORDERSAPI_PORTS_PREFERENCE_DEFAULT "4210,4211,4212,4213,4214"
 #define DERIBIT_ORDERSAPI_PORTS_PREFERENCE_MAXIMUM 65535
 
@@ -565,68 +527,40 @@ deribit_ordersapi_format_exponent(char *buf, int64_t mantissa, int exponent)
  */
 
 /* Ask Order Id */
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_NAME        "Ask Order Id"
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_DESCRIPTION "askOrderId"
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_FILTER      "deribit.ordersapi.askorderid"
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_ASK_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_ask_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_order_id, tvb, offset, DERIBIT_ORDERSAPI_ASK_ORDER_ID_SIZE, DERIBIT_ORDERSAPI_ASK_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_order_id, tvb, offset, DERIBIT_ORDERSAPI_ASK_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_ORDER_ID_SIZE;
 }
 
 /* Ask Price */
-#define DERIBIT_ORDERSAPI_ASK_PRICE_NAME        "Ask Price"
-#define DERIBIT_ORDERSAPI_ASK_PRICE_DESCRIPTION "askPrice"
-#define DERIBIT_ORDERSAPI_ASK_PRICE_FILTER      "deribit.ordersapi.askprice"
-#define DERIBIT_ORDERSAPI_ASK_PRICE_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_ASK_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_ASK_PRICE_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_PRICE_SIZE        8
+#define DERIBIT_ORDERSAPI_ASK_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_ask_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_price, tvb, offset, DERIBIT_ORDERSAPI_ASK_PRICE_SIZE, DERIBIT_ORDERSAPI_ASK_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_price, tvb, offset, DERIBIT_ORDERSAPI_ASK_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_PRICE_SIZE;
 }
 
 /* Ask Price Optional */
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_NAME        "Ask Price Optional"
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_DESCRIPTION "askPrice"
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_FILTER      "deribit.ordersapi.askpriceoptional"
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_SIZE        8
+#define DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_ask_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_price_optional, tvb, offset, DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_SIZE, DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_price_optional, tvb, offset, DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_SIZE;
 }
 
 /* Ask Reject Reason */
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_NAME        "Ask Reject Reason"
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_DESCRIPTION "askRejectReason"
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_FILTER      "deribit.ordersapi.askrejectreason"
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_ASK_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_ask_reject_reason_vals[] = {
     { 0, "System Error" },
@@ -669,20 +603,13 @@ static const value_string deribit_ordersapi_ask_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_ask_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_ASK_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_ASK_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_ASK_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_REJECT_REASON_SIZE;
 }
 
 /* Ask Status */
-#define DERIBIT_ORDERSAPI_ASK_STATUS_NAME        "Ask Status"
-#define DERIBIT_ORDERSAPI_ASK_STATUS_DESCRIPTION "askStatus"
-#define DERIBIT_ORDERSAPI_ASK_STATUS_FILTER      "deribit.ordersapi.askstatus"
-#define DERIBIT_ORDERSAPI_ASK_STATUS_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_ASK_STATUS_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_ASK_STATUS_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_STATUS_SIZE        1
+#define DERIBIT_ORDERSAPI_ASK_STATUS_SIZE 1
 
 static const value_string deribit_ordersapi_ask_status_vals[] = {
     { 0, "Inactive" },
@@ -700,74 +627,46 @@ static const value_string deribit_ordersapi_ask_status_vals[] = {
 static unsigned
 parse_deribit_ordersapi_ask_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_status, tvb, offset, DERIBIT_ORDERSAPI_ASK_STATUS_SIZE, DERIBIT_ORDERSAPI_ASK_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_ask_status, tvb, offset, DERIBIT_ORDERSAPI_ASK_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_STATUS_SIZE;
 }
 
 /* Bid Order Id */
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_NAME        "Bid Order Id"
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_DESCRIPTION "bidOrderId"
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_FILTER      "deribit.ordersapi.bidorderid"
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_ORDER_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_BID_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_bid_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_order_id, tvb, offset, DERIBIT_ORDERSAPI_BID_ORDER_ID_SIZE, DERIBIT_ORDERSAPI_BID_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_order_id, tvb, offset, DERIBIT_ORDERSAPI_BID_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_ORDER_ID_SIZE;
 }
 
 /* Bid Price */
-#define DERIBIT_ORDERSAPI_BID_PRICE_NAME        "Bid Price"
-#define DERIBIT_ORDERSAPI_BID_PRICE_DESCRIPTION "bidPrice"
-#define DERIBIT_ORDERSAPI_BID_PRICE_FILTER      "deribit.ordersapi.bidprice"
-#define DERIBIT_ORDERSAPI_BID_PRICE_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_BID_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_BID_PRICE_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_PRICE_SIZE        8
+#define DERIBIT_ORDERSAPI_BID_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_bid_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_price, tvb, offset, DERIBIT_ORDERSAPI_BID_PRICE_SIZE, DERIBIT_ORDERSAPI_BID_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_price, tvb, offset, DERIBIT_ORDERSAPI_BID_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_PRICE_SIZE;
 }
 
 /* Bid Price Optional */
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_NAME        "Bid Price Optional"
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_DESCRIPTION "bidPrice"
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_FILTER      "deribit.ordersapi.bidpriceoptional"
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_SIZE        8
+#define DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_bid_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_price_optional, tvb, offset, DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_SIZE, DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_price_optional, tvb, offset, DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_SIZE;
 }
 
 /* Bid Reject Reason */
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_NAME        "Bid Reject Reason"
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_DESCRIPTION "bidRejectReason"
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_FILTER      "deribit.ordersapi.bidrejectreason"
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_BID_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_bid_reject_reason_vals[] = {
     { 0, "System Error" },
@@ -810,20 +709,13 @@ static const value_string deribit_ordersapi_bid_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_bid_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_BID_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_BID_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_BID_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_REJECT_REASON_SIZE;
 }
 
 /* Bid Status */
-#define DERIBIT_ORDERSAPI_BID_STATUS_NAME        "Bid Status"
-#define DERIBIT_ORDERSAPI_BID_STATUS_DESCRIPTION "bidStatus"
-#define DERIBIT_ORDERSAPI_BID_STATUS_FILTER      "deribit.ordersapi.bidstatus"
-#define DERIBIT_ORDERSAPI_BID_STATUS_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_BID_STATUS_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_BID_STATUS_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_STATUS_SIZE        1
+#define DERIBIT_ORDERSAPI_BID_STATUS_SIZE 1
 
 static const value_string deribit_ordersapi_bid_status_vals[] = {
     { 0, "Inactive" },
@@ -841,46 +733,24 @@ static const value_string deribit_ordersapi_bid_status_vals[] = {
 static unsigned
 parse_deribit_ordersapi_bid_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_status, tvb, offset, DERIBIT_ORDERSAPI_BID_STATUS_SIZE, DERIBIT_ORDERSAPI_BID_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_bid_status, tvb, offset, DERIBIT_ORDERSAPI_BID_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_STATUS_SIZE;
 }
 
 /* Block Length */
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_NAME        "Block Length"
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_DESCRIPTION "blockLength"
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_FILTER      "deribit.ordersapi.blocklength"
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_MASK        0x0
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_SIZE        2
+#define DERIBIT_ORDERSAPI_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_deribit_ordersapi_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_block_length, tvb, offset, DERIBIT_ORDERSAPI_BLOCK_LENGTH_SIZE, DERIBIT_ORDERSAPI_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_block_length, tvb, offset, DERIBIT_ORDERSAPI_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BLOCK_LENGTH_SIZE;
 }
 
-/* Cancel On Disconnect */
-#define DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_NAME        "Cancel On Disconnect"
-#define DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_DESCRIPTION "cancelOnDisconnect"
-#define DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_FILTER      "deribit.ordersapi.cancelondisconnect"
-#define DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_DISPLAY     16
-#define DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_MASK        0x01
-
 /* Cancel Order Reject Reason */
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_NAME        "Cancel Order Reject Reason"
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_FILTER      "deribit.ordersapi.cancelorderrejectreason"
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_cancel_order_reject_reason_vals[] = {
     { 0, "Error" },
@@ -898,20 +768,13 @@ static const value_string deribit_ordersapi_cancel_order_reject_reason_vals[] = 
 static unsigned
 parse_deribit_ordersapi_cancel_order_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_cancel_order_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_cancel_order_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE;
 }
 
 /* Cancel Reason */
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_NAME        "Cancel Reason"
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_DESCRIPTION "cancelReason"
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_FILTER      "deribit.ordersapi.cancelreason"
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_CANCEL_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_CANCEL_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_cancel_reason_vals[] = {
     { 0, "Unknown" },
@@ -952,269 +815,167 @@ deribit_ordersapi_format_cancel_reason(char *buf, uint32_t raw)
 static unsigned
 parse_deribit_ordersapi_cancel_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_cancel_reason, tvb, offset, DERIBIT_ORDERSAPI_CANCEL_REASON_SIZE, DERIBIT_ORDERSAPI_CANCEL_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_cancel_reason, tvb, offset, DERIBIT_ORDERSAPI_CANCEL_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_CANCEL_REASON_SIZE;
 }
 
 /* Client Id */
-#define DERIBIT_ORDERSAPI_CLIENT_ID_NAME        "Client Id"
-#define DERIBIT_ORDERSAPI_CLIENT_ID_DESCRIPTION "clientId"
-#define DERIBIT_ORDERSAPI_CLIENT_ID_FILTER      "deribit.ordersapi.clientid"
-#define DERIBIT_ORDERSAPI_CLIENT_ID_TYPE        FT_STRING
-#define DERIBIT_ORDERSAPI_CLIENT_ID_DISPLAY     BASE_NONE
-#define DERIBIT_ORDERSAPI_CLIENT_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_CLIENT_ID_ENCODING    ENC_ASCII
-#define DERIBIT_ORDERSAPI_CLIENT_ID_SIZE        16
+#define DERIBIT_ORDERSAPI_CLIENT_ID_SIZE 16
 
 static unsigned
 parse_deribit_ordersapi_client_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_client_id, tvb, offset, DERIBIT_ORDERSAPI_CLIENT_ID_SIZE, DERIBIT_ORDERSAPI_CLIENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_client_id, tvb, offset, DERIBIT_ORDERSAPI_CLIENT_ID_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_ORDERSAPI_CLIENT_ID_SIZE;
 }
 
 /* Client Order Id */
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_NAME        "Client Order Id"
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_DESCRIPTION "clientOrderId"
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_FILTER      "deribit.ordersapi.clientorderid"
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_client_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_client_order_id, tvb, offset, DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_SIZE, DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_client_order_id, tvb, offset, DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_SIZE;
 }
 
 /* Correlation Id */
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_NAME        "Correlation Id"
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_DESCRIPTION "correlationId"
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_FILTER      "deribit.ordersapi.correlationid"
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_CORRELATION_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_correlation_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_correlation_id, tvb, offset, DERIBIT_ORDERSAPI_CORRELATION_ID_SIZE, DERIBIT_ORDERSAPI_CORRELATION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_correlation_id, tvb, offset, DERIBIT_ORDERSAPI_CORRELATION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_CORRELATION_ID_SIZE;
 }
 
 /* Correlation Id Optional */
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_NAME        "Correlation Id Optional"
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_DESCRIPTION "correlationId"
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_FILTER      "deribit.ordersapi.correlationidoptional"
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_MASK        0x0
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_SIZE        8
+#define DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_correlation_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_correlation_id_optional, tvb, offset, DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_SIZE, DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_correlation_id_optional, tvb, offset, DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_SIZE;
 }
 
 /* Currency Pair Id */
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_NAME        "Currency Pair Id"
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_DESCRIPTION "currencyPairId"
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_FILTER      "deribit.ordersapi.currencypairid"
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_currency_pair_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_currency_pair_id, tvb, offset, DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_SIZE, DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_currency_pair_id, tvb, offset, DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_SIZE;
 }
 
 /* Delta Level */
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_NAME        "Delta Level"
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_DESCRIPTION "deltaLevel"
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_FILTER      "deribit.ordersapi.deltalevel"
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_TYPE        FT_DOUBLE
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_DISPLAY     BASE_NONE
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_MASK        0x0
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_DELTA_LEVEL_SIZE        8
+#define DERIBIT_ORDERSAPI_DELTA_LEVEL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_delta_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_delta_level, tvb, offset, DERIBIT_ORDERSAPI_DELTA_LEVEL_SIZE, DERIBIT_ORDERSAPI_DELTA_LEVEL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_delta_level, tvb, offset, DERIBIT_ORDERSAPI_DELTA_LEVEL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_DELTA_LEVEL_SIZE;
 }
 
 /* Details Data */
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_NAME     "Details Data"
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_FILTER   "deribit.ordersapi.detailsdata"
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_TYPE     FT_CHAR
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_DISPLAY  BASE_HEX
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_MASK     0x0
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_ENCODING ENC_ASCII
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE     1
+#define DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE 1
 
 static unsigned
 parse_deribit_ordersapi_details_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_details_data, tvb, offset, DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE, DERIBIT_ORDERSAPI_DETAILS_DATA_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_details_data, tvb, offset, DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE;
 }
 
 /* Details Length */
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_NAME     "Details Length"
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_FILTER   "deribit.ordersapi.detailslength"
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_TYPE     FT_UINT8
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_MASK     0x0
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_SIZE     1
+#define DERIBIT_ORDERSAPI_DETAILS_LENGTH_SIZE 1
 
 static unsigned
 parse_deribit_ordersapi_details_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_details_length, tvb, offset, DERIBIT_ORDERSAPI_DETAILS_LENGTH_SIZE, DERIBIT_ORDERSAPI_DETAILS_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_details_length, tvb, offset, DERIBIT_ORDERSAPI_DETAILS_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_DETAILS_LENGTH_SIZE;
 }
 
 /* Exec Id */
-#define DERIBIT_ORDERSAPI_EXEC_ID_NAME        "Exec Id"
-#define DERIBIT_ORDERSAPI_EXEC_ID_DESCRIPTION "execId"
-#define DERIBIT_ORDERSAPI_EXEC_ID_FILTER      "deribit.ordersapi.execid"
-#define DERIBIT_ORDERSAPI_EXEC_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_EXEC_ID_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_EXEC_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_EXEC_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_EXEC_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_exec_id, tvb, offset, DERIBIT_ORDERSAPI_EXEC_ID_SIZE, DERIBIT_ORDERSAPI_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_exec_id, tvb, offset, DERIBIT_ORDERSAPI_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_EXEC_ID_SIZE;
 }
 
 /* Exponent */
-#define DERIBIT_ORDERSAPI_EXPONENT_NAME     "Exponent"
-#define DERIBIT_ORDERSAPI_EXPONENT_FILTER   "deribit.ordersapi.exponent"
-#define DERIBIT_ORDERSAPI_EXPONENT_TYPE     FT_INT8
-#define DERIBIT_ORDERSAPI_EXPONENT_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_EXPONENT_MASK     0x0
-#define DERIBIT_ORDERSAPI_EXPONENT_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_EXPONENT_SIZE     1
+#define DERIBIT_ORDERSAPI_EXPONENT_SIZE 1
 
 static unsigned
 parse_deribit_ordersapi_exponent(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_exponent, tvb, offset, DERIBIT_ORDERSAPI_EXPONENT_SIZE, DERIBIT_ORDERSAPI_EXPONENT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_exponent, tvb, offset, DERIBIT_ORDERSAPI_EXPONENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_EXPONENT_SIZE;
 }
 
 /* Fill Id */
-#define DERIBIT_ORDERSAPI_FILL_ID_NAME        "Fill Id"
-#define DERIBIT_ORDERSAPI_FILL_ID_DESCRIPTION "instrumentId"
-#define DERIBIT_ORDERSAPI_FILL_ID_FILTER      "deribit.ordersapi.fillid"
-#define DERIBIT_ORDERSAPI_FILL_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_FILL_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_FILL_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_FILL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FILL_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_FILL_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_fill_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_fill_id, tvb, offset, DERIBIT_ORDERSAPI_FILL_ID_SIZE, DERIBIT_ORDERSAPI_FILL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_fill_id, tvb, offset, DERIBIT_ORDERSAPI_FILL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FILL_ID_SIZE;
 }
 
 /* Fill Price */
-#define DERIBIT_ORDERSAPI_FILL_PRICE_NAME        "Fill Price"
-#define DERIBIT_ORDERSAPI_FILL_PRICE_DESCRIPTION "fillPrice"
-#define DERIBIT_ORDERSAPI_FILL_PRICE_FILTER      "deribit.ordersapi.fillprice"
-#define DERIBIT_ORDERSAPI_FILL_PRICE_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_FILL_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_FILL_PRICE_MASK        0x0
-#define DERIBIT_ORDERSAPI_FILL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FILL_PRICE_SIZE        8
+#define DERIBIT_ORDERSAPI_FILL_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_fill_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_fill_price, tvb, offset, DERIBIT_ORDERSAPI_FILL_PRICE_SIZE, DERIBIT_ORDERSAPI_FILL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_fill_price, tvb, offset, DERIBIT_ORDERSAPI_FILL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FILL_PRICE_SIZE;
 }
 
 /* From Sequence Number */
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_NAME        "From Sequence Number"
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_DESCRIPTION "fromSequenceNumber"
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_FILTER      "deribit.ordersapi.fromsequencenumber"
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_MASK        0x0
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE        8
+#define DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_from_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_from_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE, DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_from_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Frozen Until */
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_NAME        "Frozen Until"
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_DESCRIPTION "frozenUntil"
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_FILTER      "deribit.ordersapi.frozenuntil"
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_MASK        0x0
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_SIZE        8
+#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_frozen_until(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_frozen_until, tvb, offset, DERIBIT_ORDERSAPI_FROZEN_UNTIL_SIZE, DERIBIT_ORDERSAPI_FROZEN_UNTIL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_frozen_until, tvb, offset, DERIBIT_ORDERSAPI_FROZEN_UNTIL_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FROZEN_UNTIL_SIZE;
 }
 
 /* Frozen Until Time */
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_NAME        "Frozen Until Time"
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_DESCRIPTION "frozenUntilTime"
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_FILTER      "deribit.ordersapi.frozenuntiltime"
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_MASK        0x0
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE        8
+#define DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_frozen_until_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1225,133 +986,58 @@ parse_deribit_ordersapi_frozen_until_time(tvbuff_t *tvb, packet_info *pinfo _U_,
         proto_tree_add_time_format_value(tree, hf_deribit_ordersapi_frozen_until_time, tvb, offset, DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_deribit_ordersapi_frozen_until_time, tvb, offset, DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE, DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_ENCODING);
+        proto_tree_add_item(tree, hf_deribit_ordersapi_frozen_until_time, tvb, offset, DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE;
 }
 
 /* Heartbeat Interval Seconds */
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_NAME        "Heartbeat Interval Seconds"
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DESCRIPTION "heartbeatIntervalSeconds"
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_FILTER      "deribit.ordersapi.heartbeatintervalseconds"
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_TYPE        FT_INT32
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_MASK        0x0
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE        4
+#define DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE 4
 
 static unsigned
 parse_deribit_ordersapi_heartbeat_interval_seconds(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_heartbeat_interval_seconds, tvb, offset, DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE, DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_heartbeat_interval_seconds, tvb, offset, DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE;
 }
 
 /* Instrument Id */
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_NAME        "Instrument Id"
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_DESCRIPTION "instrumentId"
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_FILTER      "deribit.ordersapi.instrumentid"
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_instrument_id, tvb, offset, DERIBIT_ORDERSAPI_INSTRUMENT_ID_SIZE, DERIBIT_ORDERSAPI_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_instrument_id, tvb, offset, DERIBIT_ORDERSAPI_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_INSTRUMENT_ID_SIZE;
 }
 
 /* Instrument Id Optional */
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_NAME        "Instrument Id Optional"
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_DESCRIPTION "instrumentId"
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_FILTER      "deribit.ordersapi.instrumentidoptional"
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_MASK        0x0
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_SIZE        8
+#define DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_instrument_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_instrument_id_optional, tvb, offset, DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_SIZE, DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_instrument_id_optional, tvb, offset, DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_SIZE;
 }
 
-/* Is Fully Filled */
-#define DERIBIT_ORDERSAPI_IS_FULLY_FILLED_NAME        "Is Fully Filled"
-#define DERIBIT_ORDERSAPI_IS_FULLY_FILLED_DESCRIPTION "isFullyFilled"
-#define DERIBIT_ORDERSAPI_IS_FULLY_FILLED_FILTER      "deribit.ordersapi.isfullyfilled"
-#define DERIBIT_ORDERSAPI_IS_FULLY_FILLED_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_IS_FULLY_FILLED_DISPLAY     8
-#define DERIBIT_ORDERSAPI_IS_FULLY_FILLED_MASK        0x02
-
-/* Is Last Message */
-#define DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_NAME        "Is Last Message"
-#define DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_DESCRIPTION "isLastMessage"
-#define DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_FILTER      "deribit.ordersapi.islastmessage"
-#define DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_DISPLAY     8
-#define DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_MASK        0x01
-
-/* Is Liquidation */
-#define DERIBIT_ORDERSAPI_IS_LIQUIDATION_NAME        "Is Liquidation"
-#define DERIBIT_ORDERSAPI_IS_LIQUIDATION_DESCRIPTION "isLiquidation"
-#define DERIBIT_ORDERSAPI_IS_LIQUIDATION_FILTER      "deribit.ordersapi.isliquidation"
-#define DERIBIT_ORDERSAPI_IS_LIQUIDATION_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_IS_LIQUIDATION_DISPLAY     8
-#define DERIBIT_ORDERSAPI_IS_LIQUIDATION_MASK        0x04
-
-/* Is Quote */
-#define DERIBIT_ORDERSAPI_IS_QUOTE_NAME        "Is Quote"
-#define DERIBIT_ORDERSAPI_IS_QUOTE_DESCRIPTION "isQuote"
-#define DERIBIT_ORDERSAPI_IS_QUOTE_FILTER      "deribit.ordersapi.isquote"
-#define DERIBIT_ORDERSAPI_IS_QUOTE_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_IS_QUOTE_DISPLAY     8
-#define DERIBIT_ORDERSAPI_IS_QUOTE_MASK        0x01
-
-/* Is Resend */
-#define DERIBIT_ORDERSAPI_IS_RESEND_NAME        "Is Resend"
-#define DERIBIT_ORDERSAPI_IS_RESEND_DESCRIPTION "Possibly resent message indicator"
-#define DERIBIT_ORDERSAPI_IS_RESEND_FILTER      "deribit.ordersapi.isresend"
-#define DERIBIT_ORDERSAPI_IS_RESEND_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_IS_RESEND_DISPLAY     8
-#define DERIBIT_ORDERSAPI_IS_RESEND_MASK        0x01
-
 /* Last Processed Seq No */
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_NAME        "Last Processed Seq No"
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DESCRIPTION "Highest sequence number the sender has processed from the counterparty"
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_FILTER      "deribit.ordersapi.lastprocessedseqno"
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_MASK        0x0
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE        8
+#define DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_last_processed_seq_no(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_last_processed_seq_no, tvb, offset, DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE, DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_last_processed_seq_no, tvb, offset, DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE;
 }
 
 /* Leg Side */
-#define DERIBIT_ORDERSAPI_LEG_SIDE_NAME        "Leg Side"
-#define DERIBIT_ORDERSAPI_LEG_SIDE_DESCRIPTION "legSide"
-#define DERIBIT_ORDERSAPI_LEG_SIDE_FILTER      "deribit.ordersapi.legside"
-#define DERIBIT_ORDERSAPI_LEG_SIDE_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_LEG_SIDE_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_LEG_SIDE_MASK        0x0
-#define DERIBIT_ORDERSAPI_LEG_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_LEG_SIDE_SIZE        1
+#define DERIBIT_ORDERSAPI_LEG_SIDE_SIZE 1
 
 static const value_string deribit_ordersapi_leg_side_vals[] = {
     { 1, "Buy" },
@@ -1363,20 +1049,13 @@ static const value_string deribit_ordersapi_leg_side_vals[] = {
 static unsigned
 parse_deribit_ordersapi_leg_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_leg_side, tvb, offset, DERIBIT_ORDERSAPI_LEG_SIDE_SIZE, DERIBIT_ORDERSAPI_LEG_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_leg_side, tvb, offset, DERIBIT_ORDERSAPI_LEG_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_LEG_SIDE_SIZE;
 }
 
 /* Liquidation Notifications */
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_NAME        "Liquidation Notifications"
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_DESCRIPTION "liquidationNotifications"
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_FILTER      "deribit.ordersapi.liquidationnotifications"
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_MASK        0x0
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_SIZE        1
+#define DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_SIZE 1
 
 static const value_string deribit_ordersapi_liquidation_notifications_vals[] = {
     { 0, "False" },
@@ -1387,63 +1066,35 @@ static const value_string deribit_ordersapi_liquidation_notifications_vals[] = {
 static unsigned
 parse_deribit_ordersapi_liquidation_notifications(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_liquidation_notifications, tvb, offset, DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_SIZE, DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_liquidation_notifications, tvb, offset, DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_SIZE;
 }
 
 /* Mantissa */
-#define DERIBIT_ORDERSAPI_MANTISSA_NAME     "Mantissa"
-#define DERIBIT_ORDERSAPI_MANTISSA_FILTER   "deribit.ordersapi.mantissa"
-#define DERIBIT_ORDERSAPI_MANTISSA_TYPE     FT_INT64
-#define DERIBIT_ORDERSAPI_MANTISSA_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_MANTISSA_MASK     0x0
-#define DERIBIT_ORDERSAPI_MANTISSA_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MANTISSA_SIZE     8
+#define DERIBIT_ORDERSAPI_MANTISSA_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_mantissa(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_mantissa, tvb, offset, DERIBIT_ORDERSAPI_MANTISSA_SIZE, DERIBIT_ORDERSAPI_MANTISSA_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_mantissa, tvb, offset, DERIBIT_ORDERSAPI_MANTISSA_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MANTISSA_SIZE;
 }
 
 /* Mantissa Optional */
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_NAME        "Mantissa Optional"
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_DESCRIPTION "mantissa"
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_FILTER      "deribit.ordersapi.mantissaoptional"
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_MASK        0x0
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_SIZE        8
+#define DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_mantissa_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_mantissa_optional, tvb, offset, DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_SIZE, DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_mantissa_optional, tvb, offset, DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_SIZE;
 }
 
-/* Market Limit */
-#define DERIBIT_ORDERSAPI_MARKET_LIMIT_NAME        "Market Limit"
-#define DERIBIT_ORDERSAPI_MARKET_LIMIT_DESCRIPTION "marketLimit"
-#define DERIBIT_ORDERSAPI_MARKET_LIMIT_FILTER      "deribit.ordersapi.marketlimit"
-#define DERIBIT_ORDERSAPI_MARKET_LIMIT_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_MARKET_LIMIT_DISPLAY     16
-#define DERIBIT_ORDERSAPI_MARKET_LIMIT_MASK        0x08
-
 /* Mass Cancel Reject Reason */
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_NAME        "Mass Cancel Reject Reason"
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_FILTER      "deribit.ordersapi.masscancelrejectreason"
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_mass_cancel_reject_reason_vals[] = {
     { 0, "Error" },
@@ -1456,20 +1107,13 @@ static const value_string deribit_ordersapi_mass_cancel_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_mass_cancel_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_mass_cancel_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_mass_cancel_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_SIZE;
 }
 
 /* Mass Quote Reject Reason */
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_NAME        "Mass Quote Reject Reason"
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_FILTER      "deribit.ordersapi.massquoterejectreason"
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_mass_quote_reject_reason_vals[] = {
     { 0, "System Error" },
@@ -1489,81 +1133,46 @@ static const value_string deribit_ordersapi_mass_quote_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_mass_quote_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_mass_quote_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_mass_quote_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_SIZE;
 }
 
 /* Match Id */
-#define DERIBIT_ORDERSAPI_MATCH_ID_NAME        "Match Id"
-#define DERIBIT_ORDERSAPI_MATCH_ID_DESCRIPTION "matchId"
-#define DERIBIT_ORDERSAPI_MATCH_ID_FILTER      "deribit.ordersapi.matchid"
-#define DERIBIT_ORDERSAPI_MATCH_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_MATCH_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_MATCH_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_MATCH_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MATCH_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_MATCH_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_match_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_match_id, tvb, offset, DERIBIT_ORDERSAPI_MATCH_ID_SIZE, DERIBIT_ORDERSAPI_MATCH_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_match_id, tvb, offset, DERIBIT_ORDERSAPI_MATCH_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MATCH_ID_SIZE;
 }
 
 /* Message Length */
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_NAME        "Message Length"
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_DESCRIPTION "Total message length in bytes including this header"
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_FILTER      "deribit.ordersapi.messagelength"
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_MASK        0x0
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_SIZE        2
+#define DERIBIT_ORDERSAPI_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_deribit_ordersapi_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_message_length, tvb, offset, DERIBIT_ORDERSAPI_MESSAGE_LENGTH_SIZE, DERIBIT_ORDERSAPI_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_message_length, tvb, offset, DERIBIT_ORDERSAPI_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MESSAGE_LENGTH_SIZE;
 }
 
-/* Mmp */
-#define DERIBIT_ORDERSAPI_MMP_NAME    "Mmp"
-#define DERIBIT_ORDERSAPI_MMP_FILTER  "deribit.ordersapi.mmp"
-#define DERIBIT_ORDERSAPI_MMP_TYPE    FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_MMP_DISPLAY 16
-#define DERIBIT_ORDERSAPI_MMP_MASK    0x10
-
 /* Mmp Group Id */
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_NAME        "Mmp Group Id"
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_DESCRIPTION "mmpGroupId"
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_FILTER      "deribit.ordersapi.mmpgroupid"
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_MMP_GROUP_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_mmp_group_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_mmp_group_id, tvb, offset, DERIBIT_ORDERSAPI_MMP_GROUP_ID_SIZE, DERIBIT_ORDERSAPI_MMP_GROUP_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_mmp_group_id, tvb, offset, DERIBIT_ORDERSAPI_MMP_GROUP_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MMP_GROUP_ID_SIZE;
 }
 
 /* Mmp Status Reject Reason */
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_NAME        "Mmp Status Reject Reason"
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_FILTER      "deribit.ordersapi.mmpstatusrejectreason"
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_mmp_status_reject_reason_vals[] = {
     { 0, "System Error" },
@@ -1574,92 +1183,57 @@ static const value_string deribit_ordersapi_mmp_status_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_mmp_status_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_mmp_status_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_mmp_status_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_SIZE;
 }
 
 /* New Sequence Number */
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_NAME        "New Sequence Number"
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_DESCRIPTION "newSequenceNumber"
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_FILTER      "deribit.ordersapi.newsequencenumber"
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_MASK        0x0
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE        8
+#define DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_new_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_new_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE, DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_new_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Num In Group */
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_NAME        "Num In Group"
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_DESCRIPTION "numInGroup"
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_FILTER      "deribit.ordersapi.numingroup"
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_MASK        0x0
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_SIZE        2
+#define DERIBIT_ORDERSAPI_NUM_IN_GROUP_SIZE 2
 
 static unsigned
 parse_deribit_ordersapi_num_in_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_num_in_group, tvb, offset, DERIBIT_ORDERSAPI_NUM_IN_GROUP_SIZE, DERIBIT_ORDERSAPI_NUM_IN_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_num_in_group, tvb, offset, DERIBIT_ORDERSAPI_NUM_IN_GROUP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_NUM_IN_GROUP_SIZE;
 }
 
 /* Order Id */
-#define DERIBIT_ORDERSAPI_ORDER_ID_NAME        "Order Id"
-#define DERIBIT_ORDERSAPI_ORDER_ID_DESCRIPTION "orderId"
-#define DERIBIT_ORDERSAPI_ORDER_ID_FILTER      "deribit.ordersapi.orderid"
-#define DERIBIT_ORDERSAPI_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_ORDER_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ORDER_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_order_id, tvb, offset, DERIBIT_ORDERSAPI_ORDER_ID_SIZE, DERIBIT_ORDERSAPI_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_order_id, tvb, offset, DERIBIT_ORDERSAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ORDER_ID_SIZE;
 }
 
 /* Order Id Optional */
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_NAME        "Order Id Optional"
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_DESCRIPTION "orderId"
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_FILTER      "deribit.ordersapi.orderidoptional"
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_MASK        0x0
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE        8
+#define DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_order_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_order_id_optional, tvb, offset, DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE, DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_order_id_optional, tvb, offset, DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE;
 }
 
 /* Order Reject Reason */
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_NAME        "Order Reject Reason"
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_FILTER      "deribit.ordersapi.orderrejectreason"
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_order_reject_reason_vals[] = {
     { 0, "System Error" },
@@ -1702,39 +1276,16 @@ static const value_string deribit_ordersapi_order_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_order_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_order_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_order_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE;
 }
 
-/* Padding */
-#define DERIBIT_ORDERSAPI_PADDING_NAME        "Padding"
-#define DERIBIT_ORDERSAPI_PADDING_DESCRIPTION "Tcp sbe alignment padding"
-#define DERIBIT_ORDERSAPI_PADDING_FILTER      "deribit.ordersapi.padding"
-#define DERIBIT_ORDERSAPI_PADDING_TYPE        FT_BYTES
-#define DERIBIT_ORDERSAPI_PADDING_DISPLAY     BASE_NONE
-#define DERIBIT_ORDERSAPI_PADDING_MASK        0x0
-#define DERIBIT_ORDERSAPI_PADDING_ENCODING    ENC_NA
-
 /* Padding 3 */
-#define DERIBIT_ORDERSAPI_PADDING_3_NAME        "Padding 3"
-#define DERIBIT_ORDERSAPI_PADDING_3_DESCRIPTION "padding3"
-#define DERIBIT_ORDERSAPI_PADDING_3_FILTER      "deribit.ordersapi.padding3"
-#define DERIBIT_ORDERSAPI_PADDING_3_TYPE        FT_BYTES
-#define DERIBIT_ORDERSAPI_PADDING_3_DISPLAY     BASE_NONE
-#define DERIBIT_ORDERSAPI_PADDING_3_MASK        0x0
-#define DERIBIT_ORDERSAPI_PADDING_3_ENCODING    ENC_NA
-#define DERIBIT_ORDERSAPI_PADDING_3_SIZE        3
+#define DERIBIT_ORDERSAPI_PADDING_3_SIZE 3
 
 /* Position Move Reason */
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_NAME        "Position Move Reason"
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_FILTER      "deribit.ordersapi.positionmovereason"
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_position_move_reason_vals[] = {
     { 1, "Lsp" },
@@ -1745,53 +1296,24 @@ static const value_string deribit_ordersapi_position_move_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_position_move_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_position_move_reason, tvb, offset, DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_SIZE, DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_position_move_reason, tvb, offset, DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_SIZE;
 }
 
-/* Post Only */
-#define DERIBIT_ORDERSAPI_POST_ONLY_NAME        "Post Only"
-#define DERIBIT_ORDERSAPI_POST_ONLY_DESCRIPTION "postOnly"
-#define DERIBIT_ORDERSAPI_POST_ONLY_FILTER      "deribit.ordersapi.postonly"
-#define DERIBIT_ORDERSAPI_POST_ONLY_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_POST_ONLY_DISPLAY     16
-#define DERIBIT_ORDERSAPI_POST_ONLY_MASK        0x02
-
-/* Post Only Reject */
-#define DERIBIT_ORDERSAPI_POST_ONLY_REJECT_NAME        "Post Only Reject"
-#define DERIBIT_ORDERSAPI_POST_ONLY_REJECT_DESCRIPTION "postOnlyReject"
-#define DERIBIT_ORDERSAPI_POST_ONLY_REJECT_FILTER      "deribit.ordersapi.postonlyreject"
-#define DERIBIT_ORDERSAPI_POST_ONLY_REJECT_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_POST_ONLY_REJECT_DISPLAY     16
-#define DERIBIT_ORDERSAPI_POST_ONLY_REJECT_MASK        0x04
-
 /* Price */
-#define DERIBIT_ORDERSAPI_PRICE_NAME     "Price"
-#define DERIBIT_ORDERSAPI_PRICE_FILTER   "deribit.ordersapi.price"
-#define DERIBIT_ORDERSAPI_PRICE_TYPE     FT_INT64
-#define DERIBIT_ORDERSAPI_PRICE_DISPLAY  BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_PRICE_MASK     0x0
-#define DERIBIT_ORDERSAPI_PRICE_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_PRICE_SIZE     8
+#define DERIBIT_ORDERSAPI_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_price, tvb, offset, DERIBIT_ORDERSAPI_PRICE_SIZE, DERIBIT_ORDERSAPI_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_price, tvb, offset, DERIBIT_ORDERSAPI_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_PRICE_SIZE;
 }
 
 /* Product Type */
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_NAME        "Product Type"
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_DESCRIPTION "productType"
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_FILTER      "deribit.ordersapi.producttype"
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_MASK        0x0
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_SIZE        1
+#define DERIBIT_ORDERSAPI_PRODUCT_TYPE_SIZE 1
 
 static const value_string deribit_ordersapi_product_type_vals[] = {
     { 0, "All" },
@@ -1806,20 +1328,13 @@ static const value_string deribit_ordersapi_product_type_vals[] = {
 static unsigned
 parse_deribit_ordersapi_product_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_product_type, tvb, offset, DERIBIT_ORDERSAPI_PRODUCT_TYPE_SIZE, DERIBIT_ORDERSAPI_PRODUCT_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_product_type, tvb, offset, DERIBIT_ORDERSAPI_PRODUCT_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_PRODUCT_TYPE_SIZE;
 }
 
 /* Protocol Id */
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_NAME        "Protocol Id"
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_DESCRIPTION "Coinbase Deribit protocol identifier"
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_FILTER      "deribit.ordersapi.protocolid"
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_PROTOCOL_ID_SIZE        1
+#define DERIBIT_ORDERSAPI_PROTOCOL_ID_SIZE 1
 
 static const value_string deribit_ordersapi_protocol_id_vals[] = {
     { 219, "Deribit Starbase" },
@@ -1829,126 +1344,79 @@ static const value_string deribit_ordersapi_protocol_id_vals[] = {
 static unsigned
 parse_deribit_ordersapi_protocol_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_protocol_id, tvb, offset, DERIBIT_ORDERSAPI_PROTOCOL_ID_SIZE, DERIBIT_ORDERSAPI_PROTOCOL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_protocol_id, tvb, offset, DERIBIT_ORDERSAPI_PROTOCOL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_PROTOCOL_ID_SIZE;
 }
 
 /* Quantity Level */
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_NAME        "Quantity Level"
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_DESCRIPTION "quantityLevel"
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_FILTER      "deribit.ordersapi.quantitylevel"
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_TYPE        FT_DOUBLE
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_DISPLAY     BASE_NONE
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_MASK        0x0
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_SIZE        8
+#define DERIBIT_ORDERSAPI_QUANTITY_LEVEL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_quantity_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_quantity_level, tvb, offset, DERIBIT_ORDERSAPI_QUANTITY_LEVEL_SIZE, DERIBIT_ORDERSAPI_QUANTITY_LEVEL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_quantity_level, tvb, offset, DERIBIT_ORDERSAPI_QUANTITY_LEVEL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_QUANTITY_LEVEL_SIZE;
 }
 
 /* Quote Id */
-#define DERIBIT_ORDERSAPI_QUOTE_ID_NAME        "Quote Id"
-#define DERIBIT_ORDERSAPI_QUOTE_ID_DESCRIPTION "quoteId"
-#define DERIBIT_ORDERSAPI_QUOTE_ID_FILTER      "deribit.ordersapi.quoteid"
-#define DERIBIT_ORDERSAPI_QUOTE_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_QUOTE_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_QUOTE_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_QUOTE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_QUOTE_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_QUOTE_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_quote_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_quote_id, tvb, offset, DERIBIT_ORDERSAPI_QUOTE_ID_SIZE, DERIBIT_ORDERSAPI_QUOTE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_quote_id, tvb, offset, DERIBIT_ORDERSAPI_QUOTE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_QUOTE_ID_SIZE;
 }
 
 /* Reason Data */
-#define DERIBIT_ORDERSAPI_REASON_DATA_NAME     "Reason Data"
-#define DERIBIT_ORDERSAPI_REASON_DATA_FILTER   "deribit.ordersapi.reasondata"
-#define DERIBIT_ORDERSAPI_REASON_DATA_TYPE     FT_CHAR
-#define DERIBIT_ORDERSAPI_REASON_DATA_DISPLAY  BASE_HEX
-#define DERIBIT_ORDERSAPI_REASON_DATA_MASK     0x0
-#define DERIBIT_ORDERSAPI_REASON_DATA_ENCODING ENC_ASCII
-#define DERIBIT_ORDERSAPI_REASON_DATA_SIZE     1
+#define DERIBIT_ORDERSAPI_REASON_DATA_SIZE 1
 
 static unsigned
 parse_deribit_ordersapi_reason_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_reason_data, tvb, offset, DERIBIT_ORDERSAPI_REASON_DATA_SIZE, DERIBIT_ORDERSAPI_REASON_DATA_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_reason_data, tvb, offset, DERIBIT_ORDERSAPI_REASON_DATA_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_ORDERSAPI_REASON_DATA_SIZE;
 }
 
 /* Reason Length */
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_NAME     "Reason Length"
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_FILTER   "deribit.ordersapi.reasonlength"
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_TYPE     FT_UINT8
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_MASK     0x0
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_REASON_LENGTH_SIZE     1
+#define DERIBIT_ORDERSAPI_REASON_LENGTH_SIZE 1
 
 static unsigned
 parse_deribit_ordersapi_reason_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_reason_length, tvb, offset, DERIBIT_ORDERSAPI_REASON_LENGTH_SIZE, DERIBIT_ORDERSAPI_REASON_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_reason_length, tvb, offset, DERIBIT_ORDERSAPI_REASON_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_REASON_LENGTH_SIZE;
 }
 
 /* Receive Time */
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_NAME        "Receive Time"
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_DESCRIPTION "receiveTime"
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_FILTER      "deribit.ordersapi.receivetime"
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_MASK        0x0
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_RECEIVE_TIME_SIZE        8
+#define DERIBIT_ORDERSAPI_RECEIVE_TIME_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_receive_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_receive_time, tvb, offset, DERIBIT_ORDERSAPI_RECEIVE_TIME_SIZE, DERIBIT_ORDERSAPI_RECEIVE_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_receive_time, tvb, offset, DERIBIT_ORDERSAPI_RECEIVE_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_RECEIVE_TIME_SIZE;
 }
 
 /* Ref Sequence Number */
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_NAME        "Ref Sequence Number"
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_DESCRIPTION "refSequenceNumber"
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_FILTER      "deribit.ordersapi.refsequencenumber"
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_MASK        0x0
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE        8
+#define DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_ref_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_ref_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE, DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_ref_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Reject Reason */
-#define DERIBIT_ORDERSAPI_REJECT_REASON_NAME        "Reject Reason"
-#define DERIBIT_ORDERSAPI_REJECT_REASON_DESCRIPTION "reason"
-#define DERIBIT_ORDERSAPI_REJECT_REASON_FILTER      "deribit.ordersapi.rejectreason"
-#define DERIBIT_ORDERSAPI_REJECT_REASON_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_REJECT_REASON_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_REJECT_REASON_MASK        0x0
-#define DERIBIT_ORDERSAPI_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_REJECT_REASON_SIZE        1
+#define DERIBIT_ORDERSAPI_REJECT_REASON_SIZE 1
 
 static const value_string deribit_ordersapi_reject_reason_vals[] = {
     { 1, "Invalid Schema Id" },
@@ -1964,76 +1432,13 @@ static const value_string deribit_ordersapi_reject_reason_vals[] = {
 static unsigned
 parse_deribit_ordersapi_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_REJECT_REASON_SIZE, DERIBIT_ORDERSAPI_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_reject_reason, tvb, offset, DERIBIT_ORDERSAPI_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_REJECT_REASON_SIZE;
 }
 
-/* Reserved 2 To 8 */
-#define DERIBIT_ORDERSAPI_RESERVED_2_TO_8_NAME        "Reserved 2 To 8"
-#define DERIBIT_ORDERSAPI_RESERVED_2_TO_8_DESCRIPTION "7 reserved bits"
-#define DERIBIT_ORDERSAPI_RESERVED_2_TO_8_FILTER      "deribit.ordersapi.reserved2to8"
-#define DERIBIT_ORDERSAPI_RESERVED_2_TO_8_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_RESERVED_2_TO_8_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESERVED_2_TO_8_MASK        0xFE
-
-/* Reserved 3 To 8 */
-#define DERIBIT_ORDERSAPI_RESERVED_3_TO_8_NAME        "Reserved 3 To 8"
-#define DERIBIT_ORDERSAPI_RESERVED_3_TO_8_DESCRIPTION "6 reserved bits"
-#define DERIBIT_ORDERSAPI_RESERVED_3_TO_8_FILTER      "deribit.ordersapi.reserved3to8"
-#define DERIBIT_ORDERSAPI_RESERVED_3_TO_8_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_RESERVED_3_TO_8_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESERVED_3_TO_8_MASK        0xFC
-
-/* Reserved 4 To 16 */
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_16_NAME        "Reserved 4 To 16"
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_16_DESCRIPTION "13 reserved bits"
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_16_FILTER      "deribit.ordersapi.reserved4to16"
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_16_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_16_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_16_MASK        0xFFF8
-
-/* Reserved 4 To 8 */
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_8_NAME        "Reserved 4 To 8"
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_8_DESCRIPTION "5 reserved bits"
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_8_FILTER      "deribit.ordersapi.reserved4to8"
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_8_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_8_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESERVED_4_TO_8_MASK        0xF8
-
-/* Reserved 7 To 16 */
-#define DERIBIT_ORDERSAPI_RESERVED_7_TO_16_NAME        "Reserved 7 To 16"
-#define DERIBIT_ORDERSAPI_RESERVED_7_TO_16_DESCRIPTION "10 reserved bits"
-#define DERIBIT_ORDERSAPI_RESERVED_7_TO_16_FILTER      "deribit.ordersapi.reserved7to16"
-#define DERIBIT_ORDERSAPI_RESERVED_7_TO_16_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_RESERVED_7_TO_16_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESERVED_7_TO_16_MASK        0xFFC0
-
-/* Reserved Bits */
-#define DERIBIT_ORDERSAPI_RESERVED_BITS_NAME        "Reserved Bits"
-#define DERIBIT_ORDERSAPI_RESERVED_BITS_DESCRIPTION "Bits reserved for future use"
-#define DERIBIT_ORDERSAPI_RESERVED_BITS_FILTER      "deribit.ordersapi.reservedbits"
-#define DERIBIT_ORDERSAPI_RESERVED_BITS_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_RESERVED_BITS_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESERVED_BITS_MASK        0xFE
-
-/* Reset Mmp */
-#define DERIBIT_ORDERSAPI_RESET_MMP_NAME        "Reset Mmp"
-#define DERIBIT_ORDERSAPI_RESET_MMP_DESCRIPTION "resetMmp"
-#define DERIBIT_ORDERSAPI_RESET_MMP_FILTER      "deribit.ordersapi.resetmmp"
-#define DERIBIT_ORDERSAPI_RESET_MMP_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_RESET_MMP_DISPLAY     16
-#define DERIBIT_ORDERSAPI_RESET_MMP_MASK        0x20
-
 /* Reset Seq Num */
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_NAME        "Reset Seq Num"
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_DESCRIPTION "resetSeqNum"
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_FILTER      "deribit.ordersapi.resetseqnum"
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_MASK        0x0
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_SIZE        1
+#define DERIBIT_ORDERSAPI_RESET_SEQ_NUM_SIZE 1
 
 static const value_string deribit_ordersapi_reset_seq_num_vals[] = {
     { 0, "False" },
@@ -2044,19 +1449,13 @@ static const value_string deribit_ordersapi_reset_seq_num_vals[] = {
 static unsigned
 parse_deribit_ordersapi_reset_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_reset_seq_num, tvb, offset, DERIBIT_ORDERSAPI_RESET_SEQ_NUM_SIZE, DERIBIT_ORDERSAPI_RESET_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_reset_seq_num, tvb, offset, DERIBIT_ORDERSAPI_RESET_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_RESET_SEQ_NUM_SIZE;
 }
 
 /* Role */
-#define DERIBIT_ORDERSAPI_ROLE_NAME     "Role"
-#define DERIBIT_ORDERSAPI_ROLE_FILTER   "deribit.ordersapi.role"
-#define DERIBIT_ORDERSAPI_ROLE_TYPE     FT_INT8
-#define DERIBIT_ORDERSAPI_ROLE_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_ROLE_MASK     0x0
-#define DERIBIT_ORDERSAPI_ROLE_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ROLE_SIZE     1
+#define DERIBIT_ORDERSAPI_ROLE_SIZE 1
 
 static const value_string deribit_ordersapi_role_vals[] = {
     { 1, "Taker" },
@@ -2067,73 +1466,46 @@ static const value_string deribit_ordersapi_role_vals[] = {
 static unsigned
 parse_deribit_ordersapi_role(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_role, tvb, offset, DERIBIT_ORDERSAPI_ROLE_SIZE, DERIBIT_ORDERSAPI_ROLE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_role, tvb, offset, DERIBIT_ORDERSAPI_ROLE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ROLE_SIZE;
 }
 
 /* Schema Version */
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_NAME        "Schema Version"
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_DESCRIPTION "schemaVersion"
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_FILTER      "deribit.ordersapi.schemaversion"
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_MASK        0x0
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_SIZE        2
+#define DERIBIT_ORDERSAPI_SCHEMA_VERSION_SIZE 2
 
 static unsigned
 parse_deribit_ordersapi_schema_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_schema_version, tvb, offset, DERIBIT_ORDERSAPI_SCHEMA_VERSION_SIZE, DERIBIT_ORDERSAPI_SCHEMA_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_schema_version, tvb, offset, DERIBIT_ORDERSAPI_SCHEMA_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SCHEMA_VERSION_SIZE;
 }
 
 /* Secret */
-#define DERIBIT_ORDERSAPI_SECRET_NAME     "Secret"
-#define DERIBIT_ORDERSAPI_SECRET_FILTER   "deribit.ordersapi.secret"
-#define DERIBIT_ORDERSAPI_SECRET_TYPE     FT_STRING
-#define DERIBIT_ORDERSAPI_SECRET_DISPLAY  BASE_NONE
-#define DERIBIT_ORDERSAPI_SECRET_MASK     0x0
-#define DERIBIT_ORDERSAPI_SECRET_ENCODING ENC_ASCII
-#define DERIBIT_ORDERSAPI_SECRET_SIZE     48
+#define DERIBIT_ORDERSAPI_SECRET_SIZE 48
 
 static unsigned
 parse_deribit_ordersapi_secret(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_secret, tvb, offset, DERIBIT_ORDERSAPI_SECRET_SIZE, DERIBIT_ORDERSAPI_SECRET_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_secret, tvb, offset, DERIBIT_ORDERSAPI_SECRET_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_ORDERSAPI_SECRET_SIZE;
 }
 
 /* Self Match Prevention Id */
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_NAME        "Self Match Prevention Id"
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_DESCRIPTION "selfMatchPreventionId"
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_FILTER      "deribit.ordersapi.selfmatchpreventionid"
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_DISPLAY     BASE_CUSTOM
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_SIZE        8
+#define DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_self_match_prevention_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_self_match_prevention_id, tvb, offset, DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_SIZE, DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_self_match_prevention_id, tvb, offset, DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_SIZE;
 }
 
 /* Self Trading Mode */
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_NAME        "Self Trading Mode"
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_DESCRIPTION "selfTradingMode"
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_FILTER      "deribit.ordersapi.selftradingmode"
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_MASK        0x0
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_SIZE        1
+#define DERIBIT_ORDERSAPI_SELF_TRADING_MODE_SIZE 1
 
 static const value_string deribit_ordersapi_self_trading_mode_vals[] = {
     { 0, "Cancel Taker" },
@@ -2144,56 +1516,35 @@ static const value_string deribit_ordersapi_self_trading_mode_vals[] = {
 static unsigned
 parse_deribit_ordersapi_self_trading_mode(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_self_trading_mode, tvb, offset, DERIBIT_ORDERSAPI_SELF_TRADING_MODE_SIZE, DERIBIT_ORDERSAPI_SELF_TRADING_MODE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_self_trading_mode, tvb, offset, DERIBIT_ORDERSAPI_SELF_TRADING_MODE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SELF_TRADING_MODE_SIZE;
 }
 
 /* Send Time Ns */
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_NAME        "Send Time Ns"
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_DESCRIPTION "UTC timestamp of when the message was sent from the gateway, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)"
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_FILTER      "deribit.ordersapi.sendtimens"
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_MASK        0x0
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SEND_TIME_NS_SIZE        8
+#define DERIBIT_ORDERSAPI_SEND_TIME_NS_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_send_time_ns(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_send_time_ns, tvb, offset, DERIBIT_ORDERSAPI_SEND_TIME_NS_SIZE, DERIBIT_ORDERSAPI_SEND_TIME_NS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_send_time_ns, tvb, offset, DERIBIT_ORDERSAPI_SEND_TIME_NS_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SEND_TIME_NS_SIZE;
 }
 
 /* Sequence Number */
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_NAME        "Sequence Number"
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_DESCRIPTION "Outbound sequence number per session"
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_FILTER      "deribit.ordersapi.sequencenumber"
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_MASK        0x0
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_SIZE        8
+#define DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_SIZE, DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Session Cancel On Disconnect */
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_NAME        "Session Cancel On Disconnect"
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_DESCRIPTION "sessionCancelOnDisconnect"
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_FILTER      "deribit.ordersapi.sessioncancelondisconnect"
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_MASK        0x0
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_SIZE        1
+#define DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_SIZE 1
 
 static const value_string deribit_ordersapi_session_cancel_on_disconnect_vals[] = {
     { 0, "False" },
@@ -2204,19 +1555,13 @@ static const value_string deribit_ordersapi_session_cancel_on_disconnect_vals[] 
 static unsigned
 parse_deribit_ordersapi_session_cancel_on_disconnect(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_session_cancel_on_disconnect, tvb, offset, DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_SIZE, DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_session_cancel_on_disconnect, tvb, offset, DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_SIZE;
 }
 
 /* Side */
-#define DERIBIT_ORDERSAPI_SIDE_NAME     "Side"
-#define DERIBIT_ORDERSAPI_SIDE_FILTER   "deribit.ordersapi.side"
-#define DERIBIT_ORDERSAPI_SIDE_TYPE     FT_INT8
-#define DERIBIT_ORDERSAPI_SIDE_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_SIDE_MASK     0x0
-#define DERIBIT_ORDERSAPI_SIDE_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SIDE_SIZE     1
+#define DERIBIT_ORDERSAPI_SIDE_SIZE 1
 
 static const value_string deribit_ordersapi_side_vals[] = {
     { 1, "Buy" },
@@ -2228,19 +1573,13 @@ static const value_string deribit_ordersapi_side_vals[] = {
 static unsigned
 parse_deribit_ordersapi_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_side, tvb, offset, DERIBIT_ORDERSAPI_SIDE_SIZE, DERIBIT_ORDERSAPI_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_side, tvb, offset, DERIBIT_ORDERSAPI_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SIDE_SIZE;
 }
 
 /* Status */
-#define DERIBIT_ORDERSAPI_STATUS_NAME     "Status"
-#define DERIBIT_ORDERSAPI_STATUS_FILTER   "deribit.ordersapi.status"
-#define DERIBIT_ORDERSAPI_STATUS_TYPE     FT_INT8
-#define DERIBIT_ORDERSAPI_STATUS_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_STATUS_MASK     0x0
-#define DERIBIT_ORDERSAPI_STATUS_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_STATUS_SIZE     1
+#define DERIBIT_ORDERSAPI_STATUS_SIZE 1
 
 static const value_string deribit_ordersapi_status_vals[] = {
     { 1, "Active" },
@@ -2253,7 +1592,7 @@ static const value_string deribit_ordersapi_status_vals[] = {
 static unsigned
 parse_deribit_ordersapi_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_status, tvb, offset, DERIBIT_ORDERSAPI_STATUS_SIZE, DERIBIT_ORDERSAPI_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_status, tvb, offset, DERIBIT_ORDERSAPI_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_STATUS_SIZE;
 }
@@ -2302,14 +1641,7 @@ parse_deribit_ordersapi_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 #define DERIBIT_ORDERSAPI_TEMPLATE_ID_POSITION_MOVED                     330
 
 /* Template Id */
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_NAME        "Template Id"
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_DESCRIPTION "Identifier of the message type"
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_FILTER      "deribit.ordersapi.templateid"
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_MASK        0x0
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_TEMPLATE_ID_SIZE        2
+#define DERIBIT_ORDERSAPI_TEMPLATE_ID_SIZE 2
 
 static const value_string deribit_ordersapi_template_id_vals[] = {
     { DERIBIT_ORDERSAPI_TEMPLATE_ID_LOGON, "Logon Message" },
@@ -2359,90 +1691,57 @@ static const value_string deribit_ordersapi_template_id_vals[] = {
 static unsigned
 parse_deribit_ordersapi_template_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_template_id, tvb, offset, DERIBIT_ORDERSAPI_TEMPLATE_ID_SIZE, DERIBIT_ORDERSAPI_TEMPLATE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_template_id, tvb, offset, DERIBIT_ORDERSAPI_TEMPLATE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_TEMPLATE_ID_SIZE;
 }
 
 /* Time In Force */
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_NAME        "Time In Force"
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_DESCRIPTION "timeInForce"
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_FILTER      "deribit.ordersapi.timeinforce"
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_TYPE        FT_INT8
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_MASK        0x0
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_SIZE        1
+#define DERIBIT_ORDERSAPI_TIME_IN_FORCE_SIZE 1
 
 static unsigned
 parse_deribit_ordersapi_time_in_force(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_time_in_force, tvb, offset, DERIBIT_ORDERSAPI_TIME_IN_FORCE_SIZE, DERIBIT_ORDERSAPI_TIME_IN_FORCE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_time_in_force, tvb, offset, DERIBIT_ORDERSAPI_TIME_IN_FORCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_TIME_IN_FORCE_SIZE;
 }
 
 /* Timestamp */
-#define DERIBIT_ORDERSAPI_TIMESTAMP_NAME     "Timestamp"
-#define DERIBIT_ORDERSAPI_TIMESTAMP_FILTER   "deribit.ordersapi.timestamp"
-#define DERIBIT_ORDERSAPI_TIMESTAMP_TYPE     FT_ABSOLUTE_TIME
-#define DERIBIT_ORDERSAPI_TIMESTAMP_DISPLAY  ABSOLUTE_TIME_UTC
-#define DERIBIT_ORDERSAPI_TIMESTAMP_MASK     0x0
-#define DERIBIT_ORDERSAPI_TIMESTAMP_ENCODING ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_TIMESTAMP_SIZE     8
+#define DERIBIT_ORDERSAPI_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_timestamp, tvb, offset, DERIBIT_ORDERSAPI_TIMESTAMP_SIZE, DERIBIT_ORDERSAPI_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_timestamp, tvb, offset, DERIBIT_ORDERSAPI_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_TIMESTAMP_SIZE;
 }
 
 /* To Sequence Number */
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_NAME        "To Sequence Number"
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_DESCRIPTION "toSequenceNumber"
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_FILTER      "deribit.ordersapi.tosequencenumber"
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_MASK        0x0
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE        8
+#define DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_to_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_to_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE, DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_to_sequence_number, tvb, offset, DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Total Order Count */
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_NAME        "Total Order Count"
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_DESCRIPTION "totalOrderCount"
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_FILTER      "deribit.ordersapi.totalordercount"
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_TYPE        FT_INT32
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_DISPLAY     BASE_DEC
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_MASK        0x0
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_SIZE        4
+#define DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_SIZE 4
 
 static unsigned
 parse_deribit_ordersapi_total_order_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_total_order_count, tvb, offset, DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_SIZE, DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_total_order_count, tvb, offset, DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_SIZE;
 }
 
 /* Trigger */
-#define DERIBIT_ORDERSAPI_TRIGGER_NAME     "Trigger"
-#define DERIBIT_ORDERSAPI_TRIGGER_FILTER   "deribit.ordersapi.trigger"
-#define DERIBIT_ORDERSAPI_TRIGGER_TYPE     FT_INT8
-#define DERIBIT_ORDERSAPI_TRIGGER_DISPLAY  BASE_DEC
-#define DERIBIT_ORDERSAPI_TRIGGER_MASK     0x0
-#define DERIBIT_ORDERSAPI_TRIGGER_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_TRIGGER_SIZE     1
+#define DERIBIT_ORDERSAPI_TRIGGER_SIZE 1
 
 static const value_string deribit_ordersapi_trigger_vals[] = {
     { 0, "Quantity" },
@@ -2454,33 +1753,18 @@ static const value_string deribit_ordersapi_trigger_vals[] = {
 static unsigned
 parse_deribit_ordersapi_trigger(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_trigger, tvb, offset, DERIBIT_ORDERSAPI_TRIGGER_SIZE, DERIBIT_ORDERSAPI_TRIGGER_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_trigger, tvb, offset, DERIBIT_ORDERSAPI_TRIGGER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_TRIGGER_SIZE;
 }
 
-/* Unused Bit 1 */
-#define DERIBIT_ORDERSAPI_UNUSED_BIT_1_NAME        "Unused Bit 1"
-#define DERIBIT_ORDERSAPI_UNUSED_BIT_1_DESCRIPTION "1 unused bit"
-#define DERIBIT_ORDERSAPI_UNUSED_BIT_1_FILTER      "deribit.ordersapi.unusedbit1"
-#define DERIBIT_ORDERSAPI_UNUSED_BIT_1_TYPE        FT_BOOLEAN
-#define DERIBIT_ORDERSAPI_UNUSED_BIT_1_DISPLAY     16
-#define DERIBIT_ORDERSAPI_UNUSED_BIT_1_MASK        0x01
-
 /* Vega Level */
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_NAME        "Vega Level"
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_DESCRIPTION "vegaLevel"
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_FILTER      "deribit.ordersapi.vegalevel"
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_TYPE        FT_DOUBLE
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_DISPLAY     BASE_NONE
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_MASK        0x0
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_VEGA_LEVEL_SIZE        8
+#define DERIBIT_ORDERSAPI_VEGA_LEVEL_SIZE 8
 
 static unsigned
 parse_deribit_ordersapi_vega_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_vega_level, tvb, offset, DERIBIT_ORDERSAPI_VEGA_LEVEL_SIZE, DERIBIT_ORDERSAPI_VEGA_LEVEL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_vega_level, tvb, offset, DERIBIT_ORDERSAPI_VEGA_LEVEL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_VEGA_LEVEL_SIZE;
 }
@@ -2490,14 +1774,7 @@ parse_deribit_ordersapi_vega_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
  */
 
 /* Session Flags */
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_NAME        "Session Flags"
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_DESCRIPTION "Uint8 bit set carrying the isResend indicator"
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_FILTER      "deribit.ordersapi.sessionflags"
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_SESSION_FLAGS_SIZE        1
+#define DERIBIT_ORDERSAPI_SESSION_FLAGS_SIZE 1
 
 static int * const deribit_ordersapi_session_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_bits,
@@ -2509,20 +1786,13 @@ static unsigned
 parse_deribit_ordersapi_session_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_session_flags,
-        ett_deribit_ordersapi_session_flags, deribit_ordersapi_session_flags_fields, DERIBIT_ORDERSAPI_SESSION_FLAGS_ENCODING);
+        ett_deribit_ordersapi_session_flags, deribit_ordersapi_session_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_SESSION_FLAGS_SIZE;
 }
 
 /* Flags Order Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_NAME        "Flags Order Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_FILTER      "deribit.ordersapi.flagsorderflags"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_SIZE        2
+#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_SIZE 2
 
 static int * const deribit_ordersapi_flags_order_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2539,20 +1809,13 @@ static unsigned
 parse_deribit_ordersapi_flags_order_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_order_flags,
-        ett_deribit_ordersapi_flags_order_flags, deribit_ordersapi_flags_order_flags_fields, DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_ENCODING);
+        ett_deribit_ordersapi_flags_order_flags, deribit_ordersapi_flags_order_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_SIZE;
 }
 
 /* Flags Replace Order Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_NAME        "Flags Replace Order Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_DESCRIPTION "ReplaceOrderFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_FILTER      "deribit.ordersapi.flagsreplaceorderflags"
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_SIZE        2
+#define DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_SIZE 2
 
 static int * const deribit_ordersapi_flags_replace_order_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_4_to_16,
@@ -2566,20 +1829,13 @@ static unsigned
 parse_deribit_ordersapi_flags_replace_order_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_replace_order_flags,
-        ett_deribit_ordersapi_flags_replace_order_flags, deribit_ordersapi_flags_replace_order_flags_fields, DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_ENCODING);
+        ett_deribit_ordersapi_flags_replace_order_flags, deribit_ordersapi_flags_replace_order_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_SIZE;
 }
 
 /* Flags Mass Quote Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_NAME        "Flags Mass Quote Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_DESCRIPTION "MassQuoteFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_FILTER      "deribit.ordersapi.flagsmassquoteflags"
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_SIZE        1
+#define DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_SIZE 1
 
 static int * const deribit_ordersapi_flags_mass_quote_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_2_to_8,
@@ -2591,20 +1847,13 @@ static unsigned
 parse_deribit_ordersapi_flags_mass_quote_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_mass_quote_flags,
-        ett_deribit_ordersapi_flags_mass_quote_flags, deribit_ordersapi_flags_mass_quote_flags_fields, DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_ENCODING);
+        ett_deribit_ordersapi_flags_mass_quote_flags, deribit_ordersapi_flags_mass_quote_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_SIZE;
 }
 
 /* Bid Flags */
-#define DERIBIT_ORDERSAPI_BID_FLAGS_NAME        "Bid Flags"
-#define DERIBIT_ORDERSAPI_BID_FLAGS_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_BID_FLAGS_FILTER      "deribit.ordersapi.bidflags"
-#define DERIBIT_ORDERSAPI_BID_FLAGS_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_BID_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_BID_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_FLAGS_SIZE        2
+#define DERIBIT_ORDERSAPI_BID_FLAGS_SIZE 2
 
 static int * const deribit_ordersapi_bid_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2621,20 +1870,13 @@ static unsigned
 parse_deribit_ordersapi_bid_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_bid_flags,
-        ett_deribit_ordersapi_bid_flags, deribit_ordersapi_bid_flags_fields, DERIBIT_ORDERSAPI_BID_FLAGS_ENCODING);
+        ett_deribit_ordersapi_bid_flags, deribit_ordersapi_bid_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_FLAGS_SIZE;
 }
 
 /* Ask Flags */
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_NAME        "Ask Flags"
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_FILTER      "deribit.ordersapi.askflags"
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_SIZE        2
+#define DERIBIT_ORDERSAPI_ASK_FLAGS_SIZE 2
 
 static int * const deribit_ordersapi_ask_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2651,20 +1893,13 @@ static unsigned
 parse_deribit_ordersapi_ask_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_ask_flags,
-        ett_deribit_ordersapi_ask_flags, deribit_ordersapi_ask_flags_fields, DERIBIT_ORDERSAPI_ASK_FLAGS_ENCODING);
+        ett_deribit_ordersapi_ask_flags, deribit_ordersapi_ask_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_FLAGS_SIZE;
 }
 
 /* Flags Order Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_NAME        "Flags Order Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_FILTER      "deribit.ordersapi.flagsorderflags"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_SIZE        2
+#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_SIZE 2
 
 static int * const deribit_ordersapi_flags_order_flags_v15_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2681,20 +1916,13 @@ static unsigned
 parse_deribit_ordersapi_flags_order_flags_v15(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_order_flags_v15,
-        ett_deribit_ordersapi_flags_order_flags_v15, deribit_ordersapi_flags_order_flags_v15_fields, DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_ENCODING);
+        ett_deribit_ordersapi_flags_order_flags_v15, deribit_ordersapi_flags_order_flags_v15_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_SIZE;
 }
 
 /* Flags Fill Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_NAME        "Flags Fill Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_DESCRIPTION "FillFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_FILTER      "deribit.ordersapi.flagsfillflags"
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_SIZE        1
+#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_SIZE 1
 
 static int * const deribit_ordersapi_flags_fill_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_4_to_8,
@@ -2708,20 +1936,13 @@ static unsigned
 parse_deribit_ordersapi_flags_fill_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_fill_flags,
-        ett_deribit_ordersapi_flags_fill_flags, deribit_ordersapi_flags_fill_flags_fields, DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_ENCODING);
+        ett_deribit_ordersapi_flags_fill_flags, deribit_ordersapi_flags_fill_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_SIZE;
 }
 
 /* Flags Multi Part Event Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_NAME        "Flags Multi Part Event Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_DESCRIPTION "MultiPartEventFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_FILTER      "deribit.ordersapi.flagsmultiparteventflags"
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_SIZE        1
+#define DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_SIZE 1
 
 static int * const deribit_ordersapi_flags_multi_part_event_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_2_to_8,
@@ -2733,20 +1954,13 @@ static unsigned
 parse_deribit_ordersapi_flags_multi_part_event_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_multi_part_event_flags,
-        ett_deribit_ordersapi_flags_multi_part_event_flags, deribit_ordersapi_flags_multi_part_event_flags_fields, DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_ENCODING);
+        ett_deribit_ordersapi_flags_multi_part_event_flags, deribit_ordersapi_flags_multi_part_event_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_SIZE;
 }
 
 /* Flags Cancel Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_NAME        "Flags Cancel Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_DESCRIPTION "CancelFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_FILTER      "deribit.ordersapi.flagscancelflags"
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_SIZE        1
+#define DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_SIZE 1
 
 static int * const deribit_ordersapi_flags_cancel_flags_fields[] = {
     &hf_deribit_ordersapi_reserved_2_to_8,
@@ -2758,20 +1972,13 @@ static unsigned
 parse_deribit_ordersapi_flags_cancel_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_cancel_flags,
-        ett_deribit_ordersapi_flags_cancel_flags, deribit_ordersapi_flags_cancel_flags_fields, DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_ENCODING);
+        ett_deribit_ordersapi_flags_cancel_flags, deribit_ordersapi_flags_cancel_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_SIZE;
 }
 
 /* Flags Fill Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_NAME        "Flags Fill Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_DESCRIPTION "FillFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_FILTER      "deribit.ordersapi.flagsfillflags"
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_TYPE        FT_UINT8
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_SIZE        1
+#define DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_SIZE 1
 
 static int * const deribit_ordersapi_flags_fill_flags_v14_fields[] = {
     &hf_deribit_ordersapi_reserved_3_to_8,
@@ -2784,20 +1991,13 @@ static unsigned
 parse_deribit_ordersapi_flags_fill_flags_v14(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_fill_flags_v14,
-        ett_deribit_ordersapi_flags_fill_flags_v14, deribit_ordersapi_flags_fill_flags_v14_fields, DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_ENCODING);
+        ett_deribit_ordersapi_flags_fill_flags_v14, deribit_ordersapi_flags_fill_flags_v14_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_SIZE;
 }
 
 /* Flags Order Flags */
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_NAME        "Flags Order Flags"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_FILTER      "deribit.ordersapi.flagsorderflags"
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_MASK        0x0
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_SIZE        2
+#define DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_SIZE 2
 
 static int * const deribit_ordersapi_flags_order_flags_v10_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2814,20 +2014,13 @@ static unsigned
 parse_deribit_ordersapi_flags_order_flags_v10(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_flags_order_flags_v10,
-        ett_deribit_ordersapi_flags_order_flags_v10, deribit_ordersapi_flags_order_flags_v10_fields, DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_ENCODING);
+        ett_deribit_ordersapi_flags_order_flags_v10, deribit_ordersapi_flags_order_flags_v10_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_SIZE;
 }
 
 /* Bid Flags */
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_NAME        "Bid Flags"
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_FILTER      "deribit.ordersapi.bidflags"
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_MASK        0x0
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_SIZE        2
+#define DERIBIT_ORDERSAPI_BID_FLAGS_V10_SIZE 2
 
 static int * const deribit_ordersapi_bid_flags_v10_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2844,20 +2037,13 @@ static unsigned
 parse_deribit_ordersapi_bid_flags_v10(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_bid_flags_v10,
-        ett_deribit_ordersapi_bid_flags_v10, deribit_ordersapi_bid_flags_v10_fields, DERIBIT_ORDERSAPI_BID_FLAGS_V10_ENCODING);
+        ett_deribit_ordersapi_bid_flags_v10, deribit_ordersapi_bid_flags_v10_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_BID_FLAGS_V10_SIZE;
 }
 
 /* Ask Flags */
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_NAME        "Ask Flags"
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_DESCRIPTION "OrderFlags bit set"
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_FILTER      "deribit.ordersapi.askflags"
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_TYPE        FT_UINT16
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_DISPLAY     BASE_HEX
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_MASK        0x0
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_SIZE        2
+#define DERIBIT_ORDERSAPI_ASK_FLAGS_V10_SIZE 2
 
 static int * const deribit_ordersapi_ask_flags_v10_fields[] = {
     &hf_deribit_ordersapi_reserved_7_to_16,
@@ -2874,7 +2060,7 @@ static unsigned
 parse_deribit_ordersapi_ask_flags_v10(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_ordersapi_ask_flags_v10,
-        ett_deribit_ordersapi_ask_flags_v10, deribit_ordersapi_ask_flags_v10_fields, DERIBIT_ORDERSAPI_ASK_FLAGS_V10_ENCODING);
+        ett_deribit_ordersapi_ask_flags_v10, deribit_ordersapi_ask_flags_v10_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_ORDERSAPI_ASK_FLAGS_V10_SIZE;
 }
@@ -4536,7 +3722,7 @@ dissect_deribit_ordersapi_order_placed(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = dissect_deribit_ordersapi_visible_qty(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_status(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_cancel_reason(tvb, pinfo, tree, offset);
-    if (deribit_ordersapi_show_padding) { proto_tree_add_item(tree, hf_deribit_ordersapi_padding_3, tvb, offset, DERIBIT_ORDERSAPI_PADDING_3_SIZE, DERIBIT_ORDERSAPI_PADDING_3_ENCODING); } offset += DERIBIT_ORDERSAPI_PADDING_3_SIZE;
+    if (deribit_ordersapi_show_padding) { proto_tree_add_item(tree, hf_deribit_ordersapi_padding_3, tvb, offset, DERIBIT_ORDERSAPI_PADDING_3_SIZE, ENC_NA); } offset += DERIBIT_ORDERSAPI_PADDING_3_SIZE;
     offset = parse_deribit_ordersapi_correlation_id(tvb, pinfo, tree, offset);
     offset = dissect_deribit_ordersapi_order_placed_message_fills_groups(tvb, pinfo, tree, offset);
     offset = dissect_deribit_ordersapi_order_placed_message_legs_groups(tvb, pinfo, tree, offset);
@@ -6176,7 +5362,7 @@ dissect_deribit_ordersapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 
     if (padding > 0) {
         if (deribit_ordersapi_show_padding) {
-            proto_tree_add_item(message, hf_deribit_ordersapi_padding, tvb, position, padding, DERIBIT_ORDERSAPI_PADDING_ENCODING);
+            proto_tree_add_item(message, hf_deribit_ordersapi_padding, tvb, position, padding, ENC_NA);
         }
         position += padding;
     }
@@ -6237,7 +5423,7 @@ dissect_deribit_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static int
 dissect_deribit_ordersapi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, DERIBIT_ORDERSAPI_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "DERIBIT/ORDERSAPI");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_deribit_ordersapi, tvb, 0, -1, ENC_NA);
@@ -6331,998 +5517,998 @@ proto_register_deribit_ordersapi(void)
 
         /* Fields */
         { &hf_deribit_ordersapi_ask_order_id,
-            { DERIBIT_ORDERSAPI_ASK_ORDER_ID_NAME,
-              DERIBIT_ORDERSAPI_ASK_ORDER_ID_FILTER,
-              DERIBIT_ORDERSAPI_ASK_ORDER_ID_TYPE,
-              DERIBIT_ORDERSAPI_ASK_ORDER_ID_DISPLAY,
+            { "Ask Order Id",
+              "deribit.ordersapi.askorderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_ASK_ORDER_ID_MASK,
-              DERIBIT_ORDERSAPI_ASK_ORDER_ID_DESCRIPTION,
+              0x0,
+              "askOrderId",
               HFILL } },
         { &hf_deribit_ordersapi_ask_price,
-            { DERIBIT_ORDERSAPI_ASK_PRICE_NAME,
-              DERIBIT_ORDERSAPI_ASK_PRICE_FILTER,
-              DERIBIT_ORDERSAPI_ASK_PRICE_TYPE,
-              DERIBIT_ORDERSAPI_ASK_PRICE_DISPLAY,
+            { "Ask Price",
+              "deribit.ordersapi.askprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_decimal_9_64),
-              DERIBIT_ORDERSAPI_ASK_PRICE_MASK,
-              DERIBIT_ORDERSAPI_ASK_PRICE_DESCRIPTION,
+              0x0,
+              "askPrice",
               HFILL } },
         { &hf_deribit_ordersapi_ask_price_optional,
-            { DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_NAME,
-              DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_FILTER,
-              DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_TYPE,
-              DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_DISPLAY,
+            { "Ask Price Optional",
+              "deribit.ordersapi.askpriceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_decimal_9_64_nullable),
-              DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_MASK,
-              DERIBIT_ORDERSAPI_ASK_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "askPrice",
               HFILL } },
         { &hf_deribit_ordersapi_ask_reject_reason,
-            { DERIBIT_ORDERSAPI_ASK_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_ASK_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_ASK_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_ASK_REJECT_REASON_DISPLAY,
+            { "Ask Reject Reason",
+              "deribit.ordersapi.askrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_ask_reject_reason_vals),
-              DERIBIT_ORDERSAPI_ASK_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_ASK_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "askRejectReason",
               HFILL } },
         { &hf_deribit_ordersapi_ask_status,
-            { DERIBIT_ORDERSAPI_ASK_STATUS_NAME,
-              DERIBIT_ORDERSAPI_ASK_STATUS_FILTER,
-              DERIBIT_ORDERSAPI_ASK_STATUS_TYPE,
-              DERIBIT_ORDERSAPI_ASK_STATUS_DISPLAY,
+            { "Ask Status",
+              "deribit.ordersapi.askstatus",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_ask_status_vals),
-              DERIBIT_ORDERSAPI_ASK_STATUS_MASK,
-              DERIBIT_ORDERSAPI_ASK_STATUS_DESCRIPTION,
+              0x0,
+              "askStatus",
               HFILL } },
         { &hf_deribit_ordersapi_bid_order_id,
-            { DERIBIT_ORDERSAPI_BID_ORDER_ID_NAME,
-              DERIBIT_ORDERSAPI_BID_ORDER_ID_FILTER,
-              DERIBIT_ORDERSAPI_BID_ORDER_ID_TYPE,
-              DERIBIT_ORDERSAPI_BID_ORDER_ID_DISPLAY,
+            { "Bid Order Id",
+              "deribit.ordersapi.bidorderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_BID_ORDER_ID_MASK,
-              DERIBIT_ORDERSAPI_BID_ORDER_ID_DESCRIPTION,
+              0x0,
+              "bidOrderId",
               HFILL } },
         { &hf_deribit_ordersapi_bid_price,
-            { DERIBIT_ORDERSAPI_BID_PRICE_NAME,
-              DERIBIT_ORDERSAPI_BID_PRICE_FILTER,
-              DERIBIT_ORDERSAPI_BID_PRICE_TYPE,
-              DERIBIT_ORDERSAPI_BID_PRICE_DISPLAY,
+            { "Bid Price",
+              "deribit.ordersapi.bidprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_decimal_9_64),
-              DERIBIT_ORDERSAPI_BID_PRICE_MASK,
-              DERIBIT_ORDERSAPI_BID_PRICE_DESCRIPTION,
+              0x0,
+              "bidPrice",
               HFILL } },
         { &hf_deribit_ordersapi_bid_price_optional,
-            { DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_NAME,
-              DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_FILTER,
-              DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_TYPE,
-              DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_DISPLAY,
+            { "Bid Price Optional",
+              "deribit.ordersapi.bidpriceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_decimal_9_64_nullable),
-              DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_MASK,
-              DERIBIT_ORDERSAPI_BID_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "bidPrice",
               HFILL } },
         { &hf_deribit_ordersapi_bid_reject_reason,
-            { DERIBIT_ORDERSAPI_BID_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_BID_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_BID_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_BID_REJECT_REASON_DISPLAY,
+            { "Bid Reject Reason",
+              "deribit.ordersapi.bidrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_bid_reject_reason_vals),
-              DERIBIT_ORDERSAPI_BID_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_BID_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "bidRejectReason",
               HFILL } },
         { &hf_deribit_ordersapi_bid_status,
-            { DERIBIT_ORDERSAPI_BID_STATUS_NAME,
-              DERIBIT_ORDERSAPI_BID_STATUS_FILTER,
-              DERIBIT_ORDERSAPI_BID_STATUS_TYPE,
-              DERIBIT_ORDERSAPI_BID_STATUS_DISPLAY,
+            { "Bid Status",
+              "deribit.ordersapi.bidstatus",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_bid_status_vals),
-              DERIBIT_ORDERSAPI_BID_STATUS_MASK,
-              DERIBIT_ORDERSAPI_BID_STATUS_DESCRIPTION,
+              0x0,
+              "bidStatus",
               HFILL } },
         { &hf_deribit_ordersapi_block_length,
-            { DERIBIT_ORDERSAPI_BLOCK_LENGTH_NAME,
-              DERIBIT_ORDERSAPI_BLOCK_LENGTH_FILTER,
-              DERIBIT_ORDERSAPI_BLOCK_LENGTH_TYPE,
-              DERIBIT_ORDERSAPI_BLOCK_LENGTH_DISPLAY,
+            { "Block Length",
+              "deribit.ordersapi.blocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_BLOCK_LENGTH_MASK,
-              DERIBIT_ORDERSAPI_BLOCK_LENGTH_DESCRIPTION,
+              0x0,
+              "blockLength",
               HFILL } },
         { &hf_deribit_ordersapi_cancel_order_reject_reason,
-            { DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DISPLAY,
+            { "Cancel Order Reject Reason",
+              "deribit.ordersapi.cancelorderrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_cancel_order_reject_reason_vals),
-              DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_cancel_reason,
-            { DERIBIT_ORDERSAPI_CANCEL_REASON_NAME,
-              DERIBIT_ORDERSAPI_CANCEL_REASON_FILTER,
-              DERIBIT_ORDERSAPI_CANCEL_REASON_TYPE,
-              DERIBIT_ORDERSAPI_CANCEL_REASON_DISPLAY,
+            { "Cancel Reason",
+              "deribit.ordersapi.cancelreason",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_cancel_reason),
-              DERIBIT_ORDERSAPI_CANCEL_REASON_MASK,
-              DERIBIT_ORDERSAPI_CANCEL_REASON_DESCRIPTION,
+              0x0,
+              "cancelReason",
               HFILL } },
         { &hf_deribit_ordersapi_client_id,
-            { DERIBIT_ORDERSAPI_CLIENT_ID_NAME,
-              DERIBIT_ORDERSAPI_CLIENT_ID_FILTER,
-              DERIBIT_ORDERSAPI_CLIENT_ID_TYPE,
-              DERIBIT_ORDERSAPI_CLIENT_ID_DISPLAY,
+            { "Client Id",
+              "deribit.ordersapi.clientid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_CLIENT_ID_MASK,
-              DERIBIT_ORDERSAPI_CLIENT_ID_DESCRIPTION,
+              0x0,
+              "clientId",
               HFILL } },
         { &hf_deribit_ordersapi_client_order_id,
-            { DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_NAME,
-              DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_FILTER,
-              DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_TYPE,
-              DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_DISPLAY,
+            { "Client Order Id",
+              "deribit.ordersapi.clientorderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_MASK,
-              DERIBIT_ORDERSAPI_CLIENT_ORDER_ID_DESCRIPTION,
+              0x0,
+              "clientOrderId",
               HFILL } },
         { &hf_deribit_ordersapi_correlation_id,
-            { DERIBIT_ORDERSAPI_CORRELATION_ID_NAME,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_FILTER,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_TYPE,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_DISPLAY,
+            { "Correlation Id",
+              "deribit.ordersapi.correlationid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_MASK,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_DESCRIPTION,
+              0x0,
+              "correlationId",
               HFILL } },
         { &hf_deribit_ordersapi_correlation_id_optional,
-            { DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_NAME,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_FILTER,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_TYPE,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_DISPLAY,
+            { "Correlation Id Optional",
+              "deribit.ordersapi.correlationidoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_MASK,
-              DERIBIT_ORDERSAPI_CORRELATION_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "correlationId",
               HFILL } },
         { &hf_deribit_ordersapi_currency_pair_id,
-            { DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_NAME,
-              DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_FILTER,
-              DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_TYPE,
-              DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_DISPLAY,
+            { "Currency Pair Id",
+              "deribit.ordersapi.currencypairid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_MASK,
-              DERIBIT_ORDERSAPI_CURRENCY_PAIR_ID_DESCRIPTION,
+              0x0,
+              "currencyPairId",
               HFILL } },
         { &hf_deribit_ordersapi_delta_level,
-            { DERIBIT_ORDERSAPI_DELTA_LEVEL_NAME,
-              DERIBIT_ORDERSAPI_DELTA_LEVEL_FILTER,
-              DERIBIT_ORDERSAPI_DELTA_LEVEL_TYPE,
-              DERIBIT_ORDERSAPI_DELTA_LEVEL_DISPLAY,
+            { "Delta Level",
+              "deribit.ordersapi.deltalevel",
+              FT_DOUBLE,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_DELTA_LEVEL_MASK,
-              DERIBIT_ORDERSAPI_DELTA_LEVEL_DESCRIPTION,
+              0x0,
+              "deltaLevel",
               HFILL } },
         { &hf_deribit_ordersapi_details_data,
-            { DERIBIT_ORDERSAPI_DETAILS_DATA_NAME,
-              DERIBIT_ORDERSAPI_DETAILS_DATA_FILTER,
-              DERIBIT_ORDERSAPI_DETAILS_DATA_TYPE,
-              DERIBIT_ORDERSAPI_DETAILS_DATA_DISPLAY,
+            { "Details Data",
+              "deribit.ordersapi.detailsdata",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_DETAILS_DATA_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_details_length,
-            { DERIBIT_ORDERSAPI_DETAILS_LENGTH_NAME,
-              DERIBIT_ORDERSAPI_DETAILS_LENGTH_FILTER,
-              DERIBIT_ORDERSAPI_DETAILS_LENGTH_TYPE,
-              DERIBIT_ORDERSAPI_DETAILS_LENGTH_DISPLAY,
+            { "Details Length",
+              "deribit.ordersapi.detailslength",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_DETAILS_LENGTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_exec_id,
-            { DERIBIT_ORDERSAPI_EXEC_ID_NAME,
-              DERIBIT_ORDERSAPI_EXEC_ID_FILTER,
-              DERIBIT_ORDERSAPI_EXEC_ID_TYPE,
-              DERIBIT_ORDERSAPI_EXEC_ID_DISPLAY,
+            { "Exec Id",
+              "deribit.ordersapi.execid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_ORDERSAPI_EXEC_ID_MASK,
-              DERIBIT_ORDERSAPI_EXEC_ID_DESCRIPTION,
+              0x0,
+              "execId",
               HFILL } },
         { &hf_deribit_ordersapi_exponent,
-            { DERIBIT_ORDERSAPI_EXPONENT_NAME,
-              DERIBIT_ORDERSAPI_EXPONENT_FILTER,
-              DERIBIT_ORDERSAPI_EXPONENT_TYPE,
-              DERIBIT_ORDERSAPI_EXPONENT_DISPLAY,
+            { "Exponent",
+              "deribit.ordersapi.exponent",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_EXPONENT_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_fill_id,
-            { DERIBIT_ORDERSAPI_FILL_ID_NAME,
-              DERIBIT_ORDERSAPI_FILL_ID_FILTER,
-              DERIBIT_ORDERSAPI_FILL_ID_TYPE,
-              DERIBIT_ORDERSAPI_FILL_ID_DISPLAY,
+            { "Fill Id",
+              "deribit.ordersapi.fillid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_FILL_ID_MASK,
-              DERIBIT_ORDERSAPI_FILL_ID_DESCRIPTION,
+              0x0,
+              "instrumentId",
               HFILL } },
         { &hf_deribit_ordersapi_fill_price,
-            { DERIBIT_ORDERSAPI_FILL_PRICE_NAME,
-              DERIBIT_ORDERSAPI_FILL_PRICE_FILTER,
-              DERIBIT_ORDERSAPI_FILL_PRICE_TYPE,
-              DERIBIT_ORDERSAPI_FILL_PRICE_DISPLAY,
+            { "Fill Price",
+              "deribit.ordersapi.fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_decimal_9_64),
-              DERIBIT_ORDERSAPI_FILL_PRICE_MASK,
-              DERIBIT_ORDERSAPI_FILL_PRICE_DESCRIPTION,
+              0x0,
+              "fillPrice",
               HFILL } },
         { &hf_deribit_ordersapi_from_sequence_number,
-            { DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_NAME,
-              DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_FILTER,
-              DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_TYPE,
-              DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_DISPLAY,
+            { "From Sequence Number",
+              "deribit.ordersapi.fromsequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_MASK,
-              DERIBIT_ORDERSAPI_FROM_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "fromSequenceNumber",
               HFILL } },
         { &hf_deribit_ordersapi_frozen_until,
-            { DERIBIT_ORDERSAPI_FROZEN_UNTIL_NAME,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_FILTER,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_TYPE,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_DISPLAY,
+            { "Frozen Until",
+              "deribit.ordersapi.frozenuntil",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_MASK,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_DESCRIPTION,
+              0x0,
+              "frozenUntil",
               HFILL } },
         { &hf_deribit_ordersapi_frozen_until_time,
-            { DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_NAME,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_FILTER,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_TYPE,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_DISPLAY,
+            { "Frozen Until Time",
+              "deribit.ordersapi.frozenuntiltime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_MASK,
-              DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_DESCRIPTION,
+              0x0,
+              "frozenUntilTime",
               HFILL } },
         { &hf_deribit_ordersapi_heartbeat_interval_seconds,
-            { DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_NAME,
-              DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_FILTER,
-              DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_TYPE,
-              DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DISPLAY,
+            { "Heartbeat Interval Seconds",
+              "deribit.ordersapi.heartbeatintervalseconds",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_MASK,
-              DERIBIT_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DESCRIPTION,
+              0x0,
+              "heartbeatIntervalSeconds",
               HFILL } },
         { &hf_deribit_ordersapi_instrument_id,
-            { DERIBIT_ORDERSAPI_INSTRUMENT_ID_NAME,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_FILTER,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_TYPE,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_DISPLAY,
+            { "Instrument Id",
+              "deribit.ordersapi.instrumentid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_MASK,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "instrumentId",
               HFILL } },
         { &hf_deribit_ordersapi_instrument_id_optional,
-            { DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_NAME,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_FILTER,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_TYPE,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_DISPLAY,
+            { "Instrument Id Optional",
+              "deribit.ordersapi.instrumentidoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_MASK,
-              DERIBIT_ORDERSAPI_INSTRUMENT_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "instrumentId",
               HFILL } },
         { &hf_deribit_ordersapi_last_processed_seq_no,
-            { DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_NAME,
-              DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_FILTER,
-              DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_TYPE,
-              DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DISPLAY,
+            { "Last Processed Seq No",
+              "deribit.ordersapi.lastprocessedseqno",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_MASK,
-              DERIBIT_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DESCRIPTION,
+              0x0,
+              "Highest sequence number the sender has processed from the counterparty",
               HFILL } },
         { &hf_deribit_ordersapi_leg_side,
-            { DERIBIT_ORDERSAPI_LEG_SIDE_NAME,
-              DERIBIT_ORDERSAPI_LEG_SIDE_FILTER,
-              DERIBIT_ORDERSAPI_LEG_SIDE_TYPE,
-              DERIBIT_ORDERSAPI_LEG_SIDE_DISPLAY,
+            { "Leg Side",
+              "deribit.ordersapi.legside",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_leg_side_vals),
-              DERIBIT_ORDERSAPI_LEG_SIDE_MASK,
-              DERIBIT_ORDERSAPI_LEG_SIDE_DESCRIPTION,
+              0x0,
+              "legSide",
               HFILL } },
         { &hf_deribit_ordersapi_liquidation_notifications,
-            { DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_NAME,
-              DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_FILTER,
-              DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_TYPE,
-              DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_DISPLAY,
+            { "Liquidation Notifications",
+              "deribit.ordersapi.liquidationnotifications",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_liquidation_notifications_vals),
-              DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_MASK,
-              DERIBIT_ORDERSAPI_LIQUIDATION_NOTIFICATIONS_DESCRIPTION,
+              0x0,
+              "liquidationNotifications",
               HFILL } },
         { &hf_deribit_ordersapi_mantissa,
-            { DERIBIT_ORDERSAPI_MANTISSA_NAME,
-              DERIBIT_ORDERSAPI_MANTISSA_FILTER,
-              DERIBIT_ORDERSAPI_MANTISSA_TYPE,
-              DERIBIT_ORDERSAPI_MANTISSA_DISPLAY,
+            { "Mantissa",
+              "deribit.ordersapi.mantissa",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_MANTISSA_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_mantissa_optional,
-            { DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_NAME,
-              DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_FILTER,
-              DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_TYPE,
-              DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_DISPLAY,
+            { "Mantissa Optional",
+              "deribit.ordersapi.mantissaoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_MASK,
-              DERIBIT_ORDERSAPI_MANTISSA_OPTIONAL_DESCRIPTION,
+              0x0,
+              "mantissa",
               HFILL } },
         { &hf_deribit_ordersapi_mass_cancel_reject_reason,
-            { DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_DISPLAY,
+            { "Mass Cancel Reject Reason",
+              "deribit.ordersapi.masscancelrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_mass_cancel_reject_reason_vals),
-              DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_MASS_CANCEL_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_mass_quote_reject_reason,
-            { DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_DISPLAY,
+            { "Mass Quote Reject Reason",
+              "deribit.ordersapi.massquoterejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_mass_quote_reject_reason_vals),
-              DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_MASS_QUOTE_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_match_id,
-            { DERIBIT_ORDERSAPI_MATCH_ID_NAME,
-              DERIBIT_ORDERSAPI_MATCH_ID_FILTER,
-              DERIBIT_ORDERSAPI_MATCH_ID_TYPE,
-              DERIBIT_ORDERSAPI_MATCH_ID_DISPLAY,
+            { "Match Id",
+              "deribit.ordersapi.matchid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_MATCH_ID_MASK,
-              DERIBIT_ORDERSAPI_MATCH_ID_DESCRIPTION,
+              0x0,
+              "matchId",
               HFILL } },
         { &hf_deribit_ordersapi_message_length,
-            { DERIBIT_ORDERSAPI_MESSAGE_LENGTH_NAME,
-              DERIBIT_ORDERSAPI_MESSAGE_LENGTH_FILTER,
-              DERIBIT_ORDERSAPI_MESSAGE_LENGTH_TYPE,
-              DERIBIT_ORDERSAPI_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "deribit.ordersapi.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_MESSAGE_LENGTH_MASK,
-              DERIBIT_ORDERSAPI_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Total message length in bytes including this header",
               HFILL } },
         { &hf_deribit_ordersapi_mmp_group_id,
-            { DERIBIT_ORDERSAPI_MMP_GROUP_ID_NAME,
-              DERIBIT_ORDERSAPI_MMP_GROUP_ID_FILTER,
-              DERIBIT_ORDERSAPI_MMP_GROUP_ID_TYPE,
-              DERIBIT_ORDERSAPI_MMP_GROUP_ID_DISPLAY,
+            { "Mmp Group Id",
+              "deribit.ordersapi.mmpgroupid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_MMP_GROUP_ID_MASK,
-              DERIBIT_ORDERSAPI_MMP_GROUP_ID_DESCRIPTION,
+              0x0,
+              "mmpGroupId",
               HFILL } },
         { &hf_deribit_ordersapi_mmp_status_reject_reason,
-            { DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_DISPLAY,
+            { "Mmp Status Reject Reason",
+              "deribit.ordersapi.mmpstatusrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_mmp_status_reject_reason_vals),
-              DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_MMP_STATUS_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_new_sequence_number,
-            { DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_NAME,
-              DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_FILTER,
-              DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_TYPE,
-              DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_DISPLAY,
+            { "New Sequence Number",
+              "deribit.ordersapi.newsequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_MASK,
-              DERIBIT_ORDERSAPI_NEW_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "newSequenceNumber",
               HFILL } },
         { &hf_deribit_ordersapi_num_in_group,
-            { DERIBIT_ORDERSAPI_NUM_IN_GROUP_NAME,
-              DERIBIT_ORDERSAPI_NUM_IN_GROUP_FILTER,
-              DERIBIT_ORDERSAPI_NUM_IN_GROUP_TYPE,
-              DERIBIT_ORDERSAPI_NUM_IN_GROUP_DISPLAY,
+            { "Num In Group",
+              "deribit.ordersapi.numingroup",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_NUM_IN_GROUP_MASK,
-              DERIBIT_ORDERSAPI_NUM_IN_GROUP_DESCRIPTION,
+              0x0,
+              "numInGroup",
               HFILL } },
         { &hf_deribit_ordersapi_order_id,
-            { DERIBIT_ORDERSAPI_ORDER_ID_NAME,
-              DERIBIT_ORDERSAPI_ORDER_ID_FILTER,
-              DERIBIT_ORDERSAPI_ORDER_ID_TYPE,
-              DERIBIT_ORDERSAPI_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "deribit.ordersapi.orderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_ORDER_ID_MASK,
-              DERIBIT_ORDERSAPI_ORDER_ID_DESCRIPTION,
+              0x0,
+              "orderId",
               HFILL } },
         { &hf_deribit_ordersapi_order_id_optional,
-            { DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_NAME,
-              DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_FILTER,
-              DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_TYPE,
-              DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_DISPLAY,
+            { "Order Id Optional",
+              "deribit.ordersapi.orderidoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_MASK,
-              DERIBIT_ORDERSAPI_ORDER_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "orderId",
               HFILL } },
         { &hf_deribit_ordersapi_order_reject_reason,
-            { DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_DISPLAY,
+            { "Order Reject Reason",
+              "deribit.ordersapi.orderrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_order_reject_reason_vals),
-              DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_padding,
-            { DERIBIT_ORDERSAPI_PADDING_NAME,
-              DERIBIT_ORDERSAPI_PADDING_FILTER,
-              DERIBIT_ORDERSAPI_PADDING_TYPE,
-              DERIBIT_ORDERSAPI_PADDING_DISPLAY,
+            { "Padding",
+              "deribit.ordersapi.padding",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_PADDING_MASK,
-              DERIBIT_ORDERSAPI_PADDING_DESCRIPTION,
+              0x0,
+              "Tcp sbe alignment padding",
               HFILL } },
         { &hf_deribit_ordersapi_padding_3,
-            { DERIBIT_ORDERSAPI_PADDING_3_NAME,
-              DERIBIT_ORDERSAPI_PADDING_3_FILTER,
-              DERIBIT_ORDERSAPI_PADDING_3_TYPE,
-              DERIBIT_ORDERSAPI_PADDING_3_DISPLAY,
+            { "Padding 3",
+              "deribit.ordersapi.padding3",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_PADDING_3_MASK,
-              DERIBIT_ORDERSAPI_PADDING_3_DESCRIPTION,
+              0x0,
+              "padding3",
               HFILL } },
         { &hf_deribit_ordersapi_position_move_reason,
-            { DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_NAME,
-              DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_FILTER,
-              DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_TYPE,
-              DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_DISPLAY,
+            { "Position Move Reason",
+              "deribit.ordersapi.positionmovereason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_position_move_reason_vals),
-              DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_MASK,
-              DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_price,
-            { DERIBIT_ORDERSAPI_PRICE_NAME,
-              DERIBIT_ORDERSAPI_PRICE_FILTER,
-              DERIBIT_ORDERSAPI_PRICE_TYPE,
-              DERIBIT_ORDERSAPI_PRICE_DISPLAY,
+            { "Price",
+              "deribit.ordersapi.price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_decimal_9_64),
-              DERIBIT_ORDERSAPI_PRICE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_product_type,
-            { DERIBIT_ORDERSAPI_PRODUCT_TYPE_NAME,
-              DERIBIT_ORDERSAPI_PRODUCT_TYPE_FILTER,
-              DERIBIT_ORDERSAPI_PRODUCT_TYPE_TYPE,
-              DERIBIT_ORDERSAPI_PRODUCT_TYPE_DISPLAY,
+            { "Product Type",
+              "deribit.ordersapi.producttype",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_product_type_vals),
-              DERIBIT_ORDERSAPI_PRODUCT_TYPE_MASK,
-              DERIBIT_ORDERSAPI_PRODUCT_TYPE_DESCRIPTION,
+              0x0,
+              "productType",
               HFILL } },
         { &hf_deribit_ordersapi_protocol_id,
-            { DERIBIT_ORDERSAPI_PROTOCOL_ID_NAME,
-              DERIBIT_ORDERSAPI_PROTOCOL_ID_FILTER,
-              DERIBIT_ORDERSAPI_PROTOCOL_ID_TYPE,
-              DERIBIT_ORDERSAPI_PROTOCOL_ID_DISPLAY,
+            { "Protocol Id",
+              "deribit.ordersapi.protocolid",
+              FT_UINT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_protocol_id_vals),
-              DERIBIT_ORDERSAPI_PROTOCOL_ID_MASK,
-              DERIBIT_ORDERSAPI_PROTOCOL_ID_DESCRIPTION,
+              0x0,
+              "Coinbase Deribit protocol identifier",
               HFILL } },
         { &hf_deribit_ordersapi_quantity_level,
-            { DERIBIT_ORDERSAPI_QUANTITY_LEVEL_NAME,
-              DERIBIT_ORDERSAPI_QUANTITY_LEVEL_FILTER,
-              DERIBIT_ORDERSAPI_QUANTITY_LEVEL_TYPE,
-              DERIBIT_ORDERSAPI_QUANTITY_LEVEL_DISPLAY,
+            { "Quantity Level",
+              "deribit.ordersapi.quantitylevel",
+              FT_DOUBLE,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_QUANTITY_LEVEL_MASK,
-              DERIBIT_ORDERSAPI_QUANTITY_LEVEL_DESCRIPTION,
+              0x0,
+              "quantityLevel",
               HFILL } },
         { &hf_deribit_ordersapi_quote_id,
-            { DERIBIT_ORDERSAPI_QUOTE_ID_NAME,
-              DERIBIT_ORDERSAPI_QUOTE_ID_FILTER,
-              DERIBIT_ORDERSAPI_QUOTE_ID_TYPE,
-              DERIBIT_ORDERSAPI_QUOTE_ID_DISPLAY,
+            { "Quote Id",
+              "deribit.ordersapi.quoteid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_QUOTE_ID_MASK,
-              DERIBIT_ORDERSAPI_QUOTE_ID_DESCRIPTION,
+              0x0,
+              "quoteId",
               HFILL } },
         { &hf_deribit_ordersapi_reason_data,
-            { DERIBIT_ORDERSAPI_REASON_DATA_NAME,
-              DERIBIT_ORDERSAPI_REASON_DATA_FILTER,
-              DERIBIT_ORDERSAPI_REASON_DATA_TYPE,
-              DERIBIT_ORDERSAPI_REASON_DATA_DISPLAY,
+            { "Reason Data",
+              "deribit.ordersapi.reasondata",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_REASON_DATA_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_reason_length,
-            { DERIBIT_ORDERSAPI_REASON_LENGTH_NAME,
-              DERIBIT_ORDERSAPI_REASON_LENGTH_FILTER,
-              DERIBIT_ORDERSAPI_REASON_LENGTH_TYPE,
-              DERIBIT_ORDERSAPI_REASON_LENGTH_DISPLAY,
+            { "Reason Length",
+              "deribit.ordersapi.reasonlength",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_REASON_LENGTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_receive_time,
-            { DERIBIT_ORDERSAPI_RECEIVE_TIME_NAME,
-              DERIBIT_ORDERSAPI_RECEIVE_TIME_FILTER,
-              DERIBIT_ORDERSAPI_RECEIVE_TIME_TYPE,
-              DERIBIT_ORDERSAPI_RECEIVE_TIME_DISPLAY,
+            { "Receive Time",
+              "deribit.ordersapi.receivetime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_ORDERSAPI_RECEIVE_TIME_MASK,
-              DERIBIT_ORDERSAPI_RECEIVE_TIME_DESCRIPTION,
+              0x0,
+              "receiveTime",
               HFILL } },
         { &hf_deribit_ordersapi_ref_sequence_number,
-            { DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_NAME,
-              DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_FILTER,
-              DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_TYPE,
-              DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_DISPLAY,
+            { "Ref Sequence Number",
+              "deribit.ordersapi.refsequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_MASK,
-              DERIBIT_ORDERSAPI_REF_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "refSequenceNumber",
               HFILL } },
         { &hf_deribit_ordersapi_reject_reason,
-            { DERIBIT_ORDERSAPI_REJECT_REASON_NAME,
-              DERIBIT_ORDERSAPI_REJECT_REASON_FILTER,
-              DERIBIT_ORDERSAPI_REJECT_REASON_TYPE,
-              DERIBIT_ORDERSAPI_REJECT_REASON_DISPLAY,
+            { "Reject Reason",
+              "deribit.ordersapi.rejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_reject_reason_vals),
-              DERIBIT_ORDERSAPI_REJECT_REASON_MASK,
-              DERIBIT_ORDERSAPI_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_deribit_ordersapi_reset_seq_num,
-            { DERIBIT_ORDERSAPI_RESET_SEQ_NUM_NAME,
-              DERIBIT_ORDERSAPI_RESET_SEQ_NUM_FILTER,
-              DERIBIT_ORDERSAPI_RESET_SEQ_NUM_TYPE,
-              DERIBIT_ORDERSAPI_RESET_SEQ_NUM_DISPLAY,
+            { "Reset Seq Num",
+              "deribit.ordersapi.resetseqnum",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_reset_seq_num_vals),
-              DERIBIT_ORDERSAPI_RESET_SEQ_NUM_MASK,
-              DERIBIT_ORDERSAPI_RESET_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "resetSeqNum",
               HFILL } },
         { &hf_deribit_ordersapi_role,
-            { DERIBIT_ORDERSAPI_ROLE_NAME,
-              DERIBIT_ORDERSAPI_ROLE_FILTER,
-              DERIBIT_ORDERSAPI_ROLE_TYPE,
-              DERIBIT_ORDERSAPI_ROLE_DISPLAY,
+            { "Role",
+              "deribit.ordersapi.role",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_role_vals),
-              DERIBIT_ORDERSAPI_ROLE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_schema_version,
-            { DERIBIT_ORDERSAPI_SCHEMA_VERSION_NAME,
-              DERIBIT_ORDERSAPI_SCHEMA_VERSION_FILTER,
-              DERIBIT_ORDERSAPI_SCHEMA_VERSION_TYPE,
-              DERIBIT_ORDERSAPI_SCHEMA_VERSION_DISPLAY,
+            { "Schema Version",
+              "deribit.ordersapi.schemaversion",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_SCHEMA_VERSION_MASK,
-              DERIBIT_ORDERSAPI_SCHEMA_VERSION_DESCRIPTION,
+              0x0,
+              "schemaVersion",
               HFILL } },
         { &hf_deribit_ordersapi_secret,
-            { DERIBIT_ORDERSAPI_SECRET_NAME,
-              DERIBIT_ORDERSAPI_SECRET_FILTER,
-              DERIBIT_ORDERSAPI_SECRET_TYPE,
-              DERIBIT_ORDERSAPI_SECRET_DISPLAY,
+            { "Secret",
+              "deribit.ordersapi.secret",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_SECRET_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_self_match_prevention_id,
-            { DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_NAME,
-              DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_FILTER,
-              DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_TYPE,
-              DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_DISPLAY,
+            { "Self Match Prevention Id",
+              "deribit.ordersapi.selfmatchpreventionid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_ordersapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_MASK,
-              DERIBIT_ORDERSAPI_SELF_MATCH_PREVENTION_ID_DESCRIPTION,
+              0x0,
+              "selfMatchPreventionId",
               HFILL } },
         { &hf_deribit_ordersapi_self_trading_mode,
-            { DERIBIT_ORDERSAPI_SELF_TRADING_MODE_NAME,
-              DERIBIT_ORDERSAPI_SELF_TRADING_MODE_FILTER,
-              DERIBIT_ORDERSAPI_SELF_TRADING_MODE_TYPE,
-              DERIBIT_ORDERSAPI_SELF_TRADING_MODE_DISPLAY,
+            { "Self Trading Mode",
+              "deribit.ordersapi.selftradingmode",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_self_trading_mode_vals),
-              DERIBIT_ORDERSAPI_SELF_TRADING_MODE_MASK,
-              DERIBIT_ORDERSAPI_SELF_TRADING_MODE_DESCRIPTION,
+              0x0,
+              "selfTradingMode",
               HFILL } },
         { &hf_deribit_ordersapi_send_time_ns,
-            { DERIBIT_ORDERSAPI_SEND_TIME_NS_NAME,
-              DERIBIT_ORDERSAPI_SEND_TIME_NS_FILTER,
-              DERIBIT_ORDERSAPI_SEND_TIME_NS_TYPE,
-              DERIBIT_ORDERSAPI_SEND_TIME_NS_DISPLAY,
+            { "Send Time Ns",
+              "deribit.ordersapi.sendtimens",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_ORDERSAPI_SEND_TIME_NS_MASK,
-              DERIBIT_ORDERSAPI_SEND_TIME_NS_DESCRIPTION,
+              0x0,
+              "UTC timestamp of when the message was sent from the gateway, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)",
               HFILL } },
         { &hf_deribit_ordersapi_sequence_number,
-            { DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_NAME,
-              DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_FILTER,
-              DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_TYPE,
-              DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_DISPLAY,
+            { "Sequence Number",
+              "deribit.ordersapi.sequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_MASK,
-              DERIBIT_ORDERSAPI_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Outbound sequence number per session",
               HFILL } },
         { &hf_deribit_ordersapi_session_cancel_on_disconnect,
-            { DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_NAME,
-              DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_FILTER,
-              DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_TYPE,
-              DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_DISPLAY,
+            { "Session Cancel On Disconnect",
+              "deribit.ordersapi.sessioncancelondisconnect",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_session_cancel_on_disconnect_vals),
-              DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_MASK,
-              DERIBIT_ORDERSAPI_SESSION_CANCEL_ON_DISCONNECT_DESCRIPTION,
+              0x0,
+              "sessionCancelOnDisconnect",
               HFILL } },
         { &hf_deribit_ordersapi_side,
-            { DERIBIT_ORDERSAPI_SIDE_NAME,
-              DERIBIT_ORDERSAPI_SIDE_FILTER,
-              DERIBIT_ORDERSAPI_SIDE_TYPE,
-              DERIBIT_ORDERSAPI_SIDE_DISPLAY,
+            { "Side",
+              "deribit.ordersapi.side",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_side_vals),
-              DERIBIT_ORDERSAPI_SIDE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_status,
-            { DERIBIT_ORDERSAPI_STATUS_NAME,
-              DERIBIT_ORDERSAPI_STATUS_FILTER,
-              DERIBIT_ORDERSAPI_STATUS_TYPE,
-              DERIBIT_ORDERSAPI_STATUS_DISPLAY,
+            { "Status",
+              "deribit.ordersapi.status",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_status_vals),
-              DERIBIT_ORDERSAPI_STATUS_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_template_id,
-            { DERIBIT_ORDERSAPI_TEMPLATE_ID_NAME,
-              DERIBIT_ORDERSAPI_TEMPLATE_ID_FILTER,
-              DERIBIT_ORDERSAPI_TEMPLATE_ID_TYPE,
-              DERIBIT_ORDERSAPI_TEMPLATE_ID_DISPLAY,
+            { "Template Id",
+              "deribit.ordersapi.templateid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(deribit_ordersapi_template_id_vals),
-              DERIBIT_ORDERSAPI_TEMPLATE_ID_MASK,
-              DERIBIT_ORDERSAPI_TEMPLATE_ID_DESCRIPTION,
+              0x0,
+              "Identifier of the message type",
               HFILL } },
         { &hf_deribit_ordersapi_time_in_force,
-            { DERIBIT_ORDERSAPI_TIME_IN_FORCE_NAME,
-              DERIBIT_ORDERSAPI_TIME_IN_FORCE_FILTER,
-              DERIBIT_ORDERSAPI_TIME_IN_FORCE_TYPE,
-              DERIBIT_ORDERSAPI_TIME_IN_FORCE_DISPLAY,
+            { "Time In Force",
+              "deribit.ordersapi.timeinforce",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_TIME_IN_FORCE_MASK,
-              DERIBIT_ORDERSAPI_TIME_IN_FORCE_DESCRIPTION,
+              0x0,
+              "timeInForce",
               HFILL } },
         { &hf_deribit_ordersapi_timestamp,
-            { DERIBIT_ORDERSAPI_TIMESTAMP_NAME,
-              DERIBIT_ORDERSAPI_TIMESTAMP_FILTER,
-              DERIBIT_ORDERSAPI_TIMESTAMP_TYPE,
-              DERIBIT_ORDERSAPI_TIMESTAMP_DISPLAY,
+            { "Timestamp",
+              "deribit.ordersapi.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_ORDERSAPI_TIMESTAMP_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_to_sequence_number,
-            { DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_NAME,
-              DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_FILTER,
-              DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_TYPE,
-              DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_DISPLAY,
+            { "To Sequence Number",
+              "deribit.ordersapi.tosequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_MASK,
-              DERIBIT_ORDERSAPI_TO_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "toSequenceNumber",
               HFILL } },
         { &hf_deribit_ordersapi_total_order_count,
-            { DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_NAME,
-              DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_FILTER,
-              DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_TYPE,
-              DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_DISPLAY,
+            { "Total Order Count",
+              "deribit.ordersapi.totalordercount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_MASK,
-              DERIBIT_ORDERSAPI_TOTAL_ORDER_COUNT_DESCRIPTION,
+              0x0,
+              "totalOrderCount",
               HFILL } },
         { &hf_deribit_ordersapi_trigger,
-            { DERIBIT_ORDERSAPI_TRIGGER_NAME,
-              DERIBIT_ORDERSAPI_TRIGGER_FILTER,
-              DERIBIT_ORDERSAPI_TRIGGER_TYPE,
-              DERIBIT_ORDERSAPI_TRIGGER_DISPLAY,
+            { "Trigger",
+              "deribit.ordersapi.trigger",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_ordersapi_trigger_vals),
-              DERIBIT_ORDERSAPI_TRIGGER_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_vega_level,
-            { DERIBIT_ORDERSAPI_VEGA_LEVEL_NAME,
-              DERIBIT_ORDERSAPI_VEGA_LEVEL_FILTER,
-              DERIBIT_ORDERSAPI_VEGA_LEVEL_TYPE,
-              DERIBIT_ORDERSAPI_VEGA_LEVEL_DISPLAY,
+            { "Vega Level",
+              "deribit.ordersapi.vegalevel",
+              FT_DOUBLE,
+              BASE_NONE,
               NULL,
-              DERIBIT_ORDERSAPI_VEGA_LEVEL_MASK,
-              DERIBIT_ORDERSAPI_VEGA_LEVEL_DESCRIPTION,
+              0x0,
+              "vegaLevel",
               HFILL } },
 
         /* Bit Fields */
         { &hf_deribit_ordersapi_cancel_on_disconnect,
-            { DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_NAME,
-              DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_FILTER,
-              DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_TYPE,
-              DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_DISPLAY,
+            { "Cancel On Disconnect",
+              "deribit.ordersapi.cancelondisconnect",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_MASK,
-              DERIBIT_ORDERSAPI_CANCEL_ON_DISCONNECT_DESCRIPTION,
+              0x01,
+              "cancelOnDisconnect",
               HFILL } },
         { &hf_deribit_ordersapi_is_fully_filled,
-            { DERIBIT_ORDERSAPI_IS_FULLY_FILLED_NAME,
-              DERIBIT_ORDERSAPI_IS_FULLY_FILLED_FILTER,
-              DERIBIT_ORDERSAPI_IS_FULLY_FILLED_TYPE,
-              DERIBIT_ORDERSAPI_IS_FULLY_FILLED_DISPLAY,
+            { "Is Fully Filled",
+              "deribit.ordersapi.isfullyfilled",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_ORDERSAPI_IS_FULLY_FILLED_MASK,
-              DERIBIT_ORDERSAPI_IS_FULLY_FILLED_DESCRIPTION,
+              0x02,
+              "isFullyFilled",
               HFILL } },
         { &hf_deribit_ordersapi_is_last_message,
-            { DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_NAME,
-              DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_FILTER,
-              DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_TYPE,
-              DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_DISPLAY,
+            { "Is Last Message",
+              "deribit.ordersapi.islastmessage",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_MASK,
-              DERIBIT_ORDERSAPI_IS_LAST_MESSAGE_DESCRIPTION,
+              0x01,
+              "isLastMessage",
               HFILL } },
         { &hf_deribit_ordersapi_is_liquidation,
-            { DERIBIT_ORDERSAPI_IS_LIQUIDATION_NAME,
-              DERIBIT_ORDERSAPI_IS_LIQUIDATION_FILTER,
-              DERIBIT_ORDERSAPI_IS_LIQUIDATION_TYPE,
-              DERIBIT_ORDERSAPI_IS_LIQUIDATION_DISPLAY,
+            { "Is Liquidation",
+              "deribit.ordersapi.isliquidation",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_ORDERSAPI_IS_LIQUIDATION_MASK,
-              DERIBIT_ORDERSAPI_IS_LIQUIDATION_DESCRIPTION,
+              0x04,
+              "isLiquidation",
               HFILL } },
         { &hf_deribit_ordersapi_is_quote,
-            { DERIBIT_ORDERSAPI_IS_QUOTE_NAME,
-              DERIBIT_ORDERSAPI_IS_QUOTE_FILTER,
-              DERIBIT_ORDERSAPI_IS_QUOTE_TYPE,
-              DERIBIT_ORDERSAPI_IS_QUOTE_DISPLAY,
+            { "Is Quote",
+              "deribit.ordersapi.isquote",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_ORDERSAPI_IS_QUOTE_MASK,
-              DERIBIT_ORDERSAPI_IS_QUOTE_DESCRIPTION,
+              0x01,
+              "isQuote",
               HFILL } },
         { &hf_deribit_ordersapi_is_resend,
-            { DERIBIT_ORDERSAPI_IS_RESEND_NAME,
-              DERIBIT_ORDERSAPI_IS_RESEND_FILTER,
-              DERIBIT_ORDERSAPI_IS_RESEND_TYPE,
-              DERIBIT_ORDERSAPI_IS_RESEND_DISPLAY,
+            { "Is Resend",
+              "deribit.ordersapi.isresend",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_ORDERSAPI_IS_RESEND_MASK,
-              DERIBIT_ORDERSAPI_IS_RESEND_DESCRIPTION,
+              0x01,
+              "Possibly resent message indicator",
               HFILL } },
         { &hf_deribit_ordersapi_market_limit,
-            { DERIBIT_ORDERSAPI_MARKET_LIMIT_NAME,
-              DERIBIT_ORDERSAPI_MARKET_LIMIT_FILTER,
-              DERIBIT_ORDERSAPI_MARKET_LIMIT_TYPE,
-              DERIBIT_ORDERSAPI_MARKET_LIMIT_DISPLAY,
+            { "Market Limit",
+              "deribit.ordersapi.marketlimit",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_MARKET_LIMIT_MASK,
-              DERIBIT_ORDERSAPI_MARKET_LIMIT_DESCRIPTION,
+              0x08,
+              "marketLimit",
               HFILL } },
         { &hf_deribit_ordersapi_mmp,
-            { DERIBIT_ORDERSAPI_MMP_NAME,
-              DERIBIT_ORDERSAPI_MMP_FILTER,
-              DERIBIT_ORDERSAPI_MMP_TYPE,
-              DERIBIT_ORDERSAPI_MMP_DISPLAY,
+            { "Mmp",
+              "deribit.ordersapi.mmp",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_MMP_MASK,
+              0x10,
               NULL,
               HFILL } },
         { &hf_deribit_ordersapi_post_only,
-            { DERIBIT_ORDERSAPI_POST_ONLY_NAME,
-              DERIBIT_ORDERSAPI_POST_ONLY_FILTER,
-              DERIBIT_ORDERSAPI_POST_ONLY_TYPE,
-              DERIBIT_ORDERSAPI_POST_ONLY_DISPLAY,
+            { "Post Only",
+              "deribit.ordersapi.postonly",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_POST_ONLY_MASK,
-              DERIBIT_ORDERSAPI_POST_ONLY_DESCRIPTION,
+              0x02,
+              "postOnly",
               HFILL } },
         { &hf_deribit_ordersapi_post_only_reject,
-            { DERIBIT_ORDERSAPI_POST_ONLY_REJECT_NAME,
-              DERIBIT_ORDERSAPI_POST_ONLY_REJECT_FILTER,
-              DERIBIT_ORDERSAPI_POST_ONLY_REJECT_TYPE,
-              DERIBIT_ORDERSAPI_POST_ONLY_REJECT_DISPLAY,
+            { "Post Only Reject",
+              "deribit.ordersapi.postonlyreject",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_POST_ONLY_REJECT_MASK,
-              DERIBIT_ORDERSAPI_POST_ONLY_REJECT_DESCRIPTION,
+              0x04,
+              "postOnlyReject",
               HFILL } },
         { &hf_deribit_ordersapi_reserved_2_to_8,
-            { DERIBIT_ORDERSAPI_RESERVED_2_TO_8_NAME,
-              DERIBIT_ORDERSAPI_RESERVED_2_TO_8_FILTER,
-              DERIBIT_ORDERSAPI_RESERVED_2_TO_8_TYPE,
-              DERIBIT_ORDERSAPI_RESERVED_2_TO_8_DISPLAY,
+            { "Reserved 2 To 8",
+              "deribit.ordersapi.reserved2to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_RESERVED_2_TO_8_MASK,
-              DERIBIT_ORDERSAPI_RESERVED_2_TO_8_DESCRIPTION,
+              0xFE,
+              "7 reserved bits",
               HFILL } },
         { &hf_deribit_ordersapi_reserved_3_to_8,
-            { DERIBIT_ORDERSAPI_RESERVED_3_TO_8_NAME,
-              DERIBIT_ORDERSAPI_RESERVED_3_TO_8_FILTER,
-              DERIBIT_ORDERSAPI_RESERVED_3_TO_8_TYPE,
-              DERIBIT_ORDERSAPI_RESERVED_3_TO_8_DISPLAY,
+            { "Reserved 3 To 8",
+              "deribit.ordersapi.reserved3to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_RESERVED_3_TO_8_MASK,
-              DERIBIT_ORDERSAPI_RESERVED_3_TO_8_DESCRIPTION,
+              0xFC,
+              "6 reserved bits",
               HFILL } },
         { &hf_deribit_ordersapi_reserved_4_to_16,
-            { DERIBIT_ORDERSAPI_RESERVED_4_TO_16_NAME,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_16_FILTER,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_16_TYPE,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_16_DISPLAY,
+            { "Reserved 4 To 16",
+              "deribit.ordersapi.reserved4to16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_16_MASK,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_16_DESCRIPTION,
+              0xFFF8,
+              "13 reserved bits",
               HFILL } },
         { &hf_deribit_ordersapi_reserved_4_to_8,
-            { DERIBIT_ORDERSAPI_RESERVED_4_TO_8_NAME,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_8_FILTER,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_8_TYPE,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_8_DISPLAY,
+            { "Reserved 4 To 8",
+              "deribit.ordersapi.reserved4to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_8_MASK,
-              DERIBIT_ORDERSAPI_RESERVED_4_TO_8_DESCRIPTION,
+              0xF8,
+              "5 reserved bits",
               HFILL } },
         { &hf_deribit_ordersapi_reserved_7_to_16,
-            { DERIBIT_ORDERSAPI_RESERVED_7_TO_16_NAME,
-              DERIBIT_ORDERSAPI_RESERVED_7_TO_16_FILTER,
-              DERIBIT_ORDERSAPI_RESERVED_7_TO_16_TYPE,
-              DERIBIT_ORDERSAPI_RESERVED_7_TO_16_DISPLAY,
+            { "Reserved 7 To 16",
+              "deribit.ordersapi.reserved7to16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_RESERVED_7_TO_16_MASK,
-              DERIBIT_ORDERSAPI_RESERVED_7_TO_16_DESCRIPTION,
+              0xFFC0,
+              "10 reserved bits",
               HFILL } },
         { &hf_deribit_ordersapi_reserved_bits,
-            { DERIBIT_ORDERSAPI_RESERVED_BITS_NAME,
-              DERIBIT_ORDERSAPI_RESERVED_BITS_FILTER,
-              DERIBIT_ORDERSAPI_RESERVED_BITS_TYPE,
-              DERIBIT_ORDERSAPI_RESERVED_BITS_DISPLAY,
+            { "Reserved Bits",
+              "deribit.ordersapi.reservedbits",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_ORDERSAPI_RESERVED_BITS_MASK,
-              DERIBIT_ORDERSAPI_RESERVED_BITS_DESCRIPTION,
+              0xFE,
+              "Bits reserved for future use",
               HFILL } },
         { &hf_deribit_ordersapi_reset_mmp,
-            { DERIBIT_ORDERSAPI_RESET_MMP_NAME,
-              DERIBIT_ORDERSAPI_RESET_MMP_FILTER,
-              DERIBIT_ORDERSAPI_RESET_MMP_TYPE,
-              DERIBIT_ORDERSAPI_RESET_MMP_DISPLAY,
+            { "Reset Mmp",
+              "deribit.ordersapi.resetmmp",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_RESET_MMP_MASK,
-              DERIBIT_ORDERSAPI_RESET_MMP_DESCRIPTION,
+              0x20,
+              "resetMmp",
               HFILL } },
         { &hf_deribit_ordersapi_unused_bit_1,
-            { DERIBIT_ORDERSAPI_UNUSED_BIT_1_NAME,
-              DERIBIT_ORDERSAPI_UNUSED_BIT_1_FILTER,
-              DERIBIT_ORDERSAPI_UNUSED_BIT_1_TYPE,
-              DERIBIT_ORDERSAPI_UNUSED_BIT_1_DISPLAY,
+            { "Unused Bit 1",
+              "deribit.ordersapi.unusedbit1",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_ORDERSAPI_UNUSED_BIT_1_MASK,
-              DERIBIT_ORDERSAPI_UNUSED_BIT_1_DESCRIPTION,
+              0x01,
+              "1 unused bit",
               HFILL } },
 
         /* Bitfields */
         { &hf_deribit_ordersapi_session_flags,
-            { DERIBIT_ORDERSAPI_SESSION_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_SESSION_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_SESSION_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_SESSION_FLAGS_DISPLAY,
+            { "Session Flags",
+              "deribit.ordersapi.sessionflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_SESSION_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_SESSION_FLAGS_DESCRIPTION,
+              0x0,
+              "Uint8 bit set carrying the isResend indicator",
               HFILL } },
         { &hf_deribit_ordersapi_flags_order_flags,
-            { DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_DISPLAY,
+            { "Flags Order Flags",
+              "deribit.ordersapi.flagsorderflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_replace_order_flags,
-            { DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_DISPLAY,
+            { "Flags Replace Order Flags",
+              "deribit.ordersapi.flagsreplaceorderflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_REPLACE_ORDER_FLAGS_DESCRIPTION,
+              0x0,
+              "ReplaceOrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_mass_quote_flags,
-            { DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_DISPLAY,
+            { "Flags Mass Quote Flags",
+              "deribit.ordersapi.flagsmassquoteflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_MASS_QUOTE_FLAGS_DESCRIPTION,
+              0x0,
+              "MassQuoteFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_bid_flags,
-            { DERIBIT_ORDERSAPI_BID_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_BID_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_BID_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_BID_FLAGS_DISPLAY,
+            { "Bid Flags",
+              "deribit.ordersapi.bidflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_BID_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_BID_FLAGS_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_ask_flags,
-            { DERIBIT_ORDERSAPI_ASK_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_DISPLAY,
+            { "Ask Flags",
+              "deribit.ordersapi.askflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_order_flags_v15,
-            { DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_DISPLAY,
+            { "Flags Order Flags",
+              "deribit.ordersapi.flagsorderflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V15_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_fill_flags,
-            { DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_DISPLAY,
+            { "Flags Fill Flags",
+              "deribit.ordersapi.flagsfillflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_DESCRIPTION,
+              0x0,
+              "FillFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_multi_part_event_flags,
-            { DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_DISPLAY,
+            { "Flags Multi Part Event Flags",
+              "deribit.ordersapi.flagsmultiparteventflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_MULTI_PART_EVENT_FLAGS_DESCRIPTION,
+              0x0,
+              "MultiPartEventFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_cancel_flags,
-            { DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_DISPLAY,
+            { "Flags Cancel Flags",
+              "deribit.ordersapi.flagscancelflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_CANCEL_FLAGS_DESCRIPTION,
+              0x0,
+              "CancelFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_fill_flags_v14,
-            { DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_DISPLAY,
+            { "Flags Fill Flags",
+              "deribit.ordersapi.flagsfillflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_FILL_FLAGS_V14_DESCRIPTION,
+              0x0,
+              "FillFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_flags_order_flags_v10,
-            { DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_NAME,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_FILTER,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_TYPE,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_DISPLAY,
+            { "Flags Order Flags",
+              "deribit.ordersapi.flagsorderflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_MASK,
-              DERIBIT_ORDERSAPI_FLAGS_ORDER_FLAGS_V10_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_bid_flags_v10,
-            { DERIBIT_ORDERSAPI_BID_FLAGS_V10_NAME,
-              DERIBIT_ORDERSAPI_BID_FLAGS_V10_FILTER,
-              DERIBIT_ORDERSAPI_BID_FLAGS_V10_TYPE,
-              DERIBIT_ORDERSAPI_BID_FLAGS_V10_DISPLAY,
+            { "Bid Flags",
+              "deribit.ordersapi.bidflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_BID_FLAGS_V10_MASK,
-              DERIBIT_ORDERSAPI_BID_FLAGS_V10_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
         { &hf_deribit_ordersapi_ask_flags_v10,
-            { DERIBIT_ORDERSAPI_ASK_FLAGS_V10_NAME,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_V10_FILTER,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_V10_TYPE,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_V10_DISPLAY,
+            { "Ask Flags",
+              "deribit.ordersapi.askflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_V10_MASK,
-              DERIBIT_ORDERSAPI_ASK_FLAGS_V10_DESCRIPTION,
+              0x0,
+              "OrderFlags bit set",
               HFILL } },
     };
 
@@ -7401,14 +6587,14 @@ proto_register_deribit_ordersapi(void)
 
     static ei_register_info ei[] = {
         { &ei_deribit_ordersapi_length,
-            { DERIBIT_ORDERSAPI_LENGTH_EXPERT_FILTER,
-              DERIBIT_ORDERSAPI_LENGTH_EXPERT_GROUP,
-              DERIBIT_ORDERSAPI_LENGTH_EXPERT_SEVERITY,
-              DERIBIT_ORDERSAPI_LENGTH_EXPERT_SUMMARY,
+            { "deribit.ordersapi.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_deribit_ordersapi = proto_register_protocol(DERIBIT_ORDERSAPI_PROTOCOL_NAME, DERIBIT_ORDERSAPI_PROTOCOL_SHORT, DERIBIT_ORDERSAPI_PROTOCOL_FILTER);
+    proto_deribit_ordersapi = proto_register_protocol("Deribit OrdersApi", "DERIBIT/ORDERSAPI", "deribit.ordersapi");
 
     proto_register_field_array(proto_deribit_ordersapi, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -7420,54 +6606,54 @@ proto_register_deribit_ordersapi(void)
 
     prefs_register_enum_preference(
         preferences,
-        DERIBIT_ORDERSAPI_VERSION_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_VERSION_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &deribit_ordersapi_pref_version,
         deribit_ordersapi_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_ORDERSAPI_SHOW_HEADERS_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_SHOW_HEADERS_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &deribit_ordersapi_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &deribit_ordersapi_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &deribit_ordersapi_show_structs);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_ORDERSAPI_SHOW_PADDING_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_SHOW_PADDING_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &deribit_ordersapi_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        DERIBIT_ORDERSAPI_DECIMAL_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_DECIMAL_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &deribit_ordersapi_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_ORDERSAPI_INDEXES_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_INDEXES_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &deribit_ordersapi_pref_show_indexes);
 
     range_convert_str(
@@ -7477,13 +6663,13 @@ proto_register_deribit_ordersapi(void)
         DERIBIT_ORDERSAPI_PORTS_PREFERENCE_MAXIMUM);
     prefs_register_range_preference(
         preferences,
-        DERIBIT_ORDERSAPI_PORTS_PREFERENCE_NAME,
-        DERIBIT_ORDERSAPI_PORTS_PREFERENCE_TITLE,
-        DERIBIT_ORDERSAPI_PORTS_PREFERENCE_DESCRIPTION,
+        "ports",
+        "Ports",
+        "Ports this feed arrives on, set to the ports the exchange assigned this deployment",
         &deribit_ordersapi_pref_ports,
         DERIBIT_ORDERSAPI_PORTS_PREFERENCE_MAXIMUM);
 
-    deribit_ordersapi_handle = register_dissector(DERIBIT_ORDERSAPI_PROTOCOL_FILTER, dissect_deribit_ordersapi, proto_deribit_ordersapi);
+    deribit_ordersapi_handle = register_dissector("deribit.ordersapi", dissect_deribit_ordersapi, proto_deribit_ordersapi);
 }
 
 void

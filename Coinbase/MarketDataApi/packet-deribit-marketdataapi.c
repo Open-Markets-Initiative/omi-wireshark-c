@@ -47,14 +47,6 @@ static dissector_handle_t deribit_marketdataapi_handle;
 static int proto_deribit_marketdataapi;
 
 /*
- * Deribit MarketDataApi Protocol
- */
-
-#define DERIBIT_MARKETDATAAPI_PROTOCOL_NAME "Deribit MarketDataApi"
-#define DERIBIT_MARKETDATAAPI_PROTOCOL_SHORT "DERIBIT/MARKETDATAAPI"
-#define DERIBIT_MARKETDATAAPI_PROTOCOL_FILTER "deribit.marketdataapi"
-
-/*
  * Deribit MarketDataApi Header
  */
 
@@ -196,21 +188,12 @@ static int ett_deribit_marketdataapi_logical_expiry;
  * Deribit MarketDataApi Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_FILTER "deribit.marketdataapi.length.invalid"
-#define DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_deribit_marketdataapi_length;
 
 /*
  * Deribit MarketDataApi Preferences
  */
 
-#define DERIBIT_MARKETDATAAPI_VERSION_PREFERENCE_NAME "version"
-#define DERIBIT_MARKETDATAAPI_VERSION_PREFERENCE_TITLE "Protocol version"
-#define DERIBIT_MARKETDATAAPI_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define DERIBIT_MARKETDATAAPI_VERSION_AUTOMATIC 0
 #define DERIBIT_MARKETDATAAPI_VERSION_1_0     1
@@ -243,40 +226,22 @@ static int deribit_marketdataapi_pref_version = DERIBIT_MARKETDATAAPI_VERSION_AU
 #define DERIBIT_MARKETDATAAPI_EFFECTIVE_1_0 UINT64_C(1778025600) /* 2026-05-06 */
 
 /* Show preferences, one per message and struct */
-#define DERIBIT_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define DERIBIT_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define DERIBIT_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define DERIBIT_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define DERIBIT_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define DERIBIT_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define DERIBIT_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define DERIBIT_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define DERIBIT_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool deribit_marketdataapi_show_headers = true;
 static bool deribit_marketdataapi_show_application_messages = true;
 static bool deribit_marketdataapi_show_structs = true;
 
 /* Show padding preference */
-#define DERIBIT_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define DERIBIT_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define DERIBIT_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool deribit_marketdataapi_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define DERIBIT_MARKETDATAAPI_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define DERIBIT_MARKETDATAAPI_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define DERIBIT_MARKETDATAAPI_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned deribit_marketdataapi_pref_decimal_places = 9;
 
 /* Entries of a repeating group are numbered */
-#define DERIBIT_MARKETDATAAPI_INDEXES_PREFERENCE_NAME "show.indexes"
-#define DERIBIT_MARKETDATAAPI_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define DERIBIT_MARKETDATAAPI_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool deribit_marketdataapi_pref_show_indexes = true;
 
@@ -527,158 +492,95 @@ deribit_marketdataapi_endpoint_of(packet_info *pinfo)
  */
 
 /* Active Instrument Count */
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_NAME        "Active Instrument Count"
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DESCRIPTION "activeInstrumentCount"
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_FILTER      "deribit.marketdataapi.activeinstrumentcount"
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_TYPE        FT_INT32
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE        4
+#define DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE 4
 
 static unsigned
 parse_deribit_marketdataapi_active_instrument_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_active_instrument_count, tvb, offset, DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE, DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_active_instrument_count, tvb, offset, DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE;
 }
 
 /* Base Currency */
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_NAME        "Base Currency"
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_DESCRIPTION "baseCurrency"
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_FILTER      "deribit.marketdataapi.basecurrency"
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_TYPE        FT_STRING
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_DISPLAY     BASE_NONE
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_ENCODING    ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_SIZE        8
+#define DERIBIT_MARKETDATAAPI_BASE_CURRENCY_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_base_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_base_currency, tvb, offset, DERIBIT_MARKETDATAAPI_BASE_CURRENCY_SIZE, DERIBIT_MARKETDATAAPI_BASE_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_base_currency, tvb, offset, DERIBIT_MARKETDATAAPI_BASE_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_BASE_CURRENCY_SIZE;
 }
 
 /* Base Increment */
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_NAME        "Base Increment"
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_DESCRIPTION "baseIncrement"
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_FILTER      "deribit.marketdataapi.baseincrement"
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_SIZE        8
+#define DERIBIT_MARKETDATAAPI_BASE_INCREMENT_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_base_increment(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_base_increment, tvb, offset, DERIBIT_MARKETDATAAPI_BASE_INCREMENT_SIZE, DERIBIT_MARKETDATAAPI_BASE_INCREMENT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_base_increment, tvb, offset, DERIBIT_MARKETDATAAPI_BASE_INCREMENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_BASE_INCREMENT_SIZE;
 }
 
 /* Begin Seq Num */
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_NAME        "Begin Seq Num"
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_DESCRIPTION "beginSeqNum"
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_FILTER      "deribit.marketdataapi.beginseqnum"
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE        8
+#define DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_begin_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_begin_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE, DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_begin_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE;
 }
 
 /* Block Length */
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_NAME        "Block Length"
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_DESCRIPTION "blockLength"
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_FILTER      "deribit.marketdataapi.blocklength"
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_SIZE        2
+#define DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_block_length, tvb, offset, DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_SIZE, DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_block_length, tvb, offset, DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_SIZE;
 }
 
 /* Block Rfq Id */
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_NAME        "Block Rfq Id"
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_DESCRIPTION "blockRfqId"
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_FILTER      "deribit.marketdataapi.blockrfqid"
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_block_rfq_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_block_rfq_id, tvb, offset, DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_SIZE, DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_block_rfq_id, tvb, offset, DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_SIZE;
 }
 
 /* Block Trade Id */
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_NAME        "Block Trade Id"
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_DESCRIPTION "blockTradeId"
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_FILTER      "deribit.marketdataapi.blocktradeid"
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_block_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_block_trade_id, tvb, offset, DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_SIZE, DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_block_trade_id, tvb, offset, DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_SIZE;
 }
 
 /* Channel Id */
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_NAME        "Channel Id"
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_DESCRIPTION "Channel identifier for the product / instrument set"
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_FILTER      "deribit.marketdataapi.channelid"
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_TYPE        FT_INT32
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_SIZE        4
+#define DERIBIT_MARKETDATAAPI_CHANNEL_ID_SIZE 4
 
 static unsigned
 parse_deribit_marketdataapi_channel_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_channel_id, tvb, offset, DERIBIT_MARKETDATAAPI_CHANNEL_ID_SIZE, DERIBIT_MARKETDATAAPI_CHANNEL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_channel_id, tvb, offset, DERIBIT_MARKETDATAAPI_CHANNEL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_CHANNEL_ID_SIZE;
 }
 
 /* Creation Time */
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_NAME        "Creation Time"
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_DESCRIPTION "creationTime"
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_FILTER      "deribit.marketdataapi.creationtime"
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE        8
+#define DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_creation_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -689,136 +591,80 @@ parse_deribit_marketdataapi_creation_time(tvbuff_t *tvb, packet_info *pinfo _U_,
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_creation_time, tvb, offset, DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_deribit_marketdataapi_creation_time, tvb, offset, DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE, DERIBIT_MARKETDATAAPI_CREATION_TIME_ENCODING);
+        proto_tree_add_item(tree, hf_deribit_marketdataapi_creation_time, tvb, offset, DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE;
 }
 
 /* Current Funding */
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_NAME        "Current Funding"
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_DESCRIPTION "currentFunding"
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_FILTER      "deribit.marketdataapi.currentfunding"
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_TYPE        FT_DOUBLE
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_SIZE        8
+#define DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_current_funding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_current_funding, tvb, offset, DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_SIZE, DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_current_funding, tvb, offset, DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_SIZE;
 }
 
 /* Day Of Month */
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_NAME        "Day Of Month"
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_DESCRIPTION "dayOfMonth"
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_FILTER      "deribit.marketdataapi.dayofmonth"
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_TYPE        FT_INT16
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_SIZE        2
+#define DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_day_of_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_day_of_month, tvb, offset, DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_SIZE, DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_day_of_month, tvb, offset, DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_SIZE;
 }
 
 /* Deepest Price */
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_NAME        "Deepest Price"
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_DESCRIPTION "deepestPrice"
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_FILTER      "deribit.marketdataapi.deepestprice"
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_deepest_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_deepest_price, tvb, offset, DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_SIZE, DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_deepest_price, tvb, offset, DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_SIZE;
 }
 
 /* Delivery Price */
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_NAME        "Delivery Price"
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_DESCRIPTION "deliveryPrice"
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_FILTER      "deribit.marketdataapi.deliveryprice"
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_delivery_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_delivery_price, tvb, offset, DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_SIZE, DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_delivery_price, tvb, offset, DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_SIZE;
 }
 
 /* Details */
-#define DERIBIT_MARKETDATAAPI_DETAILS_NAME     "Details"
-#define DERIBIT_MARKETDATAAPI_DETAILS_FILTER   "deribit.marketdataapi.details"
-#define DERIBIT_MARKETDATAAPI_DETAILS_TYPE     FT_STRING
-#define DERIBIT_MARKETDATAAPI_DETAILS_DISPLAY  BASE_NONE
-#define DERIBIT_MARKETDATAAPI_DETAILS_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_DETAILS_ENCODING ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_DETAILS_SIZE     40
+#define DERIBIT_MARKETDATAAPI_DETAILS_SIZE 40
 
 static unsigned
 parse_deribit_marketdataapi_details(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_details, tvb, offset, DERIBIT_MARKETDATAAPI_DETAILS_SIZE, DERIBIT_MARKETDATAAPI_DETAILS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_details, tvb, offset, DERIBIT_MARKETDATAAPI_DETAILS_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_DETAILS_SIZE;
 }
 
-/* End Of Transaction */
-#define DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_NAME        "End Of Transaction"
-#define DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_DESCRIPTION "End of transaction indicator"
-#define DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_FILTER      "deribit.marketdataapi.endoftransaction"
-#define DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_DISPLAY     16
-#define DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_MASK        0x02
-
 /* Estimated Delivery Price */
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_NAME        "Estimated Delivery Price"
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_DESCRIPTION "estimatedDeliveryPrice"
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_FILTER      "deribit.marketdataapi.estimateddeliveryprice"
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_estimated_delivery_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_estimated_delivery_price, tvb, offset, DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_SIZE, DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_estimated_delivery_price, tvb, offset, DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_SIZE;
 }
 
 /* Execution Timestamp */
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_NAME        "Execution Timestamp"
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_DESCRIPTION "executionTimestamp"
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_FILTER      "deribit.marketdataapi.executiontimestamp"
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE        8
+#define DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_execution_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -829,21 +675,14 @@ parse_deribit_marketdataapi_execution_timestamp(tvbuff_t *tvb, packet_info *pinf
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_execution_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_deribit_marketdataapi_execution_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE, DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_ENCODING);
+        proto_tree_add_item(tree, hf_deribit_marketdataapi_execution_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE;
 }
 
 /* Expiry Time */
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_NAME        "Expiry Time"
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_DESCRIPTION "expiryTime"
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_FILTER      "deribit.marketdataapi.expirytime"
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE        8
+#define DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_expiry_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -854,416 +693,228 @@ parse_deribit_marketdataapi_expiry_time(tvbuff_t *tvb, packet_info *pinfo _U_, p
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_expiry_time, tvb, offset, DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_deribit_marketdataapi_expiry_time, tvb, offset, DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE, DERIBIT_MARKETDATAAPI_EXPIRY_TIME_ENCODING);
+        proto_tree_add_item(tree, hf_deribit_marketdataapi_expiry_time, tvb, offset, DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE;
 }
 
 /* Fill Price */
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_NAME        "Fill Price"
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_DESCRIPTION "fillPrice"
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_FILTER      "deribit.marketdataapi.fillprice"
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_FILL_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_FILL_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_fill_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_fill_price, tvb, offset, DERIBIT_MARKETDATAAPI_FILL_PRICE_SIZE, DERIBIT_MARKETDATAAPI_FILL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_fill_price, tvb, offset, DERIBIT_MARKETDATAAPI_FILL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_FILL_PRICE_SIZE;
 }
 
 /* Fill Qty Mantissa */
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_NAME        "Fill Qty Mantissa"
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_DESCRIPTION "fillQtyMantissa"
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_FILTER      "deribit.marketdataapi.fillqtymantissa"
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_SIZE        8
+#define DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_fill_qty_mantissa(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_fill_qty_mantissa, tvb, offset, DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_SIZE, DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_fill_qty_mantissa, tvb, offset, DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_SIZE;
 }
 
 /* Funding 8h */
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_NAME        "Funding 8h"
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_DESCRIPTION "funding8h"
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_FILTER      "deribit.marketdataapi.funding8h"
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_TYPE        FT_DOUBLE
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_FUNDING_8H_SIZE        8
+#define DERIBIT_MARKETDATAAPI_FUNDING_8H_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_funding_8h(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_funding_8h, tvb, offset, DERIBIT_MARKETDATAAPI_FUNDING_8H_SIZE, DERIBIT_MARKETDATAAPI_FUNDING_8H_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_funding_8h, tvb, offset, DERIBIT_MARKETDATAAPI_FUNDING_8H_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_FUNDING_8H_SIZE;
 }
 
 /* Implied Volatility */
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_NAME        "Implied Volatility"
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_DESCRIPTION "impliedVolatility"
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_FILTER      "deribit.marketdataapi.impliedvolatility"
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_TYPE        FT_DOUBLE
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_SIZE        8
+#define DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_implied_volatility(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_implied_volatility, tvb, offset, DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_SIZE, DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_implied_volatility, tvb, offset, DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_SIZE;
 }
 
 /* Increment Seq Num */
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_NAME        "Increment Seq Num"
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_DESCRIPTION "incrementSeqNum"
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_FILTER      "deribit.marketdataapi.incrementseqnum"
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_SIZE        8
+#define DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_increment_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_increment_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_SIZE, DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_increment_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_SIZE;
 }
 
 /* Incremental Seq Num */
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_NAME        "Incremental Seq Num"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_DESCRIPTION "incrementalSeqNum"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_FILTER      "deribit.marketdataapi.incrementalseqnum"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_SIZE        8
+#define DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_incremental_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_incremental_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_SIZE, DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_incremental_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_SIZE;
 }
 
 /* Incremental Timestamp */
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_NAME        "Incremental Timestamp"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_DESCRIPTION "incrementalTimestamp"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_FILTER      "deribit.marketdataapi.incrementaltimestamp"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_SIZE        8
+#define DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_incremental_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_incremental_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_SIZE, DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_incremental_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_SIZE;
 }
 
-/* Incremental Update */
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_NAME        "Incremental Update"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_DESCRIPTION "Incremental update packet indicator (Bit 0)"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_FILTER      "deribit.marketdataapi.incrementalupdate"
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_DISPLAY     16
-#define DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_MASK        0x01
-
 /* Index Id */
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_NAME        "Index Id"
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_DESCRIPTION "indexId"
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_FILTER      "deribit.marketdataapi.indexid"
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_INDEX_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_INDEX_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_index_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_index_id, tvb, offset, DERIBIT_MARKETDATAAPI_INDEX_ID_SIZE, DERIBIT_MARKETDATAAPI_INDEX_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_index_id, tvb, offset, DERIBIT_MARKETDATAAPI_INDEX_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_INDEX_ID_SIZE;
 }
 
 /* Index Price */
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_NAME        "Index Price"
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_DESCRIPTION "indexPrice"
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_FILTER      "deribit.marketdataapi.indexprice"
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_INDEX_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_index_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_index_price, tvb, offset, DERIBIT_MARKETDATAAPI_INDEX_PRICE_SIZE, DERIBIT_MARKETDATAAPI_INDEX_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_index_price, tvb, offset, DERIBIT_MARKETDATAAPI_INDEX_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_INDEX_PRICE_SIZE;
 }
 
 /* Instrument Id */
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_NAME        "Instrument Id"
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_DESCRIPTION "instrumentId"
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_FILTER      "deribit.marketdataapi.instrumentid"
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_instrument_id, tvb, offset, DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_SIZE, DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_instrument_id, tvb, offset, DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_SIZE;
 }
 
-/* Is Liquidation */
-#define DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_NAME        "Is Liquidation"
-#define DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_DESCRIPTION "isLiquidation"
-#define DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_FILTER      "deribit.marketdataapi.isliquidation"
-#define DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_DISPLAY     32
-#define DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_MASK        0x02
-
-/* Is Perpetual */
-#define DERIBIT_MARKETDATAAPI_IS_PERPETUAL_NAME        "Is Perpetual"
-#define DERIBIT_MARKETDATAAPI_IS_PERPETUAL_DESCRIPTION "isPerpetual"
-#define DERIBIT_MARKETDATAAPI_IS_PERPETUAL_FILTER      "deribit.marketdataapi.isperpetual"
-#define DERIBIT_MARKETDATAAPI_IS_PERPETUAL_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_IS_PERPETUAL_DISPLAY     8
-#define DERIBIT_MARKETDATAAPI_IS_PERPETUAL_MASK        0x04
-
-/* Is Put Option */
-#define DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_NAME        "Is Put Option"
-#define DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_DESCRIPTION "isPutOption"
-#define DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_FILTER      "deribit.marketdataapi.isputoption"
-#define DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_DISPLAY     8
-#define DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_MASK        0x02
-
-/* Is Reversed */
-#define DERIBIT_MARKETDATAAPI_IS_REVERSED_NAME        "Is Reversed"
-#define DERIBIT_MARKETDATAAPI_IS_REVERSED_DESCRIPTION "isReversed"
-#define DERIBIT_MARKETDATAAPI_IS_REVERSED_FILTER      "deribit.marketdataapi.isreversed"
-#define DERIBIT_MARKETDATAAPI_IS_REVERSED_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_IS_REVERSED_DISPLAY     8
-#define DERIBIT_MARKETDATAAPI_IS_REVERSED_MASK        0x01
-
-/* Is Sell */
-#define DERIBIT_MARKETDATAAPI_IS_SELL_NAME        "Is Sell"
-#define DERIBIT_MARKETDATAAPI_IS_SELL_DESCRIPTION "isSell"
-#define DERIBIT_MARKETDATAAPI_IS_SELL_FILTER      "deribit.marketdataapi.issell"
-#define DERIBIT_MARKETDATAAPI_IS_SELL_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_IS_SELL_DISPLAY     32
-#define DERIBIT_MARKETDATAAPI_IS_SELL_MASK        0x01
-
 /* Large Tick Size */
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_NAME        "Large Tick Size"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_DESCRIPTION "largeTickSize"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_FILTER      "deribit.marketdataapi.largeticksize"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_large_tick_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_size, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_SIZE, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_size, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_SIZE;
 }
 
 /* Large Tick Size 0 */
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_NAME        "Large Tick Size 0"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_DESCRIPTION "largeTickSize0"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_FILTER      "deribit.marketdataapi.largeticksize0"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_SIZE        8
+#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_large_tick_size_0(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_size_0, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_SIZE, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_size_0, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_SIZE;
 }
 
 /* Large Tick Size 1 */
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_NAME        "Large Tick Size 1"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_DESCRIPTION "largeTickSize1"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_FILTER      "deribit.marketdataapi.largeticksize1"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_SIZE        8
+#define DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_large_tick_size_1(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_size_1, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_SIZE, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_size_1, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_SIZE;
 }
 
 /* Large Tick Threshold 0 */
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_NAME        "Large Tick Threshold 0"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_DESCRIPTION "largeTickThreshold0"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_FILTER      "deribit.marketdataapi.largetickthreshold0"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_SIZE        8
+#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_large_tick_threshold_0(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_threshold_0, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_SIZE, DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_threshold_0, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_SIZE;
 }
 
 /* Large Tick Threshold 1 */
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_NAME        "Large Tick Threshold 1"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_DESCRIPTION "largeTickThreshold1"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_FILTER      "deribit.marketdataapi.largetickthreshold1"
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_SIZE        8
+#define DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_large_tick_threshold_1(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_threshold_1, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_SIZE, DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_large_tick_threshold_1, tvb, offset, DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_SIZE;
 }
 
 /* Leg Instrument Id */
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_NAME        "Leg Instrument Id"
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_DESCRIPTION "legInstrumentId"
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_FILTER      "deribit.marketdataapi.leginstrumentid"
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_leg_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_leg_instrument_id, tvb, offset, DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_SIZE, DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_leg_instrument_id, tvb, offset, DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_SIZE;
 }
 
 /* Maker Order Id */
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_NAME        "Maker Order Id"
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_DESCRIPTION "makerOrderId"
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_FILTER      "deribit.marketdataapi.makerorderid"
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_maker_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_maker_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_SIZE, DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_maker_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_SIZE;
 }
 
 /* Mark Price */
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_NAME        "Mark Price"
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_DESCRIPTION "markPrice"
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_FILTER      "deribit.marketdataapi.markprice"
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MARK_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_MARK_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_mark_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_mark_price, tvb, offset, DERIBIT_MARKETDATAAPI_MARK_PRICE_SIZE, DERIBIT_MARKETDATAAPI_MARK_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_mark_price, tvb, offset, DERIBIT_MARKETDATAAPI_MARK_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MARK_PRICE_SIZE;
 }
 
 /* Match Id */
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_NAME        "Match Id"
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_DESCRIPTION "matchId"
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_FILTER      "deribit.marketdataapi.matchid"
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MATCH_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_MATCH_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_match_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_match_id, tvb, offset, DERIBIT_MARKETDATAAPI_MATCH_ID_SIZE, DERIBIT_MARKETDATAAPI_MATCH_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_match_id, tvb, offset, DERIBIT_MARKETDATAAPI_MATCH_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MATCH_ID_SIZE;
 }
 
 /* Max Buy Price */
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_NAME        "Max Buy Price"
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_DESCRIPTION "maxBuyPrice"
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_FILTER      "deribit.marketdataapi.maxbuyprice"
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_max_buy_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_max_buy_price, tvb, offset, DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_SIZE, DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_max_buy_price, tvb, offset, DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_SIZE;
 }
@@ -1272,360 +923,208 @@ parse_deribit_marketdataapi_max_buy_price(tvbuff_t *tvb, packet_info *pinfo _U_,
 #define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_EMPTY_PACKET 0
 
 /* Message Count */
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_NAME        "Message Count"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_DESCRIPTION "Count of messages contained within the packet"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_FILTER      "deribit.marketdataapi.messagecount"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SIZE        2
+#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_message_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_message_count, tvb, offset, DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SIZE, DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_message_count, tvb, offset, DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SIZE;
 }
 
 /* Message Count Short */
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_NAME        "Message Count Short"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_DESCRIPTION "messageCount"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_FILTER      "deribit.marketdataapi.messagecountshort"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_TYPE        FT_UINT8
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_SIZE        1
+#define DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_SIZE 1
 
 static unsigned
 parse_deribit_marketdataapi_message_count_short(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_message_count_short, tvb, offset, DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_SIZE, DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_message_count_short, tvb, offset, DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_SIZE;
 }
 
 /* Message Length */
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_NAME        "Message Length"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_DESCRIPTION "Length of the message including this header"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_FILTER      "deribit.marketdataapi.messagelength"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_SIZE        2
+#define DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_message_length, tvb, offset, DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_SIZE, DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_message_length, tvb, offset, DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_SIZE;
 }
 
 /* Min Order Quantity */
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_NAME        "Min Order Quantity"
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_DESCRIPTION "minOrderQuantity"
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_FILTER      "deribit.marketdataapi.minorderquantity"
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_SIZE        8
+#define DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_min_order_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_min_order_quantity, tvb, offset, DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_SIZE, DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_min_order_quantity, tvb, offset, DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_SIZE;
 }
 
 /* Min Sell Price */
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_NAME        "Min Sell Price"
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_DESCRIPTION "minSellPrice"
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_FILTER      "deribit.marketdataapi.minsellprice"
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_min_sell_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_min_sell_price, tvb, offset, DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_SIZE, DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_min_sell_price, tvb, offset, DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_SIZE;
 }
 
 /* Month */
-#define DERIBIT_MARKETDATAAPI_MONTH_NAME     "Month"
-#define DERIBIT_MARKETDATAAPI_MONTH_FILTER   "deribit.marketdataapi.month"
-#define DERIBIT_MARKETDATAAPI_MONTH_TYPE     FT_INT16
-#define DERIBIT_MARKETDATAAPI_MONTH_DISPLAY  BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_MONTH_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_MONTH_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MONTH_SIZE     2
+#define DERIBIT_MARKETDATAAPI_MONTH_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_month, tvb, offset, DERIBIT_MARKETDATAAPI_MONTH_SIZE, DERIBIT_MARKETDATAAPI_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_month, tvb, offset, DERIBIT_MARKETDATAAPI_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MONTH_SIZE;
 }
 
 /* Name */
-#define DERIBIT_MARKETDATAAPI_NAME_NAME     "Name"
-#define DERIBIT_MARKETDATAAPI_NAME_FILTER   "deribit.marketdataapi.name"
-#define DERIBIT_MARKETDATAAPI_NAME_TYPE     FT_STRING
-#define DERIBIT_MARKETDATAAPI_NAME_DISPLAY  BASE_NONE
-#define DERIBIT_MARKETDATAAPI_NAME_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_NAME_ENCODING ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_NAME_SIZE     128
+#define DERIBIT_MARKETDATAAPI_NAME_SIZE 128
 
 static unsigned
 parse_deribit_marketdataapi_name(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_name, tvb, offset, DERIBIT_MARKETDATAAPI_NAME_SIZE, DERIBIT_MARKETDATAAPI_NAME_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_name, tvb, offset, DERIBIT_MARKETDATAAPI_NAME_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_NAME_SIZE;
 }
 
 /* Num In Group */
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_NAME        "Num In Group"
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_DESCRIPTION "numInGroup"
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_FILTER      "deribit.marketdataapi.numingroup"
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_SIZE        2
+#define DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_num_in_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_num_in_group, tvb, offset, DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_SIZE, DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_num_in_group, tvb, offset, DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_SIZE;
 }
 
 /* Number Of Legs */
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_NAME        "Number Of Legs"
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_DESCRIPTION "numberOfLegs"
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_FILTER      "deribit.marketdataapi.numberoflegs"
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_SIZE        2
+#define DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_number_of_legs(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_number_of_legs, tvb, offset, DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_SIZE, DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_number_of_legs, tvb, offset, DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_SIZE;
 }
 
 /* Open Interest */
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_NAME        "Open Interest"
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_DESCRIPTION "openInterest"
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_FILTER      "deribit.marketdataapi.openinterest"
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_TYPE        FT_DOUBLE
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_SIZE        8
+#define DERIBIT_MARKETDATAAPI_OPEN_INTEREST_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_open_interest(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_open_interest, tvb, offset, DERIBIT_MARKETDATAAPI_OPEN_INTEREST_SIZE, DERIBIT_MARKETDATAAPI_OPEN_INTEREST_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_open_interest, tvb, offset, DERIBIT_MARKETDATAAPI_OPEN_INTEREST_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_OPEN_INTEREST_SIZE;
 }
 
 /* Order Id */
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_NAME        "Order Id"
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_DESCRIPTION "orderId"
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_FILTER      "deribit.marketdataapi.orderid"
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE, DERIBIT_MARKETDATAAPI_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE;
 }
 
-/* Packet Reserved Bits */
-#define DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_NAME        "Packet Reserved Bits"
-#define DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_DESCRIPTION "Bits reserved for future use"
-#define DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_FILTER      "deribit.marketdataapi.packetreservedbits"
-#define DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_MASK        0xFFF8
-
-/* Padding */
-#define DERIBIT_MARKETDATAAPI_PADDING_NAME        "Padding"
-#define DERIBIT_MARKETDATAAPI_PADDING_DESCRIPTION "Alignment padding out to the message length"
-#define DERIBIT_MARKETDATAAPI_PADDING_FILTER      "deribit.marketdataapi.padding"
-#define DERIBIT_MARKETDATAAPI_PADDING_TYPE        FT_BYTES
-#define DERIBIT_MARKETDATAAPI_PADDING_DISPLAY     BASE_NONE
-#define DERIBIT_MARKETDATAAPI_PADDING_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_PADDING_ENCODING    ENC_NA
-
 /* Padding 2 */
-#define DERIBIT_MARKETDATAAPI_PADDING_2_NAME        "Padding 2"
-#define DERIBIT_MARKETDATAAPI_PADDING_2_DESCRIPTION "padding2"
-#define DERIBIT_MARKETDATAAPI_PADDING_2_FILTER      "deribit.marketdataapi.padding2"
-#define DERIBIT_MARKETDATAAPI_PADDING_2_TYPE        FT_BYTES
-#define DERIBIT_MARKETDATAAPI_PADDING_2_DISPLAY     BASE_NONE
-#define DERIBIT_MARKETDATAAPI_PADDING_2_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_PADDING_2_ENCODING    ENC_NA
-#define DERIBIT_MARKETDATAAPI_PADDING_2_SIZE        2
+#define DERIBIT_MARKETDATAAPI_PADDING_2_SIZE 2
 
 /* Price */
-#define DERIBIT_MARKETDATAAPI_PRICE_NAME     "Price"
-#define DERIBIT_MARKETDATAAPI_PRICE_FILTER   "deribit.marketdataapi.price"
-#define DERIBIT_MARKETDATAAPI_PRICE_TYPE     FT_INT64
-#define DERIBIT_MARKETDATAAPI_PRICE_DISPLAY  BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_PRICE_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_PRICE_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_PRICE_SIZE     8
+#define DERIBIT_MARKETDATAAPI_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_price, tvb, offset, DERIBIT_MARKETDATAAPI_PRICE_SIZE, DERIBIT_MARKETDATAAPI_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_price, tvb, offset, DERIBIT_MARKETDATAAPI_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_PRICE_SIZE;
 }
 
 /* Price Asset */
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_NAME        "Price Asset"
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_DESCRIPTION "priceAsset"
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_FILTER      "deribit.marketdataapi.priceasset"
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_TYPE        FT_STRING
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_DISPLAY     BASE_NONE
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_ENCODING    ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_SIZE        8
+#define DERIBIT_MARKETDATAAPI_PRICE_ASSET_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_price_asset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_price_asset, tvb, offset, DERIBIT_MARKETDATAAPI_PRICE_ASSET_SIZE, DERIBIT_MARKETDATAAPI_PRICE_ASSET_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_price_asset, tvb, offset, DERIBIT_MARKETDATAAPI_PRICE_ASSET_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_PRICE_ASSET_SIZE;
 }
 
 /* Quantity Asset */
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_NAME        "Quantity Asset"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_DESCRIPTION "quantityAsset"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_FILTER      "deribit.marketdataapi.quantityasset"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_TYPE        FT_STRING
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_DISPLAY     BASE_NONE
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_ENCODING    ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_SIZE        8
+#define DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_quantity_asset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_quantity_asset, tvb, offset, DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_SIZE, DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_quantity_asset, tvb, offset, DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_SIZE;
 }
 
 /* Quantity Exponent */
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_NAME        "Quantity Exponent"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_DESCRIPTION "quantityExponent"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_FILTER      "deribit.marketdataapi.quantityexponent"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_TYPE        FT_INT8
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_SIZE        1
+#define DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_SIZE 1
 
 static unsigned
 parse_deribit_marketdataapi_quantity_exponent(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_quantity_exponent, tvb, offset, DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_SIZE, DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_quantity_exponent, tvb, offset, DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_SIZE;
 }
 
 /* Quantity Mantissa */
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_NAME        "Quantity Mantissa"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_DESCRIPTION "quantityMantissa"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_FILTER      "deribit.marketdataapi.quantitymantissa"
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_SIZE        8
+#define DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_quantity_mantissa(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_quantity_mantissa, tvb, offset, DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_SIZE, DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_quantity_mantissa, tvb, offset, DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_SIZE;
 }
 
 /* Quote Currency */
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_NAME        "Quote Currency"
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_DESCRIPTION "quoteCurrency"
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_FILTER      "deribit.marketdataapi.quotecurrency"
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_TYPE        FT_STRING
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_DISPLAY     BASE_NONE
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_ENCODING    ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_SIZE        8
+#define DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_quote_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_quote_currency, tvb, offset, DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_SIZE, DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_quote_currency, tvb, offset, DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_SIZE;
 }
 
 /* Ratio */
-#define DERIBIT_MARKETDATAAPI_RATIO_NAME     "Ratio"
-#define DERIBIT_MARKETDATAAPI_RATIO_FILTER   "deribit.marketdataapi.ratio"
-#define DERIBIT_MARKETDATAAPI_RATIO_TYPE     FT_INT8
-#define DERIBIT_MARKETDATAAPI_RATIO_DISPLAY  BASE_DEC
-#define DERIBIT_MARKETDATAAPI_RATIO_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_RATIO_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_RATIO_SIZE     1
+#define DERIBIT_MARKETDATAAPI_RATIO_SIZE 1
 
 static unsigned
 parse_deribit_marketdataapi_ratio(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_ratio, tvb, offset, DERIBIT_MARKETDATAAPI_RATIO_SIZE, DERIBIT_MARKETDATAAPI_RATIO_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_ratio, tvb, offset, DERIBIT_MARKETDATAAPI_RATIO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_RATIO_SIZE;
 }
 
 /* Reason */
-#define DERIBIT_MARKETDATAAPI_REASON_NAME     "Reason"
-#define DERIBIT_MARKETDATAAPI_REASON_FILTER   "deribit.marketdataapi.reason"
-#define DERIBIT_MARKETDATAAPI_REASON_TYPE     FT_INT8
-#define DERIBIT_MARKETDATAAPI_REASON_DISPLAY  BASE_DEC
-#define DERIBIT_MARKETDATAAPI_REASON_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_REASON_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_REASON_SIZE     1
+#define DERIBIT_MARKETDATAAPI_REASON_SIZE 1
 
 static const value_string deribit_marketdataapi_reason_vals[] = {
     { 1, "Seq Too Low" },
@@ -1638,182 +1137,79 @@ static const value_string deribit_marketdataapi_reason_vals[] = {
 static unsigned
 parse_deribit_marketdataapi_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_reason, tvb, offset, DERIBIT_MARKETDATAAPI_REASON_SIZE, DERIBIT_MARKETDATAAPI_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_reason, tvb, offset, DERIBIT_MARKETDATAAPI_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_REASON_SIZE;
 }
 
-/* Reserved 3 To 32 */
-#define DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_NAME        "Reserved 3 To 32"
-#define DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_DESCRIPTION "30 reserved bits"
-#define DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_FILTER      "deribit.marketdataapi.reserved3to32"
-#define DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_MASK        0xFFFFFFFC
-
-/* Reserved 4 To 32 */
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_NAME        "Reserved 4 To 32"
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_DESCRIPTION "29 reserved bits"
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_FILTER      "deribit.marketdataapi.reserved4to32"
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_MASK        0xFFFFFFF8
-
-/* Reserved 4 To 8 */
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_NAME        "Reserved 4 To 8"
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_DESCRIPTION "5 reserved bits"
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_FILTER      "deribit.marketdataapi.reserved4to8"
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_TYPE        FT_UINT8
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_MASK        0xF8
-
-/* Reserved Bits */
-#define DERIBIT_MARKETDATAAPI_RESERVED_BITS_NAME        "Reserved Bits"
-#define DERIBIT_MARKETDATAAPI_RESERVED_BITS_DESCRIPTION "Bits reserved for future use"
-#define DERIBIT_MARKETDATAAPI_RESERVED_BITS_FILTER      "deribit.marketdataapi.reservedbits"
-#define DERIBIT_MARKETDATAAPI_RESERVED_BITS_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_RESERVED_BITS_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_RESERVED_BITS_MASK        0xFFFC
-
-/* Retransmit */
-#define DERIBIT_MARKETDATAAPI_RETRANSMIT_NAME        "Retransmit"
-#define DERIBIT_MARKETDATAAPI_RETRANSMIT_DESCRIPTION "Retransmit packet indicator (Bit 2)"
-#define DERIBIT_MARKETDATAAPI_RETRANSMIT_FILTER      "deribit.marketdataapi.retransmit"
-#define DERIBIT_MARKETDATAAPI_RETRANSMIT_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_RETRANSMIT_DISPLAY     16
-#define DERIBIT_MARKETDATAAPI_RETRANSMIT_MASK        0x04
-
 /* Retry Delay Nanos */
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_NAME        "Retry Delay Nanos"
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_DESCRIPTION "retryDelayNanos"
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_FILTER      "deribit.marketdataapi.retrydelaynanos"
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE        8
+#define DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_retry_delay_nanos(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_retry_delay_nanos, tvb, offset, DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE, DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_retry_delay_nanos, tvb, offset, DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE;
 }
 
 /* Schema Version */
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_NAME     "Schema Version"
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_FILTER   "deribit.marketdataapi.schemaversion"
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_TYPE     FT_UINT16
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_DISPLAY  BASE_DEC
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_SIZE     2
+#define DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_schema_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_schema_version, tvb, offset, DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_SIZE, DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_schema_version, tvb, offset, DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_SIZE;
 }
 
 /* Sending Time */
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_NAME        "Sending Time"
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_DESCRIPTION "UTC timestamp of when the packet was sent, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)"
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_FILTER      "deribit.marketdataapi.sendingtime"
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_SENDING_TIME_SIZE        8
+#define DERIBIT_MARKETDATAAPI_SENDING_TIME_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_sending_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_sending_time, tvb, offset, DERIBIT_MARKETDATAAPI_SENDING_TIME_SIZE, DERIBIT_MARKETDATAAPI_SENDING_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_sending_time, tvb, offset, DERIBIT_MARKETDATAAPI_SENDING_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_SENDING_TIME_SIZE;
 }
 
 /* Seq Num */
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_NAME        "Seq Num"
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_DESCRIPTION "Sequence number of the first message in the packet"
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_FILTER      "deribit.marketdataapi.seqnum"
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_SEQ_NUM_SIZE        8
+#define DERIBIT_MARKETDATAAPI_SEQ_NUM_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_SEQ_NUM_SIZE, DERIBIT_MARKETDATAAPI_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_seq_num, tvb, offset, DERIBIT_MARKETDATAAPI_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_SEQ_NUM_SIZE;
 }
 
 /* Settlement Price */
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_NAME        "Settlement Price"
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_DESCRIPTION "settlementPrice"
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_FILTER      "deribit.marketdataapi.settlementprice"
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_settlement_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_settlement_price, tvb, offset, DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE, DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_settlement_price, tvb, offset, DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE;
 }
 
-/* Snapshot */
-#define DERIBIT_MARKETDATAAPI_SNAPSHOT_NAME        "Snapshot"
-#define DERIBIT_MARKETDATAAPI_SNAPSHOT_DESCRIPTION "Snapshot packet indicator (Bit 1)"
-#define DERIBIT_MARKETDATAAPI_SNAPSHOT_FILTER      "deribit.marketdataapi.snapshot"
-#define DERIBIT_MARKETDATAAPI_SNAPSHOT_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_SNAPSHOT_DISPLAY     16
-#define DERIBIT_MARKETDATAAPI_SNAPSHOT_MASK        0x02
-
 /* Sort Order Id */
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_NAME        "Sort Order Id"
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_DESCRIPTION "sortOrderId"
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_FILTER      "deribit.marketdataapi.sortorderid"
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_sort_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_sort_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_SIZE, DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_sort_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_SIZE;
 }
 
-/* Start Of Transaction */
-#define DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_NAME        "Start Of Transaction"
-#define DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_DESCRIPTION "Start of transaction indicator"
-#define DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_FILTER      "deribit.marketdataapi.startoftransaction"
-#define DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_DISPLAY     16
-#define DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_MASK        0x01
-
 /* Status */
-#define DERIBIT_MARKETDATAAPI_STATUS_NAME     "Status"
-#define DERIBIT_MARKETDATAAPI_STATUS_FILTER   "deribit.marketdataapi.status"
-#define DERIBIT_MARKETDATAAPI_STATUS_TYPE     FT_INT8
-#define DERIBIT_MARKETDATAAPI_STATUS_DISPLAY  BASE_DEC
-#define DERIBIT_MARKETDATAAPI_STATUS_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_STATUS_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_STATUS_SIZE     1
+#define DERIBIT_MARKETDATAAPI_STATUS_SIZE 1
 
 static const value_string deribit_marketdataapi_status_vals[] = {
     { 0, "Open" },
@@ -1828,60 +1224,40 @@ static const value_string deribit_marketdataapi_status_vals[] = {
 static unsigned
 parse_deribit_marketdataapi_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_status, tvb, offset, DERIBIT_MARKETDATAAPI_STATUS_SIZE, DERIBIT_MARKETDATAAPI_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_status, tvb, offset, DERIBIT_MARKETDATAAPI_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_STATUS_SIZE;
 }
 
 /* Strike Price */
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_NAME        "Strike Price"
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_DESCRIPTION "strikePrice"
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_FILTER      "deribit.marketdataapi.strikeprice"
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_STRIKE_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_strike_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_strike_price, tvb, offset, DERIBIT_MARKETDATAAPI_STRIKE_PRICE_SIZE, DERIBIT_MARKETDATAAPI_STRIKE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_strike_price, tvb, offset, DERIBIT_MARKETDATAAPI_STRIKE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_STRIKE_PRICE_SIZE;
 }
 
 /* Symbol */
-#define DERIBIT_MARKETDATAAPI_SYMBOL_NAME     "Symbol"
-#define DERIBIT_MARKETDATAAPI_SYMBOL_FILTER   "deribit.marketdataapi.symbol"
-#define DERIBIT_MARKETDATAAPI_SYMBOL_TYPE     FT_STRING
-#define DERIBIT_MARKETDATAAPI_SYMBOL_DISPLAY  BASE_NONE
-#define DERIBIT_MARKETDATAAPI_SYMBOL_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_SYMBOL_ENCODING ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_SYMBOL_SIZE     64
+#define DERIBIT_MARKETDATAAPI_SYMBOL_SIZE 64
 
 static unsigned
 parse_deribit_marketdataapi_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_symbol, tvb, offset, DERIBIT_MARKETDATAAPI_SYMBOL_SIZE, DERIBIT_MARKETDATAAPI_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_symbol, tvb, offset, DERIBIT_MARKETDATAAPI_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_SYMBOL_SIZE;
 }
 
 /* Taker Order Id */
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_NAME        "Taker Order Id"
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_DESCRIPTION "takerOrderId"
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_FILTER      "deribit.marketdataapi.takerorderid"
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_SIZE        8
+#define DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_taker_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_taker_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_SIZE, DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_taker_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_SIZE;
 }
@@ -1910,14 +1286,7 @@ parse_deribit_marketdataapi_taker_order_id(tvbuff_t *tvb, packet_info *pinfo _U_
 #define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_INSTRUMENT_INFO_13       13
 
 /* Template Id */
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_NAME        "Template Id"
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_DESCRIPTION "Template ID used to encode the message"
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_FILTER      "deribit.marketdataapi.templateid"
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_SIZE        2
+#define DERIBIT_MARKETDATAAPI_TEMPLATE_ID_SIZE 2
 
 static const value_string deribit_marketdataapi_template_id_vals[] = {
     { DERIBIT_MARKETDATAAPI_TEMPLATE_ID_INSTRUMENT_DEFINITION, "Instrument Definition Message" },
@@ -1947,109 +1316,68 @@ static const value_string deribit_marketdataapi_template_id_vals[] = {
 static unsigned
 parse_deribit_marketdataapi_template_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_template_id, tvb, offset, DERIBIT_MARKETDATAAPI_TEMPLATE_ID_SIZE, DERIBIT_MARKETDATAAPI_TEMPLATE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_template_id, tvb, offset, DERIBIT_MARKETDATAAPI_TEMPLATE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TEMPLATE_ID_SIZE;
 }
 
 /* Threshold Price */
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_NAME        "Threshold Price"
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_DESCRIPTION "thresholdPrice"
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_FILTER      "deribit.marketdataapi.thresholdprice"
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_threshold_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_threshold_price, tvb, offset, DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_SIZE, DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_threshold_price, tvb, offset, DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_SIZE;
 }
 
 /* Tick Size */
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_NAME        "Tick Size"
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_DESCRIPTION "tickSize"
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_FILTER      "deribit.marketdataapi.ticksize"
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TICK_SIZE_SIZE        8
+#define DERIBIT_MARKETDATAAPI_TICK_SIZE_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_tick_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_tick_size, tvb, offset, DERIBIT_MARKETDATAAPI_TICK_SIZE_SIZE, DERIBIT_MARKETDATAAPI_TICK_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_tick_size, tvb, offset, DERIBIT_MARKETDATAAPI_TICK_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TICK_SIZE_SIZE;
 }
 
 /* Timestamp */
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_NAME     "Timestamp"
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_FILTER   "deribit.marketdataapi.timestamp"
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_TYPE     FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_DISPLAY  ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_ENCODING ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TIMESTAMP_SIZE     8
+#define DERIBIT_MARKETDATAAPI_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_TIMESTAMP_SIZE, DERIBIT_MARKETDATAAPI_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TIMESTAMP_SIZE;
 }
 
 /* Total Filled Mantissa */
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_NAME        "Total Filled Mantissa"
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_DESCRIPTION "totalFilledMantissa"
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_FILTER      "deribit.marketdataapi.totalfilledmantissa"
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_TYPE        FT_INT64
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_SIZE        8
+#define DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_total_filled_mantissa(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_total_filled_mantissa, tvb, offset, DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_SIZE, DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_total_filled_mantissa, tvb, offset, DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_SIZE;
 }
 
 /* Trade Count */
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_NAME        "Trade Count"
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_DESCRIPTION "tradeCount"
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_FILTER      "deribit.marketdataapi.tradecount"
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_TYPE        FT_INT32
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_SIZE        4
+#define DERIBIT_MARKETDATAAPI_TRADE_COUNT_SIZE 4
 
 static unsigned
 parse_deribit_marketdataapi_trade_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_trade_count, tvb, offset, DERIBIT_MARKETDATAAPI_TRADE_COUNT_SIZE, DERIBIT_MARKETDATAAPI_TRADE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_trade_count, tvb, offset, DERIBIT_MARKETDATAAPI_TRADE_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TRADE_COUNT_SIZE;
 }
 
 /* Trading Status */
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_NAME        "Trading Status"
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_DESCRIPTION "tradingStatus"
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_FILTER      "deribit.marketdataapi.tradingstatus"
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_TYPE        FT_INT8
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_DISPLAY     BASE_DEC
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_SIZE        1
+#define DERIBIT_MARKETDATAAPI_TRADING_STATUS_SIZE 1
 
 static const value_string deribit_marketdataapi_trading_status_vals[] = {
     { 0, "Open" },
@@ -2064,20 +1392,13 @@ static const value_string deribit_marketdataapi_trading_status_vals[] = {
 static unsigned
 parse_deribit_marketdataapi_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_trading_status, tvb, offset, DERIBIT_MARKETDATAAPI_TRADING_STATUS_SIZE, DERIBIT_MARKETDATAAPI_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_trading_status, tvb, offset, DERIBIT_MARKETDATAAPI_TRADING_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TRADING_STATUS_SIZE;
 }
 
 /* Transact Time */
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_NAME        "Transact Time"
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_DESCRIPTION "UTC timestamp of when the transaction occurred, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)"
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_FILTER      "deribit.marketdataapi.transacttime"
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_TYPE        FT_ABSOLUTE_TIME
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE        8
+#define DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE 8
 
 static unsigned
 parse_deribit_marketdataapi_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -2088,20 +1409,14 @@ parse_deribit_marketdataapi_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_,
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_transact_time, tvb, offset, DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_deribit_marketdataapi_transact_time, tvb, offset, DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE, DERIBIT_MARKETDATAAPI_TRANSACT_TIME_ENCODING);
+        proto_tree_add_item(tree, hf_deribit_marketdataapi_transact_time, tvb, offset, DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE;
 }
 
 /* Type */
-#define DERIBIT_MARKETDATAAPI_TYPE_NAME     "Type"
-#define DERIBIT_MARKETDATAAPI_TYPE_FILTER   "deribit.marketdataapi.type"
-#define DERIBIT_MARKETDATAAPI_TYPE_TYPE     FT_INT8
-#define DERIBIT_MARKETDATAAPI_TYPE_DISPLAY  BASE_DEC
-#define DERIBIT_MARKETDATAAPI_TYPE_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_TYPE_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TYPE_SIZE     1
+#define DERIBIT_MARKETDATAAPI_TYPE_SIZE 1
 
 static const value_string deribit_marketdataapi_type_vals[] = {
     { 0, "Perp Future" },
@@ -2116,67 +1431,40 @@ static const value_string deribit_marketdataapi_type_vals[] = {
 static unsigned
 parse_deribit_marketdataapi_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_type, tvb, offset, DERIBIT_MARKETDATAAPI_TYPE_SIZE, DERIBIT_MARKETDATAAPI_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_type, tvb, offset, DERIBIT_MARKETDATAAPI_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TYPE_SIZE;
 }
 
 /* Underlying */
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_NAME     "Underlying"
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_FILTER   "deribit.marketdataapi.underlying"
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_TYPE     FT_STRING
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_DISPLAY  BASE_NONE
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_ENCODING ENC_ASCII
-#define DERIBIT_MARKETDATAAPI_UNDERLYING_SIZE     64
+#define DERIBIT_MARKETDATAAPI_UNDERLYING_SIZE 64
 
 static unsigned
 parse_deribit_marketdataapi_underlying(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_underlying, tvb, offset, DERIBIT_MARKETDATAAPI_UNDERLYING_SIZE, DERIBIT_MARKETDATAAPI_UNDERLYING_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_underlying, tvb, offset, DERIBIT_MARKETDATAAPI_UNDERLYING_SIZE, ENC_ASCII);
 
     return offset + DERIBIT_MARKETDATAAPI_UNDERLYING_SIZE;
 }
 
-/* Was Delayed */
-#define DERIBIT_MARKETDATAAPI_WAS_DELAYED_NAME        "Was Delayed"
-#define DERIBIT_MARKETDATAAPI_WAS_DELAYED_DESCRIPTION "wasDelayed"
-#define DERIBIT_MARKETDATAAPI_WAS_DELAYED_FILTER      "deribit.marketdataapi.wasdelayed"
-#define DERIBIT_MARKETDATAAPI_WAS_DELAYED_TYPE        FT_BOOLEAN
-#define DERIBIT_MARKETDATAAPI_WAS_DELAYED_DISPLAY     32
-#define DERIBIT_MARKETDATAAPI_WAS_DELAYED_MASK        0x04
-
 /* Week Of Month */
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_NAME        "Week Of Month"
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_DESCRIPTION "weekOfMonth"
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_FILTER      "deribit.marketdataapi.weekofmonth"
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_TYPE        FT_INT16
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_DISPLAY     BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_SIZE        2
+#define DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_week_of_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_week_of_month, tvb, offset, DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_SIZE, DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_week_of_month, tvb, offset, DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_SIZE;
 }
 
 /* Year */
-#define DERIBIT_MARKETDATAAPI_YEAR_NAME     "Year"
-#define DERIBIT_MARKETDATAAPI_YEAR_FILTER   "deribit.marketdataapi.year"
-#define DERIBIT_MARKETDATAAPI_YEAR_TYPE     FT_INT16
-#define DERIBIT_MARKETDATAAPI_YEAR_DISPLAY  BASE_CUSTOM
-#define DERIBIT_MARKETDATAAPI_YEAR_MASK     0x0
-#define DERIBIT_MARKETDATAAPI_YEAR_ENCODING ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_YEAR_SIZE     2
+#define DERIBIT_MARKETDATAAPI_YEAR_SIZE 2
 
 static unsigned
 parse_deribit_marketdataapi_year(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_deribit_marketdataapi_year, tvb, offset, DERIBIT_MARKETDATAAPI_YEAR_SIZE, DERIBIT_MARKETDATAAPI_YEAR_ENCODING);
+    proto_tree_add_item(tree, hf_deribit_marketdataapi_year, tvb, offset, DERIBIT_MARKETDATAAPI_YEAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_YEAR_SIZE;
 }
@@ -2186,14 +1474,7 @@ parse_deribit_marketdataapi_year(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
  */
 
 /* Packet Type */
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_NAME        "Packet Type"
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_DESCRIPTION "Uint16 bit set carrying the packet type (INCREMENTAL_UPDATE / SNAPSHOT / RETRANSMIT)"
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_FILTER      "deribit.marketdataapi.packettype"
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_SIZE        2
+#define DERIBIT_MARKETDATAAPI_PACKET_TYPE_SIZE 2
 
 static int * const deribit_marketdataapi_packet_type_fields[] = {
     &hf_deribit_marketdataapi_packet_reserved_bits,
@@ -2207,20 +1488,13 @@ static unsigned
 parse_deribit_marketdataapi_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_packet_type,
-        ett_deribit_marketdataapi_packet_type, deribit_marketdataapi_packet_type_fields, DERIBIT_MARKETDATAAPI_PACKET_TYPE_ENCODING);
+        ett_deribit_marketdataapi_packet_type, deribit_marketdataapi_packet_type_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_PACKET_TYPE_SIZE;
 }
 
 /* Message Flags */
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_NAME        "Message Flags"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_DESCRIPTION "Uint16 bit set carrying transaction boundary indicators"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_FILTER      "deribit.marketdataapi.messageflags"
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_TYPE        FT_UINT16
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_SIZE        2
+#define DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_SIZE 2
 
 static int * const deribit_marketdataapi_message_flags_fields[] = {
     &hf_deribit_marketdataapi_reserved_bits,
@@ -2233,20 +1507,13 @@ static unsigned
 parse_deribit_marketdataapi_message_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_message_flags,
-        ett_deribit_marketdataapi_message_flags, deribit_marketdataapi_message_flags_fields, DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_ENCODING);
+        ett_deribit_marketdataapi_message_flags, deribit_marketdataapi_message_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_SIZE;
 }
 
 /* Flags */
-#define DERIBIT_MARKETDATAAPI_FLAGS_NAME        "Flags"
-#define DERIBIT_MARKETDATAAPI_FLAGS_DESCRIPTION "InstrumentFlags bit set"
-#define DERIBIT_MARKETDATAAPI_FLAGS_FILTER      "deribit.marketdataapi.flags"
-#define DERIBIT_MARKETDATAAPI_FLAGS_TYPE        FT_UINT8
-#define DERIBIT_MARKETDATAAPI_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_FLAGS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_FLAGS_SIZE        1
+#define DERIBIT_MARKETDATAAPI_FLAGS_SIZE 1
 
 static int * const deribit_marketdataapi_flags_fields[] = {
     &hf_deribit_marketdataapi_reserved_4_to_8,
@@ -2260,20 +1527,13 @@ static unsigned
 parse_deribit_marketdataapi_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_flags,
-        ett_deribit_marketdataapi_flags, deribit_marketdataapi_flags_fields, DERIBIT_MARKETDATAAPI_FLAGS_ENCODING);
+        ett_deribit_marketdataapi_flags, deribit_marketdataapi_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_FLAGS_SIZE;
 }
 
 /* Taker Flags */
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_NAME        "Taker Flags"
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_DESCRIPTION "TradeFlags bit set"
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_FILTER      "deribit.marketdataapi.takerflags"
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_SIZE        4
+#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_SIZE 4
 
 static int * const deribit_marketdataapi_taker_flags_fields[] = {
     &hf_deribit_marketdataapi_reserved_4_to_32,
@@ -2287,20 +1547,13 @@ static unsigned
 parse_deribit_marketdataapi_taker_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_taker_flags,
-        ett_deribit_marketdataapi_taker_flags, deribit_marketdataapi_taker_flags_fields, DERIBIT_MARKETDATAAPI_TAKER_FLAGS_ENCODING);
+        ett_deribit_marketdataapi_taker_flags, deribit_marketdataapi_taker_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TAKER_FLAGS_SIZE;
 }
 
 /* Maker Flags */
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_NAME        "Maker Flags"
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_DESCRIPTION "TradeFlags bit set"
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_FILTER      "deribit.marketdataapi.makerflags"
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_SIZE        4
+#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_SIZE 4
 
 static int * const deribit_marketdataapi_maker_flags_fields[] = {
     &hf_deribit_marketdataapi_reserved_4_to_32,
@@ -2314,20 +1567,13 @@ static unsigned
 parse_deribit_marketdataapi_maker_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_maker_flags,
-        ett_deribit_marketdataapi_maker_flags, deribit_marketdataapi_maker_flags_fields, DERIBIT_MARKETDATAAPI_MAKER_FLAGS_ENCODING);
+        ett_deribit_marketdataapi_maker_flags, deribit_marketdataapi_maker_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MAKER_FLAGS_SIZE;
 }
 
 /* Flags */
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_NAME        "Flags"
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_DESCRIPTION "InstrumentFlags bit set"
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_FILTER      "deribit.marketdataapi.flags"
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_FLAGS_V01_SIZE        4
+#define DERIBIT_MARKETDATAAPI_FLAGS_V01_SIZE 4
 
 static int * const deribit_marketdataapi_flags_v01_fields[] = {
     &hf_deribit_marketdataapi_reserved_4_to_32,
@@ -2341,20 +1587,13 @@ static unsigned
 parse_deribit_marketdataapi_flags_v01(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_flags_v01,
-        ett_deribit_marketdataapi_flags_v01, deribit_marketdataapi_flags_v01_fields, DERIBIT_MARKETDATAAPI_FLAGS_V01_ENCODING);
+        ett_deribit_marketdataapi_flags_v01, deribit_marketdataapi_flags_v01_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_FLAGS_V01_SIZE;
 }
 
 /* Taker Flags */
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_NAME        "Taker Flags"
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_DESCRIPTION "TradeFlags bit set"
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_FILTER      "deribit.marketdataapi.takerflags"
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_SIZE        4
+#define DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_SIZE 4
 
 static int * const deribit_marketdataapi_taker_flags_v01_fields[] = {
     &hf_deribit_marketdataapi_reserved_3_to_32,
@@ -2367,20 +1606,13 @@ static unsigned
 parse_deribit_marketdataapi_taker_flags_v01(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_taker_flags_v01,
-        ett_deribit_marketdataapi_taker_flags_v01, deribit_marketdataapi_taker_flags_v01_fields, DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_ENCODING);
+        ett_deribit_marketdataapi_taker_flags_v01, deribit_marketdataapi_taker_flags_v01_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_SIZE;
 }
 
 /* Maker Flags */
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_NAME        "Maker Flags"
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_DESCRIPTION "TradeFlags bit set"
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_FILTER      "deribit.marketdataapi.makerflags"
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_TYPE        FT_UINT32
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_DISPLAY     BASE_HEX
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_MASK        0x0
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_ENCODING    ENC_LITTLE_ENDIAN
-#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_SIZE        4
+#define DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_SIZE 4
 
 static int * const deribit_marketdataapi_maker_flags_v01_fields[] = {
     &hf_deribit_marketdataapi_reserved_3_to_32,
@@ -2393,7 +1625,7 @@ static unsigned
 parse_deribit_marketdataapi_maker_flags_v01(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_deribit_marketdataapi_maker_flags_v01,
-        ett_deribit_marketdataapi_maker_flags_v01, deribit_marketdataapi_maker_flags_v01_fields, DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_ENCODING);
+        ett_deribit_marketdataapi_maker_flags_v01, deribit_marketdataapi_maker_flags_v01_fields, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_SIZE;
 }
@@ -2777,7 +2009,7 @@ dissect_deribit_marketdataapi_block_trade(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_deribit_marketdataapi_implied_volatility(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_taker_flags(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_number_of_legs(tvb, pinfo, tree, offset);
-    if (deribit_marketdataapi_show_padding) { proto_tree_add_item(tree, hf_deribit_marketdataapi_padding_2, tvb, offset, DERIBIT_MARKETDATAAPI_PADDING_2_SIZE, DERIBIT_MARKETDATAAPI_PADDING_2_ENCODING); } offset += DERIBIT_MARKETDATAAPI_PADDING_2_SIZE;
+    if (deribit_marketdataapi_show_padding) { proto_tree_add_item(tree, hf_deribit_marketdataapi_padding_2, tvb, offset, DERIBIT_MARKETDATAAPI_PADDING_2_SIZE, ENC_NA); } offset += DERIBIT_MARKETDATAAPI_PADDING_2_SIZE;
     offset = parse_deribit_marketdataapi_execution_timestamp(tvb, pinfo, tree, offset);
 
     return offset;
@@ -3255,7 +2487,7 @@ dissect_deribit_marketdataapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_t
 
     if (padding > 0) {
         if (deribit_marketdataapi_show_padding) {
-            proto_tree_add_item(message, hf_deribit_marketdataapi_padding, tvb, position, padding, DERIBIT_MARKETDATAAPI_PADDING_ENCODING);
+            proto_tree_add_item(message, hf_deribit_marketdataapi_padding, tvb, position, padding, ENC_NA);
         }
         position += padding;
     }
@@ -3288,7 +2520,7 @@ dissect_deribit_marketdataapi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_
 static int
 dissect_deribit_marketdataapi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, DERIBIT_MARKETDATAAPI_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "DERIBIT/MARKETDATAAPI");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_deribit_marketdataapi, tvb, 0, -1, ENC_NA);
@@ -3371,944 +2603,944 @@ proto_register_deribit_marketdataapi(void)
 
         /* Fields */
         { &hf_deribit_marketdataapi_active_instrument_count,
-            { DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_NAME,
-              DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_FILTER,
-              DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_TYPE,
-              DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DISPLAY,
+            { "Active Instrument Count",
+              "deribit.marketdataapi.activeinstrumentcount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_MASK,
-              DERIBIT_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DESCRIPTION,
+              0x0,
+              "activeInstrumentCount",
               HFILL } },
         { &hf_deribit_marketdataapi_base_currency,
-            { DERIBIT_MARKETDATAAPI_BASE_CURRENCY_NAME,
-              DERIBIT_MARKETDATAAPI_BASE_CURRENCY_FILTER,
-              DERIBIT_MARKETDATAAPI_BASE_CURRENCY_TYPE,
-              DERIBIT_MARKETDATAAPI_BASE_CURRENCY_DISPLAY,
+            { "Base Currency",
+              "deribit.marketdataapi.basecurrency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_BASE_CURRENCY_MASK,
-              DERIBIT_MARKETDATAAPI_BASE_CURRENCY_DESCRIPTION,
+              0x0,
+              "baseCurrency",
               HFILL } },
         { &hf_deribit_marketdataapi_base_increment,
-            { DERIBIT_MARKETDATAAPI_BASE_INCREMENT_NAME,
-              DERIBIT_MARKETDATAAPI_BASE_INCREMENT_FILTER,
-              DERIBIT_MARKETDATAAPI_BASE_INCREMENT_TYPE,
-              DERIBIT_MARKETDATAAPI_BASE_INCREMENT_DISPLAY,
+            { "Base Increment",
+              "deribit.marketdataapi.baseincrement",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_BASE_INCREMENT_MASK,
-              DERIBIT_MARKETDATAAPI_BASE_INCREMENT_DESCRIPTION,
+              0x0,
+              "baseIncrement",
               HFILL } },
         { &hf_deribit_marketdataapi_begin_seq_num,
-            { DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_NAME,
-              DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_FILTER,
-              DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_TYPE,
-              DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_DISPLAY,
+            { "Begin Seq Num",
+              "deribit.marketdataapi.beginseqnum",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_MASK,
-              DERIBIT_MARKETDATAAPI_BEGIN_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "beginSeqNum",
               HFILL } },
         { &hf_deribit_marketdataapi_block_length,
-            { DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_NAME,
-              DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_FILTER,
-              DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_TYPE,
-              DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_DISPLAY,
+            { "Block Length",
+              "deribit.marketdataapi.blocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_MASK,
-              DERIBIT_MARKETDATAAPI_BLOCK_LENGTH_DESCRIPTION,
+              0x0,
+              "blockLength",
               HFILL } },
         { &hf_deribit_marketdataapi_block_rfq_id,
-            { DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_NAME,
-              DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_DISPLAY,
+            { "Block Rfq Id",
+              "deribit.marketdataapi.blockrfqid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_MASK,
-              DERIBIT_MARKETDATAAPI_BLOCK_RFQ_ID_DESCRIPTION,
+              0x0,
+              "blockRfqId",
               HFILL } },
         { &hf_deribit_marketdataapi_block_trade_id,
-            { DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_NAME,
-              DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_DISPLAY,
+            { "Block Trade Id",
+              "deribit.marketdataapi.blocktradeid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_MASK,
-              DERIBIT_MARKETDATAAPI_BLOCK_TRADE_ID_DESCRIPTION,
+              0x0,
+              "blockTradeId",
               HFILL } },
         { &hf_deribit_marketdataapi_channel_id,
-            { DERIBIT_MARKETDATAAPI_CHANNEL_ID_NAME,
-              DERIBIT_MARKETDATAAPI_CHANNEL_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_CHANNEL_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_CHANNEL_ID_DISPLAY,
+            { "Channel Id",
+              "deribit.marketdataapi.channelid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_CHANNEL_ID_MASK,
-              DERIBIT_MARKETDATAAPI_CHANNEL_ID_DESCRIPTION,
+              0x0,
+              "Channel identifier for the product / instrument set",
               HFILL } },
         { &hf_deribit_marketdataapi_creation_time,
-            { DERIBIT_MARKETDATAAPI_CREATION_TIME_NAME,
-              DERIBIT_MARKETDATAAPI_CREATION_TIME_FILTER,
-              DERIBIT_MARKETDATAAPI_CREATION_TIME_TYPE,
-              DERIBIT_MARKETDATAAPI_CREATION_TIME_DISPLAY,
+            { "Creation Time",
+              "deribit.marketdataapi.creationtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_CREATION_TIME_MASK,
-              DERIBIT_MARKETDATAAPI_CREATION_TIME_DESCRIPTION,
+              0x0,
+              "creationTime",
               HFILL } },
         { &hf_deribit_marketdataapi_current_funding,
-            { DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_NAME,
-              DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_FILTER,
-              DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_TYPE,
-              DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_DISPLAY,
+            { "Current Funding",
+              "deribit.marketdataapi.currentfunding",
+              FT_DOUBLE,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_double_nan),
-              DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_MASK,
-              DERIBIT_MARKETDATAAPI_CURRENT_FUNDING_DESCRIPTION,
+              0x0,
+              "currentFunding",
               HFILL } },
         { &hf_deribit_marketdataapi_day_of_month,
-            { DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_NAME,
-              DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_FILTER,
-              DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_TYPE,
-              DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_DISPLAY,
+            { "Day Of Month",
+              "deribit.marketdataapi.dayofmonth",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_int32_0),
-              DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_MASK,
-              DERIBIT_MARKETDATAAPI_DAY_OF_MONTH_DESCRIPTION,
+              0x0,
+              "dayOfMonth",
               HFILL } },
         { &hf_deribit_marketdataapi_deepest_price,
-            { DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_DISPLAY,
+            { "Deepest Price",
+              "deribit.marketdataapi.deepestprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_DEEPEST_PRICE_DESCRIPTION,
+              0x0,
+              "deepestPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_delivery_price,
-            { DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_DISPLAY,
+            { "Delivery Price",
+              "deribit.marketdataapi.deliveryprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_DELIVERY_PRICE_DESCRIPTION,
+              0x0,
+              "deliveryPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_details,
-            { DERIBIT_MARKETDATAAPI_DETAILS_NAME,
-              DERIBIT_MARKETDATAAPI_DETAILS_FILTER,
-              DERIBIT_MARKETDATAAPI_DETAILS_TYPE,
-              DERIBIT_MARKETDATAAPI_DETAILS_DISPLAY,
+            { "Details",
+              "deribit.marketdataapi.details",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_DETAILS_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_estimated_delivery_price,
-            { DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_DISPLAY,
+            { "Estimated Delivery Price",
+              "deribit.marketdataapi.estimateddeliveryprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_ESTIMATED_DELIVERY_PRICE_DESCRIPTION,
+              0x0,
+              "estimatedDeliveryPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_execution_timestamp,
-            { DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_NAME,
-              DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_FILTER,
-              DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_TYPE,
-              DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_DISPLAY,
+            { "Execution Timestamp",
+              "deribit.marketdataapi.executiontimestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_MASK,
-              DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "executionTimestamp",
               HFILL } },
         { &hf_deribit_marketdataapi_expiry_time,
-            { DERIBIT_MARKETDATAAPI_EXPIRY_TIME_NAME,
-              DERIBIT_MARKETDATAAPI_EXPIRY_TIME_FILTER,
-              DERIBIT_MARKETDATAAPI_EXPIRY_TIME_TYPE,
-              DERIBIT_MARKETDATAAPI_EXPIRY_TIME_DISPLAY,
+            { "Expiry Time",
+              "deribit.marketdataapi.expirytime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_EXPIRY_TIME_MASK,
-              DERIBIT_MARKETDATAAPI_EXPIRY_TIME_DESCRIPTION,
+              0x0,
+              "expiryTime",
               HFILL } },
         { &hf_deribit_marketdataapi_fill_price,
-            { DERIBIT_MARKETDATAAPI_FILL_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_FILL_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_FILL_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_FILL_PRICE_DISPLAY,
+            { "Fill Price",
+              "deribit.marketdataapi.fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_FILL_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_FILL_PRICE_DESCRIPTION,
+              0x0,
+              "fillPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_fill_qty_mantissa,
-            { DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_NAME,
-              DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_FILTER,
-              DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_TYPE,
-              DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_DISPLAY,
+            { "Fill Qty Mantissa",
+              "deribit.marketdataapi.fillqtymantissa",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_MASK,
-              DERIBIT_MARKETDATAAPI_FILL_QTY_MANTISSA_DESCRIPTION,
+              0x0,
+              "fillQtyMantissa",
               HFILL } },
         { &hf_deribit_marketdataapi_funding_8h,
-            { DERIBIT_MARKETDATAAPI_FUNDING_8H_NAME,
-              DERIBIT_MARKETDATAAPI_FUNDING_8H_FILTER,
-              DERIBIT_MARKETDATAAPI_FUNDING_8H_TYPE,
-              DERIBIT_MARKETDATAAPI_FUNDING_8H_DISPLAY,
+            { "Funding 8h",
+              "deribit.marketdataapi.funding8h",
+              FT_DOUBLE,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_double_nan),
-              DERIBIT_MARKETDATAAPI_FUNDING_8H_MASK,
-              DERIBIT_MARKETDATAAPI_FUNDING_8H_DESCRIPTION,
+              0x0,
+              "funding8h",
               HFILL } },
         { &hf_deribit_marketdataapi_implied_volatility,
-            { DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_NAME,
-              DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_FILTER,
-              DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_TYPE,
-              DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_DISPLAY,
+            { "Implied Volatility",
+              "deribit.marketdataapi.impliedvolatility",
+              FT_DOUBLE,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_double_nan),
-              DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_MASK,
-              DERIBIT_MARKETDATAAPI_IMPLIED_VOLATILITY_DESCRIPTION,
+              0x0,
+              "impliedVolatility",
               HFILL } },
         { &hf_deribit_marketdataapi_increment_seq_num,
-            { DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_NAME,
-              DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_FILTER,
-              DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_TYPE,
-              DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_DISPLAY,
+            { "Increment Seq Num",
+              "deribit.marketdataapi.incrementseqnum",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_MASK,
-              DERIBIT_MARKETDATAAPI_INCREMENT_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "incrementSeqNum",
               HFILL } },
         { &hf_deribit_marketdataapi_incremental_seq_num,
-            { DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_NAME,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_FILTER,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_TYPE,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_DISPLAY,
+            { "Incremental Seq Num",
+              "deribit.marketdataapi.incrementalseqnum",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_MASK,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "incrementalSeqNum",
               HFILL } },
         { &hf_deribit_marketdataapi_incremental_timestamp,
-            { DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_NAME,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_FILTER,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_TYPE,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_DISPLAY,
+            { "Incremental Timestamp",
+              "deribit.marketdataapi.incrementaltimestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_MASK,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "incrementalTimestamp",
               HFILL } },
         { &hf_deribit_marketdataapi_index_id,
-            { DERIBIT_MARKETDATAAPI_INDEX_ID_NAME,
-              DERIBIT_MARKETDATAAPI_INDEX_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_INDEX_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_INDEX_ID_DISPLAY,
+            { "Index Id",
+              "deribit.marketdataapi.indexid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_INDEX_ID_MASK,
-              DERIBIT_MARKETDATAAPI_INDEX_ID_DESCRIPTION,
+              0x0,
+              "indexId",
               HFILL } },
         { &hf_deribit_marketdataapi_index_price,
-            { DERIBIT_MARKETDATAAPI_INDEX_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_INDEX_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_INDEX_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_INDEX_PRICE_DISPLAY,
+            { "Index Price",
+              "deribit.marketdataapi.indexprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_INDEX_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_INDEX_PRICE_DESCRIPTION,
+              0x0,
+              "indexPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_instrument_id,
-            { DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_NAME,
-              DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_DISPLAY,
+            { "Instrument Id",
+              "deribit.marketdataapi.instrumentid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_MASK,
-              DERIBIT_MARKETDATAAPI_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "instrumentId",
               HFILL } },
         { &hf_deribit_marketdataapi_large_tick_size,
-            { DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_NAME,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_FILTER,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_TYPE,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_DISPLAY,
+            { "Large Tick Size",
+              "deribit.marketdataapi.largeticksize",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_MASK,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_DESCRIPTION,
+              0x0,
+              "largeTickSize",
               HFILL } },
         { &hf_deribit_marketdataapi_large_tick_size_0,
-            { DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_NAME,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_FILTER,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_TYPE,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_DISPLAY,
+            { "Large Tick Size 0",
+              "deribit.marketdataapi.largeticksize0",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_MASK,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_0_DESCRIPTION,
+              0x0,
+              "largeTickSize0",
               HFILL } },
         { &hf_deribit_marketdataapi_large_tick_size_1,
-            { DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_NAME,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_FILTER,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_TYPE,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_DISPLAY,
+            { "Large Tick Size 1",
+              "deribit.marketdataapi.largeticksize1",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_MASK,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_SIZE_1_DESCRIPTION,
+              0x0,
+              "largeTickSize1",
               HFILL } },
         { &hf_deribit_marketdataapi_large_tick_threshold_0,
-            { DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_NAME,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_FILTER,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_TYPE,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_DISPLAY,
+            { "Large Tick Threshold 0",
+              "deribit.marketdataapi.largetickthreshold0",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_MASK,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_0_DESCRIPTION,
+              0x0,
+              "largeTickThreshold0",
               HFILL } },
         { &hf_deribit_marketdataapi_large_tick_threshold_1,
-            { DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_NAME,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_FILTER,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_TYPE,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_DISPLAY,
+            { "Large Tick Threshold 1",
+              "deribit.marketdataapi.largetickthreshold1",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_MASK,
-              DERIBIT_MARKETDATAAPI_LARGE_TICK_THRESHOLD_1_DESCRIPTION,
+              0x0,
+              "largeTickThreshold1",
               HFILL } },
         { &hf_deribit_marketdataapi_leg_instrument_id,
-            { DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_NAME,
-              DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_DISPLAY,
+            { "Leg Instrument Id",
+              "deribit.marketdataapi.leginstrumentid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_MASK,
-              DERIBIT_MARKETDATAAPI_LEG_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "legInstrumentId",
               HFILL } },
         { &hf_deribit_marketdataapi_maker_order_id,
-            { DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_NAME,
-              DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_DISPLAY,
+            { "Maker Order Id",
+              "deribit.marketdataapi.makerorderid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_int64_minus9223372036854775808),
-              DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_MASK,
-              DERIBIT_MARKETDATAAPI_MAKER_ORDER_ID_DESCRIPTION,
+              0x0,
+              "makerOrderId",
               HFILL } },
         { &hf_deribit_marketdataapi_mark_price,
-            { DERIBIT_MARKETDATAAPI_MARK_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_MARK_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_MARK_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_MARK_PRICE_DISPLAY,
+            { "Mark Price",
+              "deribit.marketdataapi.markprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_MARK_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_MARK_PRICE_DESCRIPTION,
+              0x0,
+              "markPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_match_id,
-            { DERIBIT_MARKETDATAAPI_MATCH_ID_NAME,
-              DERIBIT_MARKETDATAAPI_MATCH_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_MATCH_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_MATCH_ID_DISPLAY,
+            { "Match Id",
+              "deribit.marketdataapi.matchid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_MATCH_ID_MASK,
-              DERIBIT_MARKETDATAAPI_MATCH_ID_DESCRIPTION,
+              0x0,
+              "matchId",
               HFILL } },
         { &hf_deribit_marketdataapi_max_buy_price,
-            { DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_DISPLAY,
+            { "Max Buy Price",
+              "deribit.marketdataapi.maxbuyprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_MAX_BUY_PRICE_DESCRIPTION,
+              0x0,
+              "maxBuyPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_message_count,
-            { DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_NAME,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_FILTER,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_TYPE,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_DISPLAY,
+            { "Message Count",
+              "deribit.marketdataapi.messagecount",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_MASK,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_DESCRIPTION,
+              0x0,
+              "Count of messages contained within the packet",
               HFILL } },
         { &hf_deribit_marketdataapi_message_count_short,
-            { DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_NAME,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_FILTER,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_TYPE,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_DISPLAY,
+            { "Message Count Short",
+              "deribit.marketdataapi.messagecountshort",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_MASK,
-              DERIBIT_MARKETDATAAPI_MESSAGE_COUNT_SHORT_DESCRIPTION,
+              0x0,
+              "messageCount",
               HFILL } },
         { &hf_deribit_marketdataapi_message_length,
-            { DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_NAME,
-              DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_FILTER,
-              DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_TYPE,
-              DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "deribit.marketdataapi.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_MASK,
-              DERIBIT_MARKETDATAAPI_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of the message including this header",
               HFILL } },
         { &hf_deribit_marketdataapi_min_order_quantity,
-            { DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_NAME,
-              DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_FILTER,
-              DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_TYPE,
-              DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_DISPLAY,
+            { "Min Order Quantity",
+              "deribit.marketdataapi.minorderquantity",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_MASK,
-              DERIBIT_MARKETDATAAPI_MIN_ORDER_QUANTITY_DESCRIPTION,
+              0x0,
+              "minOrderQuantity",
               HFILL } },
         { &hf_deribit_marketdataapi_min_sell_price,
-            { DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_DISPLAY,
+            { "Min Sell Price",
+              "deribit.marketdataapi.minsellprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_MIN_SELL_PRICE_DESCRIPTION,
+              0x0,
+              "minSellPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_month,
-            { DERIBIT_MARKETDATAAPI_MONTH_NAME,
-              DERIBIT_MARKETDATAAPI_MONTH_FILTER,
-              DERIBIT_MARKETDATAAPI_MONTH_TYPE,
-              DERIBIT_MARKETDATAAPI_MONTH_DISPLAY,
+            { "Month",
+              "deribit.marketdataapi.month",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_int32_0),
-              DERIBIT_MARKETDATAAPI_MONTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_name,
-            { DERIBIT_MARKETDATAAPI_NAME_NAME,
-              DERIBIT_MARKETDATAAPI_NAME_FILTER,
-              DERIBIT_MARKETDATAAPI_NAME_TYPE,
-              DERIBIT_MARKETDATAAPI_NAME_DISPLAY,
+            { "Name",
+              "deribit.marketdataapi.name",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_NAME_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_num_in_group,
-            { DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_NAME,
-              DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_FILTER,
-              DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_TYPE,
-              DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_DISPLAY,
+            { "Num In Group",
+              "deribit.marketdataapi.numingroup",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_MASK,
-              DERIBIT_MARKETDATAAPI_NUM_IN_GROUP_DESCRIPTION,
+              0x0,
+              "numInGroup",
               HFILL } },
         { &hf_deribit_marketdataapi_number_of_legs,
-            { DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_NAME,
-              DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_FILTER,
-              DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_TYPE,
-              DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_DISPLAY,
+            { "Number Of Legs",
+              "deribit.marketdataapi.numberoflegs",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_MASK,
-              DERIBIT_MARKETDATAAPI_NUMBER_OF_LEGS_DESCRIPTION,
+              0x0,
+              "numberOfLegs",
               HFILL } },
         { &hf_deribit_marketdataapi_open_interest,
-            { DERIBIT_MARKETDATAAPI_OPEN_INTEREST_NAME,
-              DERIBIT_MARKETDATAAPI_OPEN_INTEREST_FILTER,
-              DERIBIT_MARKETDATAAPI_OPEN_INTEREST_TYPE,
-              DERIBIT_MARKETDATAAPI_OPEN_INTEREST_DISPLAY,
+            { "Open Interest",
+              "deribit.marketdataapi.openinterest",
+              FT_DOUBLE,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_double_nan),
-              DERIBIT_MARKETDATAAPI_OPEN_INTEREST_MASK,
-              DERIBIT_MARKETDATAAPI_OPEN_INTEREST_DESCRIPTION,
+              0x0,
+              "openInterest",
               HFILL } },
         { &hf_deribit_marketdataapi_order_id,
-            { DERIBIT_MARKETDATAAPI_ORDER_ID_NAME,
-              DERIBIT_MARKETDATAAPI_ORDER_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_ORDER_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "deribit.marketdataapi.orderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_ORDER_ID_MASK,
-              DERIBIT_MARKETDATAAPI_ORDER_ID_DESCRIPTION,
+              0x0,
+              "orderId",
               HFILL } },
         { &hf_deribit_marketdataapi_padding,
-            { DERIBIT_MARKETDATAAPI_PADDING_NAME,
-              DERIBIT_MARKETDATAAPI_PADDING_FILTER,
-              DERIBIT_MARKETDATAAPI_PADDING_TYPE,
-              DERIBIT_MARKETDATAAPI_PADDING_DISPLAY,
+            { "Padding",
+              "deribit.marketdataapi.padding",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_PADDING_MASK,
-              DERIBIT_MARKETDATAAPI_PADDING_DESCRIPTION,
+              0x0,
+              "Alignment padding out to the message length",
               HFILL } },
         { &hf_deribit_marketdataapi_padding_2,
-            { DERIBIT_MARKETDATAAPI_PADDING_2_NAME,
-              DERIBIT_MARKETDATAAPI_PADDING_2_FILTER,
-              DERIBIT_MARKETDATAAPI_PADDING_2_TYPE,
-              DERIBIT_MARKETDATAAPI_PADDING_2_DISPLAY,
+            { "Padding 2",
+              "deribit.marketdataapi.padding2",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_PADDING_2_MASK,
-              DERIBIT_MARKETDATAAPI_PADDING_2_DESCRIPTION,
+              0x0,
+              "padding2",
               HFILL } },
         { &hf_deribit_marketdataapi_price,
-            { DERIBIT_MARKETDATAAPI_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_PRICE_DISPLAY,
+            { "Price",
+              "deribit.marketdataapi.price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_PRICE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_price_asset,
-            { DERIBIT_MARKETDATAAPI_PRICE_ASSET_NAME,
-              DERIBIT_MARKETDATAAPI_PRICE_ASSET_FILTER,
-              DERIBIT_MARKETDATAAPI_PRICE_ASSET_TYPE,
-              DERIBIT_MARKETDATAAPI_PRICE_ASSET_DISPLAY,
+            { "Price Asset",
+              "deribit.marketdataapi.priceasset",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_PRICE_ASSET_MASK,
-              DERIBIT_MARKETDATAAPI_PRICE_ASSET_DESCRIPTION,
+              0x0,
+              "priceAsset",
               HFILL } },
         { &hf_deribit_marketdataapi_quantity_asset,
-            { DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_NAME,
-              DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_FILTER,
-              DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_TYPE,
-              DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_DISPLAY,
+            { "Quantity Asset",
+              "deribit.marketdataapi.quantityasset",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_MASK,
-              DERIBIT_MARKETDATAAPI_QUANTITY_ASSET_DESCRIPTION,
+              0x0,
+              "quantityAsset",
               HFILL } },
         { &hf_deribit_marketdataapi_quantity_exponent,
-            { DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_NAME,
-              DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_FILTER,
-              DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_TYPE,
-              DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_DISPLAY,
+            { "Quantity Exponent",
+              "deribit.marketdataapi.quantityexponent",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_MASK,
-              DERIBIT_MARKETDATAAPI_QUANTITY_EXPONENT_DESCRIPTION,
+              0x0,
+              "quantityExponent",
               HFILL } },
         { &hf_deribit_marketdataapi_quantity_mantissa,
-            { DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_NAME,
-              DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_FILTER,
-              DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_TYPE,
-              DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_DISPLAY,
+            { "Quantity Mantissa",
+              "deribit.marketdataapi.quantitymantissa",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_MASK,
-              DERIBIT_MARKETDATAAPI_QUANTITY_MANTISSA_DESCRIPTION,
+              0x0,
+              "quantityMantissa",
               HFILL } },
         { &hf_deribit_marketdataapi_quote_currency,
-            { DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_NAME,
-              DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_FILTER,
-              DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_TYPE,
-              DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_DISPLAY,
+            { "Quote Currency",
+              "deribit.marketdataapi.quotecurrency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_MASK,
-              DERIBIT_MARKETDATAAPI_QUOTE_CURRENCY_DESCRIPTION,
+              0x0,
+              "quoteCurrency",
               HFILL } },
         { &hf_deribit_marketdataapi_ratio,
-            { DERIBIT_MARKETDATAAPI_RATIO_NAME,
-              DERIBIT_MARKETDATAAPI_RATIO_FILTER,
-              DERIBIT_MARKETDATAAPI_RATIO_TYPE,
-              DERIBIT_MARKETDATAAPI_RATIO_DISPLAY,
+            { "Ratio",
+              "deribit.marketdataapi.ratio",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_RATIO_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_reason,
-            { DERIBIT_MARKETDATAAPI_REASON_NAME,
-              DERIBIT_MARKETDATAAPI_REASON_FILTER,
-              DERIBIT_MARKETDATAAPI_REASON_TYPE,
-              DERIBIT_MARKETDATAAPI_REASON_DISPLAY,
+            { "Reason",
+              "deribit.marketdataapi.reason",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_marketdataapi_reason_vals),
-              DERIBIT_MARKETDATAAPI_REASON_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_retry_delay_nanos,
-            { DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_NAME,
-              DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_FILTER,
-              DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_TYPE,
-              DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_DISPLAY,
+            { "Retry Delay Nanos",
+              "deribit.marketdataapi.retrydelaynanos",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_MASK,
-              DERIBIT_MARKETDATAAPI_RETRY_DELAY_NANOS_DESCRIPTION,
+              0x0,
+              "retryDelayNanos",
               HFILL } },
         { &hf_deribit_marketdataapi_schema_version,
-            { DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_NAME,
-              DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_FILTER,
-              DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_TYPE,
-              DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_DISPLAY,
+            { "Schema Version",
+              "deribit.marketdataapi.schemaversion",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_SCHEMA_VERSION_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_sending_time,
-            { DERIBIT_MARKETDATAAPI_SENDING_TIME_NAME,
-              DERIBIT_MARKETDATAAPI_SENDING_TIME_FILTER,
-              DERIBIT_MARKETDATAAPI_SENDING_TIME_TYPE,
-              DERIBIT_MARKETDATAAPI_SENDING_TIME_DISPLAY,
+            { "Sending Time",
+              "deribit.marketdataapi.sendingtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_SENDING_TIME_MASK,
-              DERIBIT_MARKETDATAAPI_SENDING_TIME_DESCRIPTION,
+              0x0,
+              "UTC timestamp of when the packet was sent, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)",
               HFILL } },
         { &hf_deribit_marketdataapi_seq_num,
-            { DERIBIT_MARKETDATAAPI_SEQ_NUM_NAME,
-              DERIBIT_MARKETDATAAPI_SEQ_NUM_FILTER,
-              DERIBIT_MARKETDATAAPI_SEQ_NUM_TYPE,
-              DERIBIT_MARKETDATAAPI_SEQ_NUM_DISPLAY,
+            { "Seq Num",
+              "deribit.marketdataapi.seqnum",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_SEQ_NUM_MASK,
-              DERIBIT_MARKETDATAAPI_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "Sequence number of the first message in the packet",
               HFILL } },
         { &hf_deribit_marketdataapi_settlement_price,
-            { DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_DISPLAY,
+            { "Settlement Price",
+              "deribit.marketdataapi.settlementprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_SETTLEMENT_PRICE_DESCRIPTION,
+              0x0,
+              "settlementPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_sort_order_id,
-            { DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_NAME,
-              DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_DISPLAY,
+            { "Sort Order Id",
+              "deribit.marketdataapi.sortorderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_MASK,
-              DERIBIT_MARKETDATAAPI_SORT_ORDER_ID_DESCRIPTION,
+              0x0,
+              "sortOrderId",
               HFILL } },
         { &hf_deribit_marketdataapi_status,
-            { DERIBIT_MARKETDATAAPI_STATUS_NAME,
-              DERIBIT_MARKETDATAAPI_STATUS_FILTER,
-              DERIBIT_MARKETDATAAPI_STATUS_TYPE,
-              DERIBIT_MARKETDATAAPI_STATUS_DISPLAY,
+            { "Status",
+              "deribit.marketdataapi.status",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_marketdataapi_status_vals),
-              DERIBIT_MARKETDATAAPI_STATUS_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_strike_price,
-            { DERIBIT_MARKETDATAAPI_STRIKE_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_STRIKE_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_STRIKE_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_STRIKE_PRICE_DISPLAY,
+            { "Strike Price",
+              "deribit.marketdataapi.strikeprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64_nullable),
-              DERIBIT_MARKETDATAAPI_STRIKE_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_STRIKE_PRICE_DESCRIPTION,
+              0x0,
+              "strikePrice",
               HFILL } },
         { &hf_deribit_marketdataapi_symbol,
-            { DERIBIT_MARKETDATAAPI_SYMBOL_NAME,
-              DERIBIT_MARKETDATAAPI_SYMBOL_FILTER,
-              DERIBIT_MARKETDATAAPI_SYMBOL_TYPE,
-              DERIBIT_MARKETDATAAPI_SYMBOL_DISPLAY,
+            { "Symbol",
+              "deribit.marketdataapi.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_SYMBOL_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_taker_order_id,
-            { DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_NAME,
-              DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_DISPLAY,
+            { "Taker Order Id",
+              "deribit.marketdataapi.takerorderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_MASK,
-              DERIBIT_MARKETDATAAPI_TAKER_ORDER_ID_DESCRIPTION,
+              0x0,
+              "takerOrderId",
               HFILL } },
         { &hf_deribit_marketdataapi_template_id,
-            { DERIBIT_MARKETDATAAPI_TEMPLATE_ID_NAME,
-              DERIBIT_MARKETDATAAPI_TEMPLATE_ID_FILTER,
-              DERIBIT_MARKETDATAAPI_TEMPLATE_ID_TYPE,
-              DERIBIT_MARKETDATAAPI_TEMPLATE_ID_DISPLAY,
+            { "Template Id",
+              "deribit.marketdataapi.templateid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(deribit_marketdataapi_template_id_vals),
-              DERIBIT_MARKETDATAAPI_TEMPLATE_ID_MASK,
-              DERIBIT_MARKETDATAAPI_TEMPLATE_ID_DESCRIPTION,
+              0x0,
+              "Template ID used to encode the message",
               HFILL } },
         { &hf_deribit_marketdataapi_threshold_price,
-            { DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_NAME,
-              DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_FILTER,
-              DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_TYPE,
-              DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_DISPLAY,
+            { "Threshold Price",
+              "deribit.marketdataapi.thresholdprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_MASK,
-              DERIBIT_MARKETDATAAPI_THRESHOLD_PRICE_DESCRIPTION,
+              0x0,
+              "thresholdPrice",
               HFILL } },
         { &hf_deribit_marketdataapi_tick_size,
-            { DERIBIT_MARKETDATAAPI_TICK_SIZE_NAME,
-              DERIBIT_MARKETDATAAPI_TICK_SIZE_FILTER,
-              DERIBIT_MARKETDATAAPI_TICK_SIZE_TYPE,
-              DERIBIT_MARKETDATAAPI_TICK_SIZE_DISPLAY,
+            { "Tick Size",
+              "deribit.marketdataapi.ticksize",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_decimal_9_64),
-              DERIBIT_MARKETDATAAPI_TICK_SIZE_MASK,
-              DERIBIT_MARKETDATAAPI_TICK_SIZE_DESCRIPTION,
+              0x0,
+              "tickSize",
               HFILL } },
         { &hf_deribit_marketdataapi_timestamp,
-            { DERIBIT_MARKETDATAAPI_TIMESTAMP_NAME,
-              DERIBIT_MARKETDATAAPI_TIMESTAMP_FILTER,
-              DERIBIT_MARKETDATAAPI_TIMESTAMP_TYPE,
-              DERIBIT_MARKETDATAAPI_TIMESTAMP_DISPLAY,
+            { "Timestamp",
+              "deribit.marketdataapi.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_TIMESTAMP_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_total_filled_mantissa,
-            { DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_NAME,
-              DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_FILTER,
-              DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_TYPE,
-              DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_DISPLAY,
+            { "Total Filled Mantissa",
+              "deribit.marketdataapi.totalfilledmantissa",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_MASK,
-              DERIBIT_MARKETDATAAPI_TOTAL_FILLED_MANTISSA_DESCRIPTION,
+              0x0,
+              "totalFilledMantissa",
               HFILL } },
         { &hf_deribit_marketdataapi_trade_count,
-            { DERIBIT_MARKETDATAAPI_TRADE_COUNT_NAME,
-              DERIBIT_MARKETDATAAPI_TRADE_COUNT_FILTER,
-              DERIBIT_MARKETDATAAPI_TRADE_COUNT_TYPE,
-              DERIBIT_MARKETDATAAPI_TRADE_COUNT_DISPLAY,
+            { "Trade Count",
+              "deribit.marketdataapi.tradecount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_TRADE_COUNT_MASK,
-              DERIBIT_MARKETDATAAPI_TRADE_COUNT_DESCRIPTION,
+              0x0,
+              "tradeCount",
               HFILL } },
         { &hf_deribit_marketdataapi_trading_status,
-            { DERIBIT_MARKETDATAAPI_TRADING_STATUS_NAME,
-              DERIBIT_MARKETDATAAPI_TRADING_STATUS_FILTER,
-              DERIBIT_MARKETDATAAPI_TRADING_STATUS_TYPE,
-              DERIBIT_MARKETDATAAPI_TRADING_STATUS_DISPLAY,
+            { "Trading Status",
+              "deribit.marketdataapi.tradingstatus",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_marketdataapi_trading_status_vals),
-              DERIBIT_MARKETDATAAPI_TRADING_STATUS_MASK,
-              DERIBIT_MARKETDATAAPI_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "tradingStatus",
               HFILL } },
         { &hf_deribit_marketdataapi_transact_time,
-            { DERIBIT_MARKETDATAAPI_TRANSACT_TIME_NAME,
-              DERIBIT_MARKETDATAAPI_TRANSACT_TIME_FILTER,
-              DERIBIT_MARKETDATAAPI_TRANSACT_TIME_TYPE,
-              DERIBIT_MARKETDATAAPI_TRANSACT_TIME_DISPLAY,
+            { "Transact Time",
+              "deribit.marketdataapi.transacttime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              DERIBIT_MARKETDATAAPI_TRANSACT_TIME_MASK,
-              DERIBIT_MARKETDATAAPI_TRANSACT_TIME_DESCRIPTION,
+              0x0,
+              "UTC timestamp of when the transaction occurred, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)",
               HFILL } },
         { &hf_deribit_marketdataapi_type,
-            { DERIBIT_MARKETDATAAPI_TYPE_NAME,
-              DERIBIT_MARKETDATAAPI_TYPE_FILTER,
-              DERIBIT_MARKETDATAAPI_TYPE_TYPE,
-              DERIBIT_MARKETDATAAPI_TYPE_DISPLAY,
+            { "Type",
+              "deribit.marketdataapi.type",
+              FT_INT8,
+              BASE_DEC,
               VALS(deribit_marketdataapi_type_vals),
-              DERIBIT_MARKETDATAAPI_TYPE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_underlying,
-            { DERIBIT_MARKETDATAAPI_UNDERLYING_NAME,
-              DERIBIT_MARKETDATAAPI_UNDERLYING_FILTER,
-              DERIBIT_MARKETDATAAPI_UNDERLYING_TYPE,
-              DERIBIT_MARKETDATAAPI_UNDERLYING_DISPLAY,
+            { "Underlying",
+              "deribit.marketdataapi.underlying",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              DERIBIT_MARKETDATAAPI_UNDERLYING_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_deribit_marketdataapi_week_of_month,
-            { DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_NAME,
-              DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_FILTER,
-              DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_TYPE,
-              DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_DISPLAY,
+            { "Week Of Month",
+              "deribit.marketdataapi.weekofmonth",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_int32_0),
-              DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_MASK,
-              DERIBIT_MARKETDATAAPI_WEEK_OF_MONTH_DESCRIPTION,
+              0x0,
+              "weekOfMonth",
               HFILL } },
         { &hf_deribit_marketdataapi_year,
-            { DERIBIT_MARKETDATAAPI_YEAR_NAME,
-              DERIBIT_MARKETDATAAPI_YEAR_FILTER,
-              DERIBIT_MARKETDATAAPI_YEAR_TYPE,
-              DERIBIT_MARKETDATAAPI_YEAR_DISPLAY,
+            { "Year",
+              "deribit.marketdataapi.year",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(deribit_marketdataapi_format_nullable_int32_0),
-              DERIBIT_MARKETDATAAPI_YEAR_MASK,
+              0x0,
               NULL,
               HFILL } },
 
         /* Bit Fields */
         { &hf_deribit_marketdataapi_end_of_transaction,
-            { DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_NAME,
-              DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_FILTER,
-              DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_TYPE,
-              DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_DISPLAY,
+            { "End Of Transaction",
+              "deribit.marketdataapi.endoftransaction",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_MASK,
-              DERIBIT_MARKETDATAAPI_END_OF_TRANSACTION_DESCRIPTION,
+              0x02,
+              "End of transaction indicator",
               HFILL } },
         { &hf_deribit_marketdataapi_incremental_update,
-            { DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_NAME,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_FILTER,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_TYPE,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_DISPLAY,
+            { "Incremental Update",
+              "deribit.marketdataapi.incrementalupdate",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_MASK,
-              DERIBIT_MARKETDATAAPI_INCREMENTAL_UPDATE_DESCRIPTION,
+              0x01,
+              "Incremental update packet indicator (Bit 0)",
               HFILL } },
         { &hf_deribit_marketdataapi_is_liquidation,
-            { DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_NAME,
-              DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_FILTER,
-              DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_TYPE,
-              DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_DISPLAY,
+            { "Is Liquidation",
+              "deribit.marketdataapi.isliquidation",
+              FT_BOOLEAN,
+              32,
               NULL,
-              DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_MASK,
-              DERIBIT_MARKETDATAAPI_IS_LIQUIDATION_DESCRIPTION,
+              0x02,
+              "isLiquidation",
               HFILL } },
         { &hf_deribit_marketdataapi_is_perpetual,
-            { DERIBIT_MARKETDATAAPI_IS_PERPETUAL_NAME,
-              DERIBIT_MARKETDATAAPI_IS_PERPETUAL_FILTER,
-              DERIBIT_MARKETDATAAPI_IS_PERPETUAL_TYPE,
-              DERIBIT_MARKETDATAAPI_IS_PERPETUAL_DISPLAY,
+            { "Is Perpetual",
+              "deribit.marketdataapi.isperpetual",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_MARKETDATAAPI_IS_PERPETUAL_MASK,
-              DERIBIT_MARKETDATAAPI_IS_PERPETUAL_DESCRIPTION,
+              0x04,
+              "isPerpetual",
               HFILL } },
         { &hf_deribit_marketdataapi_is_put_option,
-            { DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_NAME,
-              DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_FILTER,
-              DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_TYPE,
-              DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_DISPLAY,
+            { "Is Put Option",
+              "deribit.marketdataapi.isputoption",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_MASK,
-              DERIBIT_MARKETDATAAPI_IS_PUT_OPTION_DESCRIPTION,
+              0x02,
+              "isPutOption",
               HFILL } },
         { &hf_deribit_marketdataapi_is_reversed,
-            { DERIBIT_MARKETDATAAPI_IS_REVERSED_NAME,
-              DERIBIT_MARKETDATAAPI_IS_REVERSED_FILTER,
-              DERIBIT_MARKETDATAAPI_IS_REVERSED_TYPE,
-              DERIBIT_MARKETDATAAPI_IS_REVERSED_DISPLAY,
+            { "Is Reversed",
+              "deribit.marketdataapi.isreversed",
+              FT_BOOLEAN,
+              8,
               NULL,
-              DERIBIT_MARKETDATAAPI_IS_REVERSED_MASK,
-              DERIBIT_MARKETDATAAPI_IS_REVERSED_DESCRIPTION,
+              0x01,
+              "isReversed",
               HFILL } },
         { &hf_deribit_marketdataapi_is_sell,
-            { DERIBIT_MARKETDATAAPI_IS_SELL_NAME,
-              DERIBIT_MARKETDATAAPI_IS_SELL_FILTER,
-              DERIBIT_MARKETDATAAPI_IS_SELL_TYPE,
-              DERIBIT_MARKETDATAAPI_IS_SELL_DISPLAY,
+            { "Is Sell",
+              "deribit.marketdataapi.issell",
+              FT_BOOLEAN,
+              32,
               NULL,
-              DERIBIT_MARKETDATAAPI_IS_SELL_MASK,
-              DERIBIT_MARKETDATAAPI_IS_SELL_DESCRIPTION,
+              0x01,
+              "isSell",
               HFILL } },
         { &hf_deribit_marketdataapi_packet_reserved_bits,
-            { DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_NAME,
-              DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_FILTER,
-              DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_TYPE,
-              DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_DISPLAY,
+            { "Packet Reserved Bits",
+              "deribit.marketdataapi.packetreservedbits",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_MASK,
-              DERIBIT_MARKETDATAAPI_PACKET_RESERVED_BITS_DESCRIPTION,
+              0xFFF8,
+              "Bits reserved for future use",
               HFILL } },
         { &hf_deribit_marketdataapi_reserved_3_to_32,
-            { DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_NAME,
-              DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_FILTER,
-              DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_TYPE,
-              DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_DISPLAY,
+            { "Reserved 3 To 32",
+              "deribit.marketdataapi.reserved3to32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_MASK,
-              DERIBIT_MARKETDATAAPI_RESERVED_3_TO_32_DESCRIPTION,
+              0xFFFFFFFC,
+              "30 reserved bits",
               HFILL } },
         { &hf_deribit_marketdataapi_reserved_4_to_32,
-            { DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_NAME,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_FILTER,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_TYPE,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_DISPLAY,
+            { "Reserved 4 To 32",
+              "deribit.marketdataapi.reserved4to32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_MASK,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_32_DESCRIPTION,
+              0xFFFFFFF8,
+              "29 reserved bits",
               HFILL } },
         { &hf_deribit_marketdataapi_reserved_4_to_8,
-            { DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_NAME,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_FILTER,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_TYPE,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_DISPLAY,
+            { "Reserved 4 To 8",
+              "deribit.marketdataapi.reserved4to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_MASK,
-              DERIBIT_MARKETDATAAPI_RESERVED_4_TO_8_DESCRIPTION,
+              0xF8,
+              "5 reserved bits",
               HFILL } },
         { &hf_deribit_marketdataapi_reserved_bits,
-            { DERIBIT_MARKETDATAAPI_RESERVED_BITS_NAME,
-              DERIBIT_MARKETDATAAPI_RESERVED_BITS_FILTER,
-              DERIBIT_MARKETDATAAPI_RESERVED_BITS_TYPE,
-              DERIBIT_MARKETDATAAPI_RESERVED_BITS_DISPLAY,
+            { "Reserved Bits",
+              "deribit.marketdataapi.reservedbits",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              DERIBIT_MARKETDATAAPI_RESERVED_BITS_MASK,
-              DERIBIT_MARKETDATAAPI_RESERVED_BITS_DESCRIPTION,
+              0xFFFC,
+              "Bits reserved for future use",
               HFILL } },
         { &hf_deribit_marketdataapi_retransmit,
-            { DERIBIT_MARKETDATAAPI_RETRANSMIT_NAME,
-              DERIBIT_MARKETDATAAPI_RETRANSMIT_FILTER,
-              DERIBIT_MARKETDATAAPI_RETRANSMIT_TYPE,
-              DERIBIT_MARKETDATAAPI_RETRANSMIT_DISPLAY,
+            { "Retransmit",
+              "deribit.marketdataapi.retransmit",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_MARKETDATAAPI_RETRANSMIT_MASK,
-              DERIBIT_MARKETDATAAPI_RETRANSMIT_DESCRIPTION,
+              0x04,
+              "Retransmit packet indicator (Bit 2)",
               HFILL } },
         { &hf_deribit_marketdataapi_snapshot,
-            { DERIBIT_MARKETDATAAPI_SNAPSHOT_NAME,
-              DERIBIT_MARKETDATAAPI_SNAPSHOT_FILTER,
-              DERIBIT_MARKETDATAAPI_SNAPSHOT_TYPE,
-              DERIBIT_MARKETDATAAPI_SNAPSHOT_DISPLAY,
+            { "Snapshot",
+              "deribit.marketdataapi.snapshot",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_MARKETDATAAPI_SNAPSHOT_MASK,
-              DERIBIT_MARKETDATAAPI_SNAPSHOT_DESCRIPTION,
+              0x02,
+              "Snapshot packet indicator (Bit 1)",
               HFILL } },
         { &hf_deribit_marketdataapi_start_of_transaction,
-            { DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_NAME,
-              DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_FILTER,
-              DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_TYPE,
-              DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_DISPLAY,
+            { "Start Of Transaction",
+              "deribit.marketdataapi.startoftransaction",
+              FT_BOOLEAN,
+              16,
               NULL,
-              DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_MASK,
-              DERIBIT_MARKETDATAAPI_START_OF_TRANSACTION_DESCRIPTION,
+              0x01,
+              "Start of transaction indicator",
               HFILL } },
         { &hf_deribit_marketdataapi_was_delayed,
-            { DERIBIT_MARKETDATAAPI_WAS_DELAYED_NAME,
-              DERIBIT_MARKETDATAAPI_WAS_DELAYED_FILTER,
-              DERIBIT_MARKETDATAAPI_WAS_DELAYED_TYPE,
-              DERIBIT_MARKETDATAAPI_WAS_DELAYED_DISPLAY,
+            { "Was Delayed",
+              "deribit.marketdataapi.wasdelayed",
+              FT_BOOLEAN,
+              32,
               NULL,
-              DERIBIT_MARKETDATAAPI_WAS_DELAYED_MASK,
-              DERIBIT_MARKETDATAAPI_WAS_DELAYED_DESCRIPTION,
+              0x04,
+              "wasDelayed",
               HFILL } },
 
         /* Bitfields */
         { &hf_deribit_marketdataapi_packet_type,
-            { DERIBIT_MARKETDATAAPI_PACKET_TYPE_NAME,
-              DERIBIT_MARKETDATAAPI_PACKET_TYPE_FILTER,
-              DERIBIT_MARKETDATAAPI_PACKET_TYPE_TYPE,
-              DERIBIT_MARKETDATAAPI_PACKET_TYPE_DISPLAY,
+            { "Packet Type",
+              "deribit.marketdataapi.packettype",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_PACKET_TYPE_MASK,
-              DERIBIT_MARKETDATAAPI_PACKET_TYPE_DESCRIPTION,
+              0x0,
+              "Uint16 bit set carrying the packet type (INCREMENTAL_UPDATE / SNAPSHOT / RETRANSMIT)",
               HFILL } },
         { &hf_deribit_marketdataapi_message_flags,
-            { DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_NAME,
-              DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_FILTER,
-              DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_TYPE,
-              DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_DISPLAY,
+            { "Message Flags",
+              "deribit.marketdataapi.messageflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_MASK,
-              DERIBIT_MARKETDATAAPI_MESSAGE_FLAGS_DESCRIPTION,
+              0x0,
+              "Uint16 bit set carrying transaction boundary indicators",
               HFILL } },
         { &hf_deribit_marketdataapi_flags,
-            { DERIBIT_MARKETDATAAPI_FLAGS_NAME,
-              DERIBIT_MARKETDATAAPI_FLAGS_FILTER,
-              DERIBIT_MARKETDATAAPI_FLAGS_TYPE,
-              DERIBIT_MARKETDATAAPI_FLAGS_DISPLAY,
+            { "Flags",
+              "deribit.marketdataapi.flags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_FLAGS_MASK,
-              DERIBIT_MARKETDATAAPI_FLAGS_DESCRIPTION,
+              0x0,
+              "InstrumentFlags bit set",
               HFILL } },
         { &hf_deribit_marketdataapi_taker_flags,
-            { DERIBIT_MARKETDATAAPI_TAKER_FLAGS_NAME,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_FILTER,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_TYPE,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_DISPLAY,
+            { "Taker Flags",
+              "deribit.marketdataapi.takerflags",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_MASK,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_DESCRIPTION,
+              0x0,
+              "TradeFlags bit set",
               HFILL } },
         { &hf_deribit_marketdataapi_maker_flags,
-            { DERIBIT_MARKETDATAAPI_MAKER_FLAGS_NAME,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_FILTER,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_TYPE,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_DISPLAY,
+            { "Maker Flags",
+              "deribit.marketdataapi.makerflags",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_MASK,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_DESCRIPTION,
+              0x0,
+              "TradeFlags bit set",
               HFILL } },
         { &hf_deribit_marketdataapi_flags_v01,
-            { DERIBIT_MARKETDATAAPI_FLAGS_V01_NAME,
-              DERIBIT_MARKETDATAAPI_FLAGS_V01_FILTER,
-              DERIBIT_MARKETDATAAPI_FLAGS_V01_TYPE,
-              DERIBIT_MARKETDATAAPI_FLAGS_V01_DISPLAY,
+            { "Flags",
+              "deribit.marketdataapi.flags",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_FLAGS_V01_MASK,
-              DERIBIT_MARKETDATAAPI_FLAGS_V01_DESCRIPTION,
+              0x0,
+              "InstrumentFlags bit set",
               HFILL } },
         { &hf_deribit_marketdataapi_taker_flags_v01,
-            { DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_NAME,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_FILTER,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_TYPE,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_DISPLAY,
+            { "Taker Flags",
+              "deribit.marketdataapi.takerflags",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_MASK,
-              DERIBIT_MARKETDATAAPI_TAKER_FLAGS_V01_DESCRIPTION,
+              0x0,
+              "TradeFlags bit set",
               HFILL } },
         { &hf_deribit_marketdataapi_maker_flags_v01,
-            { DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_NAME,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_FILTER,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_TYPE,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_DISPLAY,
+            { "Maker Flags",
+              "deribit.marketdataapi.makerflags",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_MASK,
-              DERIBIT_MARKETDATAAPI_MAKER_FLAGS_V01_DESCRIPTION,
+              0x0,
+              "TradeFlags bit set",
               HFILL } },
     };
 
@@ -4335,14 +3567,14 @@ proto_register_deribit_marketdataapi(void)
 
     static ei_register_info ei[] = {
         { &ei_deribit_marketdataapi_length,
-            { DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_FILTER,
-              DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_GROUP,
-              DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_SEVERITY,
-              DERIBIT_MARKETDATAAPI_LENGTH_EXPERT_SUMMARY,
+            { "deribit.marketdataapi.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_deribit_marketdataapi = proto_register_protocol(DERIBIT_MARKETDATAAPI_PROTOCOL_NAME, DERIBIT_MARKETDATAAPI_PROTOCOL_SHORT, DERIBIT_MARKETDATAAPI_PROTOCOL_FILTER);
+    proto_deribit_marketdataapi = proto_register_protocol("Deribit MarketDataApi", "DERIBIT/MARKETDATAAPI", "deribit.marketdataapi");
 
     proto_register_field_array(proto_deribit_marketdataapi, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -4354,57 +3586,57 @@ proto_register_deribit_marketdataapi(void)
 
     prefs_register_enum_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_VERSION_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_VERSION_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &deribit_marketdataapi_pref_version,
         deribit_marketdataapi_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &deribit_marketdataapi_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &deribit_marketdataapi_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &deribit_marketdataapi_show_structs);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &deribit_marketdataapi_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_DECIMAL_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_DECIMAL_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &deribit_marketdataapi_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        DERIBIT_MARKETDATAAPI_INDEXES_PREFERENCE_NAME,
-        DERIBIT_MARKETDATAAPI_INDEXES_PREFERENCE_TITLE,
-        DERIBIT_MARKETDATAAPI_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &deribit_marketdataapi_pref_show_indexes);
 
-    deribit_marketdataapi_handle = register_dissector(DERIBIT_MARKETDATAAPI_PROTOCOL_FILTER, dissect_deribit_marketdataapi, proto_deribit_marketdataapi);
+    deribit_marketdataapi_handle = register_dissector("deribit.marketdataapi", dissect_deribit_marketdataapi, proto_deribit_marketdataapi);
 }
 
 void

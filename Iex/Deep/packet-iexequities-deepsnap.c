@@ -45,14 +45,6 @@ static dissector_handle_t iexequities_deepsnap_handle;
 static int proto_iexequities_deepsnap;
 
 /*
- * IexEquities Deep Protocol
- */
-
-#define IEXEQUITIES_DEEPSNAP_PROTOCOL_NAME "IEX DEEP SNAP"
-#define IEXEQUITIES_DEEPSNAP_PROTOCOL_SHORT "IEXEQUITIES/DEEPSNAP"
-#define IEXEQUITIES_DEEPSNAP_PROTOCOL_FILTER "iexequities.deepsnap"
-
-/*
  * IexEquities Deep Header
  */
 
@@ -142,21 +134,12 @@ static int ett_iexequities_deepsnap_iextp_header;
  * IexEquities Deep Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_FILTER "iexequities.deepsnap.length.invalid"
-#define IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_iexequities_deepsnap_length;
 
 /*
  * IexEquities Deep Preferences
  */
 
-#define IEXEQUITIES_DEEPSNAP_VERSION_PREFERENCE_NAME "version"
-#define IEXEQUITIES_DEEPSNAP_VERSION_PREFERENCE_TITLE "Protocol version"
-#define IEXEQUITIES_DEEPSNAP_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define IEXEQUITIES_DEEPSNAP_VERSION_AUTOMATIC 0
 #define IEXEQUITIES_DEEPSNAP_VERSION_1_6     1
@@ -184,35 +167,20 @@ static int iexequities_deepsnap_pref_version = IEXEQUITIES_DEEPSNAP_VERSION_AUTO
 /* Version effective times, seconds since the unix epoch */
 
 /* Show preferences, one per message and struct */
-#define IEXEQUITIES_DEEPSNAP_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define IEXEQUITIES_DEEPSNAP_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define IEXEQUITIES_DEEPSNAP_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define IEXEQUITIES_DEEPSNAP_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define IEXEQUITIES_DEEPSNAP_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define IEXEQUITIES_DEEPSNAP_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
 static bool iexequities_deepsnap_show_headers = true;
 static bool iexequities_deepsnap_show_application_messages = true;
 
 /* Show padding preference */
-#define IEXEQUITIES_DEEPSNAP_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define IEXEQUITIES_DEEPSNAP_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define IEXEQUITIES_DEEPSNAP_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool iexequities_deepsnap_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define IEXEQUITIES_DEEPSNAP_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define IEXEQUITIES_DEEPSNAP_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define IEXEQUITIES_DEEPSNAP_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned iexequities_deepsnap_pref_decimal_places = 4;
 
 /* Ports the feed arrives on, assigned per deployment */
-#define IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_NAME "ports"
-#define IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_TITLE "Ports"
-#define IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_DESCRIPTION "Ports this feed arrives on, set to the ports the exchange assigned this deployment"
 #define IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_DEFAULT "11379,33379"
 #define IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_MAXIMUM 65535
 
@@ -309,50 +277,29 @@ iexequities_deepsnap_format_decimal_4_64(char *buf, uint64_t raw)
  */
 
 /* Adjusted Poc Price */
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_NAME        "Adjusted Poc Price"
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_DESCRIPTION "Corporate action adjusted previous official closing price"
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_FILTER      "iexequities.deepsnap.adjustedpocprice"
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_adjusted_poc_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_adjusted_poc_price, tvb, offset, IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_adjusted_poc_price, tvb, offset, IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_SIZE;
 }
 
 /* Auction Book Clearing Price */
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_NAME        "Auction Book Clearing Price"
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_DESCRIPTION "Clearing price using orders on the Auction Book"
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_FILTER      "iexequities.deepsnap.auctionbookclearingprice"
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_auction_book_clearing_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_auction_book_clearing_price, tvb, offset, IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_auction_book_clearing_price, tvb, offset, IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_SIZE;
 }
 
 /* Auction Type */
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_NAME        "Auction Type"
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_DESCRIPTION "Auction type identifier"
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_FILTER      "iexequities.deepsnap.auctiontype"
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_SIZE 1
 
 static const value_string iexequities_deepsnap_auction_type_vals[] = {
     { 'O', "Opening Auction" },
@@ -366,25 +313,18 @@ static const value_string iexequities_deepsnap_auction_type_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_auction_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_auction_type, tvb, offset, IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_SIZE, IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_auction_type, tvb, offset, IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_SIZE;
 }
 
 /* Authentication Token */
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_NAME        "Authentication Token"
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_DESCRIPTION "Token supplied by Iex Market Ops, left justified and space padded on the right"
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_FILTER      "iexequities.deepsnap.authenticationtoken"
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_TYPE        FT_STRING
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_SIZE        40
+#define IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_SIZE 40
 
 static unsigned
 parse_iexequities_deepsnap_authentication_token(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_SIZE, IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -395,50 +335,29 @@ parse_iexequities_deepsnap_authentication_token(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Channel Id */
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_NAME        "Channel Id"
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_DESCRIPTION "Channel identifier from the Deep feed IexTp header"
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_FILTER      "iexequities.deepsnap.channelid"
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_CHANNEL_ID_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_channel_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_channel_id, tvb, offset, IEXEQUITIES_DEEPSNAP_CHANNEL_ID_SIZE, IEXEQUITIES_DEEPSNAP_CHANNEL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_channel_id, tvb, offset, IEXEQUITIES_DEEPSNAP_CHANNEL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_CHANNEL_ID_SIZE;
 }
 
 /* Collar Reference Price */
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_NAME        "Collar Reference Price"
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_DESCRIPTION "Reference priced used for the auction collar, if any"
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_FILTER      "iexequities.deepsnap.collarreferenceprice"
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_collar_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_collar_reference_price, tvb, offset, IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_collar_reference_price, tvb, offset, IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_SIZE;
 }
 
 /* Detail */
-#define IEXEQUITIES_DEEPSNAP_DETAIL_NAME        "Detail"
-#define IEXEQUITIES_DEEPSNAP_DETAIL_DESCRIPTION "Detail of the Reg. SHO short sale price test restriction status"
-#define IEXEQUITIES_DEEPSNAP_DETAIL_FILTER      "iexequities.deepsnap.detail"
-#define IEXEQUITIES_DEEPSNAP_DETAIL_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_DETAIL_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_DETAIL_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_DETAIL_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_DETAIL_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_DETAIL_SIZE 1
 
 static const value_string iexequities_deepsnap_detail_vals[] = {
     { ' ', "No Price Test In Place" },
@@ -452,28 +371,13 @@ static const value_string iexequities_deepsnap_detail_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_detail(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_detail, tvb, offset, IEXEQUITIES_DEEPSNAP_DETAIL_SIZE, IEXEQUITIES_DEEPSNAP_DETAIL_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_detail, tvb, offset, IEXEQUITIES_DEEPSNAP_DETAIL_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_DETAIL_SIZE;
 }
 
-/* Etp */
-#define IEXEQUITIES_DEEPSNAP_ETP_NAME        "Etp"
-#define IEXEQUITIES_DEEPSNAP_ETP_DESCRIPTION "Symbol is an ETP"
-#define IEXEQUITIES_DEEPSNAP_ETP_FILTER      "iexequities.deepsnap.etp"
-#define IEXEQUITIES_DEEPSNAP_ETP_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_ETP_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_ETP_MASK        0x20
-
 /* Event Flags */
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_NAME        "Event Flags"
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_DESCRIPTION "Identifies event processing by the System"
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_FILTER      "iexequities.deepsnap.eventflags"
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_SIZE 1
 
 static const value_string iexequities_deepsnap_event_flags_vals[] = {
     { 0, "Order Book Is Processing An Event" },
@@ -484,87 +388,51 @@ static const value_string iexequities_deepsnap_event_flags_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_event_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_event_flags, tvb, offset, IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_SIZE, IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_event_flags, tvb, offset, IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_SIZE;
 }
 
-/* Extended Hours */
-#define IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_NAME        "Extended Hours"
-#define IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_DESCRIPTION "Extended Hours Trade"
-#define IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_FILTER      "iexequities.deepsnap.extendedhours"
-#define IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_MASK        0x40
-
 /* Extension Number */
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_NAME        "Extension Number"
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_DESCRIPTION "Number of extensions an auction received"
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_FILTER      "iexequities.deepsnap.extensionnumber"
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_SIZE 1
 
 static unsigned
 parse_iexequities_deepsnap_extension_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_extension_number, tvb, offset, IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_SIZE, IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_extension_number, tvb, offset, IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_SIZE;
 }
 
 /* First Message Sequence Number */
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME        "First Message Sequence Number"
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Sequence of the first message in the segment"
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER      "iexequities.deepsnap.firstmessagesequencenumber"
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_first_message_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_first_message_sequence_number, tvb, offset, IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE, IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_first_message_sequence_number, tvb, offset, IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Iex Tp Message Block Length */
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_NAME        "Iex Tp Message Block Length"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_DESCRIPTION "Length in bytes of the IexTp message block that follows this field: the IexTp Message Length field and the message"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_FILTER      "iexequities.deepsnap.iextpmessageblocklength"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_SIZE        2
+#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_iexequities_deepsnap_iex_tp_message_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_iex_tp_message_block_length, tvb, offset, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_SIZE, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_iex_tp_message_block_length, tvb, offset, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_SIZE;
 }
 
 /* Iex Tp Message Length */
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_NAME        "Iex Tp Message Length"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_DESCRIPTION "Length of the wrapped Deep message in bytes not including this field"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_FILTER      "iexequities.deepsnap.iextpmessagelength"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_SIZE        2
+#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_iexequities_deepsnap_iex_tp_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_iex_tp_message_length, tvb, offset, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_SIZE, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_iex_tp_message_length, tvb, offset, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_SIZE;
 }
@@ -585,14 +453,7 @@ parse_iexequities_deepsnap_iex_tp_message_length(tvbuff_t *tvb, packet_info *pin
 #define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_AUCTION_INFORMATION          'A'
 
 /* Iex Tp Message Type */
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_NAME        "Iex Tp Message Type"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_DESCRIPTION "Code identifying the wrapped Deep message type"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_FILTER      "iexequities.deepsnap.iextpmessagetype"
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_SIZE 1
 
 static const value_string iexequities_deepsnap_iex_tp_message_type_vals[] = {
     { IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
@@ -614,38 +475,24 @@ static const value_string iexequities_deepsnap_iex_tp_message_type_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_iex_tp_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_iex_tp_message_type, tvb, offset, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_SIZE, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_iex_tp_message_type, tvb, offset, IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_SIZE;
 }
 
 /* Imbalance Shares */
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_NAME        "Imbalance Shares"
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_DESCRIPTION "Number of unpaired shares at the Reference Price using orders on the Auction Book"
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_FILTER      "iexequities.deepsnap.imbalanceshares"
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_imbalance_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_imbalance_shares, tvb, offset, IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_SIZE, IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_imbalance_shares, tvb, offset, IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_SIZE;
 }
 
 /* Imbalance Side */
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_NAME        "Imbalance Side"
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_DESCRIPTION "Side of the unpaired shares at the Reference Price using orders on the Auction Book"
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_FILTER      "iexequities.deepsnap.imbalanceside"
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_SIZE 1
 
 static const value_string iexequities_deepsnap_imbalance_side_vals[] = {
     { 'B', "Buy" },
@@ -657,64 +504,35 @@ static const value_string iexequities_deepsnap_imbalance_side_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_imbalance_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_imbalance_side, tvb, offset, IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_SIZE, IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_imbalance_side, tvb, offset, IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_SIZE;
 }
 
 /* Indicative Clearing Price */
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_NAME        "Indicative Clearing Price"
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_DESCRIPTION "Clearing price using Eligible Auction Orders"
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_FILTER      "iexequities.deepsnap.indicativeclearingprice"
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_indicative_clearing_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_indicative_clearing_price, tvb, offset, IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_indicative_clearing_price, tvb, offset, IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_SIZE;
 }
 
-/* Intermarket Sweep */
-#define IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_NAME        "Intermarket Sweep"
-#define IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_DESCRIPTION "Intermarket Sweep Order"
-#define IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_FILTER      "iexequities.deepsnap.intermarketsweep"
-#define IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_MASK        0x80
-
 /* Lower Auction Collar */
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_NAME        "Lower Auction Collar"
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_DESCRIPTION "Lower threshold price of the auction collar, if any"
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_FILTER      "iexequities.deepsnap.lowerauctioncollar"
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_lower_auction_collar(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_lower_auction_collar, tvb, offset, IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_SIZE, IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_lower_auction_collar, tvb, offset, IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_SIZE;
 }
 
 /* Luld Tier */
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_NAME        "Luld Tier"
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_DESCRIPTION "Indicates which Limit Up-Limit Down price band calculation parameter is to be used"
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_FILTER      "iexequities.deepsnap.luldtier"
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_LULD_TIER_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_LULD_TIER_SIZE 1
 
 static const value_string iexequities_deepsnap_luld_tier_vals[] = {
     { 0, "Not Applicable" },
@@ -726,61 +544,40 @@ static const value_string iexequities_deepsnap_luld_tier_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_luld_tier(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_luld_tier, tvb, offset, IEXEQUITIES_DEEPSNAP_LULD_TIER_SIZE, IEXEQUITIES_DEEPSNAP_LULD_TIER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_luld_tier, tvb, offset, IEXEQUITIES_DEEPSNAP_LULD_TIER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_LULD_TIER_SIZE;
 }
 
 /* Message Count */
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_NAME        "Message Count"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_DESCRIPTION "Number of messages in the payload"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_FILTER      "iexequities.deepsnap.messagecount"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_SIZE        2
+#define IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_SIZE 2
 
 static unsigned
 parse_iexequities_deepsnap_message_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_count, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_SIZE, IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_count, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_SIZE;
 }
 
 /* Message Length */
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_NAME        "Message Length"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_DESCRIPTION "Length of message in bytes not including this field"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_FILTER      "iexequities.deepsnap.messagelength"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_SIZE        2
+#define IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_iexequities_deepsnap_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_length, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_SIZE, IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_length, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_SIZE;
 }
 
 /* Message Protocol Id */
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_NAME        "Message Protocol Id"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_DESCRIPTION "Unique identifier of the higher layer protocol"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_FILTER      "iexequities.deepsnap.messageprotocolid"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_SIZE        2
+#define IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_SIZE 2
 
 static unsigned
 parse_iexequities_deepsnap_message_protocol_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_protocol_id, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_SIZE, IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_protocol_id, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_SIZE;
 }
@@ -793,14 +590,7 @@ parse_iexequities_deepsnap_message_protocol_id(tvbuff_t *tvb, packet_info *pinfo
 #define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SNAPSHOT_END     'x'
 
 /* Message Type */
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_NAME        "Message Type"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_DESCRIPTION "Code identifying this message type"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_FILTER      "iexequities.deepsnap.messagetype"
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SIZE 1
 
 static const value_string iexequities_deepsnap_message_type_vals[] = {
     { IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SNAPSHOT_REQUEST, "Snapshot Request Message" },
@@ -814,63 +604,35 @@ static const value_string iexequities_deepsnap_message_type_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_type, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SIZE, IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_message_type, tvb, offset, IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_SIZE;
 }
 
 /* Minimum Sequence Number */
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_NAME        "Minimum Sequence Number"
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_DESCRIPTION "Minimum sequence number useable by the client, zero returns the latest snapshot available"
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_FILTER      "iexequities.deepsnap.minimumsequencenumber"
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_minimum_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_minimum_sequence_number, tvb, offset, IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_SIZE, IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_minimum_sequence_number, tvb, offset, IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_SIZE;
 }
 
-/* Odd Lot */
-#define IEXEQUITIES_DEEPSNAP_ODD_LOT_NAME    "Odd Lot"
-#define IEXEQUITIES_DEEPSNAP_ODD_LOT_FILTER  "iexequities.deepsnap.oddlot"
-#define IEXEQUITIES_DEEPSNAP_ODD_LOT_TYPE    FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_ODD_LOT_DISPLAY 8
-#define IEXEQUITIES_DEEPSNAP_ODD_LOT_MASK    0x20
-
 /* Official Price */
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_NAME        "Official Price"
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_DESCRIPTION "Official opening or closing price, as specified"
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_FILTER      "iexequities.deepsnap.officialprice"
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_official_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_official_price, tvb, offset, IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_official_price, tvb, offset, IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_SIZE;
 }
 
 /* Operational Halt Status */
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_NAME        "Operational Halt Status"
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_DESCRIPTION "Operational halt status identifier"
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_FILTER      "iexequities.deepsnap.operationalhaltstatus"
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_SIZE 1
 
 static const value_string iexequities_deepsnap_operational_halt_status_vals[] = {
     { 'O', "Iex Specific Operational Trading Halt" },
@@ -881,74 +643,46 @@ static const value_string iexequities_deepsnap_operational_halt_status_vals[] = 
 static unsigned
 parse_iexequities_deepsnap_operational_halt_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_operational_halt_status, tvb, offset, IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_SIZE, IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_operational_halt_status, tvb, offset, IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_SIZE;
 }
 
 /* Paired Shares */
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_NAME        "Paired Shares"
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_DESCRIPTION "Number of shares paired at the Reference Price using orders on the Auction Book"
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_FILTER      "iexequities.deepsnap.pairedshares"
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_paired_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_paired_shares, tvb, offset, IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_SIZE, IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_paired_shares, tvb, offset, IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_SIZE;
 }
 
 /* Payload Length */
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_NAME        "Payload Length"
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_DESCRIPTION "Byte length of the payload"
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_FILTER      "iexequities.deepsnap.payloadlength"
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_SIZE        2
+#define IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_SIZE 2
 
 static unsigned
 parse_iexequities_deepsnap_payload_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_payload_length, tvb, offset, IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_SIZE, IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_payload_length, tvb, offset, IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_SIZE;
 }
 
 /* Price */
-#define IEXEQUITIES_DEEPSNAP_PRICE_NAME        "Price"
-#define IEXEQUITIES_DEEPSNAP_PRICE_DESCRIPTION "Price level to add/update in the IEX Order Book"
-#define IEXEQUITIES_DEEPSNAP_PRICE_FILTER      "iexequities.deepsnap.price"
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_price, tvb, offset, IEXEQUITIES_DEEPSNAP_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_price, tvb, offset, IEXEQUITIES_DEEPSNAP_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_PRICE_SIZE;
 }
 
 /* Price Type */
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_NAME        "Price Type"
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_DESCRIPTION "Price type identifier"
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_FILTER      "iexequities.deepsnap.pricetype"
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_PRICE_TYPE_SIZE 1
 
 static const value_string iexequities_deepsnap_price_type_vals[] = {
     { 'Q', "Iex Official Opening Price" },
@@ -959,25 +693,18 @@ static const value_string iexequities_deepsnap_price_type_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_price_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_price_type, tvb, offset, IEXEQUITIES_DEEPSNAP_PRICE_TYPE_SIZE, IEXEQUITIES_DEEPSNAP_PRICE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_price_type, tvb, offset, IEXEQUITIES_DEEPSNAP_PRICE_TYPE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_PRICE_TYPE_SIZE;
 }
 
 /* Reason */
-#define IEXEQUITIES_DEEPSNAP_REASON_NAME        "Reason"
-#define IEXEQUITIES_DEEPSNAP_REASON_DESCRIPTION "Reason for the trading status change"
-#define IEXEQUITIES_DEEPSNAP_REASON_FILTER      "iexequities.deepsnap.reason"
-#define IEXEQUITIES_DEEPSNAP_REASON_TYPE        FT_STRING
-#define IEXEQUITIES_DEEPSNAP_REASON_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPSNAP_REASON_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_REASON_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_REASON_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_REASON_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPSNAP_REASON_SIZE, IEXEQUITIES_DEEPSNAP_REASON_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPSNAP_REASON_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -988,32 +715,18 @@ parse_iexequities_deepsnap_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 }
 
 /* Reference Price */
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_NAME        "Reference Price"
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_DESCRIPTION "Clearing price at or within the Reference Price Range using orders on the Auction Book"
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_FILTER      "iexequities.deepsnap.referenceprice"
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_reference_price, tvb, offset, IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_SIZE, IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_reference_price, tvb, offset, IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_SIZE;
 }
 
 /* Reject Reason Code */
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_NAME        "Reject Reason Code"
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_DESCRIPTION "Reason the Snapshot Request was rejected"
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_FILTER      "iexequities.deepsnap.rejectreasoncode"
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_SIZE 1
 
 static const value_string iexequities_deepsnap_reject_reason_code_vals[] = {
     { 'A', "Authentication Failure" },
@@ -1029,30 +742,16 @@ static const value_string iexequities_deepsnap_reject_reason_code_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_reject_reason_code, tvb, offset, IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_SIZE, IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_reject_reason_code, tvb, offset, IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_SIZE;
 }
 
 /* Reserved */
-#define IEXEQUITIES_DEEPSNAP_RESERVED_NAME        "Reserved"
-#define IEXEQUITIES_DEEPSNAP_RESERVED_DESCRIPTION "Reserved byte"
-#define IEXEQUITIES_DEEPSNAP_RESERVED_FILTER      "iexequities.deepsnap.reserved"
-#define IEXEQUITIES_DEEPSNAP_RESERVED_TYPE        FT_BYTES
-#define IEXEQUITIES_DEEPSNAP_RESERVED_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPSNAP_RESERVED_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_RESERVED_ENCODING    ENC_NA
-#define IEXEQUITIES_DEEPSNAP_RESERVED_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_RESERVED_SIZE 1
 
 /* Retail Liquidity Indicator */
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_NAME        "Retail Liquidity Indicator"
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_DESCRIPTION "Retail Liquidity Indicator identifier"
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_FILTER      "iexequities.deepsnap.retailliquidityindicator"
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_SIZE 1
 
 static const value_string iexequities_deepsnap_retail_liquidity_indicator_vals[] = {
     { ' ', "Not Applicable" },
@@ -1065,56 +764,35 @@ static const value_string iexequities_deepsnap_retail_liquidity_indicator_vals[]
 static unsigned
 parse_iexequities_deepsnap_retail_liquidity_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_retail_liquidity_indicator, tvb, offset, IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_SIZE, IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_retail_liquidity_indicator, tvb, offset, IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_SIZE;
 }
 
 /* Round Lot Size */
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_NAME        "Round Lot Size"
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_DESCRIPTION "Number of shares that represent a round lot"
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_FILTER      "iexequities.deepsnap.roundlotsize"
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_round_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_round_lot_size, tvb, offset, IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_SIZE, IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_round_lot_size, tvb, offset, IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_SIZE;
 }
 
 /* Scheduled Auction Time */
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_NAME        "Scheduled Auction Time"
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_DESCRIPTION "Projected time of the auction match"
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_FILTER      "iexequities.deepsnap.scheduledauctiontime"
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_TYPE        FT_ABSOLUTE_TIME
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_ENCODING    ENC_TIME_SECS | ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_scheduled_auction_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_scheduled_auction_time, tvb, offset, IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_SIZE, IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_scheduled_auction_time, tvb, offset, IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_SIZE, ENC_TIME_SECS | ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_SIZE;
 }
 
 /* Security Event */
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_NAME        "Security Event"
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_DESCRIPTION "Security event identifier"
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_FILTER      "iexequities.deepsnap.securityevent"
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_SIZE 1
 
 static const value_string iexequities_deepsnap_security_event_vals[] = {
     { 'O', "Opening Process Complete" },
@@ -1125,56 +803,35 @@ static const value_string iexequities_deepsnap_security_event_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_security_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_security_event, tvb, offset, IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_SIZE, IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_security_event, tvb, offset, IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_SIZE;
 }
 
 /* Send Time */
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_NAME        "Send Time"
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_DESCRIPTION "Send time of segment"
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_FILTER      "iexequities.deepsnap.sendtime"
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_TYPE        FT_ABSOLUTE_TIME
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SEND_TIME_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_SEND_TIME_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_send_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_send_time, tvb, offset, IEXEQUITIES_DEEPSNAP_SEND_TIME_SIZE, IEXEQUITIES_DEEPSNAP_SEND_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_send_time, tvb, offset, IEXEQUITIES_DEEPSNAP_SEND_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SEND_TIME_SIZE;
 }
 
 /* Session Id */
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_NAME        "Session Id"
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_DESCRIPTION "Session identifier from the Deep feed IexTp header"
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_FILTER      "iexequities.deepsnap.sessionid"
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SESSION_ID_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_SESSION_ID_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_session_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_session_id, tvb, offset, IEXEQUITIES_DEEPSNAP_SESSION_ID_SIZE, IEXEQUITIES_DEEPSNAP_SESSION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_session_id, tvb, offset, IEXEQUITIES_DEEPSNAP_SESSION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SESSION_ID_SIZE;
 }
 
 /* Short Sale Price Test Status */
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_NAME        "Short Sale Price Test Status"
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_DESCRIPTION "Reg. SHO short sale price test restriction status"
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_FILTER      "iexequities.deepsnap.shortsalepriceteststatus"
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_SIZE 1
 
 static const value_string iexequities_deepsnap_short_sale_price_test_status_vals[] = {
     { 0, "Not In Effect" },
@@ -1185,105 +842,62 @@ static const value_string iexequities_deepsnap_short_sale_price_test_status_vals
 static unsigned
 parse_iexequities_deepsnap_short_sale_price_test_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_short_sale_price_test_status, tvb, offset, IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_SIZE, IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_short_sale_price_test_status, tvb, offset, IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_SIZE;
 }
 
-/* Single Price Cross Trade */
-#define IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_NAME        "Single Price Cross Trade"
-#define IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_DESCRIPTION "Trade resulting from a single-price cross"
-#define IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_FILTER      "iexequities.deepsnap.singlepricecrosstrade"
-#define IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_MASK        0x08
-
 /* Size */
-#define IEXEQUITIES_DEEPSNAP_SIZE_NAME        "Size"
-#define IEXEQUITIES_DEEPSNAP_SIZE_DESCRIPTION "Aggregate quoted size"
-#define IEXEQUITIES_DEEPSNAP_SIZE_FILTER      "iexequities.deepsnap.size"
-#define IEXEQUITIES_DEEPSNAP_SIZE_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPSNAP_SIZE_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_SIZE_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SIZE_SIZE        4
+#define IEXEQUITIES_DEEPSNAP_SIZE_SIZE 4
 
 static unsigned
 parse_iexequities_deepsnap_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_size, tvb, offset, IEXEQUITIES_DEEPSNAP_SIZE_SIZE, IEXEQUITIES_DEEPSNAP_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_size, tvb, offset, IEXEQUITIES_DEEPSNAP_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SIZE_SIZE;
 }
 
 /* Snapshot Length */
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_NAME        "Snapshot Length"
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_DESCRIPTION "Length in bytes of the complete Snapshot Response including the Snapshot Start message, all Snapshot Data messages, and the Snapshot End message"
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_FILTER      "iexequities.deepsnap.snapshotlength"
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_snapshot_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_snapshot_length, tvb, offset, IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_SIZE, IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_snapshot_length, tvb, offset, IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_SIZE;
 }
 
 /* Snapshot Sequence Number */
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_NAME        "Snapshot Sequence Number"
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_DESCRIPTION "Sequence at which the snapshot was created"
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_FILTER      "iexequities.deepsnap.snapshotsequencenumber"
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_snapshot_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_snapshot_sequence_number, tvb, offset, IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_SIZE, IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_snapshot_sequence_number, tvb, offset, IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Stream Offset */
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_NAME        "Stream Offset"
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_DESCRIPTION "Byte offset of the data stream"
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_FILTER      "iexequities.deepsnap.streamoffset"
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_stream_offset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_stream_offset, tvb, offset, IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_SIZE, IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_stream_offset, tvb, offset, IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_SIZE;
 }
 
 /* Symbol */
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_NAME        "Symbol"
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_DESCRIPTION "Security identifier"
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_FILTER      "iexequities.deepsnap.symbol"
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_TYPE        FT_STRING
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_SYMBOL_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_SYMBOL_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPSNAP_SYMBOL_SIZE, IEXEQUITIES_DEEPSNAP_SYMBOL_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPSNAP_SYMBOL_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1294,14 +908,7 @@ parse_iexequities_deepsnap_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 }
 
 /* System Event */
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_NAME        "System Event"
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_DESCRIPTION "System event identifier"
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_FILTER      "iexequities.deepsnap.systemevent"
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_SIZE 1
 
 static const value_string iexequities_deepsnap_system_event_vals[] = {
     { 'O', "Start Of Messages" },
@@ -1316,72 +923,35 @@ static const value_string iexequities_deepsnap_system_event_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_system_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_system_event, tvb, offset, IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_SIZE, IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_system_event, tvb, offset, IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_SIZE;
 }
 
-/* Test Security */
-#define IEXEQUITIES_DEEPSNAP_TEST_SECURITY_NAME        "Test Security"
-#define IEXEQUITIES_DEEPSNAP_TEST_SECURITY_DESCRIPTION "Symbol is a test security"
-#define IEXEQUITIES_DEEPSNAP_TEST_SECURITY_FILTER      "iexequities.deepsnap.testsecurity"
-#define IEXEQUITIES_DEEPSNAP_TEST_SECURITY_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_TEST_SECURITY_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_TEST_SECURITY_MASK        0x80
-
 /* Timestamp */
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_NAME        "Timestamp"
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_DESCRIPTION "Time stamp of the system event"
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_FILTER      "iexequities.deepsnap.timestamp"
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_timestamp, tvb, offset, IEXEQUITIES_DEEPSNAP_TIMESTAMP_SIZE, IEXEQUITIES_DEEPSNAP_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_timestamp, tvb, offset, IEXEQUITIES_DEEPSNAP_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_TIMESTAMP_SIZE;
 }
 
 /* Trade Id */
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_NAME        "Trade Id"
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_DESCRIPTION "IEX Generated Identifier. Trade ID is also"
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_FILTER      "iexequities.deepsnap.tradeid"
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_TRADE_ID_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_TRADE_ID_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_trade_id, tvb, offset, IEXEQUITIES_DEEPSNAP_TRADE_ID_SIZE, IEXEQUITIES_DEEPSNAP_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_trade_id, tvb, offset, IEXEQUITIES_DEEPSNAP_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_TRADE_ID_SIZE;
 }
 
-/* Trade Through Exempt */
-#define IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_NAME        "Trade Through Exempt"
-#define IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_DESCRIPTION "Trade is not subject to Rule 611"
-#define IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_FILTER      "iexequities.deepsnap.tradethroughexempt"
-#define IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_MASK        0x10
-
 /* Trading Status */
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_NAME        "Trading Status"
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_DESCRIPTION "Trading status identifier"
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_FILTER      "iexequities.deepsnap.tradingstatus"
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_TRADING_STATUS_SIZE 1
 
 static const value_string iexequities_deepsnap_trading_status_vals[] = {
     { 'H', "Trading Halted Across All Us Equity Markets" },
@@ -1394,83 +964,39 @@ static const value_string iexequities_deepsnap_trading_status_vals[] = {
 static unsigned
 parse_iexequities_deepsnap_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_trading_status, tvb, offset, IEXEQUITIES_DEEPSNAP_TRADING_STATUS_SIZE, IEXEQUITIES_DEEPSNAP_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_trading_status, tvb, offset, IEXEQUITIES_DEEPSNAP_TRADING_STATUS_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPSNAP_TRADING_STATUS_SIZE;
 }
 
-/* Unused 3 */
-#define IEXEQUITIES_DEEPSNAP_UNUSED_3_NAME        "Unused 3"
-#define IEXEQUITIES_DEEPSNAP_UNUSED_3_DESCRIPTION "Unused"
-#define IEXEQUITIES_DEEPSNAP_UNUSED_3_FILTER      "iexequities.deepsnap.unused3"
-#define IEXEQUITIES_DEEPSNAP_UNUSED_3_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_UNUSED_3_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_UNUSED_3_MASK        0x07
-
-/* Unused 5 */
-#define IEXEQUITIES_DEEPSNAP_UNUSED_5_NAME        "Unused 5"
-#define IEXEQUITIES_DEEPSNAP_UNUSED_5_DESCRIPTION "Unused"
-#define IEXEQUITIES_DEEPSNAP_UNUSED_5_FILTER      "iexequities.deepsnap.unused5"
-#define IEXEQUITIES_DEEPSNAP_UNUSED_5_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_UNUSED_5_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_UNUSED_5_MASK        0x1F
-
 /* Upper Auction Collar */
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_NAME        "Upper Auction Collar"
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_DESCRIPTION "Upper threshold price of the auction collar, if any"
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_FILTER      "iexequities.deepsnap.upperauctioncollar"
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_SIZE        8
+#define IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_SIZE 8
 
 static unsigned
 parse_iexequities_deepsnap_upper_auction_collar(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_upper_auction_collar, tvb, offset, IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_SIZE, IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_upper_auction_collar, tvb, offset, IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_SIZE;
 }
 
 /* Version */
-#define IEXEQUITIES_DEEPSNAP_VERSION_NAME        "Version"
-#define IEXEQUITIES_DEEPSNAP_VERSION_DESCRIPTION "Version of transport specification"
-#define IEXEQUITIES_DEEPSNAP_VERSION_FILTER      "iexequities.deepsnap.version"
-#define IEXEQUITIES_DEEPSNAP_VERSION_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_VERSION_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPSNAP_VERSION_MASK        0x0
-#define IEXEQUITIES_DEEPSNAP_VERSION_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_VERSION_SIZE        1
+#define IEXEQUITIES_DEEPSNAP_VERSION_SIZE 1
 
 static unsigned
 parse_iexequities_deepsnap_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepsnap_version, tvb, offset, IEXEQUITIES_DEEPSNAP_VERSION_SIZE, IEXEQUITIES_DEEPSNAP_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepsnap_version, tvb, offset, IEXEQUITIES_DEEPSNAP_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_VERSION_SIZE;
 }
-
-/* When Issued */
-#define IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_NAME        "When Issued"
-#define IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_DESCRIPTION "Symbol is a when issued security"
-#define IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_FILTER      "iexequities.deepsnap.whenissued"
-#define IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_DISPLAY     8
-#define IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_MASK        0x40
 
 /*
  * IexEquities Deep Structs
  */
 
 /* Security Directory Flags */
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_NAME     "Security Directory Flags"
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_FILTER   "iexequities.deepsnap.securitydirectoryflags"
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_TYPE     FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_DISPLAY  BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_MASK     0x0
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_ENCODING ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_SIZE     1
+#define IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_SIZE 1
 
 static int * const iexequities_deepsnap_security_directory_flags_fields[] = {
     &hf_iexequities_deepsnap_test_security,
@@ -1484,19 +1010,13 @@ static unsigned
 parse_iexequities_deepsnap_security_directory_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_iexequities_deepsnap_security_directory_flags,
-        ett_iexequities_deepsnap_security_directory_flags, iexequities_deepsnap_security_directory_flags_fields, IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_ENCODING);
+        ett_iexequities_deepsnap_security_directory_flags, iexequities_deepsnap_security_directory_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_SIZE;
 }
 
 /* Sale Condition Flags */
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_NAME     "Sale Condition Flags"
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_FILTER   "iexequities.deepsnap.saleconditionflags"
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_TYPE     FT_UINT8
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_DISPLAY  BASE_HEX
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_MASK     0x0
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_ENCODING ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_SIZE     1
+#define IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_SIZE 1
 
 static int * const iexequities_deepsnap_sale_condition_flags_fields[] = {
     &hf_iexequities_deepsnap_intermarket_sweep,
@@ -1512,7 +1032,7 @@ static unsigned
 parse_iexequities_deepsnap_sale_condition_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_iexequities_deepsnap_sale_condition_flags,
-        ett_iexequities_deepsnap_sale_condition_flags, iexequities_deepsnap_sale_condition_flags_fields, IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_ENCODING);
+        ett_iexequities_deepsnap_sale_condition_flags, iexequities_deepsnap_sale_condition_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_SIZE;
 }
@@ -1624,7 +1144,7 @@ dissect_iexequities_deepsnap_iextp_header(tvbuff_t *tvb, packet_info *pinfo, pro
     unsigned start = offset;
 
     offset = parse_iexequities_deepsnap_version(tvb, pinfo, group, offset);
-    if (iexequities_deepsnap_show_padding) { proto_tree_add_item(group, hf_iexequities_deepsnap_reserved, tvb, offset, IEXEQUITIES_DEEPSNAP_RESERVED_SIZE, IEXEQUITIES_DEEPSNAP_RESERVED_ENCODING); } offset += IEXEQUITIES_DEEPSNAP_RESERVED_SIZE;
+    if (iexequities_deepsnap_show_padding) { proto_tree_add_item(group, hf_iexequities_deepsnap_reserved, tvb, offset, IEXEQUITIES_DEEPSNAP_RESERVED_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPSNAP_RESERVED_SIZE;
     offset = parse_iexequities_deepsnap_message_protocol_id(tvb, pinfo, group, offset);
     offset = parse_iexequities_deepsnap_channel_id(tvb, pinfo, group, offset);
     offset = parse_iexequities_deepsnap_session_id(tvb, pinfo, group, offset);
@@ -2020,7 +1540,7 @@ dissect_iexequities_deepsnap_messages(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static int
 dissect_iexequities_deepsnap(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, IEXEQUITIES_DEEPSNAP_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "IEXEQUITIES/DEEPSNAP");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_iexequities_deepsnap, tvb, 0, -1, ENC_NA);
@@ -2103,574 +1623,574 @@ proto_register_iexequities_deepsnap(void)
 
         /* Fields */
         { &hf_iexequities_deepsnap_adjusted_poc_price,
-            { IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_DISPLAY,
+            { "Adjusted Poc Price",
+              "iexequities.deepsnap.adjustedpocprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_ADJUSTED_POC_PRICE_DESCRIPTION,
+              0x0,
+              "Corporate action adjusted previous official closing price",
               HFILL } },
         { &hf_iexequities_deepsnap_auction_book_clearing_price,
-            { IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_DISPLAY,
+            { "Auction Book Clearing Price",
+              "iexequities.deepsnap.auctionbookclearingprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_AUCTION_BOOK_CLEARING_PRICE_DESCRIPTION,
+              0x0,
+              "Clearing price using orders on the Auction Book",
               HFILL } },
         { &hf_iexequities_deepsnap_auction_type,
-            { IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_NAME,
-              IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_FILTER,
-              IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_TYPE,
-              IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_DISPLAY,
+            { "Auction Type",
+              "iexequities.deepsnap.auctiontype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_auction_type_vals),
-              IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_MASK,
-              IEXEQUITIES_DEEPSNAP_AUCTION_TYPE_DESCRIPTION,
+              0x0,
+              "Auction type identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_authentication_token,
-            { IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_NAME,
-              IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_FILTER,
-              IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_TYPE,
-              IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_DISPLAY,
+            { "Authentication Token",
+              "iexequities.deepsnap.authenticationtoken",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_MASK,
-              IEXEQUITIES_DEEPSNAP_AUTHENTICATION_TOKEN_DESCRIPTION,
+              0x0,
+              "Token supplied by Iex Market Ops, left justified and space padded on the right",
               HFILL } },
         { &hf_iexequities_deepsnap_channel_id,
-            { IEXEQUITIES_DEEPSNAP_CHANNEL_ID_NAME,
-              IEXEQUITIES_DEEPSNAP_CHANNEL_ID_FILTER,
-              IEXEQUITIES_DEEPSNAP_CHANNEL_ID_TYPE,
-              IEXEQUITIES_DEEPSNAP_CHANNEL_ID_DISPLAY,
+            { "Channel Id",
+              "iexequities.deepsnap.channelid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_CHANNEL_ID_MASK,
-              IEXEQUITIES_DEEPSNAP_CHANNEL_ID_DESCRIPTION,
+              0x0,
+              "Channel identifier from the Deep feed IexTp header",
               HFILL } },
         { &hf_iexequities_deepsnap_collar_reference_price,
-            { IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_DISPLAY,
+            { "Collar Reference Price",
+              "iexequities.deepsnap.collarreferenceprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_COLLAR_REFERENCE_PRICE_DESCRIPTION,
+              0x0,
+              "Reference priced used for the auction collar, if any",
               HFILL } },
         { &hf_iexequities_deepsnap_detail,
-            { IEXEQUITIES_DEEPSNAP_DETAIL_NAME,
-              IEXEQUITIES_DEEPSNAP_DETAIL_FILTER,
-              IEXEQUITIES_DEEPSNAP_DETAIL_TYPE,
-              IEXEQUITIES_DEEPSNAP_DETAIL_DISPLAY,
+            { "Detail",
+              "iexequities.deepsnap.detail",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_detail_vals),
-              IEXEQUITIES_DEEPSNAP_DETAIL_MASK,
-              IEXEQUITIES_DEEPSNAP_DETAIL_DESCRIPTION,
+              0x0,
+              "Detail of the Reg. SHO short sale price test restriction status",
               HFILL } },
         { &hf_iexequities_deepsnap_event_flags,
-            { IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_NAME,
-              IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_FILTER,
-              IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_TYPE,
-              IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_DISPLAY,
+            { "Event Flags",
+              "iexequities.deepsnap.eventflags",
+              FT_UINT8,
+              BASE_DEC,
               VALS(iexequities_deepsnap_event_flags_vals),
-              IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_MASK,
-              IEXEQUITIES_DEEPSNAP_EVENT_FLAGS_DESCRIPTION,
+              0x0,
+              "Identifies event processing by the System",
               HFILL } },
         { &hf_iexequities_deepsnap_extension_number,
-            { IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_NAME,
-              IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_FILTER,
-              IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_TYPE,
-              IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_DISPLAY,
+            { "Extension Number",
+              "iexequities.deepsnap.extensionnumber",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_MASK,
-              IEXEQUITIES_DEEPSNAP_EXTENSION_NUMBER_DESCRIPTION,
+              0x0,
+              "Number of extensions an auction received",
               HFILL } },
         { &hf_iexequities_deepsnap_first_message_sequence_number,
-            { IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME,
-              IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER,
-              IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE,
-              IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY,
+            { "First Message Sequence Number",
+              "iexequities.deepsnap.firstmessagesequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK,
-              IEXEQUITIES_DEEPSNAP_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Sequence of the first message in the segment",
               HFILL } },
         { &hf_iexequities_deepsnap_iex_tp_message_block_length,
-            { IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_NAME,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_FILTER,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_TYPE,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_DISPLAY,
+            { "Iex Tp Message Block Length",
+              "iexequities.deepsnap.iextpmessageblocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_MASK,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_BLOCK_LENGTH_DESCRIPTION,
+              0x0,
+              "Length in bytes of the IexTp message block that follows this field: the IexTp Message Length field and the message",
               HFILL } },
         { &hf_iexequities_deepsnap_iex_tp_message_length,
-            { IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_NAME,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_FILTER,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_TYPE,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_DISPLAY,
+            { "Iex Tp Message Length",
+              "iexequities.deepsnap.iextpmessagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_MASK,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of the wrapped Deep message in bytes not including this field",
               HFILL } },
         { &hf_iexequities_deepsnap_iex_tp_message_type,
-            { IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_NAME,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_FILTER,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_TYPE,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_DISPLAY,
+            { "Iex Tp Message Type",
+              "iexequities.deepsnap.iextpmessagetype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_iex_tp_message_type_vals),
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_MASK,
-              IEXEQUITIES_DEEPSNAP_IEX_TP_MESSAGE_TYPE_DESCRIPTION,
+              0x0,
+              "Code identifying the wrapped Deep message type",
               HFILL } },
         { &hf_iexequities_deepsnap_imbalance_shares,
-            { IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_NAME,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_FILTER,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_TYPE,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_DISPLAY,
+            { "Imbalance Shares",
+              "iexequities.deepsnap.imbalanceshares",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_MASK,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SHARES_DESCRIPTION,
+              0x0,
+              "Number of unpaired shares at the Reference Price using orders on the Auction Book",
               HFILL } },
         { &hf_iexequities_deepsnap_imbalance_side,
-            { IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_NAME,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_FILTER,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_TYPE,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_DISPLAY,
+            { "Imbalance Side",
+              "iexequities.deepsnap.imbalanceside",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_imbalance_side_vals),
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_MASK,
-              IEXEQUITIES_DEEPSNAP_IMBALANCE_SIDE_DESCRIPTION,
+              0x0,
+              "Side of the unpaired shares at the Reference Price using orders on the Auction Book",
               HFILL } },
         { &hf_iexequities_deepsnap_indicative_clearing_price,
-            { IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_DISPLAY,
+            { "Indicative Clearing Price",
+              "iexequities.deepsnap.indicativeclearingprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_INDICATIVE_CLEARING_PRICE_DESCRIPTION,
+              0x0,
+              "Clearing price using Eligible Auction Orders",
               HFILL } },
         { &hf_iexequities_deepsnap_lower_auction_collar,
-            { IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_NAME,
-              IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_FILTER,
-              IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_TYPE,
-              IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_DISPLAY,
+            { "Lower Auction Collar",
+              "iexequities.deepsnap.lowerauctioncollar",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_MASK,
-              IEXEQUITIES_DEEPSNAP_LOWER_AUCTION_COLLAR_DESCRIPTION,
+              0x0,
+              "Lower threshold price of the auction collar, if any",
               HFILL } },
         { &hf_iexequities_deepsnap_luld_tier,
-            { IEXEQUITIES_DEEPSNAP_LULD_TIER_NAME,
-              IEXEQUITIES_DEEPSNAP_LULD_TIER_FILTER,
-              IEXEQUITIES_DEEPSNAP_LULD_TIER_TYPE,
-              IEXEQUITIES_DEEPSNAP_LULD_TIER_DISPLAY,
+            { "Luld Tier",
+              "iexequities.deepsnap.luldtier",
+              FT_UINT8,
+              BASE_DEC,
               VALS(iexequities_deepsnap_luld_tier_vals),
-              IEXEQUITIES_DEEPSNAP_LULD_TIER_MASK,
-              IEXEQUITIES_DEEPSNAP_LULD_TIER_DESCRIPTION,
+              0x0,
+              "Indicates which Limit Up-Limit Down price band calculation parameter is to be used",
               HFILL } },
         { &hf_iexequities_deepsnap_message_count,
-            { IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_NAME,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_FILTER,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_TYPE,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_DISPLAY,
+            { "Message Count",
+              "iexequities.deepsnap.messagecount",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_MASK,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_COUNT_DESCRIPTION,
+              0x0,
+              "Number of messages in the payload",
               HFILL } },
         { &hf_iexequities_deepsnap_message_length,
-            { IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_NAME,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_FILTER,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_TYPE,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "iexequities.deepsnap.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_MASK,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of message in bytes not including this field",
               HFILL } },
         { &hf_iexequities_deepsnap_message_protocol_id,
-            { IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_NAME,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_FILTER,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_TYPE,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_DISPLAY,
+            { "Message Protocol Id",
+              "iexequities.deepsnap.messageprotocolid",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_MASK,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_PROTOCOL_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier of the higher layer protocol",
               HFILL } },
         { &hf_iexequities_deepsnap_message_type,
-            { IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_NAME,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_FILTER,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_TYPE,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_DISPLAY,
+            { "Message Type",
+              "iexequities.deepsnap.messagetype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_message_type_vals),
-              IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_MASK,
-              IEXEQUITIES_DEEPSNAP_MESSAGE_TYPE_DESCRIPTION,
+              0x0,
+              "Code identifying this message type",
               HFILL } },
         { &hf_iexequities_deepsnap_minimum_sequence_number,
-            { IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_NAME,
-              IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_FILTER,
-              IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_TYPE,
-              IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_DISPLAY,
+            { "Minimum Sequence Number",
+              "iexequities.deepsnap.minimumsequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_MASK,
-              IEXEQUITIES_DEEPSNAP_MINIMUM_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Minimum sequence number useable by the client, zero returns the latest snapshot available",
               HFILL } },
         { &hf_iexequities_deepsnap_official_price,
-            { IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_DISPLAY,
+            { "Official Price",
+              "iexequities.deepsnap.officialprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_OFFICIAL_PRICE_DESCRIPTION,
+              0x0,
+              "Official opening or closing price, as specified",
               HFILL } },
         { &hf_iexequities_deepsnap_operational_halt_status,
-            { IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_NAME,
-              IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_FILTER,
-              IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_TYPE,
-              IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_DISPLAY,
+            { "Operational Halt Status",
+              "iexequities.deepsnap.operationalhaltstatus",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_operational_halt_status_vals),
-              IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_MASK,
-              IEXEQUITIES_DEEPSNAP_OPERATIONAL_HALT_STATUS_DESCRIPTION,
+              0x0,
+              "Operational halt status identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_paired_shares,
-            { IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_NAME,
-              IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_FILTER,
-              IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_TYPE,
-              IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_DISPLAY,
+            { "Paired Shares",
+              "iexequities.deepsnap.pairedshares",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_MASK,
-              IEXEQUITIES_DEEPSNAP_PAIRED_SHARES_DESCRIPTION,
+              0x0,
+              "Number of shares paired at the Reference Price using orders on the Auction Book",
               HFILL } },
         { &hf_iexequities_deepsnap_payload_length,
-            { IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_NAME,
-              IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_FILTER,
-              IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_TYPE,
-              IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_DISPLAY,
+            { "Payload Length",
+              "iexequities.deepsnap.payloadlength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_MASK,
-              IEXEQUITIES_DEEPSNAP_PAYLOAD_LENGTH_DESCRIPTION,
+              0x0,
+              "Byte length of the payload",
               HFILL } },
         { &hf_iexequities_deepsnap_price,
-            { IEXEQUITIES_DEEPSNAP_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_PRICE_DISPLAY,
+            { "Price",
+              "iexequities.deepsnap.price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_PRICE_DESCRIPTION,
+              0x0,
+              "Price level to add/update in the IEX Order Book",
               HFILL } },
         { &hf_iexequities_deepsnap_price_type,
-            { IEXEQUITIES_DEEPSNAP_PRICE_TYPE_NAME,
-              IEXEQUITIES_DEEPSNAP_PRICE_TYPE_FILTER,
-              IEXEQUITIES_DEEPSNAP_PRICE_TYPE_TYPE,
-              IEXEQUITIES_DEEPSNAP_PRICE_TYPE_DISPLAY,
+            { "Price Type",
+              "iexequities.deepsnap.pricetype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_price_type_vals),
-              IEXEQUITIES_DEEPSNAP_PRICE_TYPE_MASK,
-              IEXEQUITIES_DEEPSNAP_PRICE_TYPE_DESCRIPTION,
+              0x0,
+              "Price type identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_reason,
-            { IEXEQUITIES_DEEPSNAP_REASON_NAME,
-              IEXEQUITIES_DEEPSNAP_REASON_FILTER,
-              IEXEQUITIES_DEEPSNAP_REASON_TYPE,
-              IEXEQUITIES_DEEPSNAP_REASON_DISPLAY,
+            { "Reason",
+              "iexequities.deepsnap.reason",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPSNAP_REASON_MASK,
-              IEXEQUITIES_DEEPSNAP_REASON_DESCRIPTION,
+              0x0,
+              "Reason for the trading status change",
               HFILL } },
         { &hf_iexequities_deepsnap_reference_price,
-            { IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_NAME,
-              IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_FILTER,
-              IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_TYPE,
-              IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_DISPLAY,
+            { "Reference Price",
+              "iexequities.deepsnap.referenceprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_MASK,
-              IEXEQUITIES_DEEPSNAP_REFERENCE_PRICE_DESCRIPTION,
+              0x0,
+              "Clearing price at or within the Reference Price Range using orders on the Auction Book",
               HFILL } },
         { &hf_iexequities_deepsnap_reject_reason_code,
-            { IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_NAME,
-              IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_FILTER,
-              IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_TYPE,
-              IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_DISPLAY,
+            { "Reject Reason Code",
+              "iexequities.deepsnap.rejectreasoncode",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_reject_reason_code_vals),
-              IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_MASK,
-              IEXEQUITIES_DEEPSNAP_REJECT_REASON_CODE_DESCRIPTION,
+              0x0,
+              "Reason the Snapshot Request was rejected",
               HFILL } },
         { &hf_iexequities_deepsnap_reserved,
-            { IEXEQUITIES_DEEPSNAP_RESERVED_NAME,
-              IEXEQUITIES_DEEPSNAP_RESERVED_FILTER,
-              IEXEQUITIES_DEEPSNAP_RESERVED_TYPE,
-              IEXEQUITIES_DEEPSNAP_RESERVED_DISPLAY,
+            { "Reserved",
+              "iexequities.deepsnap.reserved",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPSNAP_RESERVED_MASK,
-              IEXEQUITIES_DEEPSNAP_RESERVED_DESCRIPTION,
+              0x0,
+              "Reserved byte",
               HFILL } },
         { &hf_iexequities_deepsnap_retail_liquidity_indicator,
-            { IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_NAME,
-              IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_FILTER,
-              IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_TYPE,
-              IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_DISPLAY,
+            { "Retail Liquidity Indicator",
+              "iexequities.deepsnap.retailliquidityindicator",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_retail_liquidity_indicator_vals),
-              IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_MASK,
-              IEXEQUITIES_DEEPSNAP_RETAIL_LIQUIDITY_INDICATOR_DESCRIPTION,
+              0x0,
+              "Retail Liquidity Indicator identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_round_lot_size,
-            { IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_NAME,
-              IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_FILTER,
-              IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_TYPE,
-              IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_DISPLAY,
+            { "Round Lot Size",
+              "iexequities.deepsnap.roundlotsize",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_MASK,
-              IEXEQUITIES_DEEPSNAP_ROUND_LOT_SIZE_DESCRIPTION,
+              0x0,
+              "Number of shares that represent a round lot",
               HFILL } },
         { &hf_iexequities_deepsnap_scheduled_auction_time,
-            { IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_NAME,
-              IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_FILTER,
-              IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_TYPE,
-              IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_DISPLAY,
+            { "Scheduled Auction Time",
+              "iexequities.deepsnap.scheduledauctiontime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_MASK,
-              IEXEQUITIES_DEEPSNAP_SCHEDULED_AUCTION_TIME_DESCRIPTION,
+              0x0,
+              "Projected time of the auction match",
               HFILL } },
         { &hf_iexequities_deepsnap_security_event,
-            { IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_NAME,
-              IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_FILTER,
-              IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_TYPE,
-              IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_DISPLAY,
+            { "Security Event",
+              "iexequities.deepsnap.securityevent",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_security_event_vals),
-              IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_MASK,
-              IEXEQUITIES_DEEPSNAP_SECURITY_EVENT_DESCRIPTION,
+              0x0,
+              "Security event identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_send_time,
-            { IEXEQUITIES_DEEPSNAP_SEND_TIME_NAME,
-              IEXEQUITIES_DEEPSNAP_SEND_TIME_FILTER,
-              IEXEQUITIES_DEEPSNAP_SEND_TIME_TYPE,
-              IEXEQUITIES_DEEPSNAP_SEND_TIME_DISPLAY,
+            { "Send Time",
+              "iexequities.deepsnap.sendtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SEND_TIME_MASK,
-              IEXEQUITIES_DEEPSNAP_SEND_TIME_DESCRIPTION,
+              0x0,
+              "Send time of segment",
               HFILL } },
         { &hf_iexequities_deepsnap_session_id,
-            { IEXEQUITIES_DEEPSNAP_SESSION_ID_NAME,
-              IEXEQUITIES_DEEPSNAP_SESSION_ID_FILTER,
-              IEXEQUITIES_DEEPSNAP_SESSION_ID_TYPE,
-              IEXEQUITIES_DEEPSNAP_SESSION_ID_DISPLAY,
+            { "Session Id",
+              "iexequities.deepsnap.sessionid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SESSION_ID_MASK,
-              IEXEQUITIES_DEEPSNAP_SESSION_ID_DESCRIPTION,
+              0x0,
+              "Session identifier from the Deep feed IexTp header",
               HFILL } },
         { &hf_iexequities_deepsnap_short_sale_price_test_status,
-            { IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_NAME,
-              IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_FILTER,
-              IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_TYPE,
-              IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_DISPLAY,
+            { "Short Sale Price Test Status",
+              "iexequities.deepsnap.shortsalepriceteststatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(iexequities_deepsnap_short_sale_price_test_status_vals),
-              IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_MASK,
-              IEXEQUITIES_DEEPSNAP_SHORT_SALE_PRICE_TEST_STATUS_DESCRIPTION,
+              0x0,
+              "Reg. SHO short sale price test restriction status",
               HFILL } },
         { &hf_iexequities_deepsnap_size,
-            { IEXEQUITIES_DEEPSNAP_SIZE_NAME,
-              IEXEQUITIES_DEEPSNAP_SIZE_FILTER,
-              IEXEQUITIES_DEEPSNAP_SIZE_TYPE,
-              IEXEQUITIES_DEEPSNAP_SIZE_DISPLAY,
+            { "Size",
+              "iexequities.deepsnap.size",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SIZE_MASK,
-              IEXEQUITIES_DEEPSNAP_SIZE_DESCRIPTION,
+              0x0,
+              "Aggregate quoted size",
               HFILL } },
         { &hf_iexequities_deepsnap_snapshot_length,
-            { IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_NAME,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_FILTER,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_TYPE,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_DISPLAY,
+            { "Snapshot Length",
+              "iexequities.deepsnap.snapshotlength",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_MASK,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_LENGTH_DESCRIPTION,
+              0x0,
+              "Length in bytes of the complete Snapshot Response including the Snapshot Start message, all Snapshot Data messages, and the Snapshot End message",
               HFILL } },
         { &hf_iexequities_deepsnap_snapshot_sequence_number,
-            { IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_NAME,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_FILTER,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_TYPE,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_DISPLAY,
+            { "Snapshot Sequence Number",
+              "iexequities.deepsnap.snapshotsequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_MASK,
-              IEXEQUITIES_DEEPSNAP_SNAPSHOT_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Sequence at which the snapshot was created",
               HFILL } },
         { &hf_iexequities_deepsnap_stream_offset,
-            { IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_NAME,
-              IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_FILTER,
-              IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_TYPE,
-              IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_DISPLAY,
+            { "Stream Offset",
+              "iexequities.deepsnap.streamoffset",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_MASK,
-              IEXEQUITIES_DEEPSNAP_STREAM_OFFSET_DESCRIPTION,
+              0x0,
+              "Byte offset of the data stream",
               HFILL } },
         { &hf_iexequities_deepsnap_symbol,
-            { IEXEQUITIES_DEEPSNAP_SYMBOL_NAME,
-              IEXEQUITIES_DEEPSNAP_SYMBOL_FILTER,
-              IEXEQUITIES_DEEPSNAP_SYMBOL_TYPE,
-              IEXEQUITIES_DEEPSNAP_SYMBOL_DISPLAY,
+            { "Symbol",
+              "iexequities.deepsnap.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SYMBOL_MASK,
-              IEXEQUITIES_DEEPSNAP_SYMBOL_DESCRIPTION,
+              0x0,
+              "Security identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_system_event,
-            { IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_NAME,
-              IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_FILTER,
-              IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_TYPE,
-              IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_DISPLAY,
+            { "System Event",
+              "iexequities.deepsnap.systemevent",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_system_event_vals),
-              IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_MASK,
-              IEXEQUITIES_DEEPSNAP_SYSTEM_EVENT_DESCRIPTION,
+              0x0,
+              "System event identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_timestamp,
-            { IEXEQUITIES_DEEPSNAP_TIMESTAMP_NAME,
-              IEXEQUITIES_DEEPSNAP_TIMESTAMP_FILTER,
-              IEXEQUITIES_DEEPSNAP_TIMESTAMP_TYPE,
-              IEXEQUITIES_DEEPSNAP_TIMESTAMP_DISPLAY,
+            { "Timestamp",
+              "iexequities.deepsnap.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_TIMESTAMP_MASK,
-              IEXEQUITIES_DEEPSNAP_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "Time stamp of the system event",
               HFILL } },
         { &hf_iexequities_deepsnap_trade_id,
-            { IEXEQUITIES_DEEPSNAP_TRADE_ID_NAME,
-              IEXEQUITIES_DEEPSNAP_TRADE_ID_FILTER,
-              IEXEQUITIES_DEEPSNAP_TRADE_ID_TYPE,
-              IEXEQUITIES_DEEPSNAP_TRADE_ID_DISPLAY,
+            { "Trade Id",
+              "iexequities.deepsnap.tradeid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_TRADE_ID_MASK,
-              IEXEQUITIES_DEEPSNAP_TRADE_ID_DESCRIPTION,
+              0x0,
+              "IEX Generated Identifier. Trade ID is also",
               HFILL } },
         { &hf_iexequities_deepsnap_trading_status,
-            { IEXEQUITIES_DEEPSNAP_TRADING_STATUS_NAME,
-              IEXEQUITIES_DEEPSNAP_TRADING_STATUS_FILTER,
-              IEXEQUITIES_DEEPSNAP_TRADING_STATUS_TYPE,
-              IEXEQUITIES_DEEPSNAP_TRADING_STATUS_DISPLAY,
+            { "Trading Status",
+              "iexequities.deepsnap.tradingstatus",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepsnap_trading_status_vals),
-              IEXEQUITIES_DEEPSNAP_TRADING_STATUS_MASK,
-              IEXEQUITIES_DEEPSNAP_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "Trading status identifier",
               HFILL } },
         { &hf_iexequities_deepsnap_upper_auction_collar,
-            { IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_NAME,
-              IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_FILTER,
-              IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_TYPE,
-              IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_DISPLAY,
+            { "Upper Auction Collar",
+              "iexequities.deepsnap.upperauctioncollar",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepsnap_format_decimal_4_64),
-              IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_MASK,
-              IEXEQUITIES_DEEPSNAP_UPPER_AUCTION_COLLAR_DESCRIPTION,
+              0x0,
+              "Upper threshold price of the auction collar, if any",
               HFILL } },
         { &hf_iexequities_deepsnap_version,
-            { IEXEQUITIES_DEEPSNAP_VERSION_NAME,
-              IEXEQUITIES_DEEPSNAP_VERSION_FILTER,
-              IEXEQUITIES_DEEPSNAP_VERSION_TYPE,
-              IEXEQUITIES_DEEPSNAP_VERSION_DISPLAY,
+            { "Version",
+              "iexequities.deepsnap.version",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_VERSION_MASK,
-              IEXEQUITIES_DEEPSNAP_VERSION_DESCRIPTION,
+              0x0,
+              "Version of transport specification",
               HFILL } },
 
         /* Bit Fields */
         { &hf_iexequities_deepsnap_etp,
-            { IEXEQUITIES_DEEPSNAP_ETP_NAME,
-              IEXEQUITIES_DEEPSNAP_ETP_FILTER,
-              IEXEQUITIES_DEEPSNAP_ETP_TYPE,
-              IEXEQUITIES_DEEPSNAP_ETP_DISPLAY,
+            { "Etp",
+              "iexequities.deepsnap.etp",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_ETP_MASK,
-              IEXEQUITIES_DEEPSNAP_ETP_DESCRIPTION,
+              0x20,
+              "Symbol is an ETP",
               HFILL } },
         { &hf_iexequities_deepsnap_extended_hours,
-            { IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_NAME,
-              IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_FILTER,
-              IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_TYPE,
-              IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_DISPLAY,
+            { "Extended Hours",
+              "iexequities.deepsnap.extendedhours",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_MASK,
-              IEXEQUITIES_DEEPSNAP_EXTENDED_HOURS_DESCRIPTION,
+              0x40,
+              "Extended Hours Trade",
               HFILL } },
         { &hf_iexequities_deepsnap_intermarket_sweep,
-            { IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_NAME,
-              IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_FILTER,
-              IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_TYPE,
-              IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_DISPLAY,
+            { "Intermarket Sweep",
+              "iexequities.deepsnap.intermarketsweep",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_MASK,
-              IEXEQUITIES_DEEPSNAP_INTERMARKET_SWEEP_DESCRIPTION,
+              0x80,
+              "Intermarket Sweep Order",
               HFILL } },
         { &hf_iexequities_deepsnap_odd_lot,
-            { IEXEQUITIES_DEEPSNAP_ODD_LOT_NAME,
-              IEXEQUITIES_DEEPSNAP_ODD_LOT_FILTER,
-              IEXEQUITIES_DEEPSNAP_ODD_LOT_TYPE,
-              IEXEQUITIES_DEEPSNAP_ODD_LOT_DISPLAY,
+            { "Odd Lot",
+              "iexequities.deepsnap.oddlot",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_ODD_LOT_MASK,
+              0x20,
               NULL,
               HFILL } },
         { &hf_iexequities_deepsnap_single_price_cross_trade,
-            { IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_NAME,
-              IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_FILTER,
-              IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_TYPE,
-              IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_DISPLAY,
+            { "Single Price Cross Trade",
+              "iexequities.deepsnap.singlepricecrosstrade",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_MASK,
-              IEXEQUITIES_DEEPSNAP_SINGLE_PRICE_CROSS_TRADE_DESCRIPTION,
+              0x08,
+              "Trade resulting from a single-price cross",
               HFILL } },
         { &hf_iexequities_deepsnap_test_security,
-            { IEXEQUITIES_DEEPSNAP_TEST_SECURITY_NAME,
-              IEXEQUITIES_DEEPSNAP_TEST_SECURITY_FILTER,
-              IEXEQUITIES_DEEPSNAP_TEST_SECURITY_TYPE,
-              IEXEQUITIES_DEEPSNAP_TEST_SECURITY_DISPLAY,
+            { "Test Security",
+              "iexequities.deepsnap.testsecurity",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_TEST_SECURITY_MASK,
-              IEXEQUITIES_DEEPSNAP_TEST_SECURITY_DESCRIPTION,
+              0x80,
+              "Symbol is a test security",
               HFILL } },
         { &hf_iexequities_deepsnap_trade_through_exempt,
-            { IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_NAME,
-              IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_FILTER,
-              IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_TYPE,
-              IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_DISPLAY,
+            { "Trade Through Exempt",
+              "iexequities.deepsnap.tradethroughexempt",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_MASK,
-              IEXEQUITIES_DEEPSNAP_TRADE_THROUGH_EXEMPT_DESCRIPTION,
+              0x10,
+              "Trade is not subject to Rule 611",
               HFILL } },
         { &hf_iexequities_deepsnap_unused_3,
-            { IEXEQUITIES_DEEPSNAP_UNUSED_3_NAME,
-              IEXEQUITIES_DEEPSNAP_UNUSED_3_FILTER,
-              IEXEQUITIES_DEEPSNAP_UNUSED_3_TYPE,
-              IEXEQUITIES_DEEPSNAP_UNUSED_3_DISPLAY,
+            { "Unused 3",
+              "iexequities.deepsnap.unused3",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_UNUSED_3_MASK,
-              IEXEQUITIES_DEEPSNAP_UNUSED_3_DESCRIPTION,
+              0x07,
+              "Unused",
               HFILL } },
         { &hf_iexequities_deepsnap_unused_5,
-            { IEXEQUITIES_DEEPSNAP_UNUSED_5_NAME,
-              IEXEQUITIES_DEEPSNAP_UNUSED_5_FILTER,
-              IEXEQUITIES_DEEPSNAP_UNUSED_5_TYPE,
-              IEXEQUITIES_DEEPSNAP_UNUSED_5_DISPLAY,
+            { "Unused 5",
+              "iexequities.deepsnap.unused5",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPSNAP_UNUSED_5_MASK,
-              IEXEQUITIES_DEEPSNAP_UNUSED_5_DESCRIPTION,
+              0x1F,
+              "Unused",
               HFILL } },
         { &hf_iexequities_deepsnap_when_issued,
-            { IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_NAME,
-              IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_FILTER,
-              IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_TYPE,
-              IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_DISPLAY,
+            { "When Issued",
+              "iexequities.deepsnap.whenissued",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_MASK,
-              IEXEQUITIES_DEEPSNAP_WHEN_ISSUED_DESCRIPTION,
+              0x40,
+              "Symbol is a when issued security",
               HFILL } },
 
         /* Bitfields */
         { &hf_iexequities_deepsnap_security_directory_flags,
-            { IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_NAME,
-              IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_FILTER,
-              IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_TYPE,
-              IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_DISPLAY,
+            { "Security Directory Flags",
+              "iexequities.deepsnap.securitydirectoryflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SECURITY_DIRECTORY_FLAGS_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_iexequities_deepsnap_sale_condition_flags,
-            { IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_NAME,
-              IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_FILTER,
-              IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_TYPE,
-              IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_DISPLAY,
+            { "Sale Condition Flags",
+              "iexequities.deepsnap.saleconditionflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              IEXEQUITIES_DEEPSNAP_SALE_CONDITION_FLAGS_MASK,
+              0x0,
               NULL,
               HFILL } },
     };
@@ -2687,14 +2207,14 @@ proto_register_iexequities_deepsnap(void)
 
     static ei_register_info ei[] = {
         { &ei_iexequities_deepsnap_length,
-            { IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_FILTER,
-              IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_GROUP,
-              IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_SEVERITY,
-              IEXEQUITIES_DEEPSNAP_LENGTH_EXPERT_SUMMARY,
+            { "iexequities.deepsnap.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_iexequities_deepsnap = proto_register_protocol(IEXEQUITIES_DEEPSNAP_PROTOCOL_NAME, IEXEQUITIES_DEEPSNAP_PROTOCOL_SHORT, IEXEQUITIES_DEEPSNAP_PROTOCOL_FILTER);
+    proto_iexequities_deepsnap = proto_register_protocol("IEX DEEP SNAP", "IEXEQUITIES/DEEPSNAP", "iexequities.deepsnap");
 
     proto_register_field_array(proto_iexequities_deepsnap, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -2706,39 +2226,39 @@ proto_register_iexequities_deepsnap(void)
 
     prefs_register_enum_preference(
         preferences,
-        IEXEQUITIES_DEEPSNAP_VERSION_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPSNAP_VERSION_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPSNAP_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &iexequities_deepsnap_pref_version,
         iexequities_deepsnap_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPSNAP_SHOW_HEADERS_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPSNAP_SHOW_HEADERS_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPSNAP_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &iexequities_deepsnap_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPSNAP_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPSNAP_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPSNAP_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &iexequities_deepsnap_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPSNAP_SHOW_PADDING_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPSNAP_SHOW_PADDING_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPSNAP_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &iexequities_deepsnap_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        IEXEQUITIES_DEEPSNAP_DECIMAL_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPSNAP_DECIMAL_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPSNAP_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &iexequities_deepsnap_pref_decimal_places);
 
@@ -2749,13 +2269,13 @@ proto_register_iexequities_deepsnap(void)
         IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_MAXIMUM);
     prefs_register_range_preference(
         preferences,
-        IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_DESCRIPTION,
+        "ports",
+        "Ports",
+        "Ports this feed arrives on, set to the ports the exchange assigned this deployment",
         &iexequities_deepsnap_pref_ports,
         IEXEQUITIES_DEEPSNAP_PORTS_PREFERENCE_MAXIMUM);
 
-    iexequities_deepsnap_handle = register_dissector(IEXEQUITIES_DEEPSNAP_PROTOCOL_FILTER, dissect_iexequities_deepsnap, proto_iexequities_deepsnap);
+    iexequities_deepsnap_handle = register_dissector("iexequities.deepsnap", dissect_iexequities_deepsnap, proto_iexequities_deepsnap);
 }
 
 void

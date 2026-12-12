@@ -53,14 +53,6 @@ static dissector_handle_t globex_mdp3_handle;
 static int proto_globex_mdp3;
 
 /*
- * Globex Mdp3 Protocol
- */
-
-#define GLOBEX_MDP3_PROTOCOL_NAME "Cme Mdp3"
-#define GLOBEX_MDP3_PROTOCOL_SHORT "GLOBEX/MDP3"
-#define GLOBEX_MDP3_PROTOCOL_FILTER "globex.mdp3"
-
-/*
  * Globex Mdp3 Header
  */
 
@@ -560,21 +552,12 @@ static int ett_globex_mdp3_incremental_refresh_trade_summary_group_v16;
  * Globex Mdp3 Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define GLOBEX_MDP3_LENGTH_EXPERT_FILTER "globex.mdp3.length.invalid"
-#define GLOBEX_MDP3_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define GLOBEX_MDP3_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define GLOBEX_MDP3_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_globex_mdp3_length;
 
 /*
  * Globex Mdp3 Preferences
  */
 
-#define GLOBEX_MDP3_VERSION_PREFERENCE_NAME "version"
-#define GLOBEX_MDP3_VERSION_PREFERENCE_TITLE "Protocol version"
-#define GLOBEX_MDP3_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define GLOBEX_MDP3_VERSION_AUTOMATIC 0
 #define GLOBEX_MDP3_VERSION_1_13     1
@@ -637,21 +620,9 @@ static int globex_mdp3_pref_version = GLOBEX_MDP3_VERSION_AUTOMATIC;
 #define GLOBEX_MDP3_EFFECTIVE_1_6 UINT64_C(1452297600) /* 2016-01-09 */
 
 /* Show preferences, one per message and struct */
-#define GLOBEX_MDP3_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define GLOBEX_MDP3_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define GLOBEX_MDP3_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define GLOBEX_MDP3_SHOW_SCHEMA_MESSAGES_PREFERENCE_NAME "show.schemamessages"
-#define GLOBEX_MDP3_SHOW_SCHEMA_MESSAGES_PREFERENCE_TITLE "Show Schema Messages"
-#define GLOBEX_MDP3_SHOW_SCHEMA_MESSAGES_PREFERENCE_DESCRIPTION "Show Schema Messages in the protocol tree"
 
-#define GLOBEX_MDP3_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define GLOBEX_MDP3_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define GLOBEX_MDP3_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define GLOBEX_MDP3_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define GLOBEX_MDP3_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define GLOBEX_MDP3_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool globex_mdp3_show_headers = true;
 static bool globex_mdp3_show_schema_messages = true;
@@ -659,16 +630,10 @@ static bool globex_mdp3_show_application_messages = true;
 static bool globex_mdp3_show_structs = true;
 
 /* Show padding preference */
-#define GLOBEX_MDP3_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define GLOBEX_MDP3_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define GLOBEX_MDP3_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool globex_mdp3_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define GLOBEX_MDP3_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define GLOBEX_MDP3_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define GLOBEX_MDP3_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned globex_mdp3_pref_decimal_places = 9;
 
@@ -677,15 +642,6 @@ static unsigned globex_mdp3_pref_decimal_places = 9;
 #define GLOBEX_MDP3_ROLE_INITIATOR 1
 #define GLOBEX_MDP3_ROLE_ACCEPTOR 2
 
-#define GLOBEX_MDP3_ASSUME_ROLE_PREFERENCE_NAME "role.assume"
-#define GLOBEX_MDP3_ASSUME_ROLE_PREFERENCE_TITLE "Assume role"
-#define GLOBEX_MDP3_ASSUME_ROLE_PREFERENCE_DESCRIPTION "Connection role assumed for every frame, for captures that start mid conversation"
-#define GLOBEX_MDP3_ACCEPTOR_PORT_PREFERENCE_NAME "role.acceptorport"
-#define GLOBEX_MDP3_ACCEPTOR_PORT_PREFERENCE_TITLE "Acceptor port"
-#define GLOBEX_MDP3_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION "Port the acceptor listens on, 0 resolves each frame's role from its conversation"
-#define GLOBEX_MDP3_SWAP_SIDES_PREFERENCE_NAME "role.swapsides"
-#define GLOBEX_MDP3_SWAP_SIDES_PREFERENCE_TITLE "Swap sides"
-#define GLOBEX_MDP3_SWAP_SIDES_PREFERENCE_DESCRIPTION "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation"
 
 static int globex_mdp3_pref_assume_role = GLOBEX_MDP3_ROLE_RESOLVE;
 static unsigned globex_mdp3_pref_acceptor_port = 0;
@@ -699,16 +655,10 @@ static const enum_val_t globex_mdp3_assume_role_vals[] = {
 };
 
 /* Entries of a repeating group are numbered */
-#define GLOBEX_MDP3_INDEXES_PREFERENCE_NAME "show.indexes"
-#define GLOBEX_MDP3_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define GLOBEX_MDP3_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool globex_mdp3_pref_show_indexes = true;
 
 /* Ports the feed arrives on, assigned per deployment */
-#define GLOBEX_MDP3_PORTS_PREFERENCE_NAME "ports"
-#define GLOBEX_MDP3_PORTS_PREFERENCE_TITLE "Ports"
-#define GLOBEX_MDP3_PORTS_PREFERENCE_DESCRIPTION "Ports this feed arrives on, set to the ports the exchange assigned this deployment"
 #define GLOBEX_MDP3_PORTS_PREFERENCE_DEFAULT "14310,14314,14315,14340,14361,14382,15320,15340,15360"
 #define GLOBEX_MDP3_PORTS_PREFERENCE_MAXIMUM 65535
 
@@ -1061,41 +1011,20 @@ globex_mdp3_format_nullable_uint64_18446744073709551615(char *buf, uint64_t raw)
  */
 
 /* Access Key Id */
-#define GLOBEX_MDP3_ACCESS_KEY_ID_NAME        "Access Key Id"
-#define GLOBEX_MDP3_ACCESS_KEY_ID_DESCRIPTION "Contains the AccessKeyID assigned to this session on this port"
-#define GLOBEX_MDP3_ACCESS_KEY_ID_FIX         39004
-#define GLOBEX_MDP3_ACCESS_KEY_ID_FILTER      "globex.mdp3.accesskeyid"
-#define GLOBEX_MDP3_ACCESS_KEY_ID_TYPE        FT_STRING
-#define GLOBEX_MDP3_ACCESS_KEY_ID_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_ACCESS_KEY_ID_MASK        0x0
-#define GLOBEX_MDP3_ACCESS_KEY_ID_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_ACCESS_KEY_ID_SIZE        20
+#define GLOBEX_MDP3_ACCESS_KEY_ID_FIX  39004
+#define GLOBEX_MDP3_ACCESS_KEY_ID_SIZE 20
 
 static unsigned
 parse_globex_mdp3_access_key_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_access_key_id, tvb, offset, GLOBEX_MDP3_ACCESS_KEY_ID_SIZE, GLOBEX_MDP3_ACCESS_KEY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_access_key_id, tvb, offset, GLOBEX_MDP3_ACCESS_KEY_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_ACCESS_KEY_ID_SIZE;
 }
 
-/* Actual */
-#define GLOBEX_MDP3_ACTUAL_NAME    "Actual"
-#define GLOBEX_MDP3_ACTUAL_FILTER  "globex.mdp3.actual"
-#define GLOBEX_MDP3_ACTUAL_TYPE    FT_BOOLEAN
-#define GLOBEX_MDP3_ACTUAL_DISPLAY 8
-#define GLOBEX_MDP3_ACTUAL_MASK    0x02
-
 /* Aggressor Indicator */
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_NAME        "Aggressor Indicator"
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_DESCRIPTION "Aggressor Indicator 1=Aggressor Order 0=Passive Order"
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_FIX         1057
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_FILTER      "globex.mdp3.aggressorindicator"
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_MASK        0x0
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_SIZE        1
+#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_FIX  1057
+#define GLOBEX_MDP3_AGGRESSOR_INDICATOR_SIZE 1
 
 static const value_string globex_mdp3_aggressor_indicator_vals[] = {
     { 0, "Not Aggressor" },
@@ -1120,21 +1049,14 @@ globex_mdp3_format_aggressor_indicator(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_aggressor_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_aggressor_indicator, tvb, offset, GLOBEX_MDP3_AGGRESSOR_INDICATOR_SIZE, GLOBEX_MDP3_AGGRESSOR_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_aggressor_indicator, tvb, offset, GLOBEX_MDP3_AGGRESSOR_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_AGGRESSOR_INDICATOR_SIZE;
 }
 
 /* Aggressor Side */
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_NAME        "Aggressor Side"
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_DESCRIPTION "Indicates which side is the aggressor or if there is no aggressor"
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_FIX         5797
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_FILTER      "globex.mdp3.aggressorside"
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_MASK        0x0
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_AGGRESSOR_SIDE_SIZE        1
+#define GLOBEX_MDP3_AGGRESSOR_SIDE_FIX  5797
+#define GLOBEX_MDP3_AGGRESSOR_SIDE_SIZE 1
 
 static const value_string globex_mdp3_aggressor_side_vals[] = {
     { 0, "No Aggressor" },
@@ -1160,141 +1082,85 @@ globex_mdp3_format_aggressor_side(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_aggressor_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_aggressor_side, tvb, offset, GLOBEX_MDP3_AGGRESSOR_SIDE_SIZE, GLOBEX_MDP3_AGGRESSOR_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_aggressor_side, tvb, offset, GLOBEX_MDP3_AGGRESSOR_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_AGGRESSOR_SIDE_SIZE;
 }
 
 /* Alt Min Price Increment */
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_NAME        "Alt Min Price Increment"
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_DESCRIPTION "New sub-tick which is only available for order entry when certain conditions are met, tick value which corresponds to the Alt Min Quote Life"
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_FIX         37739
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_FILTER      "globex.mdp3.altminpriceincrement"
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_TYPE        FT_INT64
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_MASK        0x0
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_SIZE        8
+#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_FIX  37739
+#define GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_SIZE 8
 
 static unsigned
 parse_globex_mdp3_alt_min_price_increment(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_alt_min_price_increment, tvb, offset, GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_SIZE, GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_alt_min_price_increment, tvb, offset, GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_SIZE;
 }
 
 /* Alt Min Quote Life */
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_NAME        "Alt Min Quote Life"
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_DESCRIPTION "MQL duration in number of microseconds applied to orders at AltMinPriceIncrement"
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_FIX         37738
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_FILTER      "globex.mdp3.altminquotelife"
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_TYPE        FT_UINT32
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_MASK        0x0
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_SIZE        4
+#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_FIX  37738
+#define GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_SIZE 4
 
 static unsigned
 parse_globex_mdp3_alt_min_quote_life(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_alt_min_quote_life, tvb, offset, GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_SIZE, GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_alt_min_quote_life, tvb, offset, GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_SIZE;
 }
 
 /* Alt Price Increment Constraint */
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_NAME        "Alt Price Increment Constraint"
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_DESCRIPTION "Minimum price offset better than the best Standard Tick order for an order to be allowed into the market"
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_FIX         37742
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_FILTER      "globex.mdp3.altpriceincrementconstraint"
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_TYPE        FT_INT64
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_MASK        0x0
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_SIZE        8
+#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_FIX  37742
+#define GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_SIZE 8
 
 static unsigned
 parse_globex_mdp3_alt_price_increment_constraint(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_alt_price_increment_constraint, tvb, offset, GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_SIZE, GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_alt_price_increment_constraint, tvb, offset, GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_SIZE;
 }
 
 /* Appl Id */
-#define GLOBEX_MDP3_APPL_ID_NAME        "Appl Id"
-#define GLOBEX_MDP3_APPL_ID_DESCRIPTION "The channel ID as defined in the XML Configuration file"
-#define GLOBEX_MDP3_APPL_ID_FIX         1180
-#define GLOBEX_MDP3_APPL_ID_FILTER      "globex.mdp3.applid"
-#define GLOBEX_MDP3_APPL_ID_TYPE        FT_INT16
-#define GLOBEX_MDP3_APPL_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_APPL_ID_MASK        0x0
-#define GLOBEX_MDP3_APPL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_APPL_ID_SIZE        2
+#define GLOBEX_MDP3_APPL_ID_FIX  1180
+#define GLOBEX_MDP3_APPL_ID_SIZE 2
 
 static unsigned
 parse_globex_mdp3_appl_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_appl_id, tvb, offset, GLOBEX_MDP3_APPL_ID_SIZE, GLOBEX_MDP3_APPL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_appl_id, tvb, offset, GLOBEX_MDP3_APPL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_APPL_ID_SIZE;
 }
 
 /* Asset */
-#define GLOBEX_MDP3_ASSET_NAME        "Asset"
-#define GLOBEX_MDP3_ASSET_DESCRIPTION "Product Code within Security Group specified"
-#define GLOBEX_MDP3_ASSET_FIX         6937
-#define GLOBEX_MDP3_ASSET_FILTER      "globex.mdp3.asset"
-#define GLOBEX_MDP3_ASSET_TYPE        FT_STRING
-#define GLOBEX_MDP3_ASSET_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_ASSET_MASK        0x0
-#define GLOBEX_MDP3_ASSET_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_ASSET_SIZE        6
+#define GLOBEX_MDP3_ASSET_FIX  6937
+#define GLOBEX_MDP3_ASSET_SIZE 6
 
 static unsigned
 parse_globex_mdp3_asset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_asset, tvb, offset, GLOBEX_MDP3_ASSET_SIZE, GLOBEX_MDP3_ASSET_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_asset, tvb, offset, GLOBEX_MDP3_ASSET_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_ASSET_SIZE;
 }
 
 /* Block Length */
-#define GLOBEX_MDP3_BLOCK_LENGTH_NAME     "Block Length"
-#define GLOBEX_MDP3_BLOCK_LENGTH_FILTER   "globex.mdp3.blocklength"
-#define GLOBEX_MDP3_BLOCK_LENGTH_TYPE     FT_UINT16
-#define GLOBEX_MDP3_BLOCK_LENGTH_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_BLOCK_LENGTH_MASK     0x0
-#define GLOBEX_MDP3_BLOCK_LENGTH_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_BLOCK_LENGTH_SIZE     2
+#define GLOBEX_MDP3_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_globex_mdp3_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_block_length, tvb, offset, GLOBEX_MDP3_BLOCK_LENGTH_SIZE, GLOBEX_MDP3_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_block_length, tvb, offset, GLOBEX_MDP3_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_BLOCK_LENGTH_SIZE;
 }
 
-/* Block Trade Eligible */
-#define GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_NAME        "Block Trade Eligible"
-#define GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_DESCRIPTION "BlockTradeEligible"
-#define GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_FILTER      "globex.mdp3.blocktradeeligible"
-#define GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_MASK        0x04
-
 /* Broken Date End */
-#define GLOBEX_MDP3_BROKEN_DATE_END_NAME        "Broken Date End"
-#define GLOBEX_MDP3_BROKEN_DATE_END_DESCRIPTION "End date of a broken date period"
-#define GLOBEX_MDP3_BROKEN_DATE_END_FIX         6741
-#define GLOBEX_MDP3_BROKEN_DATE_END_FILTER      "globex.mdp3.brokendateend"
-#define GLOBEX_MDP3_BROKEN_DATE_END_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_BROKEN_DATE_END_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_BROKEN_DATE_END_MASK        0x0
-#define GLOBEX_MDP3_BROKEN_DATE_END_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_BROKEN_DATE_END_SIZE        2
+#define GLOBEX_MDP3_BROKEN_DATE_END_FIX  6741
+#define GLOBEX_MDP3_BROKEN_DATE_END_SIZE 2
 
 static unsigned
 parse_globex_mdp3_broken_date_end(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1317,53 +1183,32 @@ parse_globex_mdp3_broken_date_end(tvbuff_t *tvb, packet_info *pinfo _U_, proto_t
 }
 
 /* Broken Date Guid */
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_NAME        "Broken Date Guid"
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_DESCRIPTION "External unique broken date Instrument ID"
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_FIX         39031
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_FILTER      "globex.mdp3.brokendateguid"
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_TYPE        FT_UINT64
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_MASK        0x0
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_BROKEN_DATE_GUID_SIZE        8
+#define GLOBEX_MDP3_BROKEN_DATE_GUID_FIX  39031
+#define GLOBEX_MDP3_BROKEN_DATE_GUID_SIZE 8
 
 static unsigned
 parse_globex_mdp3_broken_date_guid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_broken_date_guid, tvb, offset, GLOBEX_MDP3_BROKEN_DATE_GUID_SIZE, GLOBEX_MDP3_BROKEN_DATE_GUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_broken_date_guid, tvb, offset, GLOBEX_MDP3_BROKEN_DATE_GUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_BROKEN_DATE_GUID_SIZE;
 }
 
 /* Broken Date Security Id */
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_NAME        "Broken Date Security Id"
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_DESCRIPTION "Broken date Instrument Globex Security ID"
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_FIX         39027
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_FILTER      "globex.mdp3.brokendatesecurityid"
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_TYPE        FT_INT32
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_MASK        0x0
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_SIZE        4
+#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_FIX  39027
+#define GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_broken_date_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_broken_date_security_id, tvb, offset, GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_SIZE, GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_broken_date_security_id, tvb, offset, GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_SIZE;
 }
 
 /* Broken Date Start */
-#define GLOBEX_MDP3_BROKEN_DATE_START_NAME        "Broken Date Start"
-#define GLOBEX_MDP3_BROKEN_DATE_START_DESCRIPTION "Start date of a broken date period"
-#define GLOBEX_MDP3_BROKEN_DATE_START_FIX         6748
-#define GLOBEX_MDP3_BROKEN_DATE_START_FILTER      "globex.mdp3.brokendatestart"
-#define GLOBEX_MDP3_BROKEN_DATE_START_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_BROKEN_DATE_START_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_BROKEN_DATE_START_MASK        0x0
-#define GLOBEX_MDP3_BROKEN_DATE_START_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_BROKEN_DATE_START_SIZE        2
+#define GLOBEX_MDP3_BROKEN_DATE_START_FIX  6748
+#define GLOBEX_MDP3_BROKEN_DATE_START_SIZE 2
 
 static unsigned
 parse_globex_mdp3_broken_date_start(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1386,269 +1231,164 @@ parse_globex_mdp3_broken_date_start(tvbuff_t *tvb, packet_info *pinfo _U_, proto
 }
 
 /* Broken Date Term Type */
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_NAME        "Broken Date Term Type"
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_DESCRIPTION "Optionally used in tailor made repo contracts and defines the type of broken dates as requested by trader. Null = Not applicable, 0 = Custom, 1 = Quarterly, 2 = Monthly"
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_FIX         6651
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_FILTER      "globex.mdp3.brokendatetermtype"
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_MASK        0x0
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_SIZE        1
+#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_FIX  6651
+#define GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_SIZE 1
 
 static unsigned
 parse_globex_mdp3_broken_date_term_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_broken_date_term_type, tvb, offset, GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_SIZE, GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_broken_date_term_type, tvb, offset, GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_SIZE;
 }
 
 /* Cfi Code */
-#define GLOBEX_MDP3_CFI_CODE_NAME        "Cfi Code"
-#define GLOBEX_MDP3_CFI_CODE_DESCRIPTION "ISO standard instrument categorization code"
-#define GLOBEX_MDP3_CFI_CODE_FIX         461
-#define GLOBEX_MDP3_CFI_CODE_FILTER      "globex.mdp3.cficode"
-#define GLOBEX_MDP3_CFI_CODE_TYPE        FT_STRING
-#define GLOBEX_MDP3_CFI_CODE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_CFI_CODE_MASK        0x0
-#define GLOBEX_MDP3_CFI_CODE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_CFI_CODE_SIZE        6
+#define GLOBEX_MDP3_CFI_CODE_FIX  461
+#define GLOBEX_MDP3_CFI_CODE_SIZE 6
 
 static unsigned
 parse_globex_mdp3_cfi_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_cfi_code, tvb, offset, GLOBEX_MDP3_CFI_CODE_SIZE, GLOBEX_MDP3_CFI_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_cfi_code, tvb, offset, GLOBEX_MDP3_CFI_CODE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_CFI_CODE_SIZE;
 }
 
 /* Cleared Volume */
-#define GLOBEX_MDP3_CLEARED_VOLUME_NAME        "Cleared Volume"
-#define GLOBEX_MDP3_CLEARED_VOLUME_DESCRIPTION "The total cleared volume of instrument traded during the prior trading session."
-#define GLOBEX_MDP3_CLEARED_VOLUME_FIX         5791
-#define GLOBEX_MDP3_CLEARED_VOLUME_FILTER      "globex.mdp3.clearedvolume"
-#define GLOBEX_MDP3_CLEARED_VOLUME_TYPE        FT_INT32
-#define GLOBEX_MDP3_CLEARED_VOLUME_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_CLEARED_VOLUME_MASK        0x0
-#define GLOBEX_MDP3_CLEARED_VOLUME_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_CLEARED_VOLUME_SIZE        4
+#define GLOBEX_MDP3_CLEARED_VOLUME_FIX  5791
+#define GLOBEX_MDP3_CLEARED_VOLUME_SIZE 4
 
 static unsigned
 parse_globex_mdp3_cleared_volume(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_cleared_volume, tvb, offset, GLOBEX_MDP3_CLEARED_VOLUME_SIZE, GLOBEX_MDP3_CLEARED_VOLUME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_cleared_volume, tvb, offset, GLOBEX_MDP3_CLEARED_VOLUME_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_CLEARED_VOLUME_SIZE;
 }
 
 /* Collateral Market Price */
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_NAME        "Collateral Market Price"
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_DESCRIPTION "Market price of the collateral, either from external market sources or a result of trading activity on the platform. Clean price"
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_FIX         2689
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_FILTER      "globex.mdp3.collateralmarketprice"
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_MASK        0x0
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_SIZE        8
+#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_FIX  2689
+#define GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_collateral_market_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_collateral_market_price, tvb, offset, GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_SIZE, GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_collateral_market_price, tvb, offset, GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_SIZE;
 }
 
 /* Contract Multiplier */
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_NAME        "Contract Multiplier"
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_DESCRIPTION "Number of deliverable units per instrument, e.g., peak days in maturity month or number of calendar days in maturity month"
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_FIX         231
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_FILTER      "globex.mdp3.contractmultiplier"
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_TYPE        FT_INT32
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_MASK        0x0
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_SIZE        4
+#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_FIX  231
+#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_SIZE 4
 
 static unsigned
 parse_globex_mdp3_contract_multiplier(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_contract_multiplier, tvb, offset, GLOBEX_MDP3_CONTRACT_MULTIPLIER_SIZE, GLOBEX_MDP3_CONTRACT_MULTIPLIER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_contract_multiplier, tvb, offset, GLOBEX_MDP3_CONTRACT_MULTIPLIER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_CONTRACT_MULTIPLIER_SIZE;
 }
 
 /* Contract Multiplier Unit */
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_NAME        "Contract Multiplier Unit"
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_DESCRIPTION "Indicates the type of multiplier being applied to the product. Optionally used in combination with tag 231-ContractMultiplier"
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_FIX         1435
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_FILTER      "globex.mdp3.contractmultiplierunit"
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_TYPE        FT_INT8
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_MASK        0x0
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_SIZE        1
+#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_FIX  1435
+#define GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_SIZE 1
 
 static unsigned
 parse_globex_mdp3_contract_multiplier_unit(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_contract_multiplier_unit, tvb, offset, GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_SIZE, GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_contract_multiplier_unit, tvb, offset, GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_SIZE;
 }
 
 /* Country Of Issue */
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_NAME        "Country Of Issue"
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_DESCRIPTION "Country of Origin, ISO alpha-2 country code"
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_FIX         470
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_FILTER      "globex.mdp3.countryofissue"
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_TYPE        FT_STRING
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_MASK        0x0
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_SIZE        2
+#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_FIX  470
+#define GLOBEX_MDP3_COUNTRY_OF_ISSUE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_country_of_issue(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_country_of_issue, tvb, offset, GLOBEX_MDP3_COUNTRY_OF_ISSUE_SIZE, GLOBEX_MDP3_COUNTRY_OF_ISSUE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_country_of_issue, tvb, offset, GLOBEX_MDP3_COUNTRY_OF_ISSUE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_COUNTRY_OF_ISSUE_SIZE;
 }
 
 /* Coupon Day Count */
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_NAME        "Coupon Day Count"
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_DESCRIPTION "The day count convention used in interest calculations for a bond or an interest bearing security"
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_FIX         1950
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_FILTER      "globex.mdp3.coupondaycount"
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_TYPE        FT_STRING
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_MASK        0x0
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_COUPON_DAY_COUNT_SIZE        20
+#define GLOBEX_MDP3_COUPON_DAY_COUNT_FIX  1950
+#define GLOBEX_MDP3_COUPON_DAY_COUNT_SIZE 20
 
 static unsigned
 parse_globex_mdp3_coupon_day_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_coupon_day_count, tvb, offset, GLOBEX_MDP3_COUPON_DAY_COUNT_SIZE, GLOBEX_MDP3_COUPON_DAY_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_coupon_day_count, tvb, offset, GLOBEX_MDP3_COUPON_DAY_COUNT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_COUPON_DAY_COUNT_SIZE;
 }
 
 /* Coupon Frequency Period */
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_NAME        "Coupon Frequency Period"
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_DESCRIPTION "Time unit multiplier for the frequency of the bond's coupon payment"
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_FIX         1948
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_FILTER      "globex.mdp3.couponfrequencyperiod"
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_TYPE        FT_UINT16
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_MASK        0x0
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_SIZE        2
+#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_FIX  1948
+#define GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_SIZE 2
 
 static unsigned
 parse_globex_mdp3_coupon_frequency_period(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_coupon_frequency_period, tvb, offset, GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_SIZE, GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_coupon_frequency_period, tvb, offset, GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_SIZE;
 }
 
 /* Coupon Frequency Unit */
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_NAME        "Coupon Frequency Unit"
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_DESCRIPTION "Time unit associated with the frequency of the bond's coupon payment"
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_FIX         1949
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_FILTER      "globex.mdp3.couponfrequencyunit"
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_TYPE        FT_STRING
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_MASK        0x0
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_SIZE        3
+#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_FIX  1949
+#define GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_SIZE 3
 
 static unsigned
 parse_globex_mdp3_coupon_frequency_unit(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_coupon_frequency_unit, tvb, offset, GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_SIZE, GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_coupon_frequency_unit, tvb, offset, GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_SIZE;
 }
 
 /* Coupon Rate */
-#define GLOBEX_MDP3_COUPON_RATE_NAME        "Coupon Rate"
-#define GLOBEX_MDP3_COUPON_RATE_DESCRIPTION "The rate of interest that, when multiplied by the principal, par value, or face value of a bond, provides the currency amount of the periodic interest payment"
-#define GLOBEX_MDP3_COUPON_RATE_FIX         223
-#define GLOBEX_MDP3_COUPON_RATE_FILTER      "globex.mdp3.couponrate"
-#define GLOBEX_MDP3_COUPON_RATE_TYPE        FT_INT64
-#define GLOBEX_MDP3_COUPON_RATE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_COUPON_RATE_MASK        0x0
-#define GLOBEX_MDP3_COUPON_RATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_COUPON_RATE_SIZE        8
+#define GLOBEX_MDP3_COUPON_RATE_FIX  223
+#define GLOBEX_MDP3_COUPON_RATE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_coupon_rate(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_coupon_rate, tvb, offset, GLOBEX_MDP3_COUPON_RATE_SIZE, GLOBEX_MDP3_COUPON_RATE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_coupon_rate, tvb, offset, GLOBEX_MDP3_COUPON_RATE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_COUPON_RATE_SIZE;
 }
 
 /* Currency */
-#define GLOBEX_MDP3_CURRENCY_NAME        "Currency"
-#define GLOBEX_MDP3_CURRENCY_DESCRIPTION "Identifies currency used for price"
-#define GLOBEX_MDP3_CURRENCY_FIX         15
-#define GLOBEX_MDP3_CURRENCY_FILTER      "globex.mdp3.currency"
-#define GLOBEX_MDP3_CURRENCY_TYPE        FT_STRING
-#define GLOBEX_MDP3_CURRENCY_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_CURRENCY_MASK        0x0
-#define GLOBEX_MDP3_CURRENCY_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_CURRENCY_SIZE        3
+#define GLOBEX_MDP3_CURRENCY_FIX  15
+#define GLOBEX_MDP3_CURRENCY_SIZE 3
 
 static unsigned
 parse_globex_mdp3_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_currency, tvb, offset, GLOBEX_MDP3_CURRENCY_SIZE, GLOBEX_MDP3_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_currency, tvb, offset, GLOBEX_MDP3_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_CURRENCY_SIZE;
 }
 
 /* Current Chunk */
-#define GLOBEX_MDP3_CURRENT_CHUNK_NAME        "Current Chunk"
-#define GLOBEX_MDP3_CURRENT_CHUNK_DESCRIPTION "Chunk sequence"
-#define GLOBEX_MDP3_CURRENT_CHUNK_FIX         37710
-#define GLOBEX_MDP3_CURRENT_CHUNK_FILTER      "globex.mdp3.currentchunk"
-#define GLOBEX_MDP3_CURRENT_CHUNK_TYPE        FT_UINT32
-#define GLOBEX_MDP3_CURRENT_CHUNK_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_CURRENT_CHUNK_MASK        0x0
-#define GLOBEX_MDP3_CURRENT_CHUNK_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_CURRENT_CHUNK_SIZE        4
+#define GLOBEX_MDP3_CURRENT_CHUNK_FIX  37710
+#define GLOBEX_MDP3_CURRENT_CHUNK_SIZE 4
 
 static unsigned
 parse_globex_mdp3_current_chunk(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_current_chunk, tvb, offset, GLOBEX_MDP3_CURRENT_CHUNK_SIZE, GLOBEX_MDP3_CURRENT_CHUNK_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_current_chunk, tvb, offset, GLOBEX_MDP3_CURRENT_CHUNK_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_CURRENT_CHUNK_SIZE;
 }
 
-/* Daily Product Eligibility */
-#define GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_NAME        "Daily Product Eligibility"
-#define GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_DESCRIPTION "DailyProductEligibility"
-#define GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_FILTER      "globex.mdp3.dailyproducteligibility"
-#define GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_DISPLAY     32
-#define GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_MASK        0x20000
-
 /* Dated Date */
-#define GLOBEX_MDP3_DATED_DATE_NAME     "Dated Date"
-#define GLOBEX_MDP3_DATED_DATE_FIX      873
-#define GLOBEX_MDP3_DATED_DATE_FILTER   "globex.mdp3.dateddate"
-#define GLOBEX_MDP3_DATED_DATE_TYPE     FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_DATED_DATE_DISPLAY  ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_DATED_DATE_MASK     0x0
-#define GLOBEX_MDP3_DATED_DATE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DATED_DATE_SIZE     2
+#define GLOBEX_MDP3_DATED_DATE_FIX  873
+#define GLOBEX_MDP3_DATED_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_dated_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1671,52 +1411,31 @@ parse_globex_mdp3_dated_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 }
 
 /* Day */
-#define GLOBEX_MDP3_DAY_NAME        "Day"
-#define GLOBEX_MDP3_DAY_DESCRIPTION "DD"
-#define GLOBEX_MDP3_DAY_FILTER      "globex.mdp3.day"
-#define GLOBEX_MDP3_DAY_TYPE        FT_UINT8
-#define GLOBEX_MDP3_DAY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_DAY_MASK        0x0
-#define GLOBEX_MDP3_DAY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DAY_SIZE        1
+#define GLOBEX_MDP3_DAY_SIZE 1
 
 static unsigned
 parse_globex_mdp3_day(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_day, tvb, offset, GLOBEX_MDP3_DAY_SIZE, GLOBEX_MDP3_DAY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_day, tvb, offset, GLOBEX_MDP3_DAY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_DAY_SIZE;
 }
 
 /* Decay Quantity */
-#define GLOBEX_MDP3_DECAY_QUANTITY_NAME        "Decay Quantity"
-#define GLOBEX_MDP3_DECAY_QUANTITY_DESCRIPTION "Indicates the quantity that a contract will decay daily by once the decay start date is reached"
-#define GLOBEX_MDP3_DECAY_QUANTITY_FIX         5818
-#define GLOBEX_MDP3_DECAY_QUANTITY_FILTER      "globex.mdp3.decayquantity"
-#define GLOBEX_MDP3_DECAY_QUANTITY_TYPE        FT_INT32
-#define GLOBEX_MDP3_DECAY_QUANTITY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_DECAY_QUANTITY_MASK        0x0
-#define GLOBEX_MDP3_DECAY_QUANTITY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DECAY_QUANTITY_SIZE        4
+#define GLOBEX_MDP3_DECAY_QUANTITY_FIX  5818
+#define GLOBEX_MDP3_DECAY_QUANTITY_SIZE 4
 
 static unsigned
 parse_globex_mdp3_decay_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_decay_quantity, tvb, offset, GLOBEX_MDP3_DECAY_QUANTITY_SIZE, GLOBEX_MDP3_DECAY_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_decay_quantity, tvb, offset, GLOBEX_MDP3_DECAY_QUANTITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_DECAY_QUANTITY_SIZE;
 }
 
 /* Decay Start Date */
-#define GLOBEX_MDP3_DECAY_START_DATE_NAME        "Decay Start Date"
-#define GLOBEX_MDP3_DECAY_START_DATE_DESCRIPTION "Indicates the date at which a decaying contract will begin to decay"
-#define GLOBEX_MDP3_DECAY_START_DATE_FIX         5819
-#define GLOBEX_MDP3_DECAY_START_DATE_FILTER      "globex.mdp3.decaystartdate"
-#define GLOBEX_MDP3_DECAY_START_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_DECAY_START_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_DECAY_START_DATE_MASK        0x0
-#define GLOBEX_MDP3_DECAY_START_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DECAY_START_DATE_SIZE        2
+#define GLOBEX_MDP3_DECAY_START_DATE_FIX  5819
+#define GLOBEX_MDP3_DECAY_START_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_decay_start_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1738,145 +1457,56 @@ parse_globex_mdp3_decay_start_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
     return offset + GLOBEX_MDP3_DECAY_START_DATE_SIZE;
 }
 
-/* Decaying Product Eligibility */
-#define GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_NAME        "Decaying Product Eligibility"
-#define GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_DESCRIPTION "DecayingProductEligibility"
-#define GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_FILTER      "globex.mdp3.decayingproducteligibility"
-#define GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_DISPLAY     32
-#define GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_MASK        0x8000
-
 /* Dirty Price */
-#define GLOBEX_MDP3_DIRTY_PRICE_NAME     "Dirty Price"
-#define GLOBEX_MDP3_DIRTY_PRICE_FIX      37001
-#define GLOBEX_MDP3_DIRTY_PRICE_FILTER   "globex.mdp3.dirtyprice"
-#define GLOBEX_MDP3_DIRTY_PRICE_TYPE     FT_INT64
-#define GLOBEX_MDP3_DIRTY_PRICE_DISPLAY  BASE_CUSTOM
-#define GLOBEX_MDP3_DIRTY_PRICE_MASK     0x0
-#define GLOBEX_MDP3_DIRTY_PRICE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DIRTY_PRICE_SIZE     8
+#define GLOBEX_MDP3_DIRTY_PRICE_FIX  37001
+#define GLOBEX_MDP3_DIRTY_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_dirty_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_dirty_price, tvb, offset, GLOBEX_MDP3_DIRTY_PRICE_SIZE, GLOBEX_MDP3_DIRTY_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_dirty_price, tvb, offset, GLOBEX_MDP3_DIRTY_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_DIRTY_PRICE_SIZE;
 }
 
 /* Display Factor */
-#define GLOBEX_MDP3_DISPLAY_FACTOR_NAME        "Display Factor"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_DESCRIPTION "Contains the multiplier to convert the CME Globex display price to the conventional price"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_FIX         9787
-#define GLOBEX_MDP3_DISPLAY_FACTOR_FILTER      "globex.mdp3.displayfactor"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_TYPE        FT_INT64
-#define GLOBEX_MDP3_DISPLAY_FACTOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_DISPLAY_FACTOR_MASK        0x0
-#define GLOBEX_MDP3_DISPLAY_FACTOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DISPLAY_FACTOR_SIZE        8
+#define GLOBEX_MDP3_DISPLAY_FACTOR_FIX  9787
+#define GLOBEX_MDP3_DISPLAY_FACTOR_SIZE 8
 
 static unsigned
 parse_globex_mdp3_display_factor(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_display_factor, tvb, offset, GLOBEX_MDP3_DISPLAY_FACTOR_SIZE, GLOBEX_MDP3_DISPLAY_FACTOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_display_factor, tvb, offset, GLOBEX_MDP3_DISPLAY_FACTOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_DISPLAY_FACTOR_SIZE;
 }
 
 /* Display Factor V19 */
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_NAME        "Display Factor"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_DESCRIPTION "Contains the multiplier to convert the CME Globex display price to the conventional price"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_FIX         9787
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_FILTER      "globex.mdp3.displayfactor"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_MASK        0x0
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_SIZE        8
+#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_FIX  9787
+#define GLOBEX_MDP3_DISPLAY_FACTOR_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_display_factor_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_display_factor_v19, tvb, offset, GLOBEX_MDP3_DISPLAY_FACTOR_V19_SIZE, GLOBEX_MDP3_DISPLAY_FACTOR_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_display_factor_v19, tvb, offset, GLOBEX_MDP3_DISPLAY_FACTOR_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_DISPLAY_FACTOR_V19_SIZE;
 }
 
 /* Display Factor Ex */
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_NAME        "Display Factor Ex"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_DESCRIPTION "Contains the multiplier to convert the CME Globex display price to the conventional price"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_FIX         9787
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_FILTER      "globex.mdp3.displayfactorex"
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_MASK        0x0
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_SIZE        8
+#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_FIX  9787
+#define GLOBEX_MDP3_DISPLAY_FACTOR_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_display_factor_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_display_factor_ex, tvb, offset, GLOBEX_MDP3_DISPLAY_FACTOR_EX_SIZE, GLOBEX_MDP3_DISPLAY_FACTOR_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_display_factor_ex, tvb, offset, GLOBEX_MDP3_DISPLAY_FACTOR_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_DISPLAY_FACTOR_EX_SIZE;
 }
 
-/* Ebf Eligible */
-#define GLOBEX_MDP3_EBF_ELIGIBLE_NAME        "Ebf Eligible"
-#define GLOBEX_MDP3_EBF_ELIGIBLE_DESCRIPTION "EBFEligible"
-#define GLOBEX_MDP3_EBF_ELIGIBLE_FILTER      "globex.mdp3.ebfeligible"
-#define GLOBEX_MDP3_EBF_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_EBF_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_EBF_ELIGIBLE_MASK        0x10
-
-/* Efix Instrument */
-#define GLOBEX_MDP3_EFIX_INSTRUMENT_NAME        "Efix Instrument"
-#define GLOBEX_MDP3_EFIX_INSTRUMENT_DESCRIPTION "eFIXInstrument"
-#define GLOBEX_MDP3_EFIX_INSTRUMENT_FILTER      "globex.mdp3.efixinstrument"
-#define GLOBEX_MDP3_EFIX_INSTRUMENT_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_EFIX_INSTRUMENT_DISPLAY     32
-#define GLOBEX_MDP3_EFIX_INSTRUMENT_MASK        0x4000000
-
-/* Efp Eligible */
-#define GLOBEX_MDP3_EFP_ELIGIBLE_NAME        "Efp Eligible"
-#define GLOBEX_MDP3_EFP_ELIGIBLE_DESCRIPTION "EFPEligible"
-#define GLOBEX_MDP3_EFP_ELIGIBLE_FILTER      "globex.mdp3.efpeligible"
-#define GLOBEX_MDP3_EFP_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_EFP_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_EFP_ELIGIBLE_MASK        0x08
-
-/* Efr Eligible */
-#define GLOBEX_MDP3_EFR_ELIGIBLE_NAME        "Efr Eligible"
-#define GLOBEX_MDP3_EFR_ELIGIBLE_DESCRIPTION "EFREligible"
-#define GLOBEX_MDP3_EFR_ELIGIBLE_FILTER      "globex.mdp3.efreligible"
-#define GLOBEX_MDP3_EFR_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_EFR_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_EFR_ELIGIBLE_MASK        0x40
-
-/* Efs Eligible */
-#define GLOBEX_MDP3_EFS_ELIGIBLE_NAME        "Efs Eligible"
-#define GLOBEX_MDP3_EFS_ELIGIBLE_DESCRIPTION "EFSEligible"
-#define GLOBEX_MDP3_EFS_ELIGIBLE_FILTER      "globex.mdp3.efseligible"
-#define GLOBEX_MDP3_EFS_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_EFS_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_EFS_ELIGIBLE_MASK        0x20
-
-/* Electronic Match Eligible */
-#define GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_NAME        "Electronic Match Eligible"
-#define GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_DESCRIPTION "ElectronicMatchEligible"
-#define GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_FILTER      "globex.mdp3.electronicmatcheligible"
-#define GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_MASK        0x01
-
 /* Encoding Type */
-#define GLOBEX_MDP3_ENCODING_TYPE_NAME     "Encoding Type"
-#define GLOBEX_MDP3_ENCODING_TYPE_FILTER   "globex.mdp3.encodingtype"
-#define GLOBEX_MDP3_ENCODING_TYPE_TYPE     FT_UINT16
-#define GLOBEX_MDP3_ENCODING_TYPE_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_ENCODING_TYPE_MASK     0x0
-#define GLOBEX_MDP3_ENCODING_TYPE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ENCODING_TYPE_SIZE     2
+#define GLOBEX_MDP3_ENCODING_TYPE_SIZE 2
 
 static const value_string globex_mdp3_encoding_type_vals[] = {
     { 51966, "Cme Sbe Message" },
@@ -1886,21 +1516,14 @@ static const value_string globex_mdp3_encoding_type_vals[] = {
 static unsigned
 parse_globex_mdp3_encoding_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_encoding_type, tvb, offset, GLOBEX_MDP3_ENCODING_TYPE_SIZE, GLOBEX_MDP3_ENCODING_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_encoding_type, tvb, offset, GLOBEX_MDP3_ENCODING_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ENCODING_TYPE_SIZE;
 }
 
 /* End Date */
-#define GLOBEX_MDP3_END_DATE_NAME        "End Date"
-#define GLOBEX_MDP3_END_DATE_DESCRIPTION "End date of a financing deal, i.e. the date the seller reimburses the buyer and takes back control of the collateral"
-#define GLOBEX_MDP3_END_DATE_FIX         917
-#define GLOBEX_MDP3_END_DATE_FILTER      "globex.mdp3.enddate"
-#define GLOBEX_MDP3_END_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_END_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_END_DATE_MASK        0x0
-#define GLOBEX_MDP3_END_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_END_DATE_SIZE        2
+#define GLOBEX_MDP3_END_DATE_FIX  917
+#define GLOBEX_MDP3_END_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_end_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1922,24 +1545,9 @@ parse_globex_mdp3_end_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tr
     return offset + GLOBEX_MDP3_END_DATE_SIZE;
 }
 
-/* End Of Event */
-#define GLOBEX_MDP3_END_OF_EVENT_NAME        "End Of Event"
-#define GLOBEX_MDP3_END_OF_EVENT_DESCRIPTION "EndOfEvent"
-#define GLOBEX_MDP3_END_OF_EVENT_FILTER      "globex.mdp3.endofevent"
-#define GLOBEX_MDP3_END_OF_EVENT_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_END_OF_EVENT_DISPLAY     8
-#define GLOBEX_MDP3_END_OF_EVENT_MASK        0x80
-
 /* Error Codes */
-#define GLOBEX_MDP3_ERROR_CODES_NAME        "Error Codes"
-#define GLOBEX_MDP3_ERROR_CODES_DESCRIPTION "Error code for reject reason"
-#define GLOBEX_MDP3_ERROR_CODES_FIX         39012
-#define GLOBEX_MDP3_ERROR_CODES_FILTER      "globex.mdp3.errorcodes"
-#define GLOBEX_MDP3_ERROR_CODES_TYPE        FT_UINT8
-#define GLOBEX_MDP3_ERROR_CODES_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_ERROR_CODES_MASK        0x0
-#define GLOBEX_MDP3_ERROR_CODES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ERROR_CODES_SIZE        1
+#define GLOBEX_MDP3_ERROR_CODES_FIX  39012
+#define GLOBEX_MDP3_ERROR_CODES_SIZE 1
 
 static const value_string globex_mdp3_error_codes_vals[] = {
     { 0, "Hmac Reject" },
@@ -1952,40 +1560,26 @@ static const value_string globex_mdp3_error_codes_vals[] = {
 static unsigned
 parse_globex_mdp3_error_codes(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_error_codes, tvb, offset, GLOBEX_MDP3_ERROR_CODES_SIZE, GLOBEX_MDP3_ERROR_CODES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_error_codes, tvb, offset, GLOBEX_MDP3_ERROR_CODES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ERROR_CODES_SIZE;
 }
 
 /* Event Time */
-#define GLOBEX_MDP3_EVENT_TIME_NAME        "Event Time"
-#define GLOBEX_MDP3_EVENT_TIME_DESCRIPTION "Date and Time of instument Activation or Expiration event sent as number of nanoseconds since Unix epoch"
-#define GLOBEX_MDP3_EVENT_TIME_FIX         1145
-#define GLOBEX_MDP3_EVENT_TIME_FILTER      "globex.mdp3.eventtime"
-#define GLOBEX_MDP3_EVENT_TIME_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_EVENT_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_EVENT_TIME_MASK        0x0
-#define GLOBEX_MDP3_EVENT_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_EVENT_TIME_SIZE        8
+#define GLOBEX_MDP3_EVENT_TIME_FIX  1145
+#define GLOBEX_MDP3_EVENT_TIME_SIZE 8
 
 static unsigned
 parse_globex_mdp3_event_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_event_time, tvb, offset, GLOBEX_MDP3_EVENT_TIME_SIZE, GLOBEX_MDP3_EVENT_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_event_time, tvb, offset, GLOBEX_MDP3_EVENT_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_EVENT_TIME_SIZE;
 }
 
 /* Event Type */
-#define GLOBEX_MDP3_EVENT_TYPE_NAME        "Event Type"
-#define GLOBEX_MDP3_EVENT_TYPE_DESCRIPTION "Code to represent the type of event"
-#define GLOBEX_MDP3_EVENT_TYPE_FIX         865
-#define GLOBEX_MDP3_EVENT_TYPE_FILTER      "globex.mdp3.eventtype"
-#define GLOBEX_MDP3_EVENT_TYPE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_EVENT_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_EVENT_TYPE_MASK        0x0
-#define GLOBEX_MDP3_EVENT_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_EVENT_TYPE_SIZE        1
+#define GLOBEX_MDP3_EVENT_TYPE_FIX  865
+#define GLOBEX_MDP3_EVENT_TYPE_SIZE 1
 
 static const value_string globex_mdp3_event_type_vals[] = {
     { 5, "Activation" },
@@ -1996,196 +1590,110 @@ static const value_string globex_mdp3_event_type_vals[] = {
 static unsigned
 parse_globex_mdp3_event_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_event_type, tvb, offset, GLOBEX_MDP3_EVENT_TYPE_SIZE, GLOBEX_MDP3_EVENT_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_event_type, tvb, offset, GLOBEX_MDP3_EVENT_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_EVENT_TYPE_SIZE;
 }
 
-/* Final */
-#define GLOBEX_MDP3_FINAL_NAME    "Final"
-#define GLOBEX_MDP3_FINAL_FILTER  "globex.mdp3.final"
-#define GLOBEX_MDP3_FINAL_TYPE    FT_BOOLEAN
-#define GLOBEX_MDP3_FINAL_DISPLAY 8
-#define GLOBEX_MDP3_FINAL_MASK    0x01
-
-/* Final Daily */
-#define GLOBEX_MDP3_FINAL_DAILY_NAME        "Final Daily"
-#define GLOBEX_MDP3_FINAL_DAILY_DESCRIPTION "FinalDaily"
-#define GLOBEX_MDP3_FINAL_DAILY_FILTER      "globex.mdp3.finaldaily"
-#define GLOBEX_MDP3_FINAL_DAILY_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_FINAL_DAILY_DISPLAY     8
-#define GLOBEX_MDP3_FINAL_DAILY_MASK        0x01
-
 /* Financial Instrument Full Name */
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_NAME        "Financial Instrument Full Name"
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_DESCRIPTION "Long name of the instrument"
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_FIX         2714
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_FILTER      "globex.mdp3.financialinstrumentfullname"
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_TYPE        FT_STRING
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_MASK        0x0
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE        35
+#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_FIX  2714
+#define GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE 35
 
 static unsigned
 parse_globex_mdp3_financial_instrument_full_name(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_financial_instrument_full_name, tvb, offset, GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE, GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_financial_instrument_full_name, tvb, offset, GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE;
 }
 
 /* Firm */
-#define GLOBEX_MDP3_FIRM_NAME        "Firm"
-#define GLOBEX_MDP3_FIRM_DESCRIPTION "Firm ID"
-#define GLOBEX_MDP3_FIRM_FIX         39007
-#define GLOBEX_MDP3_FIRM_FILTER      "globex.mdp3.firm"
-#define GLOBEX_MDP3_FIRM_TYPE        FT_STRING
-#define GLOBEX_MDP3_FIRM_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_FIRM_MASK        0x0
-#define GLOBEX_MDP3_FIRM_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_FIRM_SIZE        5
+#define GLOBEX_MDP3_FIRM_FIX  39007
+#define GLOBEX_MDP3_FIRM_SIZE 5
 
 static unsigned
 parse_globex_mdp3_firm(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_firm, tvb, offset, GLOBEX_MDP3_FIRM_SIZE, GLOBEX_MDP3_FIRM_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_firm, tvb, offset, GLOBEX_MDP3_FIRM_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_FIRM_SIZE;
 }
 
 /* Fix Rate Local Time */
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_NAME        "Fix Rate Local Time"
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_DESCRIPTION "Fixing Rate Local Time, denoted in HH:MM:SS format"
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_FIX         37726
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_FILTER      "globex.mdp3.fixratelocaltime"
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_TYPE        FT_STRING
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_MASK        0x0
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_SIZE        8
+#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_FIX  37726
+#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_SIZE 8
 
 static unsigned
 parse_globex_mdp3_fix_rate_local_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_fix_rate_local_time, tvb, offset, GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_SIZE, GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_fix_rate_local_time, tvb, offset, GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_SIZE;
 }
 
 /* Fix Rate Local Time Zone */
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_NAME        "Fix Rate Local Time Zone"
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_DESCRIPTION "Fixing Rate Local Time Zone corresponding to Fixing Local Time."
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_FIX         37727
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_FILTER      "globex.mdp3.fixratelocaltimezone"
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_TYPE        FT_STRING
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_MASK        0x0
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_SIZE        20
+#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_FIX  37727
+#define GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_SIZE 20
 
 static unsigned
 parse_globex_mdp3_fix_rate_local_time_zone(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_fix_rate_local_time_zone, tvb, offset, GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_SIZE, GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_fix_rate_local_time_zone, tvb, offset, GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_SIZE;
 }
 
 /* Flow Schedule Type */
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_NAME        "Flow Schedule Type"
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_DESCRIPTION "The schedule according to which the electricity is delivered in a physical contract, or priced in a financial contract. Specifies whether the contract is defined according to the Easter Peak, Eastern Off-Peak, Western Peak or Western Off-Peak."
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_FIX         1439
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_FILTER      "globex.mdp3.flowscheduletype"
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_TYPE        FT_INT8
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_MASK        0x0
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_SIZE        1
+#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_FIX  1439
+#define GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_SIZE 1
 
 static unsigned
 parse_globex_mdp3_flow_schedule_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_flow_schedule_type, tvb, offset, GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_SIZE, GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_flow_schedule_type, tvb, offset, GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_SIZE;
 }
 
 /* Fx Benchmark Rate Fix */
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_NAME        "Fx Benchmark Rate Fix"
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_DESCRIPTION "Fixing Rate Description"
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_FIX         2796
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_FILTER      "globex.mdp3.fxbenchmarkratefix"
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_TYPE        FT_STRING
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_MASK        0x0
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_SIZE        20
+#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_FIX  2796
+#define GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_SIZE 20
 
 static unsigned
 parse_globex_mdp3_fx_benchmark_rate_fix(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_fx_benchmark_rate_fix, tvb, offset, GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_SIZE, GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_fx_benchmark_rate_fix, tvb, offset, GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_SIZE;
 }
 
 /* Fx Currency Symbol */
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_NAME        "Fx Currency Symbol"
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_DESCRIPTION "Base/Local. Denotes the currency pair in CCY1/CCY2 convention"
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_FIX         37725
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_FILTER      "globex.mdp3.fxcurrencysymbol"
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_TYPE        FT_STRING
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_MASK        0x0
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_SIZE        7
+#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_FIX  37725
+#define GLOBEX_MDP3_FX_CURRENCY_SYMBOL_SIZE 7
 
 static unsigned
 parse_globex_mdp3_fx_currency_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_fx_currency_symbol, tvb, offset, GLOBEX_MDP3_FX_CURRENCY_SYMBOL_SIZE, GLOBEX_MDP3_FX_CURRENCY_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_fx_currency_symbol, tvb, offset, GLOBEX_MDP3_FX_CURRENCY_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_FX_CURRENCY_SYMBOL_SIZE;
 }
 
 /* Fx Min Lot Size */
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_NAME        "Fx Min Lot Size"
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_DESCRIPTION "For FX instruments in the repeating group with Tag 1093-LotType=2, Tag 1231-MinLotSize provides a Regular Amount - a default order size on the Workstation screen. With tag 1093-LotType= 5, Tag 1231-MinLotSize value represents standard min order qty increment. With tag 1093-LotType=6 tag 1231-MinLotSize contains SizePriorityQty for instruments trading with Match Algorithm = P (Size Priority)"
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_FIX         1231
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_FILTER      "globex.mdp3.fxminlotsize"
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_TYPE        FT_UINT64
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_MASK        0x0
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_SIZE        8
+#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_FIX  1231
+#define GLOBEX_MDP3_FX_MIN_LOT_SIZE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_fx_min_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_fx_min_lot_size, tvb, offset, GLOBEX_MDP3_FX_MIN_LOT_SIZE_SIZE, GLOBEX_MDP3_FX_MIN_LOT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_fx_min_lot_size, tvb, offset, GLOBEX_MDP3_FX_MIN_LOT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_FX_MIN_LOT_SIZE_SIZE;
 }
 
-/* Gt Orders Eligibility */
-#define GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_NAME        "Gt Orders Eligibility"
-#define GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_DESCRIPTION "GTOrdersEligibility"
-#define GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_FILTER      "globex.mdp3.gtorderseligibility"
-#define GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_DISPLAY     32
-#define GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_MASK        0x40000
-
 /* Halt Reason */
-#define GLOBEX_MDP3_HALT_REASON_NAME        "Halt Reason"
-#define GLOBEX_MDP3_HALT_REASON_DESCRIPTION "Identifies the reason for the status change"
-#define GLOBEX_MDP3_HALT_REASON_FIX         327
-#define GLOBEX_MDP3_HALT_REASON_FILTER      "globex.mdp3.haltreason"
-#define GLOBEX_MDP3_HALT_REASON_TYPE        FT_UINT8
-#define GLOBEX_MDP3_HALT_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_HALT_REASON_MASK        0x0
-#define GLOBEX_MDP3_HALT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_HALT_REASON_SIZE        1
+#define GLOBEX_MDP3_HALT_REASON_FIX  327
+#define GLOBEX_MDP3_HALT_REASON_SIZE 1
 
 static const value_string globex_mdp3_halt_reason_vals[] = {
     { 0, "Group Schedule" },
@@ -2202,208 +1710,98 @@ static const value_string globex_mdp3_halt_reason_vals[] = {
 static unsigned
 parse_globex_mdp3_halt_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_halt_reason, tvb, offset, GLOBEX_MDP3_HALT_REASON_SIZE, GLOBEX_MDP3_HALT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_halt_reason, tvb, offset, GLOBEX_MDP3_HALT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_HALT_REASON_SIZE;
 }
 
 /* Heart Bt Int */
-#define GLOBEX_MDP3_HEART_BT_INT_NAME        "Heart Bt Int"
-#define GLOBEX_MDP3_HEART_BT_INT_DESCRIPTION "Heartbeat interval (seconds)"
-#define GLOBEX_MDP3_HEART_BT_INT_FIX         108
-#define GLOBEX_MDP3_HEART_BT_INT_FILTER      "globex.mdp3.heartbtint"
-#define GLOBEX_MDP3_HEART_BT_INT_TYPE        FT_INT8
-#define GLOBEX_MDP3_HEART_BT_INT_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_HEART_BT_INT_MASK        0x0
-#define GLOBEX_MDP3_HEART_BT_INT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_HEART_BT_INT_SIZE        1
+#define GLOBEX_MDP3_HEART_BT_INT_FIX  108
+#define GLOBEX_MDP3_HEART_BT_INT_SIZE 1
 
 static unsigned
 parse_globex_mdp3_heart_bt_int(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_heart_bt_int, tvb, offset, GLOBEX_MDP3_HEART_BT_INT_SIZE, GLOBEX_MDP3_HEART_BT_INT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_heart_bt_int, tvb, offset, GLOBEX_MDP3_HEART_BT_INT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_HEART_BT_INT_SIZE;
 }
 
-/* Hedge Instrument */
-#define GLOBEX_MDP3_HEDGE_INSTRUMENT_NAME        "Hedge Instrument"
-#define GLOBEX_MDP3_HEDGE_INSTRUMENT_DESCRIPTION "HedgeInstrument"
-#define GLOBEX_MDP3_HEDGE_INSTRUMENT_FILTER      "globex.mdp3.hedgeinstrument"
-#define GLOBEX_MDP3_HEDGE_INSTRUMENT_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_HEDGE_INSTRUMENT_DISPLAY     32
-#define GLOBEX_MDP3_HEDGE_INSTRUMENT_MASK        0x8000000
-
 /* High Limit Price */
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_NAME        "High Limit Price"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_DESCRIPTION "Upper price threshold for the instrument"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_FIX         1149
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_FILTER      "globex.mdp3.highlimitprice"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_MASK        0x0
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_SIZE        8
+#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_FIX  1149
+#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_high_limit_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_high_limit_price, tvb, offset, GLOBEX_MDP3_HIGH_LIMIT_PRICE_SIZE, GLOBEX_MDP3_HIGH_LIMIT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_high_limit_price, tvb, offset, GLOBEX_MDP3_HIGH_LIMIT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_HIGH_LIMIT_PRICE_SIZE;
 }
 
 /* High Limit Price V19 */
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_NAME        "High Limit Price"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_DESCRIPTION "Allowable high limit price for the trading day"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_FIX         1149
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_FILTER      "globex.mdp3.highlimitprice"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_MASK        0x0
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_SIZE        8
+#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_FIX  1149
+#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_high_limit_price_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_high_limit_price_v19, tvb, offset, GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_SIZE, GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_high_limit_price_v19, tvb, offset, GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_SIZE;
 }
 
 /* High Limit Price Ex */
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_NAME        "High Limit Price Ex"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_DESCRIPTION "Upper price threshold for the instrument"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_FIX         1149
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_FILTER      "globex.mdp3.highlimitpriceex"
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_MASK        0x0
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_SIZE        8
+#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_FIX  1149
+#define GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_high_limit_price_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_high_limit_price_ex, tvb, offset, GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_SIZE, GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_high_limit_price_ex, tvb, offset, GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_SIZE;
 }
 
 /* Hmac Signature */
-#define GLOBEX_MDP3_HMAC_SIGNATURE_NAME        "Hmac Signature"
-#define GLOBEX_MDP3_HMAC_SIGNATURE_DESCRIPTION "Contains the HMAC signature"
-#define GLOBEX_MDP3_HMAC_SIGNATURE_FIX         39005
-#define GLOBEX_MDP3_HMAC_SIGNATURE_FILTER      "globex.mdp3.hmacsignature"
-#define GLOBEX_MDP3_HMAC_SIGNATURE_TYPE        FT_STRING
-#define GLOBEX_MDP3_HMAC_SIGNATURE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_HMAC_SIGNATURE_MASK        0x0
-#define GLOBEX_MDP3_HMAC_SIGNATURE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_HMAC_SIGNATURE_SIZE        32
+#define GLOBEX_MDP3_HMAC_SIGNATURE_FIX  39005
+#define GLOBEX_MDP3_HMAC_SIGNATURE_SIZE 32
 
 static unsigned
 parse_globex_mdp3_hmac_signature(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_hmac_signature, tvb, offset, GLOBEX_MDP3_HMAC_SIGNATURE_SIZE, GLOBEX_MDP3_HMAC_SIGNATURE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_hmac_signature, tvb, offset, GLOBEX_MDP3_HMAC_SIGNATURE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_HMAC_SIGNATURE_SIZE;
 }
 
-/* ILink Indicative Mass Quoting Eligible */
-#define GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_NAME        "ILink Indicative Mass Quoting Eligible"
-#define GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_DESCRIPTION "iLinkIndicativeMassQuotingEligible"
-#define GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_FILTER      "globex.mdp3.ilinkindicativemassquotingeligible"
-#define GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_MASK        0x100
-
-/* Implied Matching Eligibility */
-#define GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_NAME        "Implied Matching Eligibility"
-#define GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_DESCRIPTION "ImpliedMatchingEligibility"
-#define GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_FILTER      "globex.mdp3.impliedmatchingeligibility"
-#define GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_DISPLAY     32
-#define GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_MASK        0x80000
-
 /* Instrument Guid */
-#define GLOBEX_MDP3_INSTRUMENT_GUID_NAME        "Instrument Guid"
-#define GLOBEX_MDP3_INSTRUMENT_GUID_DESCRIPTION "External unique instrument ID"
-#define GLOBEX_MDP3_INSTRUMENT_GUID_FIX         37513
-#define GLOBEX_MDP3_INSTRUMENT_GUID_FILTER      "globex.mdp3.instrumentguid"
-#define GLOBEX_MDP3_INSTRUMENT_GUID_TYPE        FT_UINT64
-#define GLOBEX_MDP3_INSTRUMENT_GUID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_INSTRUMENT_GUID_MASK        0x0
-#define GLOBEX_MDP3_INSTRUMENT_GUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_INSTRUMENT_GUID_SIZE        8
+#define GLOBEX_MDP3_INSTRUMENT_GUID_FIX  37513
+#define GLOBEX_MDP3_INSTRUMENT_GUID_SIZE 8
 
 static unsigned
 parse_globex_mdp3_instrument_guid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_instrument_guid, tvb, offset, GLOBEX_MDP3_INSTRUMENT_GUID_SIZE, GLOBEX_MDP3_INSTRUMENT_GUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_instrument_guid, tvb, offset, GLOBEX_MDP3_INSTRUMENT_GUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_INSTRUMENT_GUID_SIZE;
 }
 
 /* Intervening Days */
-#define GLOBEX_MDP3_INTERVENING_DAYS_NAME        "Intervening Days"
-#define GLOBEX_MDP3_INTERVENING_DAYS_DESCRIPTION "For SPOT, number of business days between trade date and value (settlement) date. For NDF, number of business days between NDF valuation (fixing) and settlement"
-#define GLOBEX_MDP3_INTERVENING_DAYS_FIX         37730
-#define GLOBEX_MDP3_INTERVENING_DAYS_FILTER      "globex.mdp3.interveningdays"
-#define GLOBEX_MDP3_INTERVENING_DAYS_TYPE        FT_UINT16
-#define GLOBEX_MDP3_INTERVENING_DAYS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_INTERVENING_DAYS_MASK        0x0
-#define GLOBEX_MDP3_INTERVENING_DAYS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_INTERVENING_DAYS_SIZE        2
+#define GLOBEX_MDP3_INTERVENING_DAYS_FIX  37730
+#define GLOBEX_MDP3_INTERVENING_DAYS_SIZE 2
 
 static unsigned
 parse_globex_mdp3_intervening_days(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_intervening_days, tvb, offset, GLOBEX_MDP3_INTERVENING_DAYS_SIZE, GLOBEX_MDP3_INTERVENING_DAYS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_intervening_days, tvb, offset, GLOBEX_MDP3_INTERVENING_DAYS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_INTERVENING_DAYS_SIZE;
 }
 
-/* Intraday */
-#define GLOBEX_MDP3_INTRADAY_NAME    "Intraday"
-#define GLOBEX_MDP3_INTRADAY_FILTER  "globex.mdp3.intraday"
-#define GLOBEX_MDP3_INTRADAY_TYPE    FT_BOOLEAN
-#define GLOBEX_MDP3_INTRADAY_DISPLAY 8
-#define GLOBEX_MDP3_INTRADAY_MASK    0x08
-
-/* Inverted Book */
-#define GLOBEX_MDP3_INVERTED_BOOK_NAME        "Inverted Book"
-#define GLOBEX_MDP3_INVERTED_BOOK_DESCRIPTION "InvertedBook"
-#define GLOBEX_MDP3_INVERTED_BOOK_FILTER      "globex.mdp3.invertedbook"
-#define GLOBEX_MDP3_INVERTED_BOOK_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_INVERTED_BOOK_DISPLAY     32
-#define GLOBEX_MDP3_INVERTED_BOOK_MASK        0x400000
-
-/* Is Aon Instrument */
-#define GLOBEX_MDP3_IS_AON_INSTRUMENT_NAME        "Is Aon Instrument"
-#define GLOBEX_MDP3_IS_AON_INSTRUMENT_DESCRIPTION "IsAoNInstrument"
-#define GLOBEX_MDP3_IS_AON_INSTRUMENT_FILTER      "globex.mdp3.isaoninstrument"
-#define GLOBEX_MDP3_IS_AON_INSTRUMENT_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_IS_AON_INSTRUMENT_DISPLAY     32
-#define GLOBEX_MDP3_IS_AON_INSTRUMENT_MASK        0x800000
-
-/* Is Fractional */
-#define GLOBEX_MDP3_IS_FRACTIONAL_NAME        "Is Fractional"
-#define GLOBEX_MDP3_IS_FRACTIONAL_DESCRIPTION "IsFractional"
-#define GLOBEX_MDP3_IS_FRACTIONAL_FILTER      "globex.mdp3.isfractional"
-#define GLOBEX_MDP3_IS_FRACTIONAL_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_IS_FRACTIONAL_DISPLAY     32
-#define GLOBEX_MDP3_IS_FRACTIONAL_MASK        0x800
-
 /* Issue Date */
-#define GLOBEX_MDP3_ISSUE_DATE_NAME     "Issue Date"
-#define GLOBEX_MDP3_ISSUE_DATE_FIX      225
-#define GLOBEX_MDP3_ISSUE_DATE_FILTER   "globex.mdp3.issuedate"
-#define GLOBEX_MDP3_ISSUE_DATE_TYPE     FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_ISSUE_DATE_DISPLAY  ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_ISSUE_DATE_MASK     0x0
-#define GLOBEX_MDP3_ISSUE_DATE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ISSUE_DATE_SIZE     2
+#define GLOBEX_MDP3_ISSUE_DATE_FIX  225
+#define GLOBEX_MDP3_ISSUE_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_issue_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -2426,243 +1824,128 @@ parse_globex_mdp3_issue_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 }
 
 /* Issuer */
-#define GLOBEX_MDP3_ISSUER_NAME        "Issuer"
-#define GLOBEX_MDP3_ISSUER_DESCRIPTION "Name of security issuer or the Legal Entity Identifier (LEI - the International ISO standard 17442)"
-#define GLOBEX_MDP3_ISSUER_FIX         106
-#define GLOBEX_MDP3_ISSUER_FILTER      "globex.mdp3.issuer"
-#define GLOBEX_MDP3_ISSUER_TYPE        FT_STRING
-#define GLOBEX_MDP3_ISSUER_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_ISSUER_MASK        0x0
-#define GLOBEX_MDP3_ISSUER_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_ISSUER_SIZE        25
+#define GLOBEX_MDP3_ISSUER_FIX  106
+#define GLOBEX_MDP3_ISSUER_SIZE 25
 
 static unsigned
 parse_globex_mdp3_issuer(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_issuer, tvb, offset, GLOBEX_MDP3_ISSUER_SIZE, GLOBEX_MDP3_ISSUER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_issuer, tvb, offset, GLOBEX_MDP3_ISSUER_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_ISSUER_SIZE;
 }
 
-/* Last Implied Msg */
-#define GLOBEX_MDP3_LAST_IMPLIED_MSG_NAME        "Last Implied Msg"
-#define GLOBEX_MDP3_LAST_IMPLIED_MSG_DESCRIPTION "LastImpliedMsg"
-#define GLOBEX_MDP3_LAST_IMPLIED_MSG_FILTER      "globex.mdp3.lastimpliedmsg"
-#define GLOBEX_MDP3_LAST_IMPLIED_MSG_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_LAST_IMPLIED_MSG_DISPLAY     8
-#define GLOBEX_MDP3_LAST_IMPLIED_MSG_MASK        0x10
-
 /* Last Msg Seq Num Processed */
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_NAME        "Last Msg Seq Num Processed"
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_DESCRIPTION "Sequence number of the last Incremental feed packet processed. This value is used to synchronize the snapshot loop with the real-time feed"
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_FIX         369
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_FILTER      "globex.mdp3.lastmsgseqnumprocessed"
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_TYPE        FT_UINT32
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_MASK        0x0
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_SIZE        4
+#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_FIX  369
+#define GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_SIZE 4
 
 static unsigned
 parse_globex_mdp3_last_msg_seq_num_processed(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_last_msg_seq_num_processed, tvb, offset, GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_SIZE, GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_last_msg_seq_num_processed, tvb, offset, GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_SIZE;
 }
 
 /* Last Qty */
-#define GLOBEX_MDP3_LAST_QTY_NAME        "Last Qty"
-#define GLOBEX_MDP3_LAST_QTY_DESCRIPTION "Quantity bought or sold on this last fill"
-#define GLOBEX_MDP3_LAST_QTY_FIX         32
-#define GLOBEX_MDP3_LAST_QTY_FILTER      "globex.mdp3.lastqty"
-#define GLOBEX_MDP3_LAST_QTY_TYPE        FT_INT32
-#define GLOBEX_MDP3_LAST_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_LAST_QTY_MASK        0x0
-#define GLOBEX_MDP3_LAST_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LAST_QTY_SIZE        4
+#define GLOBEX_MDP3_LAST_QTY_FIX  32
+#define GLOBEX_MDP3_LAST_QTY_SIZE 4
 
 static unsigned
 parse_globex_mdp3_last_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_last_qty, tvb, offset, GLOBEX_MDP3_LAST_QTY_SIZE, GLOBEX_MDP3_LAST_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_last_qty, tvb, offset, GLOBEX_MDP3_LAST_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LAST_QTY_SIZE;
 }
 
-/* Last Quote Msg */
-#define GLOBEX_MDP3_LAST_QUOTE_MSG_NAME        "Last Quote Msg"
-#define GLOBEX_MDP3_LAST_QUOTE_MSG_DESCRIPTION "LastQuoteMsg"
-#define GLOBEX_MDP3_LAST_QUOTE_MSG_FILTER      "globex.mdp3.lastquotemsg"
-#define GLOBEX_MDP3_LAST_QUOTE_MSG_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_LAST_QUOTE_MSG_DISPLAY     8
-#define GLOBEX_MDP3_LAST_QUOTE_MSG_MASK        0x04
-
-/* Last Stats Msg */
-#define GLOBEX_MDP3_LAST_STATS_MSG_NAME        "Last Stats Msg"
-#define GLOBEX_MDP3_LAST_STATS_MSG_DESCRIPTION "LastStatsMsg"
-#define GLOBEX_MDP3_LAST_STATS_MSG_FILTER      "globex.mdp3.laststatsmsg"
-#define GLOBEX_MDP3_LAST_STATS_MSG_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_LAST_STATS_MSG_DISPLAY     8
-#define GLOBEX_MDP3_LAST_STATS_MSG_MASK        0x08
-
-/* Last Trade Msg */
-#define GLOBEX_MDP3_LAST_TRADE_MSG_NAME        "Last Trade Msg"
-#define GLOBEX_MDP3_LAST_TRADE_MSG_DESCRIPTION "LastTradeMsg"
-#define GLOBEX_MDP3_LAST_TRADE_MSG_FILTER      "globex.mdp3.lasttrademsg"
-#define GLOBEX_MDP3_LAST_TRADE_MSG_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_LAST_TRADE_MSG_DISPLAY     8
-#define GLOBEX_MDP3_LAST_TRADE_MSG_MASK        0x01
-
 /* Last Update Time */
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_NAME        "Last Update Time"
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_DESCRIPTION "UTC Date and time of last Security Definition add, update or delete on a given Market Data channel"
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_FIX         779
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_FILTER      "globex.mdp3.lastupdatetime"
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_MASK        0x0
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LAST_UPDATE_TIME_SIZE        8
+#define GLOBEX_MDP3_LAST_UPDATE_TIME_FIX  779
+#define GLOBEX_MDP3_LAST_UPDATE_TIME_SIZE 8
 
 static unsigned
 parse_globex_mdp3_last_update_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_last_update_time, tvb, offset, GLOBEX_MDP3_LAST_UPDATE_TIME_SIZE, GLOBEX_MDP3_LAST_UPDATE_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_last_update_time, tvb, offset, GLOBEX_MDP3_LAST_UPDATE_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LAST_UPDATE_TIME_SIZE;
 }
 
-/* Last Volume Msg */
-#define GLOBEX_MDP3_LAST_VOLUME_MSG_NAME        "Last Volume Msg"
-#define GLOBEX_MDP3_LAST_VOLUME_MSG_DESCRIPTION "LastVolumeMsg"
-#define GLOBEX_MDP3_LAST_VOLUME_MSG_FILTER      "globex.mdp3.lastvolumemsg"
-#define GLOBEX_MDP3_LAST_VOLUME_MSG_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_LAST_VOLUME_MSG_DISPLAY     8
-#define GLOBEX_MDP3_LAST_VOLUME_MSG_MASK        0x02
-
 /* Leg Option Delta */
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_NAME        "Leg Option Delta"
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_DESCRIPTION "Delta used to calculate the quantity of futures used to cover the option or option strategy"
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_FIX         1017
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_FILTER      "globex.mdp3.legoptiondelta"
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_TYPE        FT_INT32
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_MASK        0x0
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_OPTION_DELTA_SIZE        4
+#define GLOBEX_MDP3_LEG_OPTION_DELTA_FIX  1017
+#define GLOBEX_MDP3_LEG_OPTION_DELTA_SIZE 4
 
 static unsigned
 parse_globex_mdp3_leg_option_delta(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_option_delta, tvb, offset, GLOBEX_MDP3_LEG_OPTION_DELTA_SIZE, GLOBEX_MDP3_LEG_OPTION_DELTA_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_option_delta, tvb, offset, GLOBEX_MDP3_LEG_OPTION_DELTA_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_OPTION_DELTA_SIZE;
 }
 
 /* Leg Price */
-#define GLOBEX_MDP3_LEG_PRICE_NAME        "Leg Price"
-#define GLOBEX_MDP3_LEG_PRICE_DESCRIPTION "Price for the future leg of a UDS Covered instrument"
-#define GLOBEX_MDP3_LEG_PRICE_FIX         566
-#define GLOBEX_MDP3_LEG_PRICE_FILTER      "globex.mdp3.legprice"
-#define GLOBEX_MDP3_LEG_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_LEG_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LEG_PRICE_MASK        0x0
-#define GLOBEX_MDP3_LEG_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_PRICE_SIZE        8
+#define GLOBEX_MDP3_LEG_PRICE_FIX  566
+#define GLOBEX_MDP3_LEG_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_leg_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_price, tvb, offset, GLOBEX_MDP3_LEG_PRICE_SIZE, GLOBEX_MDP3_LEG_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_price, tvb, offset, GLOBEX_MDP3_LEG_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_PRICE_SIZE;
 }
 
 /* Leg Price V19 */
-#define GLOBEX_MDP3_LEG_PRICE_V19_NAME        "Leg Price"
-#define GLOBEX_MDP3_LEG_PRICE_V19_DESCRIPTION "Price for the future leg of a UDS Covered instrument"
-#define GLOBEX_MDP3_LEG_PRICE_V19_FIX         566
-#define GLOBEX_MDP3_LEG_PRICE_V19_FILTER      "globex.mdp3.legprice"
-#define GLOBEX_MDP3_LEG_PRICE_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_LEG_PRICE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LEG_PRICE_V19_MASK        0x0
-#define GLOBEX_MDP3_LEG_PRICE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_PRICE_V19_SIZE        8
+#define GLOBEX_MDP3_LEG_PRICE_V19_FIX  566
+#define GLOBEX_MDP3_LEG_PRICE_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_leg_price_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_price_v19, tvb, offset, GLOBEX_MDP3_LEG_PRICE_V19_SIZE, GLOBEX_MDP3_LEG_PRICE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_price_v19, tvb, offset, GLOBEX_MDP3_LEG_PRICE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_PRICE_V19_SIZE;
 }
 
 /* Leg Price Ex */
-#define GLOBEX_MDP3_LEG_PRICE_EX_NAME        "Leg Price Ex"
-#define GLOBEX_MDP3_LEG_PRICE_EX_DESCRIPTION "Price for the future leg of a UDS Covered instrument"
-#define GLOBEX_MDP3_LEG_PRICE_EX_FIX         566
-#define GLOBEX_MDP3_LEG_PRICE_EX_FILTER      "globex.mdp3.legpriceex"
-#define GLOBEX_MDP3_LEG_PRICE_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_LEG_PRICE_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LEG_PRICE_EX_MASK        0x0
-#define GLOBEX_MDP3_LEG_PRICE_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_PRICE_EX_SIZE        8
+#define GLOBEX_MDP3_LEG_PRICE_EX_FIX  566
+#define GLOBEX_MDP3_LEG_PRICE_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_leg_price_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_price_ex, tvb, offset, GLOBEX_MDP3_LEG_PRICE_EX_SIZE, GLOBEX_MDP3_LEG_PRICE_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_price_ex, tvb, offset, GLOBEX_MDP3_LEG_PRICE_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_PRICE_EX_SIZE;
 }
 
 /* Leg Ratio Qty */
-#define GLOBEX_MDP3_LEG_RATIO_QTY_NAME        "Leg Ratio Qty"
-#define GLOBEX_MDP3_LEG_RATIO_QTY_DESCRIPTION "Leg ratio of quantity for this individual leg relative to the entire multi-leg instrument"
-#define GLOBEX_MDP3_LEG_RATIO_QTY_FIX         623
-#define GLOBEX_MDP3_LEG_RATIO_QTY_FILTER      "globex.mdp3.legratioqty"
-#define GLOBEX_MDP3_LEG_RATIO_QTY_TYPE        FT_INT8
-#define GLOBEX_MDP3_LEG_RATIO_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_LEG_RATIO_QTY_MASK        0x0
-#define GLOBEX_MDP3_LEG_RATIO_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_RATIO_QTY_SIZE        1
+#define GLOBEX_MDP3_LEG_RATIO_QTY_FIX  623
+#define GLOBEX_MDP3_LEG_RATIO_QTY_SIZE 1
 
 static unsigned
 parse_globex_mdp3_leg_ratio_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_ratio_qty, tvb, offset, GLOBEX_MDP3_LEG_RATIO_QTY_SIZE, GLOBEX_MDP3_LEG_RATIO_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_ratio_qty, tvb, offset, GLOBEX_MDP3_LEG_RATIO_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_RATIO_QTY_SIZE;
 }
 
 /* Leg Security Id */
-#define GLOBEX_MDP3_LEG_SECURITY_ID_NAME     "Leg Security Id"
-#define GLOBEX_MDP3_LEG_SECURITY_ID_FIX      602
-#define GLOBEX_MDP3_LEG_SECURITY_ID_FILTER   "globex.mdp3.legsecurityid"
-#define GLOBEX_MDP3_LEG_SECURITY_ID_TYPE     FT_INT32
-#define GLOBEX_MDP3_LEG_SECURITY_ID_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_LEG_SECURITY_ID_MASK     0x0
-#define GLOBEX_MDP3_LEG_SECURITY_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_SECURITY_ID_SIZE     4
+#define GLOBEX_MDP3_LEG_SECURITY_ID_FIX  602
+#define GLOBEX_MDP3_LEG_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_leg_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_security_id, tvb, offset, GLOBEX_MDP3_LEG_SECURITY_ID_SIZE, GLOBEX_MDP3_LEG_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_security_id, tvb, offset, GLOBEX_MDP3_LEG_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_SECURITY_ID_SIZE;
 }
 
 /* Leg Side */
-#define GLOBEX_MDP3_LEG_SIDE_NAME     "Leg Side"
-#define GLOBEX_MDP3_LEG_SIDE_FIX      624
-#define GLOBEX_MDP3_LEG_SIDE_FILTER   "globex.mdp3.legside"
-#define GLOBEX_MDP3_LEG_SIDE_TYPE     FT_UINT8
-#define GLOBEX_MDP3_LEG_SIDE_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_LEG_SIDE_MASK     0x0
-#define GLOBEX_MDP3_LEG_SIDE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LEG_SIDE_SIZE     1
+#define GLOBEX_MDP3_LEG_SIDE_FIX  624
+#define GLOBEX_MDP3_LEG_SIDE_SIZE 1
 
 static const value_string globex_mdp3_leg_side_vals[] = {
     { 1, "Buy Side" },
@@ -2673,210 +1956,134 @@ static const value_string globex_mdp3_leg_side_vals[] = {
 static unsigned
 parse_globex_mdp3_leg_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_leg_side, tvb, offset, GLOBEX_MDP3_LEG_SIDE_SIZE, GLOBEX_MDP3_LEG_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_leg_side, tvb, offset, GLOBEX_MDP3_LEG_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LEG_SIDE_SIZE;
 }
 
 /* Logout Text */
-#define GLOBEX_MDP3_LOGOUT_TEXT_NAME        "Logout Text"
-#define GLOBEX_MDP3_LOGOUT_TEXT_DESCRIPTION "Free format text string. May include logout confirmation or reason for logout"
-#define GLOBEX_MDP3_LOGOUT_TEXT_FIX         58
-#define GLOBEX_MDP3_LOGOUT_TEXT_FILTER      "globex.mdp3.logouttext"
-#define GLOBEX_MDP3_LOGOUT_TEXT_TYPE        FT_STRING
-#define GLOBEX_MDP3_LOGOUT_TEXT_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_LOGOUT_TEXT_MASK        0x0
-#define GLOBEX_MDP3_LOGOUT_TEXT_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_LOGOUT_TEXT_SIZE        180
+#define GLOBEX_MDP3_LOGOUT_TEXT_FIX  58
+#define GLOBEX_MDP3_LOGOUT_TEXT_SIZE 180
 
 static unsigned
 parse_globex_mdp3_logout_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_logout_text, tvb, offset, GLOBEX_MDP3_LOGOUT_TEXT_SIZE, GLOBEX_MDP3_LOGOUT_TEXT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_logout_text, tvb, offset, GLOBEX_MDP3_LOGOUT_TEXT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_LOGOUT_TEXT_SIZE;
 }
 
 /* Lot Type */
-#define GLOBEX_MDP3_LOT_TYPE_NAME        "Lot Type"
-#define GLOBEX_MDP3_LOT_TYPE_DESCRIPTION "This tag is required to interpret the value in tag 1231-MinLotSize"
-#define GLOBEX_MDP3_LOT_TYPE_FIX         1093
-#define GLOBEX_MDP3_LOT_TYPE_FILTER      "globex.mdp3.lottype"
-#define GLOBEX_MDP3_LOT_TYPE_TYPE        FT_INT8
-#define GLOBEX_MDP3_LOT_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_LOT_TYPE_MASK        0x0
-#define GLOBEX_MDP3_LOT_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LOT_TYPE_SIZE        1
+#define GLOBEX_MDP3_LOT_TYPE_FIX  1093
+#define GLOBEX_MDP3_LOT_TYPE_SIZE 1
 
 static unsigned
 parse_globex_mdp3_lot_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_lot_type, tvb, offset, GLOBEX_MDP3_LOT_TYPE_SIZE, GLOBEX_MDP3_LOT_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_lot_type, tvb, offset, GLOBEX_MDP3_LOT_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LOT_TYPE_SIZE;
 }
 
 /* Low Limit Price */
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_NAME        "Low Limit Price"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_DESCRIPTION "Lower price threshold for the instrument"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_FIX         1148
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_FILTER      "globex.mdp3.lowlimitprice"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_MASK        0x0
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_SIZE        8
+#define GLOBEX_MDP3_LOW_LIMIT_PRICE_FIX  1148
+#define GLOBEX_MDP3_LOW_LIMIT_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_low_limit_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_low_limit_price, tvb, offset, GLOBEX_MDP3_LOW_LIMIT_PRICE_SIZE, GLOBEX_MDP3_LOW_LIMIT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_low_limit_price, tvb, offset, GLOBEX_MDP3_LOW_LIMIT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LOW_LIMIT_PRICE_SIZE;
 }
 
 /* Low Limit Price V19 */
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_NAME        "Low Limit Price"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_DESCRIPTION "Allowable low limit price for the trading day"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_FIX         1148
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_FILTER      "globex.mdp3.lowlimitprice"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_MASK        0x0
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_SIZE        8
+#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_FIX  1148
+#define GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_low_limit_price_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_low_limit_price_v19, tvb, offset, GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_SIZE, GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_low_limit_price_v19, tvb, offset, GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_SIZE;
 }
 
 /* Low Limit Price Ex */
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_NAME        "Low Limit Price Ex"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_DESCRIPTION "Lower price threshold for the instrument"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_FIX         1148
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_FILTER      "globex.mdp3.lowlimitpriceex"
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_MASK        0x0
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_SIZE        8
+#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_FIX  1148
+#define GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_low_limit_price_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_low_limit_price_ex, tvb, offset, GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_SIZE, GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_low_limit_price_ex, tvb, offset, GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_SIZE;
 }
 
 /* Main Fraction */
-#define GLOBEX_MDP3_MAIN_FRACTION_NAME        "Main Fraction"
-#define GLOBEX_MDP3_MAIN_FRACTION_DESCRIPTION "Price Denominator of Main Fraction"
-#define GLOBEX_MDP3_MAIN_FRACTION_FIX         37702
-#define GLOBEX_MDP3_MAIN_FRACTION_FILTER      "globex.mdp3.mainfraction"
-#define GLOBEX_MDP3_MAIN_FRACTION_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MAIN_FRACTION_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MAIN_FRACTION_MASK        0x0
-#define GLOBEX_MDP3_MAIN_FRACTION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAIN_FRACTION_SIZE        1
+#define GLOBEX_MDP3_MAIN_FRACTION_FIX  37702
+#define GLOBEX_MDP3_MAIN_FRACTION_SIZE 1
 
 static unsigned
 parse_globex_mdp3_main_fraction(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_main_fraction, tvb, offset, GLOBEX_MDP3_MAIN_FRACTION_SIZE, GLOBEX_MDP3_MAIN_FRACTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_main_fraction, tvb, offset, GLOBEX_MDP3_MAIN_FRACTION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAIN_FRACTION_SIZE;
 }
 
 /* Market Depth */
-#define GLOBEX_MDP3_MARKET_DEPTH_NAME        "Market Depth"
-#define GLOBEX_MDP3_MARKET_DEPTH_DESCRIPTION "Book depth"
-#define GLOBEX_MDP3_MARKET_DEPTH_FIX         264
-#define GLOBEX_MDP3_MARKET_DEPTH_FILTER      "globex.mdp3.marketdepth"
-#define GLOBEX_MDP3_MARKET_DEPTH_TYPE        FT_INT8
-#define GLOBEX_MDP3_MARKET_DEPTH_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MARKET_DEPTH_MASK        0x0
-#define GLOBEX_MDP3_MARKET_DEPTH_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MARKET_DEPTH_SIZE        1
+#define GLOBEX_MDP3_MARKET_DEPTH_FIX  264
+#define GLOBEX_MDP3_MARKET_DEPTH_SIZE 1
 
 static unsigned
 parse_globex_mdp3_market_depth(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_market_depth, tvb, offset, GLOBEX_MDP3_MARKET_DEPTH_SIZE, GLOBEX_MDP3_MARKET_DEPTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_market_depth, tvb, offset, GLOBEX_MDP3_MARKET_DEPTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MARKET_DEPTH_SIZE;
 }
 
 /* Market Segment Id */
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_NAME        "Market Segment Id"
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_DESCRIPTION "Identifies the market segment, populated for all CME Globex instruments"
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_FIX         1300
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_FILTER      "globex.mdp3.marketsegmentid"
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_MASK        0x0
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MARKET_SEGMENT_ID_SIZE        1
+#define GLOBEX_MDP3_MARKET_SEGMENT_ID_FIX  1300
+#define GLOBEX_MDP3_MARKET_SEGMENT_ID_SIZE 1
 
 static unsigned
 parse_globex_mdp3_market_segment_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_market_segment_id, tvb, offset, GLOBEX_MDP3_MARKET_SEGMENT_ID_SIZE, GLOBEX_MDP3_MARKET_SEGMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_market_segment_id, tvb, offset, GLOBEX_MDP3_MARKET_SEGMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MARKET_SEGMENT_ID_SIZE;
 }
 
 /* Market Set */
-#define GLOBEX_MDP3_MARKET_SET_NAME        "Market Set"
-#define GLOBEX_MDP3_MARKET_SET_DESCRIPTION "Market Set defines the bilateral relationship and Self Match Prevention configuration for eligible markets"
-#define GLOBEX_MDP3_MARKET_SET_FIX         37722
-#define GLOBEX_MDP3_MARKET_SET_FILTER      "globex.mdp3.marketset"
-#define GLOBEX_MDP3_MARKET_SET_TYPE        FT_STRING
-#define GLOBEX_MDP3_MARKET_SET_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_MARKET_SET_MASK        0x0
-#define GLOBEX_MDP3_MARKET_SET_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MARKET_SET_SIZE        6
+#define GLOBEX_MDP3_MARKET_SET_FIX  37722
+#define GLOBEX_MDP3_MARKET_SET_SIZE 6
 
 static unsigned
 parse_globex_mdp3_market_set(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_market_set, tvb, offset, GLOBEX_MDP3_MARKET_SET_SIZE, GLOBEX_MDP3_MARKET_SET_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_market_set, tvb, offset, GLOBEX_MDP3_MARKET_SET_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MARKET_SET_SIZE;
 }
 
 /* Match Algorithm */
-#define GLOBEX_MDP3_MATCH_ALGORITHM_NAME        "Match Algorithm"
-#define GLOBEX_MDP3_MATCH_ALGORITHM_DESCRIPTION "Matching algorithm"
-#define GLOBEX_MDP3_MATCH_ALGORITHM_FIX         1142
-#define GLOBEX_MDP3_MATCH_ALGORITHM_FILTER      "globex.mdp3.matchalgorithm"
-#define GLOBEX_MDP3_MATCH_ALGORITHM_TYPE        FT_CHAR
-#define GLOBEX_MDP3_MATCH_ALGORITHM_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_MATCH_ALGORITHM_MASK        0x0
-#define GLOBEX_MDP3_MATCH_ALGORITHM_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MATCH_ALGORITHM_SIZE        1
+#define GLOBEX_MDP3_MATCH_ALGORITHM_FIX  1142
+#define GLOBEX_MDP3_MATCH_ALGORITHM_SIZE 1
 
 static unsigned
 parse_globex_mdp3_match_algorithm(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_match_algorithm, tvb, offset, GLOBEX_MDP3_MATCH_ALGORITHM_SIZE, GLOBEX_MDP3_MATCH_ALGORITHM_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_match_algorithm, tvb, offset, GLOBEX_MDP3_MATCH_ALGORITHM_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MATCH_ALGORITHM_SIZE;
 }
 
 /* Maturity Date */
-#define GLOBEX_MDP3_MATURITY_DATE_NAME     "Maturity Date"
-#define GLOBEX_MDP3_MATURITY_DATE_FIX      541
-#define GLOBEX_MDP3_MATURITY_DATE_FILTER   "globex.mdp3.maturitydate"
-#define GLOBEX_MDP3_MATURITY_DATE_TYPE     FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_MATURITY_DATE_DISPLAY  ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_MATURITY_DATE_MASK     0x0
-#define GLOBEX_MDP3_MATURITY_DATE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MATURITY_DATE_SIZE     2
+#define GLOBEX_MDP3_MATURITY_DATE_FIX  541
+#define GLOBEX_MDP3_MATURITY_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -2899,376 +2106,236 @@ parse_globex_mdp3_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tre
 }
 
 /* Max Bid Ask Constraint */
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_NAME        "Max Bid Ask Constraint"
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_DESCRIPTION "Maximum bid/ask spread for which sub-tick orders will be accepted (Sub tick orders will be rejected if bid/ask spread is greater than this value)"
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_FIX         37743
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_FILTER      "globex.mdp3.maxbidaskconstraint"
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_TYPE        FT_INT64
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_MASK        0x0
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_SIZE        8
+#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_FIX  37743
+#define GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_SIZE 8
 
 static unsigned
 parse_globex_mdp3_max_bid_ask_constraint(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_bid_ask_constraint, tvb, offset, GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_SIZE, GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_bid_ask_constraint, tvb, offset, GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_SIZE;
 }
 
 /* Max No Of Substitutions */
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_NAME        "Max No Of Substitutions"
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_DESCRIPTION "Max number of substitutions allowed. The value of 0 indicates that substitutions are not allowed"
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_FIX         37715
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_FILTER      "globex.mdp3.maxnoofsubstitutions"
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_MASK        0x0
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_SIZE        1
+#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_FIX  37715
+#define GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_SIZE 1
 
 static unsigned
 parse_globex_mdp3_max_no_of_substitutions(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_no_of_substitutions, tvb, offset, GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_SIZE, GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_no_of_substitutions, tvb, offset, GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_SIZE;
 }
 
 /* Max Price Discretion Offset */
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_NAME        "Max Price Discretion Offset"
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_DESCRIPTION "Max allowed discretionary offset from Limit order price. When the value in this field = 0, discretionary price cannot be submitted for the instrument"
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_FIX         37728
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_FILTER      "globex.mdp3.maxpricediscretionoffset"
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_TYPE        FT_INT64
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_MASK        0x0
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_SIZE        8
+#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_FIX  37728
+#define GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_SIZE 8
 
 static unsigned
 parse_globex_mdp3_max_price_discretion_offset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_price_discretion_offset, tvb, offset, GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_SIZE, GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_price_discretion_offset, tvb, offset, GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_SIZE;
 }
 
 /* Max Price Variation */
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_NAME        "Max Price Variation"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_DESCRIPTION "Differential value for price banding"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_FIX         1143
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_FILTER      "globex.mdp3.maxpricevariation"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_TYPE        FT_INT64
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_MASK        0x0
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_SIZE        8
+#define GLOBEX_MDP3_MAX_PRICE_VARIATION_FIX  1143
+#define GLOBEX_MDP3_MAX_PRICE_VARIATION_SIZE 8
 
 static unsigned
 parse_globex_mdp3_max_price_variation(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_price_variation, tvb, offset, GLOBEX_MDP3_MAX_PRICE_VARIATION_SIZE, GLOBEX_MDP3_MAX_PRICE_VARIATION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_price_variation, tvb, offset, GLOBEX_MDP3_MAX_PRICE_VARIATION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_PRICE_VARIATION_SIZE;
 }
 
 /* Max Price Variation V19 */
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_NAME        "Max Price Variation"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_DESCRIPTION "Differential value for price banding."
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_FIX         1143
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_FILTER      "globex.mdp3.maxpricevariation"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_MASK        0x0
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_SIZE        8
+#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_FIX  1143
+#define GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_max_price_variation_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_price_variation_v19, tvb, offset, GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_SIZE, GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_price_variation_v19, tvb, offset, GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_SIZE;
 }
 
 /* Max Price Variation Ex */
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_NAME        "Max Price Variation Ex"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_DESCRIPTION "Differential value for price banding"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_FIX         1143
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_FILTER      "globex.mdp3.maxpricevariationex"
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_MASK        0x0
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_SIZE        8
+#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_FIX  1143
+#define GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_max_price_variation_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_price_variation_ex, tvb, offset, GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_SIZE, GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_price_variation_ex, tvb, offset, GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_SIZE;
 }
 
 /* Max Trade Vol */
-#define GLOBEX_MDP3_MAX_TRADE_VOL_NAME        "Max Trade Vol"
-#define GLOBEX_MDP3_MAX_TRADE_VOL_DESCRIPTION "The maximum trading volume for a security"
-#define GLOBEX_MDP3_MAX_TRADE_VOL_FIX         1140
-#define GLOBEX_MDP3_MAX_TRADE_VOL_FILTER      "globex.mdp3.maxtradevol"
-#define GLOBEX_MDP3_MAX_TRADE_VOL_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MAX_TRADE_VOL_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MAX_TRADE_VOL_MASK        0x0
-#define GLOBEX_MDP3_MAX_TRADE_VOL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MAX_TRADE_VOL_SIZE        4
+#define GLOBEX_MDP3_MAX_TRADE_VOL_FIX  1140
+#define GLOBEX_MDP3_MAX_TRADE_VOL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_max_trade_vol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_max_trade_vol, tvb, offset, GLOBEX_MDP3_MAX_TRADE_VOL_SIZE, GLOBEX_MDP3_MAX_TRADE_VOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_max_trade_vol, tvb, offset, GLOBEX_MDP3_MAX_TRADE_VOL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MAX_TRADE_VOL_SIZE;
 }
 
 /* Md Display Qty */
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_NAME        "Md Display Qty"
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_DESCRIPTION "Visible order qty"
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_FIX         37706
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_FILTER      "globex.mdp3.mddisplayqty"
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_TYPE        FT_INT32
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_MASK        0x0
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_SIZE        4
+#define GLOBEX_MDP3_MD_DISPLAY_QTY_FIX  37706
+#define GLOBEX_MDP3_MD_DISPLAY_QTY_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_display_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_display_qty, tvb, offset, GLOBEX_MDP3_MD_DISPLAY_QTY_SIZE, GLOBEX_MDP3_MD_DISPLAY_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_display_qty, tvb, offset, GLOBEX_MDP3_MD_DISPLAY_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_DISPLAY_QTY_SIZE;
 }
 
 /* Md Display Qty Optional */
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_NAME        "Md Display Qty Optional"
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_DESCRIPTION "Visible qty of order"
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_FIX         37706
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_FILTER      "globex.mdp3.mddisplayqtyoptional"
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_TYPE        FT_INT32
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_FIX  37706
+#define GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_display_qty_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_display_qty_optional, tvb, offset, GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_SIZE, GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_display_qty_optional, tvb, offset, GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_SIZE;
 }
 
 /* Md Entry Px */
-#define GLOBEX_MDP3_MD_ENTRY_PX_NAME        "Md Entry Px"
-#define GLOBEX_MDP3_MD_ENTRY_PX_DESCRIPTION "Market Data entry price"
-#define GLOBEX_MDP3_MD_ENTRY_PX_FIX         270
-#define GLOBEX_MDP3_MD_ENTRY_PX_FILTER      "globex.mdp3.mdentrypx"
-#define GLOBEX_MDP3_MD_ENTRY_PX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MD_ENTRY_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_PX_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_PX_SIZE        8
+#define GLOBEX_MDP3_MD_ENTRY_PX_FIX  270
+#define GLOBEX_MDP3_MD_ENTRY_PX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_entry_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_SIZE, GLOBEX_MDP3_MD_ENTRY_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_PX_SIZE;
 }
 
 /* Md Entry Px Ex */
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_NAME        "Md Entry Px Ex"
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_DESCRIPTION "Trade price"
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_FIX         270
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_FILTER      "globex.mdp3.mdentrypxex"
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_PX_EX_SIZE        8
+#define GLOBEX_MDP3_MD_ENTRY_PX_EX_FIX  270
+#define GLOBEX_MDP3_MD_ENTRY_PX_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_entry_px_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px_ex, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_EX_SIZE, GLOBEX_MDP3_MD_ENTRY_PX_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px_ex, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_PX_EX_SIZE;
 }
 
 /* Md Entry Px Optional */
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_NAME        "Md Entry Px Optional"
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_DESCRIPTION "Market Data entry price"
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_FIX         270
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_FILTER      "globex.mdp3.mdentrypxoptional"
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_TYPE        FT_INT64
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_SIZE        8
+#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_FIX  270
+#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_entry_px_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px_optional, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_SIZE, GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px_optional, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_SIZE;
 }
 
 /* Md Entry Px Optional Ex */
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_NAME        "Md Entry Px Optional Ex"
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_DESCRIPTION "Workup price"
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_FIX         270
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_FILTER      "globex.mdp3.mdentrypxoptionalex"
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_SIZE        8
+#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_FIX  270
+#define GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_entry_px_optional_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px_optional_ex, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_SIZE, GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_px_optional_ex, tvb, offset, GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_SIZE;
 }
 
 /* Md Entry Size */
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_NAME        "Md Entry Size"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_DESCRIPTION "Consolidated trade quantity, notional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_FIX         271
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_FILTER      "globex.mdp3.mdentrysize"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_TYPE        FT_UINT64
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SIZE        8
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_FIX  271
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_entry_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_SIZE, GLOBEX_MDP3_MD_ENTRY_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_SIZE_SIZE;
 }
 
 /* Md Entry Size V18 */
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_NAME        "Md Entry Size"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_DESCRIPTION "Trade quantity"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_FIX         271
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_FILTER      "globex.mdp3.mdentrysize"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_TYPE        FT_INT32
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_SIZE        4
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_FIX  271
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_V18_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_entry_size_v18(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_v18, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_V18_SIZE, GLOBEX_MDP3_MD_ENTRY_SIZE_V18_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_v18, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_V18_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_SIZE_V18_SIZE;
 }
 
 /* Md Entry Size Optional */
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_NAME        "Md Entry Size Optional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_DESCRIPTION "Aggregate booked qty at price level, notional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_FIX         271
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_FILTER      "globex.mdp3.mdentrysizeoptional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_SIZE        8
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_FIX  271
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_entry_size_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_optional, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_SIZE, GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_optional, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_SIZE;
 }
 
 /* Md Entry Size Optional V18 */
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_NAME        "Md Entry Size Optional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_DESCRIPTION "Market Data entry size"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_FIX         271
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_FILTER      "globex.mdp3.mdentrysizeoptional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_TYPE        FT_INT32
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_SIZE        4
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_FIX  271
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_entry_size_optional_v18(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_optional_v18, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_SIZE, GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_optional_v18, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_SIZE;
 }
 
 /* Md Entry Size Short */
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_NAME        "Md Entry Size Short"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_DESCRIPTION "Cumulative traded volume"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_FIX         271
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_FILTER      "globex.mdp3.mdentrysizeshort"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_TYPE        FT_INT32
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_SIZE        4
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_FIX  271
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_entry_size_short(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_short, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_SIZE, GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_short, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_SIZE;
 }
 
 /* Md Entry Size Short Optional */
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_NAME        "Md Entry Size Short Optional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_DESCRIPTION "Market Data entry size"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_FIX         271
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_FILTER      "globex.mdp3.mdentrysizeshortoptional"
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_TYPE        FT_INT32
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_FIX  271
+#define GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_entry_size_short_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_short_optional, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_SIZE, GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_size_short_optional, tvb, offset, GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_SIZE;
 }
 
 /* Md Entry Type */
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_NAME        "Md Entry Type"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DESCRIPTION "Market Data entry type"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_FIX         269
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_FILTER      "globex.mdp3.mdentrytype"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_TYPE        FT_CHAR
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_SIZE        1
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_FIX  269
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_SIZE 1
 
 static const value_string globex_mdp3_md_entry_type_vals[] = {
     { '0', "Bid" },
@@ -3297,21 +2364,14 @@ static const value_string globex_mdp3_md_entry_type_vals[] = {
 static unsigned
 parse_globex_mdp3_md_entry_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_SIZE, GLOBEX_MDP3_MD_ENTRY_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_TYPE_SIZE;
 }
 
 /* Md Entry Type Book */
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_NAME        "Md Entry Type Book"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_DESCRIPTION "Market Data entry type"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_FIX         269
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_FILTER      "globex.mdp3.mdentrytypebook"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_TYPE        FT_CHAR
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_SIZE        1
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_FIX  269
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_SIZE 1
 
 static const value_string globex_mdp3_md_entry_type_book_vals[] = {
     { '0', "Bid" },
@@ -3327,21 +2387,14 @@ static const value_string globex_mdp3_md_entry_type_book_vals[] = {
 static unsigned
 parse_globex_mdp3_md_entry_type_book(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type_book, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_SIZE, GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type_book, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_SIZE;
 }
 
 /* Md Entry Type Daily Statistics */
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_NAME        "Md Entry Type Daily Statistics"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_DESCRIPTION "Market Data entry type"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_FIX         269
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_FILTER      "globex.mdp3.mdentrytypedailystatistics"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_TYPE        FT_CHAR
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_SIZE        1
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_FIX  269
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_SIZE 1
 
 static const value_string globex_mdp3_md_entry_type_daily_statistics_vals[] = {
     { '6', "Settlement Price" },
@@ -3354,21 +2407,14 @@ static const value_string globex_mdp3_md_entry_type_daily_statistics_vals[] = {
 static unsigned
 parse_globex_mdp3_md_entry_type_daily_statistics(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type_daily_statistics, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_SIZE, GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type_daily_statistics, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_SIZE;
 }
 
 /* Md Entry Type Statistics */
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_NAME        "Md Entry Type Statistics"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_DESCRIPTION "Market Data entry type"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_FIX         269
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_FILTER      "globex.mdp3.mdentrytypestatistics"
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_TYPE        FT_CHAR
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_MASK        0x0
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_SIZE        1
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_FIX  269
+#define GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_SIZE 1
 
 static const value_string globex_mdp3_md_entry_type_statistics_vals[] = {
     { '4', "Open Price" },
@@ -3383,192 +2429,122 @@ static const value_string globex_mdp3_md_entry_type_statistics_vals[] = {
 static unsigned
 parse_globex_mdp3_md_entry_type_statistics(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type_statistics, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_SIZE, GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_entry_type_statistics, tvb, offset, GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_SIZE;
 }
 
 /* Md Feed Type */
-#define GLOBEX_MDP3_MD_FEED_TYPE_NAME        "Md Feed Type"
-#define GLOBEX_MDP3_MD_FEED_TYPE_DESCRIPTION "Describes a class of service for a given data feed. GBX- Real Book, GBI-Implied Book"
-#define GLOBEX_MDP3_MD_FEED_TYPE_FIX         1022
-#define GLOBEX_MDP3_MD_FEED_TYPE_FILTER      "globex.mdp3.mdfeedtype"
-#define GLOBEX_MDP3_MD_FEED_TYPE_TYPE        FT_STRING
-#define GLOBEX_MDP3_MD_FEED_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_MD_FEED_TYPE_MASK        0x0
-#define GLOBEX_MDP3_MD_FEED_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_MD_FEED_TYPE_SIZE        3
+#define GLOBEX_MDP3_MD_FEED_TYPE_FIX  1022
+#define GLOBEX_MDP3_MD_FEED_TYPE_SIZE 3
 
 static unsigned
 parse_globex_mdp3_md_feed_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_feed_type, tvb, offset, GLOBEX_MDP3_MD_FEED_TYPE_SIZE, GLOBEX_MDP3_MD_FEED_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_feed_type, tvb, offset, GLOBEX_MDP3_MD_FEED_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_MD_FEED_TYPE_SIZE;
 }
 
 /* Md Order Priority */
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_NAME        "Md Order Priority"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_DESCRIPTION "Order priority for execution on the order book"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_FIX         37707
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_FILTER      "globex.mdp3.mdorderpriority"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_TYPE        FT_UINT64
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_MASK        0x0
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_SIZE        8
+#define GLOBEX_MDP3_MD_ORDER_PRIORITY_FIX  37707
+#define GLOBEX_MDP3_MD_ORDER_PRIORITY_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_order_priority(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_order_priority, tvb, offset, GLOBEX_MDP3_MD_ORDER_PRIORITY_SIZE, GLOBEX_MDP3_MD_ORDER_PRIORITY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_order_priority, tvb, offset, GLOBEX_MDP3_MD_ORDER_PRIORITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ORDER_PRIORITY_SIZE;
 }
 
 /* Md Order Priority V19 */
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_NAME        "Md Order Priority"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_DESCRIPTION "Order priority for execution on the order book"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_FIX         37707
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_FILTER      "globex.mdp3.mdorderpriority"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_TYPE        FT_UINT64
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_MASK        0x0
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_SIZE        8
+#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_FIX  37707
+#define GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_order_priority_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_order_priority_v19, tvb, offset, GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_SIZE, GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_order_priority_v19, tvb, offset, GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_SIZE;
 }
 
 /* Md Order Priority Optional */
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_NAME        "Md Order Priority Optional"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_DESCRIPTION "Order priority for execution on the order book"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_FIX         37707
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_FILTER      "globex.mdp3.mdorderpriorityoptional"
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_SIZE        8
+#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_FIX  37707
+#define GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_mdp3_md_order_priority_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_order_priority_optional, tvb, offset, GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_SIZE, GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_order_priority_optional, tvb, offset, GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_SIZE;
 }
 
 /* Md Price Level */
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_NAME        "Md Price Level"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_DESCRIPTION "Aggregate book level"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_FIX         1023
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_FILTER      "globex.mdp3.mdpricelevel"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_MASK        0x0
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_SIZE        1
+#define GLOBEX_MDP3_MD_PRICE_LEVEL_FIX  1023
+#define GLOBEX_MDP3_MD_PRICE_LEVEL_SIZE 1
 
 static unsigned
 parse_globex_mdp3_md_price_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_price_level, tvb, offset, GLOBEX_MDP3_MD_PRICE_LEVEL_SIZE, GLOBEX_MDP3_MD_PRICE_LEVEL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_price_level, tvb, offset, GLOBEX_MDP3_MD_PRICE_LEVEL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_PRICE_LEVEL_SIZE;
 }
 
 /* Md Price Level Optional */
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_NAME        "Md Price Level Optional"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_DESCRIPTION "Aggregate book position"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_FIX         1023
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_FILTER      "globex.mdp3.mdpriceleveloptional"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_TYPE        FT_INT8
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_SIZE        1
+#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_FIX  1023
+#define GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_mdp3_md_price_level_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_price_level_optional, tvb, offset, GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_SIZE, GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_price_level_optional, tvb, offset, GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_SIZE;
 }
 
 /* Md Price Level Unsigned Optional */
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_NAME        "Md Price Level Unsigned Optional"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_DESCRIPTION "Aggregate book level"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_FIX         1023
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_FILTER      "globex.mdp3.mdpricelevelunsignedoptional"
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_SIZE        1
+#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_FIX  1023
+#define GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_mdp3_md_price_level_unsigned_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_price_level_unsigned_optional, tvb, offset, GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_SIZE, GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_price_level_unsigned_optional, tvb, offset, GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_SIZE;
 }
 
 /* Md Req Id */
-#define GLOBEX_MDP3_MD_REQ_ID_NAME        "Md Req Id"
-#define GLOBEX_MDP3_MD_REQ_ID_DESCRIPTION "Unique identifier for Market Data Request. Must be unique per session so it can be referenced in Request Ack or Request Reject responses from the exchange"
-#define GLOBEX_MDP3_MD_REQ_ID_FIX         262
-#define GLOBEX_MDP3_MD_REQ_ID_FILTER      "globex.mdp3.mdreqid"
-#define GLOBEX_MDP3_MD_REQ_ID_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MD_REQ_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_REQ_ID_MASK        0x0
-#define GLOBEX_MDP3_MD_REQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_REQ_ID_SIZE        4
+#define GLOBEX_MDP3_MD_REQ_ID_FIX  262
+#define GLOBEX_MDP3_MD_REQ_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_req_id, tvb, offset, GLOBEX_MDP3_MD_REQ_ID_SIZE, GLOBEX_MDP3_MD_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_req_id, tvb, offset, GLOBEX_MDP3_MD_REQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_REQ_ID_SIZE;
 }
 
 /* Md Req Id Optional */
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_NAME        "Md Req Id Optional"
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_DESCRIPTION "Unique identifier for Market Data Request"
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_FIX         262
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_FILTER      "globex.mdp3.mdreqidoptional"
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_FIX  262
+#define GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_req_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_req_id_optional, tvb, offset, GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_SIZE, GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_req_id_optional, tvb, offset, GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_SIZE;
 }
 
 /* Md Req Id Status */
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_NAME        "Md Req Id Status"
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_DESCRIPTION "Status of the request acknowledgement"
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_FIX         37720
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_FILTER      "globex.mdp3.mdreqidstatus"
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_MASK        0x0
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_REQ_ID_STATUS_SIZE        1
+#define GLOBEX_MDP3_MD_REQ_ID_STATUS_FIX  37720
+#define GLOBEX_MDP3_MD_REQ_ID_STATUS_SIZE 1
 
 static const value_string globex_mdp3_md_req_id_status_vals[] = {
     { 0, "Full Ack" },
@@ -3579,21 +2555,14 @@ static const value_string globex_mdp3_md_req_id_status_vals[] = {
 static unsigned
 parse_globex_mdp3_md_req_id_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_req_id_status, tvb, offset, GLOBEX_MDP3_MD_REQ_ID_STATUS_SIZE, GLOBEX_MDP3_MD_REQ_ID_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_req_id_status, tvb, offset, GLOBEX_MDP3_MD_REQ_ID_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_REQ_ID_STATUS_SIZE;
 }
 
 /* Md Req Rej Reason */
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_NAME        "Md Req Rej Reason"
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_DESCRIPTION "Market Data Request Reject reason code"
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_FIX         281
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_FILTER      "globex.mdp3.mdreqrejreason"
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_MASK        0x0
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_REQ_REJ_REASON_SIZE        1
+#define GLOBEX_MDP3_MD_REQ_REJ_REASON_FIX  281
+#define GLOBEX_MDP3_MD_REQ_REJ_REASON_SIZE 1
 
 static const value_string globex_mdp3_md_req_rej_reason_vals[] = {
     { 0, "Unknown Security" },
@@ -3606,21 +2575,14 @@ static const value_string globex_mdp3_md_req_rej_reason_vals[] = {
 static unsigned
 parse_globex_mdp3_md_req_rej_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_req_rej_reason, tvb, offset, GLOBEX_MDP3_MD_REQ_REJ_REASON_SIZE, GLOBEX_MDP3_MD_REQ_REJ_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_req_rej_reason, tvb, offset, GLOBEX_MDP3_MD_REQ_REJ_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_REQ_REJ_REASON_SIZE;
 }
 
 /* Md Security Trading Status */
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_NAME        "Md Security Trading Status"
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_DESCRIPTION "Identifies the current trading state of the instrument"
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_FIX         1682
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_FILTER      "globex.mdp3.mdsecuritytradingstatus"
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_MASK        0x0
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_SIZE        1
+#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_FIX  1682
+#define GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_SIZE 1
 
 static const value_string globex_mdp3_md_security_trading_status_vals[] = {
     { 2, "Trading Halt" },
@@ -3656,21 +2618,14 @@ globex_mdp3_format_md_security_trading_status(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_md_security_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_security_trading_status, tvb, offset, GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_SIZE, GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_security_trading_status, tvb, offset, GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_SIZE;
 }
 
 /* Md Stream Id */
-#define GLOBEX_MDP3_MD_STREAM_ID_NAME        "Md Stream Id"
-#define GLOBEX_MDP3_MD_STREAM_ID_DESCRIPTION "Source of the Clean Price"
-#define GLOBEX_MDP3_MD_STREAM_ID_FIX         1500
-#define GLOBEX_MDP3_MD_STREAM_ID_FILTER      "globex.mdp3.mdstreamid"
-#define GLOBEX_MDP3_MD_STREAM_ID_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_STREAM_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_STREAM_ID_MASK        0x0
-#define GLOBEX_MDP3_MD_STREAM_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_STREAM_ID_SIZE        1
+#define GLOBEX_MDP3_MD_STREAM_ID_FIX  1500
+#define GLOBEX_MDP3_MD_STREAM_ID_SIZE 1
 
 static const value_string globex_mdp3_md_stream_id_vals[] = {
     { 0, "Market Place Assistant" },
@@ -3697,78 +2652,50 @@ globex_mdp3_format_md_stream_id(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_md_stream_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_stream_id, tvb, offset, GLOBEX_MDP3_MD_STREAM_ID_SIZE, GLOBEX_MDP3_MD_STREAM_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_stream_id, tvb, offset, GLOBEX_MDP3_MD_STREAM_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_STREAM_ID_SIZE;
 }
 
 /* Md Trade Entry */
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_NAME        "Md Trade Entry"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_DESCRIPTION "Market Data Trade Entry ID"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_FIX         37711
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_FILTER      "globex.mdp3.mdtradeentry"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_MASK        0x0
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_SIZE        4
+#define GLOBEX_MDP3_MD_TRADE_ENTRY_FIX  37711
+#define GLOBEX_MDP3_MD_TRADE_ENTRY_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_trade_entry(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_trade_entry, tvb, offset, GLOBEX_MDP3_MD_TRADE_ENTRY_SIZE, GLOBEX_MDP3_MD_TRADE_ENTRY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_trade_entry, tvb, offset, GLOBEX_MDP3_MD_TRADE_ENTRY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_TRADE_ENTRY_SIZE;
 }
 
 /* Md Trade Entry Id */
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_NAME        "Md Trade Entry Id"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_DESCRIPTION "Market Data Trade entry ID"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_FIX         37711
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_FILTER      "globex.mdp3.mdtradeentryid"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_MASK        0x0
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_SIZE        4
+#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_FIX  37711
+#define GLOBEX_MDP3_MD_TRADE_ENTRY_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_trade_entry_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_trade_entry_id, tvb, offset, GLOBEX_MDP3_MD_TRADE_ENTRY_ID_SIZE, GLOBEX_MDP3_MD_TRADE_ENTRY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_trade_entry_id, tvb, offset, GLOBEX_MDP3_MD_TRADE_ENTRY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_TRADE_ENTRY_ID_SIZE;
 }
 
 /* Md Trade Entry Optional */
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_NAME        "Md Trade Entry Optional"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_DESCRIPTION "Market Data Trade entry ID"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_FIX         37711
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_FILTER      "globex.mdp3.mdtradeentryoptional"
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_FIX  37711
+#define GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_md_trade_entry_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_trade_entry_optional, tvb, offset, GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_SIZE, GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_trade_entry_optional, tvb, offset, GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_SIZE;
 }
 
 /* Md Update Action */
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_NAME        "Md Update Action"
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_DESCRIPTION "Market Data update action"
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_FIX         279
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_FILTER      "globex.mdp3.mdupdateaction"
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_MASK        0x0
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MD_UPDATE_ACTION_SIZE        1
+#define GLOBEX_MDP3_MD_UPDATE_ACTION_FIX  279
+#define GLOBEX_MDP3_MD_UPDATE_ACTION_SIZE 1
 
 static const value_string globex_mdp3_md_update_action_vals[] = {
     { 0, "New" },
@@ -3783,303 +2710,192 @@ static const value_string globex_mdp3_md_update_action_vals[] = {
 static unsigned
 parse_globex_mdp3_md_update_action(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_md_update_action, tvb, offset, GLOBEX_MDP3_MD_UPDATE_ACTION_SIZE, GLOBEX_MDP3_MD_UPDATE_ACTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_md_update_action, tvb, offset, GLOBEX_MDP3_MD_UPDATE_ACTION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MD_UPDATE_ACTION_SIZE;
 }
 
 /* Message Sequence Number */
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_NAME        "Message Sequence Number"
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Packet Sequence Number"
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_FILTER      "globex.mdp3.messagesequencenumber"
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_SIZE        4
+#define GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_globex_mdp3_message_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_message_sequence_number, tvb, offset, GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_SIZE, GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_message_sequence_number, tvb, offset, GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Message Size */
-#define GLOBEX_MDP3_MESSAGE_SIZE_NAME     "Message Size"
-#define GLOBEX_MDP3_MESSAGE_SIZE_FILTER   "globex.mdp3.messagesize"
-#define GLOBEX_MDP3_MESSAGE_SIZE_TYPE     FT_UINT16
-#define GLOBEX_MDP3_MESSAGE_SIZE_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_MESSAGE_SIZE_MASK     0x0
-#define GLOBEX_MDP3_MESSAGE_SIZE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MESSAGE_SIZE_SIZE     2
+#define GLOBEX_MDP3_MESSAGE_SIZE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_message_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_message_size, tvb, offset, GLOBEX_MDP3_MESSAGE_SIZE_SIZE, GLOBEX_MDP3_MESSAGE_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_message_size, tvb, offset, GLOBEX_MDP3_MESSAGE_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MESSAGE_SIZE_SIZE;
 }
 
 /* Min Cab Price */
-#define GLOBEX_MDP3_MIN_CAB_PRICE_NAME        "Min Cab Price"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_DESCRIPTION "Defines cabinet price for outright options products"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_FIX         9850
-#define GLOBEX_MDP3_MIN_CAB_PRICE_FILTER      "globex.mdp3.mincabprice"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_CAB_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_CAB_PRICE_MASK        0x0
-#define GLOBEX_MDP3_MIN_CAB_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_CAB_PRICE_SIZE        8
+#define GLOBEX_MDP3_MIN_CAB_PRICE_FIX  9850
+#define GLOBEX_MDP3_MIN_CAB_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_cab_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_cab_price, tvb, offset, GLOBEX_MDP3_MIN_CAB_PRICE_SIZE, GLOBEX_MDP3_MIN_CAB_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_cab_price, tvb, offset, GLOBEX_MDP3_MIN_CAB_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_CAB_PRICE_SIZE;
 }
 
 /* Min Cab Price V19 */
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_NAME        "Min Cab Price"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_DESCRIPTION "Defines cabinet price for outright options products"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_FIX         9850
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_FILTER      "globex.mdp3.mincabprice"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_MASK        0x0
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_SIZE        8
+#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_FIX  9850
+#define GLOBEX_MDP3_MIN_CAB_PRICE_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_cab_price_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_cab_price_v19, tvb, offset, GLOBEX_MDP3_MIN_CAB_PRICE_V19_SIZE, GLOBEX_MDP3_MIN_CAB_PRICE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_cab_price_v19, tvb, offset, GLOBEX_MDP3_MIN_CAB_PRICE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_CAB_PRICE_V19_SIZE;
 }
 
 /* Min Cab Price Ex */
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_NAME        "Min Cab Price Ex"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_DESCRIPTION "Defines cabinet price for outright options products"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_FIX         9850
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_FILTER      "globex.mdp3.mincabpriceex"
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_MASK        0x0
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_SIZE        8
+#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_FIX  9850
+#define GLOBEX_MDP3_MIN_CAB_PRICE_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_cab_price_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_cab_price_ex, tvb, offset, GLOBEX_MDP3_MIN_CAB_PRICE_EX_SIZE, GLOBEX_MDP3_MIN_CAB_PRICE_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_cab_price_ex, tvb, offset, GLOBEX_MDP3_MIN_CAB_PRICE_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_CAB_PRICE_EX_SIZE;
 }
 
 /* Min Lot Size */
-#define GLOBEX_MDP3_MIN_LOT_SIZE_NAME        "Min Lot Size"
-#define GLOBEX_MDP3_MIN_LOT_SIZE_DESCRIPTION "Minimum quantity accepted for order entry. If tag 1093-LotType=4, this value is the minimum quantity for order entry expressed in the applicable units, specified in tag 996-UnitOfMeasure, e.g. megawatts"
-#define GLOBEX_MDP3_MIN_LOT_SIZE_FIX         1231
-#define GLOBEX_MDP3_MIN_LOT_SIZE_FILTER      "globex.mdp3.minlotsize"
-#define GLOBEX_MDP3_MIN_LOT_SIZE_TYPE        FT_INT32
-#define GLOBEX_MDP3_MIN_LOT_SIZE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_LOT_SIZE_MASK        0x0
-#define GLOBEX_MDP3_MIN_LOT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_LOT_SIZE_SIZE        4
+#define GLOBEX_MDP3_MIN_LOT_SIZE_FIX  1231
+#define GLOBEX_MDP3_MIN_LOT_SIZE_SIZE 4
 
 static unsigned
 parse_globex_mdp3_min_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_lot_size, tvb, offset, GLOBEX_MDP3_MIN_LOT_SIZE_SIZE, GLOBEX_MDP3_MIN_LOT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_lot_size, tvb, offset, GLOBEX_MDP3_MIN_LOT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_LOT_SIZE_SIZE;
 }
 
 /* Min Price Increment */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_NAME        "Min Price Increment"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_DESCRIPTION "Minimum constant tick for the instrument, sent only if instrument is non-VTT (Variable Tick table) eligible"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_FIX         969
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_FILTER      "globex.mdp3.minpriceincrement"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_FIX  969
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_SIZE;
 }
 
 /* Min Price Increment Amount */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_NAME        "Min Price Increment Amount"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_DESCRIPTION "Monetary value equivalent to the minimum price fluctuation"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_FIX         1146
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_FILTER      "globex.mdp3.minpriceincrementamount"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_FIX  1146
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment_amount(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_amount, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_amount, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_SIZE;
 }
 
 /* Min Price Increment Amount V19 */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_NAME        "Min Price Increment Amount"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_DESCRIPTION "Monetary value equivalent to the minimum price fluctuation"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_FIX         1146
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_FILTER      "globex.mdp3.minpriceincrementamount"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_FIX  1146
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment_amount_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_amount_v19, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_amount_v19, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_SIZE;
 }
 
 /* Min Price Increment Amount Ex */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_NAME        "Min Price Increment Amount Ex"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_DESCRIPTION "Monetary value equivalent to the minimum price fluctuation"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_FIX         1146
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_FILTER      "globex.mdp3.minpriceincrementamountex"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_FIX  1146
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment_amount_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_amount_ex, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_amount_ex, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_SIZE;
 }
 
 /* Min Price Increment Ex */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_NAME        "Min Price Increment Ex"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_DESCRIPTION "Minimum constant tick for the instrument, sent only if instrument is non-VTT (Variable Tick table) eligible"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_FIX         969
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_FILTER      "globex.mdp3.minpriceincrementex"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_FIX  969
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_ex, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_ex, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_SIZE;
 }
 
 /* Min Price Increment Optional */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_NAME        "Min Price Increment Optional"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_DESCRIPTION "Minimum constant tick for the instrument"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_FIX         969
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_FILTER      "globex.mdp3.minpriceincrementoptional"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_FIX  969
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_optional, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_optional, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_SIZE;
 }
 
 /* Min Price Increment Optional Ex */
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_NAME        "Min Price Increment Optional Ex"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_DESCRIPTION "Minimum constant tick for the instrument"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_FIX         969
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_FILTER      "globex.mdp3.minpriceincrementoptionalex"
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_MASK        0x0
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_SIZE        8
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_FIX  969
+#define GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_min_price_increment_optional_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_optional_ex, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_SIZE, GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_price_increment_optional_ex, tvb, offset, GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_SIZE;
 }
 
 /* Min Quote Life */
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_NAME        "Min Quote Life"
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_DESCRIPTION "Minimum Quote Life in number of microseconds"
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_FIX         37731
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_FILTER      "globex.mdp3.minquotelife"
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_MASK        0x0
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_QUOTE_LIFE_SIZE        4
+#define GLOBEX_MDP3_MIN_QUOTE_LIFE_FIX  37731
+#define GLOBEX_MDP3_MIN_QUOTE_LIFE_SIZE 4
 
 static unsigned
 parse_globex_mdp3_min_quote_life(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_quote_life, tvb, offset, GLOBEX_MDP3_MIN_QUOTE_LIFE_SIZE, GLOBEX_MDP3_MIN_QUOTE_LIFE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_quote_life, tvb, offset, GLOBEX_MDP3_MIN_QUOTE_LIFE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_QUOTE_LIFE_SIZE;
 }
 
 /* Min Trade Vol */
-#define GLOBEX_MDP3_MIN_TRADE_VOL_NAME        "Min Trade Vol"
-#define GLOBEX_MDP3_MIN_TRADE_VOL_DESCRIPTION "The minimum trading volume for a security"
-#define GLOBEX_MDP3_MIN_TRADE_VOL_FIX         562
-#define GLOBEX_MDP3_MIN_TRADE_VOL_FILTER      "globex.mdp3.mintradevol"
-#define GLOBEX_MDP3_MIN_TRADE_VOL_TYPE        FT_UINT32
-#define GLOBEX_MDP3_MIN_TRADE_VOL_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_MIN_TRADE_VOL_MASK        0x0
-#define GLOBEX_MDP3_MIN_TRADE_VOL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MIN_TRADE_VOL_SIZE        4
+#define GLOBEX_MDP3_MIN_TRADE_VOL_FIX  562
+#define GLOBEX_MDP3_MIN_TRADE_VOL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_min_trade_vol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_min_trade_vol, tvb, offset, GLOBEX_MDP3_MIN_TRADE_VOL_SIZE, GLOBEX_MDP3_MIN_TRADE_VOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_min_trade_vol, tvb, offset, GLOBEX_MDP3_MIN_TRADE_VOL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MIN_TRADE_VOL_SIZE;
 }
 
 /* Money Or Par */
-#define GLOBEX_MDP3_MONEY_OR_PAR_NAME        "Money Or Par"
-#define GLOBEX_MDP3_MONEY_OR_PAR_DESCRIPTION "Money or Par indicates if the GC is filled by par amount or by money amount"
-#define GLOBEX_MDP3_MONEY_OR_PAR_FIX         37714
-#define GLOBEX_MDP3_MONEY_OR_PAR_FILTER      "globex.mdp3.moneyorpar"
-#define GLOBEX_MDP3_MONEY_OR_PAR_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MONEY_OR_PAR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MONEY_OR_PAR_MASK        0x0
-#define GLOBEX_MDP3_MONEY_OR_PAR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MONEY_OR_PAR_SIZE        1
+#define GLOBEX_MDP3_MONEY_OR_PAR_FIX  37714
+#define GLOBEX_MDP3_MONEY_OR_PAR_SIZE 1
 
 static const value_string globex_mdp3_money_or_par_vals[] = {
     { 1, "Money" },
@@ -4104,164 +2920,84 @@ globex_mdp3_format_money_or_par(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_money_or_par(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_money_or_par, tvb, offset, GLOBEX_MDP3_MONEY_OR_PAR_SIZE, GLOBEX_MDP3_MONEY_OR_PAR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_money_or_par, tvb, offset, GLOBEX_MDP3_MONEY_OR_PAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MONEY_OR_PAR_SIZE;
 }
 
 /* Month */
-#define GLOBEX_MDP3_MONTH_NAME        "Month"
-#define GLOBEX_MDP3_MONTH_DESCRIPTION "MM"
-#define GLOBEX_MDP3_MONTH_FILTER      "globex.mdp3.month"
-#define GLOBEX_MDP3_MONTH_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MONTH_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_MONTH_MASK        0x0
-#define GLOBEX_MDP3_MONTH_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MONTH_SIZE        1
+#define GLOBEX_MDP3_MONTH_SIZE 1
 
 static unsigned
 parse_globex_mdp3_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_month, tvb, offset, GLOBEX_MDP3_MONTH_SIZE, GLOBEX_MDP3_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_month, tvb, offset, GLOBEX_MDP3_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MONTH_SIZE;
 }
 
-/* Mtf Regulated */
-#define GLOBEX_MDP3_MTF_REGULATED_NAME        "Mtf Regulated"
-#define GLOBEX_MDP3_MTF_REGULATED_DESCRIPTION "MTFRegulated"
-#define GLOBEX_MDP3_MTF_REGULATED_FILTER      "globex.mdp3.mtfregulated"
-#define GLOBEX_MDP3_MTF_REGULATED_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_MTF_REGULATED_DISPLAY     32
-#define GLOBEX_MDP3_MTF_REGULATED_MASK        0x2000000
-
-/* Negative Price Outright Eligible */
-#define GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_NAME        "Negative Price Outright Eligible"
-#define GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_DESCRIPTION "NegativePriceOutrightEligible"
-#define GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_FILTER      "globex.mdp3.negativepriceoutrighteligible"
-#define GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_MASK        0x400
-
-/* Negative Strike Eligible */
-#define GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_NAME        "Negative Strike Eligible"
-#define GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_DESCRIPTION "NegativeStrikeEligible"
-#define GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_FILTER      "globex.mdp3.negativestrikeeligible"
-#define GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_MASK        0x200
-
 /* No Chunks */
-#define GLOBEX_MDP3_NO_CHUNKS_NAME        "No Chunks"
-#define GLOBEX_MDP3_NO_CHUNKS_DESCRIPTION "Total number of packets that constitutes a single instrument order book"
-#define GLOBEX_MDP3_NO_CHUNKS_FIX         37709
-#define GLOBEX_MDP3_NO_CHUNKS_FILTER      "globex.mdp3.nochunks"
-#define GLOBEX_MDP3_NO_CHUNKS_TYPE        FT_UINT32
-#define GLOBEX_MDP3_NO_CHUNKS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_NO_CHUNKS_MASK        0x0
-#define GLOBEX_MDP3_NO_CHUNKS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_NO_CHUNKS_SIZE        4
+#define GLOBEX_MDP3_NO_CHUNKS_FIX  37709
+#define GLOBEX_MDP3_NO_CHUNKS_SIZE 4
 
 static unsigned
 parse_globex_mdp3_no_chunks(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_no_chunks, tvb, offset, GLOBEX_MDP3_NO_CHUNKS_SIZE, GLOBEX_MDP3_NO_CHUNKS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_no_chunks, tvb, offset, GLOBEX_MDP3_NO_CHUNKS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_NO_CHUNKS_SIZE;
 }
 
-/* Null Value */
-#define GLOBEX_MDP3_NULL_VALUE_NAME        "Null Value"
-#define GLOBEX_MDP3_NULL_VALUE_DESCRIPTION "NullValue"
-#define GLOBEX_MDP3_NULL_VALUE_FILTER      "globex.mdp3.nullvalue"
-#define GLOBEX_MDP3_NULL_VALUE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_NULL_VALUE_DISPLAY     8
-#define GLOBEX_MDP3_NULL_VALUE_MASK        0x80
-
 /* Num In Group */
-#define GLOBEX_MDP3_NUM_IN_GROUP_NAME     "Num In Group"
-#define GLOBEX_MDP3_NUM_IN_GROUP_FILTER   "globex.mdp3.numingroup"
-#define GLOBEX_MDP3_NUM_IN_GROUP_TYPE     FT_UINT8
-#define GLOBEX_MDP3_NUM_IN_GROUP_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_NUM_IN_GROUP_MASK     0x0
-#define GLOBEX_MDP3_NUM_IN_GROUP_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_NUM_IN_GROUP_SIZE     1
+#define GLOBEX_MDP3_NUM_IN_GROUP_SIZE 1
 
 static unsigned
 parse_globex_mdp3_num_in_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_num_in_group, tvb, offset, GLOBEX_MDP3_NUM_IN_GROUP_SIZE, GLOBEX_MDP3_NUM_IN_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_num_in_group, tvb, offset, GLOBEX_MDP3_NUM_IN_GROUP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_NUM_IN_GROUP_SIZE;
 }
 
 /* Number Of Orders */
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_NAME        "Number Of Orders"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_DESCRIPTION "The total number of real orders per instrument that participated in a match step within a match event"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_FIX         346
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_FILTER      "globex.mdp3.numberoforders"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_TYPE        FT_INT32
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_MASK        0x0
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_SIZE        4
+#define GLOBEX_MDP3_NUMBER_OF_ORDERS_FIX  346
+#define GLOBEX_MDP3_NUMBER_OF_ORDERS_SIZE 4
 
 static unsigned
 parse_globex_mdp3_number_of_orders(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_number_of_orders, tvb, offset, GLOBEX_MDP3_NUMBER_OF_ORDERS_SIZE, GLOBEX_MDP3_NUMBER_OF_ORDERS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_number_of_orders, tvb, offset, GLOBEX_MDP3_NUMBER_OF_ORDERS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_NUMBER_OF_ORDERS_SIZE;
 }
 
 /* Number Of Orders V18 */
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_NAME        "Number Of Orders"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_DESCRIPTION "In Book entry - aggregate number of orders at given price level"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_FIX         346
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_FILTER      "globex.mdp3.numberoforders"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_TYPE        FT_INT32
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_MASK        0x0
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_SIZE        4
+#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_FIX  346
+#define GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_SIZE 4
 
 static unsigned
 parse_globex_mdp3_number_of_orders_v18(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_number_of_orders_v18, tvb, offset, GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_SIZE, GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_number_of_orders_v18, tvb, offset, GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_SIZE;
 }
 
 /* Number Of Orders Optional */
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_NAME        "Number Of Orders Optional"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_DESCRIPTION "In Book entry - aggregate number of orders at given price level"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_FIX         346
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_FILTER      "globex.mdp3.numberofordersoptional"
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_TYPE        FT_INT32
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_FIX  346
+#define GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_number_of_orders_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_number_of_orders_optional, tvb, offset, GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_SIZE, GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_number_of_orders_optional, tvb, offset, GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_SIZE;
 }
 
 /* Open Close Settl Flag */
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_NAME        "Open Close Settl Flag"
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_DESCRIPTION "Flag describing IOP and Open Price entries"
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_FIX         286
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_FILTER      "globex.mdp3.openclosesettlflag"
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_TYPE        FT_UINT8
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_MASK        0x0
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_SIZE        1
+#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_FIX  286
+#define GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_SIZE 1
 
 static const value_string globex_mdp3_open_close_settl_flag_vals[] = {
     { 0, "Daily Open Price" },
@@ -4290,105 +3026,62 @@ globex_mdp3_format_open_close_settl_flag(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_open_close_settl_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_open_close_settl_flag, tvb, offset, GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_SIZE, GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_open_close_settl_flag, tvb, offset, GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_SIZE;
 }
 
 /* Open Interest Qty */
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_NAME        "Open Interest Qty"
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_DESCRIPTION "The total open interest for the market at the close of the prior trading session."
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_FIX         5792
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_FILTER      "globex.mdp3.openinterestqty"
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_TYPE        FT_INT32
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_MASK        0x0
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_OPEN_INTEREST_QTY_SIZE        4
+#define GLOBEX_MDP3_OPEN_INTEREST_QTY_FIX  5792
+#define GLOBEX_MDP3_OPEN_INTEREST_QTY_SIZE 4
 
 static unsigned
 parse_globex_mdp3_open_interest_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_open_interest_qty, tvb, offset, GLOBEX_MDP3_OPEN_INTEREST_QTY_SIZE, GLOBEX_MDP3_OPEN_INTEREST_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_open_interest_qty, tvb, offset, GLOBEX_MDP3_OPEN_INTEREST_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_OPEN_INTEREST_QTY_SIZE;
 }
 
-/* Order Cross Eligible */
-#define GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_NAME        "Order Cross Eligible"
-#define GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_DESCRIPTION "OrderCrossEligible"
-#define GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_FILTER      "globex.mdp3.ordercrosseligible"
-#define GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_MASK        0x02
-
 /* Order Id */
-#define GLOBEX_MDP3_ORDER_ID_NAME        "Order Id"
-#define GLOBEX_MDP3_ORDER_ID_DESCRIPTION "Unique Order ID"
-#define GLOBEX_MDP3_ORDER_ID_FIX         37
-#define GLOBEX_MDP3_ORDER_ID_FILTER      "globex.mdp3.orderid"
-#define GLOBEX_MDP3_ORDER_ID_TYPE        FT_UINT64
-#define GLOBEX_MDP3_ORDER_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_ORDER_ID_MASK        0x0
-#define GLOBEX_MDP3_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ORDER_ID_SIZE        8
+#define GLOBEX_MDP3_ORDER_ID_FIX  37
+#define GLOBEX_MDP3_ORDER_ID_SIZE 8
 
 static unsigned
 parse_globex_mdp3_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_order_id, tvb, offset, GLOBEX_MDP3_ORDER_ID_SIZE, GLOBEX_MDP3_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_order_id, tvb, offset, GLOBEX_MDP3_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ORDER_ID_SIZE;
 }
 
 /* Order Id Optional */
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_NAME        "Order Id Optional"
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_DESCRIPTION "Order ID"
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_FIX         37
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_FILTER      "globex.mdp3.orderidoptional"
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_SIZE        8
+#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_FIX  37
+#define GLOBEX_MDP3_ORDER_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_mdp3_order_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_order_id_optional, tvb, offset, GLOBEX_MDP3_ORDER_ID_OPTIONAL_SIZE, GLOBEX_MDP3_ORDER_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_order_id_optional, tvb, offset, GLOBEX_MDP3_ORDER_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ORDER_ID_OPTIONAL_SIZE;
 }
 
 /* Order Qty */
-#define GLOBEX_MDP3_ORDER_QTY_NAME        "Order Qty"
-#define GLOBEX_MDP3_ORDER_QTY_DESCRIPTION "Quantity requested"
-#define GLOBEX_MDP3_ORDER_QTY_FIX         38
-#define GLOBEX_MDP3_ORDER_QTY_FILTER      "globex.mdp3.orderqty"
-#define GLOBEX_MDP3_ORDER_QTY_TYPE        FT_INT32
-#define GLOBEX_MDP3_ORDER_QTY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_ORDER_QTY_MASK        0x0
-#define GLOBEX_MDP3_ORDER_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ORDER_QTY_SIZE        4
+#define GLOBEX_MDP3_ORDER_QTY_FIX  38
+#define GLOBEX_MDP3_ORDER_QTY_SIZE 4
 
 static unsigned
 parse_globex_mdp3_order_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_order_qty, tvb, offset, GLOBEX_MDP3_ORDER_QTY_SIZE, GLOBEX_MDP3_ORDER_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_order_qty, tvb, offset, GLOBEX_MDP3_ORDER_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ORDER_QTY_SIZE;
 }
 
 /* Order Update Action */
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_NAME        "Order Update Action"
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_DESCRIPTION "Order book update action to be applied to the order referenced by OrderID"
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_FIX         37708
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_FILTER      "globex.mdp3.orderupdateaction"
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_TYPE        FT_UINT8
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_MASK        0x0
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_SIZE        1
+#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_FIX  37708
+#define GLOBEX_MDP3_ORDER_UPDATE_ACTION_SIZE 1
 
 static const value_string globex_mdp3_order_update_action_vals[] = {
     { 0, "New" },
@@ -4400,305 +3093,166 @@ static const value_string globex_mdp3_order_update_action_vals[] = {
 static unsigned
 parse_globex_mdp3_order_update_action(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_order_update_action, tvb, offset, GLOBEX_MDP3_ORDER_UPDATE_ACTION_SIZE, GLOBEX_MDP3_ORDER_UPDATE_ACTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_order_update_action, tvb, offset, GLOBEX_MDP3_ORDER_UPDATE_ACTION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ORDER_UPDATE_ACTION_SIZE;
 }
 
 /* Original Contract Size */
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_NAME        "Original Contract Size"
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_DESCRIPTION "Fixed contract value assigned to each product"
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_FIX         5849
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_FILTER      "globex.mdp3.originalcontractsize"
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_TYPE        FT_INT32
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_MASK        0x0
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_SIZE        4
+#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_FIX  5849
+#define GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_SIZE 4
 
 static unsigned
 parse_globex_mdp3_original_contract_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_original_contract_size, tvb, offset, GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_SIZE, GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_original_contract_size, tvb, offset, GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_SIZE;
 }
 
-/* Otc Eligible */
-#define GLOBEX_MDP3_OTC_ELIGIBLE_NAME        "Otc Eligible"
-#define GLOBEX_MDP3_OTC_ELIGIBLE_DESCRIPTION "OTCEligible"
-#define GLOBEX_MDP3_OTC_ELIGIBLE_FILTER      "globex.mdp3.otceligible"
-#define GLOBEX_MDP3_OTC_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_OTC_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_OTC_ELIGIBLE_MASK        0x80
-
 /* Packet Sequence Number */
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_NAME     "Packet Sequence Number"
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_FILTER   "globex.mdp3.packetsequencenumber"
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_TYPE     FT_UINT32
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_MASK     0x0
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_SIZE     4
+#define GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_globex_mdp3_packet_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_packet_sequence_number, tvb, offset, GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_SIZE, GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_packet_sequence_number, tvb, offset, GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Padding 1 */
-#define GLOBEX_MDP3_PADDING_1_NAME        "Padding 1"
-#define GLOBEX_MDP3_PADDING_1_DESCRIPTION "1 bytes padding"
-#define GLOBEX_MDP3_PADDING_1_FILTER      "globex.mdp3.padding1"
-#define GLOBEX_MDP3_PADDING_1_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_1_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_1_MASK        0x0
-#define GLOBEX_MDP3_PADDING_1_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_1_SIZE        1
+#define GLOBEX_MDP3_PADDING_1_SIZE 1
 
 /* Padding 2 */
-#define GLOBEX_MDP3_PADDING_2_NAME        "Padding 2"
-#define GLOBEX_MDP3_PADDING_2_DESCRIPTION "2 bytes padding"
-#define GLOBEX_MDP3_PADDING_2_FILTER      "globex.mdp3.padding2"
-#define GLOBEX_MDP3_PADDING_2_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_2_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_2_MASK        0x0
-#define GLOBEX_MDP3_PADDING_2_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_2_SIZE        2
+#define GLOBEX_MDP3_PADDING_2_SIZE 2
 
 /* Padding 3 */
-#define GLOBEX_MDP3_PADDING_3_NAME        "Padding 3"
-#define GLOBEX_MDP3_PADDING_3_DESCRIPTION "3 bytes padding"
-#define GLOBEX_MDP3_PADDING_3_FILTER      "globex.mdp3.padding3"
-#define GLOBEX_MDP3_PADDING_3_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_3_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_3_MASK        0x0
-#define GLOBEX_MDP3_PADDING_3_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_3_SIZE        3
+#define GLOBEX_MDP3_PADDING_3_SIZE 3
 
 /* Padding 4 */
-#define GLOBEX_MDP3_PADDING_4_NAME        "Padding 4"
-#define GLOBEX_MDP3_PADDING_4_DESCRIPTION "4 bytes padding"
-#define GLOBEX_MDP3_PADDING_4_FILTER      "globex.mdp3.padding4"
-#define GLOBEX_MDP3_PADDING_4_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_4_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_4_MASK        0x0
-#define GLOBEX_MDP3_PADDING_4_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_4_SIZE        4
+#define GLOBEX_MDP3_PADDING_4_SIZE 4
 
 /* Padding 5 */
-#define GLOBEX_MDP3_PADDING_5_NAME        "Padding 5"
-#define GLOBEX_MDP3_PADDING_5_DESCRIPTION "5 bytes padding"
-#define GLOBEX_MDP3_PADDING_5_FILTER      "globex.mdp3.padding5"
-#define GLOBEX_MDP3_PADDING_5_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_5_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_5_MASK        0x0
-#define GLOBEX_MDP3_PADDING_5_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_5_SIZE        5
+#define GLOBEX_MDP3_PADDING_5_SIZE 5
 
 /* Padding 6 */
-#define GLOBEX_MDP3_PADDING_6_NAME        "Padding 6"
-#define GLOBEX_MDP3_PADDING_6_DESCRIPTION "6 bytes padding"
-#define GLOBEX_MDP3_PADDING_6_FILTER      "globex.mdp3.padding6"
-#define GLOBEX_MDP3_PADDING_6_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_6_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_6_MASK        0x0
-#define GLOBEX_MDP3_PADDING_6_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_6_SIZE        6
+#define GLOBEX_MDP3_PADDING_6_SIZE 6
 
 /* Padding 7 */
-#define GLOBEX_MDP3_PADDING_7_NAME        "Padding 7"
-#define GLOBEX_MDP3_PADDING_7_DESCRIPTION "7 bytes padding"
-#define GLOBEX_MDP3_PADDING_7_FILTER      "globex.mdp3.padding7"
-#define GLOBEX_MDP3_PADDING_7_TYPE        FT_BYTES
-#define GLOBEX_MDP3_PADDING_7_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PADDING_7_MASK        0x0
-#define GLOBEX_MDP3_PADDING_7_ENCODING    ENC_NA
-#define GLOBEX_MDP3_PADDING_7_SIZE        7
+#define GLOBEX_MDP3_PADDING_7_SIZE 7
 
 /* Par Value */
-#define GLOBEX_MDP3_PAR_VALUE_NAME     "Par Value"
-#define GLOBEX_MDP3_PAR_VALUE_FIX      37723
-#define GLOBEX_MDP3_PAR_VALUE_FILTER   "globex.mdp3.parvalue"
-#define GLOBEX_MDP3_PAR_VALUE_TYPE     FT_INT64
-#define GLOBEX_MDP3_PAR_VALUE_DISPLAY  BASE_CUSTOM
-#define GLOBEX_MDP3_PAR_VALUE_MASK     0x0
-#define GLOBEX_MDP3_PAR_VALUE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PAR_VALUE_SIZE     8
+#define GLOBEX_MDP3_PAR_VALUE_FIX  37723
+#define GLOBEX_MDP3_PAR_VALUE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_par_value(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_par_value, tvb, offset, GLOBEX_MDP3_PAR_VALUE_SIZE, GLOBEX_MDP3_PAR_VALUE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_par_value, tvb, offset, GLOBEX_MDP3_PAR_VALUE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PAR_VALUE_SIZE;
 }
 
 /* Party Role Clearing Org */
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_NAME        "Party Role Clearing Org"
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_DESCRIPTION "Clearing organization"
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_FIX         9736
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_FILTER      "globex.mdp3.partyroleclearingorg"
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_TYPE        FT_STRING
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_MASK        0x0
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_SIZE        5
+#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_FIX  9736
+#define GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_SIZE 5
 
 static unsigned
 parse_globex_mdp3_party_role_clearing_org(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_party_role_clearing_org, tvb, offset, GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_SIZE, GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_party_role_clearing_org, tvb, offset, GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_SIZE;
 }
 
 /* Price Display Format */
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_NAME        "Price Display Format"
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_DESCRIPTION "Number of decimals in fractional display price"
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_FIX         9800
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_FILTER      "globex.mdp3.pricedisplayformat"
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_TYPE        FT_UINT8
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_MASK        0x0
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_SIZE        1
+#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_FIX  9800
+#define GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_SIZE 1
 
 static unsigned
 parse_globex_mdp3_price_display_format(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_display_format, tvb, offset, GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_SIZE, GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_display_format, tvb, offset, GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_SIZE;
 }
 
 /* Price Precision */
-#define GLOBEX_MDP3_PRICE_PRECISION_NAME        "Price Precision"
-#define GLOBEX_MDP3_PRICE_PRECISION_DESCRIPTION "Specifies price decimal precision for EBS instrument"
-#define GLOBEX_MDP3_PRICE_PRECISION_FIX         2349
-#define GLOBEX_MDP3_PRICE_PRECISION_FILTER      "globex.mdp3.priceprecision"
-#define GLOBEX_MDP3_PRICE_PRECISION_TYPE        FT_UINT8
-#define GLOBEX_MDP3_PRICE_PRECISION_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_PRICE_PRECISION_MASK        0x0
-#define GLOBEX_MDP3_PRICE_PRECISION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PRICE_PRECISION_SIZE        1
+#define GLOBEX_MDP3_PRICE_PRECISION_FIX  2349
+#define GLOBEX_MDP3_PRICE_PRECISION_SIZE 1
 
 static unsigned
 parse_globex_mdp3_price_precision(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_precision, tvb, offset, GLOBEX_MDP3_PRICE_PRECISION_SIZE, GLOBEX_MDP3_PRICE_PRECISION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_precision, tvb, offset, GLOBEX_MDP3_PRICE_PRECISION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PRICE_PRECISION_SIZE;
 }
 
 /* Price Quote Currency */
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_NAME        "Price Quote Currency"
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_DESCRIPTION "Local (counter) currency"
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_FIX         1524
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_FILTER      "globex.mdp3.pricequotecurrency"
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_TYPE        FT_STRING
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_MASK        0x0
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_SIZE        3
+#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_FIX  1524
+#define GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_SIZE 3
 
 static unsigned
 parse_globex_mdp3_price_quote_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_quote_currency, tvb, offset, GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_SIZE, GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_quote_currency, tvb, offset, GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_SIZE;
 }
 
 /* Price Quote Method */
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_NAME        "Price Quote Method"
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_DESCRIPTION "Price quotation method"
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_FIX         1196
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_FILTER      "globex.mdp3.pricequotemethod"
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_TYPE        FT_STRING
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_MASK        0x0
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_SIZE        5
+#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_FIX  1196
+#define GLOBEX_MDP3_PRICE_QUOTE_METHOD_SIZE 5
 
 static unsigned
 parse_globex_mdp3_price_quote_method(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_quote_method, tvb, offset, GLOBEX_MDP3_PRICE_QUOTE_METHOD_SIZE, GLOBEX_MDP3_PRICE_QUOTE_METHOD_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_quote_method, tvb, offset, GLOBEX_MDP3_PRICE_QUOTE_METHOD_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_PRICE_QUOTE_METHOD_SIZE;
 }
 
 /* Price Ratio */
-#define GLOBEX_MDP3_PRICE_RATIO_NAME        "Price Ratio"
-#define GLOBEX_MDP3_PRICE_RATIO_DESCRIPTION "Used for price calculation in spread and leg pricing"
-#define GLOBEX_MDP3_PRICE_RATIO_FIX         5770
-#define GLOBEX_MDP3_PRICE_RATIO_FILTER      "globex.mdp3.priceratio"
-#define GLOBEX_MDP3_PRICE_RATIO_TYPE        FT_INT64
-#define GLOBEX_MDP3_PRICE_RATIO_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_PRICE_RATIO_MASK        0x0
-#define GLOBEX_MDP3_PRICE_RATIO_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PRICE_RATIO_SIZE        8
+#define GLOBEX_MDP3_PRICE_RATIO_FIX  5770
+#define GLOBEX_MDP3_PRICE_RATIO_SIZE 8
 
 static unsigned
 parse_globex_mdp3_price_ratio(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_ratio, tvb, offset, GLOBEX_MDP3_PRICE_RATIO_SIZE, GLOBEX_MDP3_PRICE_RATIO_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_ratio, tvb, offset, GLOBEX_MDP3_PRICE_RATIO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PRICE_RATIO_SIZE;
 }
 
 /* Price Ratio V19 */
-#define GLOBEX_MDP3_PRICE_RATIO_V19_NAME        "Price Ratio"
-#define GLOBEX_MDP3_PRICE_RATIO_V19_DESCRIPTION "Used for price calculation in spread and leg pricing"
-#define GLOBEX_MDP3_PRICE_RATIO_V19_FIX         5770
-#define GLOBEX_MDP3_PRICE_RATIO_V19_FILTER      "globex.mdp3.priceratio"
-#define GLOBEX_MDP3_PRICE_RATIO_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_PRICE_RATIO_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_PRICE_RATIO_V19_MASK        0x0
-#define GLOBEX_MDP3_PRICE_RATIO_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PRICE_RATIO_V19_SIZE        8
+#define GLOBEX_MDP3_PRICE_RATIO_V19_FIX  5770
+#define GLOBEX_MDP3_PRICE_RATIO_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_price_ratio_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_ratio_v19, tvb, offset, GLOBEX_MDP3_PRICE_RATIO_V19_SIZE, GLOBEX_MDP3_PRICE_RATIO_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_ratio_v19, tvb, offset, GLOBEX_MDP3_PRICE_RATIO_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PRICE_RATIO_V19_SIZE;
 }
 
 /* Price Ratio Ex */
-#define GLOBEX_MDP3_PRICE_RATIO_EX_NAME        "Price Ratio Ex"
-#define GLOBEX_MDP3_PRICE_RATIO_EX_DESCRIPTION "Used for price calculation in spread and leg pricing"
-#define GLOBEX_MDP3_PRICE_RATIO_EX_FIX         5770
-#define GLOBEX_MDP3_PRICE_RATIO_EX_FILTER      "globex.mdp3.priceratioex"
-#define GLOBEX_MDP3_PRICE_RATIO_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_PRICE_RATIO_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_PRICE_RATIO_EX_MASK        0x0
-#define GLOBEX_MDP3_PRICE_RATIO_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PRICE_RATIO_EX_SIZE        8
+#define GLOBEX_MDP3_PRICE_RATIO_EX_FIX  5770
+#define GLOBEX_MDP3_PRICE_RATIO_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_price_ratio_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_price_ratio_ex, tvb, offset, GLOBEX_MDP3_PRICE_RATIO_EX_SIZE, GLOBEX_MDP3_PRICE_RATIO_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_price_ratio_ex, tvb, offset, GLOBEX_MDP3_PRICE_RATIO_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PRICE_RATIO_EX_SIZE;
 }
 
 /* Put Or Call */
-#define GLOBEX_MDP3_PUT_OR_CALL_NAME        "Put Or Call"
-#define GLOBEX_MDP3_PUT_OR_CALL_DESCRIPTION "Indicates whether an option instrument is a put or call"
-#define GLOBEX_MDP3_PUT_OR_CALL_FIX         201
-#define GLOBEX_MDP3_PUT_OR_CALL_FILTER      "globex.mdp3.putorcall"
-#define GLOBEX_MDP3_PUT_OR_CALL_TYPE        FT_UINT8
-#define GLOBEX_MDP3_PUT_OR_CALL_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_PUT_OR_CALL_MASK        0x0
-#define GLOBEX_MDP3_PUT_OR_CALL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_PUT_OR_CALL_SIZE        1
+#define GLOBEX_MDP3_PUT_OR_CALL_FIX  201
+#define GLOBEX_MDP3_PUT_OR_CALL_SIZE 1
 
 static const value_string globex_mdp3_put_or_call_vals[] = {
     { 0, "Put" },
@@ -4709,179 +3263,110 @@ static const value_string globex_mdp3_put_or_call_vals[] = {
 static unsigned
 parse_globex_mdp3_put_or_call(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_put_or_call, tvb, offset, GLOBEX_MDP3_PUT_OR_CALL_SIZE, GLOBEX_MDP3_PUT_OR_CALL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_put_or_call, tvb, offset, GLOBEX_MDP3_PUT_OR_CALL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_PUT_OR_CALL_SIZE;
 }
 
 /* Quote Req Id */
-#define GLOBEX_MDP3_QUOTE_REQ_ID_NAME        "Quote Req Id"
-#define GLOBEX_MDP3_QUOTE_REQ_ID_DESCRIPTION "Quote Request ID defined by the exchange"
-#define GLOBEX_MDP3_QUOTE_REQ_ID_FIX         131
-#define GLOBEX_MDP3_QUOTE_REQ_ID_FILTER      "globex.mdp3.quotereqid"
-#define GLOBEX_MDP3_QUOTE_REQ_ID_TYPE        FT_STRING
-#define GLOBEX_MDP3_QUOTE_REQ_ID_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_QUOTE_REQ_ID_MASK        0x0
-#define GLOBEX_MDP3_QUOTE_REQ_ID_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_QUOTE_REQ_ID_SIZE        23
+#define GLOBEX_MDP3_QUOTE_REQ_ID_FIX  131
+#define GLOBEX_MDP3_QUOTE_REQ_ID_SIZE 23
 
 static unsigned
 parse_globex_mdp3_quote_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_quote_req_id, tvb, offset, GLOBEX_MDP3_QUOTE_REQ_ID_SIZE, GLOBEX_MDP3_QUOTE_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_quote_req_id, tvb, offset, GLOBEX_MDP3_QUOTE_REQ_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_QUOTE_REQ_ID_SIZE;
 }
 
 /* Quote Type */
-#define GLOBEX_MDP3_QUOTE_TYPE_NAME        "Quote Type"
-#define GLOBEX_MDP3_QUOTE_TYPE_DESCRIPTION "Type of quote requested"
-#define GLOBEX_MDP3_QUOTE_TYPE_FIX         537
-#define GLOBEX_MDP3_QUOTE_TYPE_FILTER      "globex.mdp3.quotetype"
-#define GLOBEX_MDP3_QUOTE_TYPE_TYPE        FT_INT8
-#define GLOBEX_MDP3_QUOTE_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_QUOTE_TYPE_MASK        0x0
-#define GLOBEX_MDP3_QUOTE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_QUOTE_TYPE_SIZE        1
+#define GLOBEX_MDP3_QUOTE_TYPE_FIX  537
+#define GLOBEX_MDP3_QUOTE_TYPE_SIZE 1
 
 static unsigned
 parse_globex_mdp3_quote_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_quote_type, tvb, offset, GLOBEX_MDP3_QUOTE_TYPE_SIZE, GLOBEX_MDP3_QUOTE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_quote_type, tvb, offset, GLOBEX_MDP3_QUOTE_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_QUOTE_TYPE_SIZE;
 }
 
 /* Rate Source */
-#define GLOBEX_MDP3_RATE_SOURCE_NAME        "Rate Source"
-#define GLOBEX_MDP3_RATE_SOURCE_DESCRIPTION "Fixing Rate Source"
-#define GLOBEX_MDP3_RATE_SOURCE_FIX         1446
-#define GLOBEX_MDP3_RATE_SOURCE_FILTER      "globex.mdp3.ratesource"
-#define GLOBEX_MDP3_RATE_SOURCE_TYPE        FT_STRING
-#define GLOBEX_MDP3_RATE_SOURCE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_RATE_SOURCE_MASK        0x0
-#define GLOBEX_MDP3_RATE_SOURCE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_RATE_SOURCE_SIZE        12
+#define GLOBEX_MDP3_RATE_SOURCE_FIX  1446
+#define GLOBEX_MDP3_RATE_SOURCE_SIZE 12
 
 static unsigned
 parse_globex_mdp3_rate_source(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_rate_source, tvb, offset, GLOBEX_MDP3_RATE_SOURCE_SIZE, GLOBEX_MDP3_RATE_SOURCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_rate_source, tvb, offset, GLOBEX_MDP3_RATE_SOURCE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_RATE_SOURCE_SIZE;
 }
 
 /* Reason */
-#define GLOBEX_MDP3_REASON_NAME        "Reason"
-#define GLOBEX_MDP3_REASON_DESCRIPTION "Reject reason details"
-#define GLOBEX_MDP3_REASON_FIX         39011
-#define GLOBEX_MDP3_REASON_FILTER      "globex.mdp3.reason"
-#define GLOBEX_MDP3_REASON_TYPE        FT_STRING
-#define GLOBEX_MDP3_REASON_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_REASON_MASK        0x0
-#define GLOBEX_MDP3_REASON_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_REASON_SIZE        48
+#define GLOBEX_MDP3_REASON_FIX  39011
+#define GLOBEX_MDP3_REASON_SIZE 48
 
 static unsigned
 parse_globex_mdp3_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_reason, tvb, offset, GLOBEX_MDP3_REASON_SIZE, GLOBEX_MDP3_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_reason, tvb, offset, GLOBEX_MDP3_REASON_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_REASON_SIZE;
 }
 
-/* Recovery Msg */
-#define GLOBEX_MDP3_RECOVERY_MSG_NAME        "Recovery Msg"
-#define GLOBEX_MDP3_RECOVERY_MSG_DESCRIPTION "RecoveryMsg"
-#define GLOBEX_MDP3_RECOVERY_MSG_FILTER      "globex.mdp3.recoverymsg"
-#define GLOBEX_MDP3_RECOVERY_MSG_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_RECOVERY_MSG_DISPLAY     8
-#define GLOBEX_MDP3_RECOVERY_MSG_MASK        0x20
-
 /* Reference Id */
-#define GLOBEX_MDP3_REFERENCE_ID_NAME        "Reference Id"
-#define GLOBEX_MDP3_REFERENCE_ID_DESCRIPTION "Reference to corresponding Price and Security ID, sequence of MD entry in the message"
-#define GLOBEX_MDP3_REFERENCE_ID_FIX         9633
-#define GLOBEX_MDP3_REFERENCE_ID_FILTER      "globex.mdp3.referenceid"
-#define GLOBEX_MDP3_REFERENCE_ID_TYPE        FT_UINT8
-#define GLOBEX_MDP3_REFERENCE_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_REFERENCE_ID_MASK        0x0
-#define GLOBEX_MDP3_REFERENCE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_REFERENCE_ID_SIZE        1
+#define GLOBEX_MDP3_REFERENCE_ID_FIX  9633
+#define GLOBEX_MDP3_REFERENCE_ID_SIZE 1
 
 static unsigned
 parse_globex_mdp3_reference_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_reference_id, tvb, offset, GLOBEX_MDP3_REFERENCE_ID_SIZE, GLOBEX_MDP3_REFERENCE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_reference_id, tvb, offset, GLOBEX_MDP3_REFERENCE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_REFERENCE_ID_SIZE;
 }
 
 /* Related Instrument Guid */
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_NAME     "Related Instrument Guid"
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_FIX      37724
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_FILTER   "globex.mdp3.relatedinstrumentguid"
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_TYPE     FT_UINT64
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_DISPLAY  BASE_CUSTOM
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_MASK     0x0
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_SIZE     8
+#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_FIX  37724
+#define GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_SIZE 8
 
 static unsigned
 parse_globex_mdp3_related_instrument_guid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_related_instrument_guid, tvb, offset, GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_SIZE, GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_related_instrument_guid, tvb, offset, GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_SIZE;
 }
 
 /* Related Security Id */
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_NAME     "Related Security Id"
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_FIX      1650
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_FILTER   "globex.mdp3.relatedsecurityid"
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_TYPE     FT_INT32
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_MASK     0x0
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_RELATED_SECURITY_ID_SIZE     4
+#define GLOBEX_MDP3_RELATED_SECURITY_ID_FIX  1650
+#define GLOBEX_MDP3_RELATED_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_related_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_related_security_id, tvb, offset, GLOBEX_MDP3_RELATED_SECURITY_ID_SIZE, GLOBEX_MDP3_RELATED_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_related_security_id, tvb, offset, GLOBEX_MDP3_RELATED_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_RELATED_SECURITY_ID_SIZE;
 }
 
 /* Related Symbol */
-#define GLOBEX_MDP3_RELATED_SYMBOL_NAME        "Related Symbol"
-#define GLOBEX_MDP3_RELATED_SYMBOL_DESCRIPTION "Related instrument Symbol"
-#define GLOBEX_MDP3_RELATED_SYMBOL_FIX         1649
-#define GLOBEX_MDP3_RELATED_SYMBOL_FILTER      "globex.mdp3.relatedsymbol"
-#define GLOBEX_MDP3_RELATED_SYMBOL_TYPE        FT_STRING
-#define GLOBEX_MDP3_RELATED_SYMBOL_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_RELATED_SYMBOL_MASK        0x0
-#define GLOBEX_MDP3_RELATED_SYMBOL_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_RELATED_SYMBOL_SIZE        20
+#define GLOBEX_MDP3_RELATED_SYMBOL_FIX  1649
+#define GLOBEX_MDP3_RELATED_SYMBOL_SIZE 20
 
 static unsigned
 parse_globex_mdp3_related_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_related_symbol, tvb, offset, GLOBEX_MDP3_RELATED_SYMBOL_SIZE, GLOBEX_MDP3_RELATED_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_related_symbol, tvb, offset, GLOBEX_MDP3_RELATED_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_RELATED_SYMBOL_SIZE;
 }
 
 /* Repo Sub Type */
-#define GLOBEX_MDP3_REPO_SUB_TYPE_NAME        "Repo Sub Type"
-#define GLOBEX_MDP3_REPO_SUB_TYPE_DESCRIPTION "Repo Sub Security Type"
-#define GLOBEX_MDP3_REPO_SUB_TYPE_FIX         762
-#define GLOBEX_MDP3_REPO_SUB_TYPE_FILTER      "globex.mdp3.reposubtype"
-#define GLOBEX_MDP3_REPO_SUB_TYPE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_REPO_SUB_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_REPO_SUB_TYPE_MASK        0x0
-#define GLOBEX_MDP3_REPO_SUB_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_REPO_SUB_TYPE_SIZE        1
+#define GLOBEX_MDP3_REPO_SUB_TYPE_FIX  762
+#define GLOBEX_MDP3_REPO_SUB_TYPE_SIZE 1
 
 static const value_string globex_mdp3_repo_sub_type_vals[] = {
     { 0, "Special" },
@@ -4893,127 +3378,43 @@ static const value_string globex_mdp3_repo_sub_type_vals[] = {
 static unsigned
 parse_globex_mdp3_repo_sub_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_repo_sub_type, tvb, offset, GLOBEX_MDP3_REPO_SUB_TYPE_SIZE, GLOBEX_MDP3_REPO_SUB_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_repo_sub_type, tvb, offset, GLOBEX_MDP3_REPO_SUB_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_REPO_SUB_TYPE_SIZE;
 }
 
 /* Request Timestamp */
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_NAME        "Request Timestamp"
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_DESCRIPTION "Time of request, recommended to use timestamp as number of nanoseconds since Unix epoch"
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_FIX         39002
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_FILTER      "globex.mdp3.requesttimestamp"
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_MASK        0x0
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_REQUEST_TIMESTAMP_SIZE        8
+#define GLOBEX_MDP3_REQUEST_TIMESTAMP_FIX  39002
+#define GLOBEX_MDP3_REQUEST_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_globex_mdp3_request_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_request_timestamp, tvb, offset, GLOBEX_MDP3_REQUEST_TIMESTAMP_SIZE, GLOBEX_MDP3_REQUEST_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_request_timestamp, tvb, offset, GLOBEX_MDP3_REQUEST_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_REQUEST_TIMESTAMP_SIZE;
 }
 
-/* Reserved 21 To 32 */
-#define GLOBEX_MDP3_RESERVED_21_TO_32_NAME        "Reserved 21 To 32"
-#define GLOBEX_MDP3_RESERVED_21_TO_32_DESCRIPTION "12 reserved bits"
-#define GLOBEX_MDP3_RESERVED_21_TO_32_FILTER      "globex.mdp3.reserved21to32"
-#define GLOBEX_MDP3_RESERVED_21_TO_32_TYPE        FT_UINT32
-#define GLOBEX_MDP3_RESERVED_21_TO_32_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_RESERVED_21_TO_32_MASK        0xFFF00000
-
-/* Reserved 23 To 32 */
-#define GLOBEX_MDP3_RESERVED_23_TO_32_NAME        "Reserved 23 To 32"
-#define GLOBEX_MDP3_RESERVED_23_TO_32_DESCRIPTION "10 reserved bits"
-#define GLOBEX_MDP3_RESERVED_23_TO_32_FILTER      "globex.mdp3.reserved23to32"
-#define GLOBEX_MDP3_RESERVED_23_TO_32_TYPE        FT_UINT32
-#define GLOBEX_MDP3_RESERVED_23_TO_32_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_RESERVED_23_TO_32_MASK        0xFFC00000
-
-/* Reserved 25 To 32 */
-#define GLOBEX_MDP3_RESERVED_25_TO_32_NAME        "Reserved 25 To 32"
-#define GLOBEX_MDP3_RESERVED_25_TO_32_DESCRIPTION "8 reserved bits"
-#define GLOBEX_MDP3_RESERVED_25_TO_32_FILTER      "globex.mdp3.reserved25to32"
-#define GLOBEX_MDP3_RESERVED_25_TO_32_TYPE        FT_UINT32
-#define GLOBEX_MDP3_RESERVED_25_TO_32_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_RESERVED_25_TO_32_MASK        0xFF000000
-
-/* Reserved 29 To 32 */
-#define GLOBEX_MDP3_RESERVED_29_TO_32_NAME        "Reserved 29 To 32"
-#define GLOBEX_MDP3_RESERVED_29_TO_32_DESCRIPTION "4 reserved bits"
-#define GLOBEX_MDP3_RESERVED_29_TO_32_FILTER      "globex.mdp3.reserved29to32"
-#define GLOBEX_MDP3_RESERVED_29_TO_32_TYPE        FT_UINT32
-#define GLOBEX_MDP3_RESERVED_29_TO_32_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_RESERVED_29_TO_32_MASK        0xF0000000
-
-/* Reserved 5 To 7 */
-#define GLOBEX_MDP3_RESERVED_5_TO_7_NAME        "Reserved 5 To 7"
-#define GLOBEX_MDP3_RESERVED_5_TO_7_DESCRIPTION "3 reserved bits"
-#define GLOBEX_MDP3_RESERVED_5_TO_7_FILTER      "globex.mdp3.reserved5to7"
-#define GLOBEX_MDP3_RESERVED_5_TO_7_TYPE        FT_UINT8
-#define GLOBEX_MDP3_RESERVED_5_TO_7_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_RESERVED_5_TO_7_MASK        0x70
-
-/* Reserved 7 */
-#define GLOBEX_MDP3_RESERVED_7_NAME        "Reserved 7"
-#define GLOBEX_MDP3_RESERVED_7_DESCRIPTION "1 reserved bit"
-#define GLOBEX_MDP3_RESERVED_7_FILTER      "globex.mdp3.reserved7"
-#define GLOBEX_MDP3_RESERVED_7_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_RESERVED_7_DISPLAY     8
-#define GLOBEX_MDP3_RESERVED_7_MASK        0x40
-
-/* Rfq Cross Eligible */
-#define GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_NAME        "Rfq Cross Eligible"
-#define GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_DESCRIPTION "RFQCrossEligible"
-#define GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_FILTER      "globex.mdp3.rfqcrosseligible"
-#define GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_MASK        0x2000
-
 /* Risk Set */
-#define GLOBEX_MDP3_RISK_SET_NAME        "Risk Set"
-#define GLOBEX_MDP3_RISK_SET_DESCRIPTION "Risk Set identifies the list of instruments sharing credit limits set up"
-#define GLOBEX_MDP3_RISK_SET_FIX         37721
-#define GLOBEX_MDP3_RISK_SET_FILTER      "globex.mdp3.riskset"
-#define GLOBEX_MDP3_RISK_SET_TYPE        FT_STRING
-#define GLOBEX_MDP3_RISK_SET_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_RISK_SET_MASK        0x0
-#define GLOBEX_MDP3_RISK_SET_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_RISK_SET_SIZE        6
+#define GLOBEX_MDP3_RISK_SET_FIX  37721
+#define GLOBEX_MDP3_RISK_SET_SIZE 6
 
 static unsigned
 parse_globex_mdp3_risk_set(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_risk_set, tvb, offset, GLOBEX_MDP3_RISK_SET_SIZE, GLOBEX_MDP3_RISK_SET_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_risk_set, tvb, offset, GLOBEX_MDP3_RISK_SET_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_RISK_SET_SIZE;
 }
 
-/* Rounded */
-#define GLOBEX_MDP3_ROUNDED_NAME    "Rounded"
-#define GLOBEX_MDP3_ROUNDED_FILTER  "globex.mdp3.rounded"
-#define GLOBEX_MDP3_ROUNDED_TYPE    FT_BOOLEAN
-#define GLOBEX_MDP3_ROUNDED_DISPLAY 8
-#define GLOBEX_MDP3_ROUNDED_MASK    0x04
-
 /* Rpt Seq */
-#define GLOBEX_MDP3_RPT_SEQ_NAME        "Rpt Seq"
-#define GLOBEX_MDP3_RPT_SEQ_DESCRIPTION "Sequence number of the last Market Data entry processed for the instrument"
-#define GLOBEX_MDP3_RPT_SEQ_FIX         83
-#define GLOBEX_MDP3_RPT_SEQ_FILTER      "globex.mdp3.rptseq"
-#define GLOBEX_MDP3_RPT_SEQ_TYPE        FT_UINT32
-#define GLOBEX_MDP3_RPT_SEQ_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_RPT_SEQ_MASK        0x0
-#define GLOBEX_MDP3_RPT_SEQ_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_RPT_SEQ_SIZE        4
+#define GLOBEX_MDP3_RPT_SEQ_FIX  83
+#define GLOBEX_MDP3_RPT_SEQ_SIZE 4
 
 static unsigned
 parse_globex_mdp3_rpt_seq(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_rpt_seq, tvb, offset, GLOBEX_MDP3_RPT_SEQ_SIZE, GLOBEX_MDP3_RPT_SEQ_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_rpt_seq, tvb, offset, GLOBEX_MDP3_RPT_SEQ_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_RPT_SEQ_SIZE;
 }
@@ -5023,13 +3424,7 @@ parse_globex_mdp3_rpt_seq(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 #define GLOBEX_MDP3_SCHEMA_ID_MDPSESSIONMGMT 2
 
 /* Schema Id */
-#define GLOBEX_MDP3_SCHEMA_ID_NAME     "Schema Id"
-#define GLOBEX_MDP3_SCHEMA_ID_FILTER   "globex.mdp3.schemaid"
-#define GLOBEX_MDP3_SCHEMA_ID_TYPE     FT_UINT16
-#define GLOBEX_MDP3_SCHEMA_ID_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_SCHEMA_ID_MASK     0x0
-#define GLOBEX_MDP3_SCHEMA_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SCHEMA_ID_SIZE     2
+#define GLOBEX_MDP3_SCHEMA_ID_SIZE 2
 
 static const value_string globex_mdp3_schema_id_vals[] = {
     { GLOBEX_MDP3_SCHEMA_ID_MKTDATA, "Mktdata" },
@@ -5040,59 +3435,38 @@ static const value_string globex_mdp3_schema_id_vals[] = {
 static unsigned
 parse_globex_mdp3_schema_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_schema_id, tvb, offset, GLOBEX_MDP3_SCHEMA_ID_SIZE, GLOBEX_MDP3_SCHEMA_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_schema_id, tvb, offset, GLOBEX_MDP3_SCHEMA_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SCHEMA_ID_SIZE;
 }
 
 /* Secret Key Secure Id Expiration */
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_NAME        "Secret Key Secure Id Expiration"
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_DESCRIPTION "This indicates in how many days the HMAC secret key will expire"
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_FIX         39022
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_FILTER      "globex.mdp3.secretkeysecureidexpiration"
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_TYPE        FT_UINT16
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_MASK        0x0
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE        2
+#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_FIX  39022
+#define GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE 2
 
 static unsigned
 parse_globex_mdp3_secret_key_secure_id_expiration(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_secret_key_secure_id_expiration, tvb, offset, GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE, GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_secret_key_secure_id_expiration, tvb, offset, GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE;
 }
 
 /* Security Alt Id */
-#define GLOBEX_MDP3_SECURITY_ALT_ID_NAME        "Security Alt Id"
-#define GLOBEX_MDP3_SECURITY_ALT_ID_DESCRIPTION "Expanded instrument description. Will contain either ISIN or CUSIP"
-#define GLOBEX_MDP3_SECURITY_ALT_ID_FIX         455
-#define GLOBEX_MDP3_SECURITY_ALT_ID_FILTER      "globex.mdp3.securityaltid"
-#define GLOBEX_MDP3_SECURITY_ALT_ID_TYPE        FT_STRING
-#define GLOBEX_MDP3_SECURITY_ALT_ID_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SECURITY_ALT_ID_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_ALT_ID_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SIZE        12
+#define GLOBEX_MDP3_SECURITY_ALT_ID_FIX  455
+#define GLOBEX_MDP3_SECURITY_ALT_ID_SIZE 12
 
 static unsigned
 parse_globex_mdp3_security_alt_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_alt_id, tvb, offset, GLOBEX_MDP3_SECURITY_ALT_ID_SIZE, GLOBEX_MDP3_SECURITY_ALT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_alt_id, tvb, offset, GLOBEX_MDP3_SECURITY_ALT_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SECURITY_ALT_ID_SIZE;
 }
 
 /* Security Alt Id Source */
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_NAME        "Security Alt Id Source"
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_DESCRIPTION "Identifies class or source of the SecurityAltID (455) value"
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_FIX         456
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_FILTER      "globex.mdp3.securityaltidsource"
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_SIZE        1
+#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_FIX  456
+#define GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_SIZE 1
 
 static const value_string globex_mdp3_security_alt_id_source_vals[] = {
     { 1, "Cusip" },
@@ -5117,114 +3491,74 @@ globex_mdp3_format_security_alt_id_source(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_security_alt_id_source(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_alt_id_source, tvb, offset, GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_SIZE, GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_alt_id_source, tvb, offset, GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_SIZE;
 }
 
 /* Security Exchange */
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_NAME        "Security Exchange"
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_DESCRIPTION "Exchange used to identify a security"
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_FIX         207
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_FILTER      "globex.mdp3.securityexchange"
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_TYPE        FT_STRING
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SECURITY_EXCHANGE_SIZE        4
+#define GLOBEX_MDP3_SECURITY_EXCHANGE_FIX  207
+#define GLOBEX_MDP3_SECURITY_EXCHANGE_SIZE 4
 
 static unsigned
 parse_globex_mdp3_security_exchange(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_exchange, tvb, offset, GLOBEX_MDP3_SECURITY_EXCHANGE_SIZE, GLOBEX_MDP3_SECURITY_EXCHANGE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_exchange, tvb, offset, GLOBEX_MDP3_SECURITY_EXCHANGE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SECURITY_EXCHANGE_SIZE;
 }
 
 /* Security Group */
-#define GLOBEX_MDP3_SECURITY_GROUP_NAME     "Security Group"
-#define GLOBEX_MDP3_SECURITY_GROUP_FIX      1151
-#define GLOBEX_MDP3_SECURITY_GROUP_FILTER   "globex.mdp3.securitygroup"
-#define GLOBEX_MDP3_SECURITY_GROUP_TYPE     FT_STRING
-#define GLOBEX_MDP3_SECURITY_GROUP_DISPLAY  BASE_NONE
-#define GLOBEX_MDP3_SECURITY_GROUP_MASK     0x0
-#define GLOBEX_MDP3_SECURITY_GROUP_ENCODING ENC_ASCII
-#define GLOBEX_MDP3_SECURITY_GROUP_SIZE     6
+#define GLOBEX_MDP3_SECURITY_GROUP_FIX  1151
+#define GLOBEX_MDP3_SECURITY_GROUP_SIZE 6
 
 static unsigned
 parse_globex_mdp3_security_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_group, tvb, offset, GLOBEX_MDP3_SECURITY_GROUP_SIZE, GLOBEX_MDP3_SECURITY_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_group, tvb, offset, GLOBEX_MDP3_SECURITY_GROUP_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SECURITY_GROUP_SIZE;
 }
 
 /* Security Id */
-#define GLOBEX_MDP3_SECURITY_ID_NAME     "Security Id"
-#define GLOBEX_MDP3_SECURITY_ID_FIX      48
-#define GLOBEX_MDP3_SECURITY_ID_FILTER   "globex.mdp3.securityid"
-#define GLOBEX_MDP3_SECURITY_ID_TYPE     FT_INT32
-#define GLOBEX_MDP3_SECURITY_ID_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_SECURITY_ID_MASK     0x0
-#define GLOBEX_MDP3_SECURITY_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SECURITY_ID_SIZE     4
+#define GLOBEX_MDP3_SECURITY_ID_FIX  48
+#define GLOBEX_MDP3_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_id, tvb, offset, GLOBEX_MDP3_SECURITY_ID_SIZE, GLOBEX_MDP3_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_id, tvb, offset, GLOBEX_MDP3_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SECURITY_ID_SIZE;
 }
 
 /* Security Id Optional */
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_NAME        "Security Id Optional"
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_DESCRIPTION "If this tag is present, 35=f message is sent for the instrument"
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_FIX         48
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_FILTER      "globex.mdp3.securityidoptional"
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_TYPE        FT_INT32
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_FIX  48
+#define GLOBEX_MDP3_SECURITY_ID_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_security_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_id_optional, tvb, offset, GLOBEX_MDP3_SECURITY_ID_OPTIONAL_SIZE, GLOBEX_MDP3_SECURITY_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_id_optional, tvb, offset, GLOBEX_MDP3_SECURITY_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SECURITY_ID_OPTIONAL_SIZE;
 }
 
 /* Security Sub Type */
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_NAME        "Security Sub Type"
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_DESCRIPTION "Strategy type"
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_FIX         762
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_FILTER      "globex.mdp3.securitysubtype"
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_TYPE        FT_STRING
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SECURITY_SUB_TYPE_SIZE        5
+#define GLOBEX_MDP3_SECURITY_SUB_TYPE_FIX  762
+#define GLOBEX_MDP3_SECURITY_SUB_TYPE_SIZE 5
 
 static unsigned
 parse_globex_mdp3_security_sub_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_sub_type, tvb, offset, GLOBEX_MDP3_SECURITY_SUB_TYPE_SIZE, GLOBEX_MDP3_SECURITY_SUB_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_sub_type, tvb, offset, GLOBEX_MDP3_SECURITY_SUB_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SECURITY_SUB_TYPE_SIZE;
 }
 
 /* Security Trading Event */
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_NAME        "Security Trading Event"
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_DESCRIPTION "Identifies an additional event or a rule related to the status"
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_FIX         1174
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_FILTER      "globex.mdp3.securitytradingevent"
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_SIZE        1
+#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_FIX  1174
+#define GLOBEX_MDP3_SECURITY_TRADING_EVENT_SIZE 1
 
 static const value_string globex_mdp3_security_trading_event_vals[] = {
     { 0, "No Event" },
@@ -5239,21 +3573,14 @@ static const value_string globex_mdp3_security_trading_event_vals[] = {
 static unsigned
 parse_globex_mdp3_security_trading_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_trading_event, tvb, offset, GLOBEX_MDP3_SECURITY_TRADING_EVENT_SIZE, GLOBEX_MDP3_SECURITY_TRADING_EVENT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_trading_event, tvb, offset, GLOBEX_MDP3_SECURITY_TRADING_EVENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SECURITY_TRADING_EVENT_SIZE;
 }
 
 /* Security Trading Status */
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_NAME        "Security Trading Status"
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_DESCRIPTION "Identifies the trading status applicable to the instrument or Security Group"
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_FIX         326
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_FILTER      "globex.mdp3.securitytradingstatus"
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_SIZE        1
+#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_FIX  326
+#define GLOBEX_MDP3_SECURITY_TRADING_STATUS_SIZE 1
 
 static const value_string globex_mdp3_security_trading_status_vals[] = {
     { 2, "Trading Halt" },
@@ -5289,39 +3616,26 @@ globex_mdp3_format_security_trading_status(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_security_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_trading_status, tvb, offset, GLOBEX_MDP3_SECURITY_TRADING_STATUS_SIZE, GLOBEX_MDP3_SECURITY_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_trading_status, tvb, offset, GLOBEX_MDP3_SECURITY_TRADING_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SECURITY_TRADING_STATUS_SIZE;
 }
 
 /* Security Type */
-#define GLOBEX_MDP3_SECURITY_TYPE_NAME     "Security Type"
-#define GLOBEX_MDP3_SECURITY_TYPE_FIX      167
-#define GLOBEX_MDP3_SECURITY_TYPE_FILTER   "globex.mdp3.securitytype"
-#define GLOBEX_MDP3_SECURITY_TYPE_TYPE     FT_STRING
-#define GLOBEX_MDP3_SECURITY_TYPE_DISPLAY  BASE_NONE
-#define GLOBEX_MDP3_SECURITY_TYPE_MASK     0x0
-#define GLOBEX_MDP3_SECURITY_TYPE_ENCODING ENC_ASCII
-#define GLOBEX_MDP3_SECURITY_TYPE_SIZE     6
+#define GLOBEX_MDP3_SECURITY_TYPE_FIX  167
+#define GLOBEX_MDP3_SECURITY_TYPE_SIZE 6
 
 static unsigned
 parse_globex_mdp3_security_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_type, tvb, offset, GLOBEX_MDP3_SECURITY_TYPE_SIZE, GLOBEX_MDP3_SECURITY_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_type, tvb, offset, GLOBEX_MDP3_SECURITY_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SECURITY_TYPE_SIZE;
 }
 
 /* Security Update Action */
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_NAME        "Security Update Action"
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_DESCRIPTION "Last Security update action on Incremental feed, 'D' or 'M' is used when a mid-week deletion or modification (i.e. extension) occurs"
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_FIX         980
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_FILTER      "globex.mdp3.securityupdateaction"
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_TYPE        FT_CHAR
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_MASK        0x0
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_SIZE        1
+#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_FIX  980
+#define GLOBEX_MDP3_SECURITY_UPDATE_ACTION_SIZE 1
 
 static const value_string globex_mdp3_security_update_action_vals[] = {
     { 'A', "Add" },
@@ -5333,104 +3647,61 @@ static const value_string globex_mdp3_security_update_action_vals[] = {
 static unsigned
 parse_globex_mdp3_security_update_action(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_security_update_action, tvb, offset, GLOBEX_MDP3_SECURITY_UPDATE_ACTION_SIZE, GLOBEX_MDP3_SECURITY_UPDATE_ACTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_security_update_action, tvb, offset, GLOBEX_MDP3_SECURITY_UPDATE_ACTION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SECURITY_UPDATE_ACTION_SIZE;
 }
 
-/* Sef Regulated */
-#define GLOBEX_MDP3_SEF_REGULATED_NAME        "Sef Regulated"
-#define GLOBEX_MDP3_SEF_REGULATED_DESCRIPTION "SEFRegulated"
-#define GLOBEX_MDP3_SEF_REGULATED_FILTER      "globex.mdp3.sefregulated"
-#define GLOBEX_MDP3_SEF_REGULATED_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_SEF_REGULATED_DISPLAY     32
-#define GLOBEX_MDP3_SEF_REGULATED_MASK        0x1000000
-
 /* Sending Time */
-#define GLOBEX_MDP3_SENDING_TIME_NAME        "Sending Time"
-#define GLOBEX_MDP3_SENDING_TIME_DESCRIPTION "Packet Sending Time"
-#define GLOBEX_MDP3_SENDING_TIME_FILTER      "globex.mdp3.sendingtime"
-#define GLOBEX_MDP3_SENDING_TIME_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_SENDING_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_SENDING_TIME_MASK        0x0
-#define GLOBEX_MDP3_SENDING_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SENDING_TIME_SIZE        8
+#define GLOBEX_MDP3_SENDING_TIME_SIZE 8
 
 static unsigned
 parse_globex_mdp3_sending_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_sending_time, tvb, offset, GLOBEX_MDP3_SENDING_TIME_SIZE, GLOBEX_MDP3_SENDING_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_sending_time, tvb, offset, GLOBEX_MDP3_SENDING_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SENDING_TIME_SIZE;
 }
 
 /* Session */
-#define GLOBEX_MDP3_SESSION_NAME        "Session"
-#define GLOBEX_MDP3_SESSION_DESCRIPTION "Session ID"
-#define GLOBEX_MDP3_SESSION_FIX         39006
-#define GLOBEX_MDP3_SESSION_FILTER      "globex.mdp3.session"
-#define GLOBEX_MDP3_SESSION_TYPE        FT_STRING
-#define GLOBEX_MDP3_SESSION_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SESSION_MASK        0x0
-#define GLOBEX_MDP3_SESSION_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SESSION_SIZE        5
+#define GLOBEX_MDP3_SESSION_FIX  39006
+#define GLOBEX_MDP3_SESSION_SIZE 5
 
 static unsigned
 parse_globex_mdp3_session(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_session, tvb, offset, GLOBEX_MDP3_SESSION_SIZE, GLOBEX_MDP3_SESSION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_session, tvb, offset, GLOBEX_MDP3_SESSION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SESSION_SIZE;
 }
 
 /* Session Text */
-#define GLOBEX_MDP3_SESSION_TEXT_NAME        "Session Text"
-#define GLOBEX_MDP3_SESSION_TEXT_DESCRIPTION "Reject reason details"
-#define GLOBEX_MDP3_SESSION_TEXT_FIX         58
-#define GLOBEX_MDP3_SESSION_TEXT_FILTER      "globex.mdp3.sessiontext"
-#define GLOBEX_MDP3_SESSION_TEXT_TYPE        FT_STRING
-#define GLOBEX_MDP3_SESSION_TEXT_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SESSION_TEXT_MASK        0x0
-#define GLOBEX_MDP3_SESSION_TEXT_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SESSION_TEXT_SIZE        100
+#define GLOBEX_MDP3_SESSION_TEXT_FIX  58
+#define GLOBEX_MDP3_SESSION_TEXT_SIZE 100
 
 static unsigned
 parse_globex_mdp3_session_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_session_text, tvb, offset, GLOBEX_MDP3_SESSION_TEXT_SIZE, GLOBEX_MDP3_SESSION_TEXT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_session_text, tvb, offset, GLOBEX_MDP3_SESSION_TEXT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SESSION_TEXT_SIZE;
 }
 
 /* Settl Currency */
-#define GLOBEX_MDP3_SETTL_CURRENCY_NAME        "Settl Currency"
-#define GLOBEX_MDP3_SETTL_CURRENCY_DESCRIPTION "Identifies currency used for settlement, if different from trading currency"
-#define GLOBEX_MDP3_SETTL_CURRENCY_FIX         120
-#define GLOBEX_MDP3_SETTL_CURRENCY_FILTER      "globex.mdp3.settlcurrency"
-#define GLOBEX_MDP3_SETTL_CURRENCY_TYPE        FT_STRING
-#define GLOBEX_MDP3_SETTL_CURRENCY_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SETTL_CURRENCY_MASK        0x0
-#define GLOBEX_MDP3_SETTL_CURRENCY_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SETTL_CURRENCY_SIZE        3
+#define GLOBEX_MDP3_SETTL_CURRENCY_FIX  120
+#define GLOBEX_MDP3_SETTL_CURRENCY_SIZE 3
 
 static unsigned
 parse_globex_mdp3_settl_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_settl_currency, tvb, offset, GLOBEX_MDP3_SETTL_CURRENCY_SIZE, GLOBEX_MDP3_SETTL_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_settl_currency, tvb, offset, GLOBEX_MDP3_SETTL_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SETTL_CURRENCY_SIZE;
 }
 
 /* Settl Date */
-#define GLOBEX_MDP3_SETTL_DATE_NAME        "Settl Date"
-#define GLOBEX_MDP3_SETTL_DATE_DESCRIPTION "Settle (Value) Date corresponding to Trade Date"
-#define GLOBEX_MDP3_SETTL_DATE_FIX         64
-#define GLOBEX_MDP3_SETTL_DATE_FILTER      "globex.mdp3.settldate"
-#define GLOBEX_MDP3_SETTL_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_SETTL_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_SETTL_DATE_MASK        0x0
-#define GLOBEX_MDP3_SETTL_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SETTL_DATE_SIZE        2
+#define GLOBEX_MDP3_SETTL_DATE_FIX  64
+#define GLOBEX_MDP3_SETTL_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_settl_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -5453,53 +3724,32 @@ parse_globex_mdp3_settl_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 }
 
 /* Settl Type */
-#define GLOBEX_MDP3_SETTL_TYPE_NAME        "Settl Type"
-#define GLOBEX_MDP3_SETTL_TYPE_DESCRIPTION "For SPOTs will contain 0. For Fixed date NDFs will contain the value 'B'. For the standard NDFs tenors expressed using Dx, Mx, Wx, and Yx values, where 'x' does not denote business days, but calendar days"
-#define GLOBEX_MDP3_SETTL_TYPE_FIX         63
-#define GLOBEX_MDP3_SETTL_TYPE_FILTER      "globex.mdp3.settltype"
-#define GLOBEX_MDP3_SETTL_TYPE_TYPE        FT_STRING
-#define GLOBEX_MDP3_SETTL_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SETTL_TYPE_MASK        0x0
-#define GLOBEX_MDP3_SETTL_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SETTL_TYPE_SIZE        3
+#define GLOBEX_MDP3_SETTL_TYPE_FIX  63
+#define GLOBEX_MDP3_SETTL_TYPE_SIZE 3
 
 static unsigned
 parse_globex_mdp3_settl_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_settl_type, tvb, offset, GLOBEX_MDP3_SETTL_TYPE_SIZE, GLOBEX_MDP3_SETTL_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_settl_type, tvb, offset, GLOBEX_MDP3_SETTL_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SETTL_TYPE_SIZE;
 }
 
 /* Settlement Locale */
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_NAME        "Settlement Locale"
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_DESCRIPTION "Settlement Locale. Optionally used to differentiate settlement location"
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_FIX         37734
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_FILTER      "globex.mdp3.settlementlocale"
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_TYPE        FT_STRING
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_MASK        0x0
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SETTLEMENT_LOCALE_SIZE        8
+#define GLOBEX_MDP3_SETTLEMENT_LOCALE_FIX  37734
+#define GLOBEX_MDP3_SETTLEMENT_LOCALE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_settlement_locale(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_settlement_locale, tvb, offset, GLOBEX_MDP3_SETTLEMENT_LOCALE_SIZE, GLOBEX_MDP3_SETTLEMENT_LOCALE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_settlement_locale, tvb, offset, GLOBEX_MDP3_SETTLEMENT_LOCALE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SETTLEMENT_LOCALE_SIZE;
 }
 
 /* Side */
-#define GLOBEX_MDP3_SIDE_NAME        "Side"
-#define GLOBEX_MDP3_SIDE_DESCRIPTION "Side of order"
-#define GLOBEX_MDP3_SIDE_FIX         54
-#define GLOBEX_MDP3_SIDE_FILTER      "globex.mdp3.side"
-#define GLOBEX_MDP3_SIDE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SIDE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_SIDE_MASK        0x0
-#define GLOBEX_MDP3_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SIDE_SIZE        1
+#define GLOBEX_MDP3_SIDE_FIX  54
+#define GLOBEX_MDP3_SIDE_SIZE 1
 
 static const value_string globex_mdp3_side_vals[] = {
     { 1, "Buy" },
@@ -5510,59 +3760,38 @@ static const value_string globex_mdp3_side_vals[] = {
 static unsigned
 parse_globex_mdp3_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_side, tvb, offset, GLOBEX_MDP3_SIDE_SIZE, GLOBEX_MDP3_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_side, tvb, offset, GLOBEX_MDP3_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SIDE_SIZE;
 }
 
 /* Side V19 */
-#define GLOBEX_MDP3_SIDE_V19_NAME        "Side"
-#define GLOBEX_MDP3_SIDE_V19_DESCRIPTION "Side requested"
-#define GLOBEX_MDP3_SIDE_V19_FIX         54
-#define GLOBEX_MDP3_SIDE_V19_FILTER      "globex.mdp3.side"
-#define GLOBEX_MDP3_SIDE_V19_TYPE        FT_INT8
-#define GLOBEX_MDP3_SIDE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SIDE_V19_MASK        0x0
-#define GLOBEX_MDP3_SIDE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SIDE_V19_SIZE        1
+#define GLOBEX_MDP3_SIDE_V19_FIX  54
+#define GLOBEX_MDP3_SIDE_V19_SIZE 1
 
 static unsigned
 parse_globex_mdp3_side_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_side_v19, tvb, offset, GLOBEX_MDP3_SIDE_V19_SIZE, GLOBEX_MDP3_SIDE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_side_v19, tvb, offset, GLOBEX_MDP3_SIDE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SIDE_V19_SIZE;
 }
 
 /* Side Optional */
-#define GLOBEX_MDP3_SIDE_OPTIONAL_NAME        "Side Optional"
-#define GLOBEX_MDP3_SIDE_OPTIONAL_DESCRIPTION "Side requested"
-#define GLOBEX_MDP3_SIDE_OPTIONAL_FIX         54
-#define GLOBEX_MDP3_SIDE_OPTIONAL_FILTER      "globex.mdp3.sideoptional"
-#define GLOBEX_MDP3_SIDE_OPTIONAL_TYPE        FT_INT8
-#define GLOBEX_MDP3_SIDE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SIDE_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_SIDE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SIDE_OPTIONAL_SIZE        1
+#define GLOBEX_MDP3_SIDE_OPTIONAL_FIX  54
+#define GLOBEX_MDP3_SIDE_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_mdp3_side_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_side_optional, tvb, offset, GLOBEX_MDP3_SIDE_OPTIONAL_SIZE, GLOBEX_MDP3_SIDE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_side_optional, tvb, offset, GLOBEX_MDP3_SIDE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SIDE_OPTIONAL_SIZE;
 }
 
 /* Start Date */
-#define GLOBEX_MDP3_START_DATE_NAME        "Start Date"
-#define GLOBEX_MDP3_START_DATE_DESCRIPTION "Start date of a financing deal, i.e. the date the buyer pays the seller cash and takes control of the collateral"
-#define GLOBEX_MDP3_START_DATE_FIX         916
-#define GLOBEX_MDP3_START_DATE_FILTER      "globex.mdp3.startdate"
-#define GLOBEX_MDP3_START_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_START_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_START_DATE_MASK        0x0
-#define GLOBEX_MDP3_START_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_START_DATE_SIZE        2
+#define GLOBEX_MDP3_START_DATE_FIX  916
+#define GLOBEX_MDP3_START_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_start_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -5585,110 +3814,68 @@ parse_globex_mdp3_start_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 }
 
 /* Strike Currency */
-#define GLOBEX_MDP3_STRIKE_CURRENCY_NAME        "Strike Currency"
-#define GLOBEX_MDP3_STRIKE_CURRENCY_DESCRIPTION "Currency in which the StrikePrice is denominated"
-#define GLOBEX_MDP3_STRIKE_CURRENCY_FIX         947
-#define GLOBEX_MDP3_STRIKE_CURRENCY_FILTER      "globex.mdp3.strikecurrency"
-#define GLOBEX_MDP3_STRIKE_CURRENCY_TYPE        FT_STRING
-#define GLOBEX_MDP3_STRIKE_CURRENCY_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_STRIKE_CURRENCY_MASK        0x0
-#define GLOBEX_MDP3_STRIKE_CURRENCY_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_STRIKE_CURRENCY_SIZE        3
+#define GLOBEX_MDP3_STRIKE_CURRENCY_FIX  947
+#define GLOBEX_MDP3_STRIKE_CURRENCY_SIZE 3
 
 static unsigned
 parse_globex_mdp3_strike_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_strike_currency, tvb, offset, GLOBEX_MDP3_STRIKE_CURRENCY_SIZE, GLOBEX_MDP3_STRIKE_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_strike_currency, tvb, offset, GLOBEX_MDP3_STRIKE_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_STRIKE_CURRENCY_SIZE;
 }
 
 /* Strike Price */
-#define GLOBEX_MDP3_STRIKE_PRICE_NAME        "Strike Price"
-#define GLOBEX_MDP3_STRIKE_PRICE_DESCRIPTION "Strike Price for an option instrument"
-#define GLOBEX_MDP3_STRIKE_PRICE_FIX         202
-#define GLOBEX_MDP3_STRIKE_PRICE_FILTER      "globex.mdp3.strikeprice"
-#define GLOBEX_MDP3_STRIKE_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_STRIKE_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_STRIKE_PRICE_MASK        0x0
-#define GLOBEX_MDP3_STRIKE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_STRIKE_PRICE_SIZE        8
+#define GLOBEX_MDP3_STRIKE_PRICE_FIX  202
+#define GLOBEX_MDP3_STRIKE_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_strike_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_strike_price, tvb, offset, GLOBEX_MDP3_STRIKE_PRICE_SIZE, GLOBEX_MDP3_STRIKE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_strike_price, tvb, offset, GLOBEX_MDP3_STRIKE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_STRIKE_PRICE_SIZE;
 }
 
 /* Strike Price V19 */
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_NAME        "Strike Price"
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_DESCRIPTION "Strike Price for an option instrument"
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_FIX         202
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_FILTER      "globex.mdp3.strikeprice"
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_MASK        0x0
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_STRIKE_PRICE_V19_SIZE        8
+#define GLOBEX_MDP3_STRIKE_PRICE_V19_FIX  202
+#define GLOBEX_MDP3_STRIKE_PRICE_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_strike_price_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_strike_price_v19, tvb, offset, GLOBEX_MDP3_STRIKE_PRICE_V19_SIZE, GLOBEX_MDP3_STRIKE_PRICE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_strike_price_v19, tvb, offset, GLOBEX_MDP3_STRIKE_PRICE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_STRIKE_PRICE_V19_SIZE;
 }
 
 /* Strike Price Ex */
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_NAME        "Strike Price Ex"
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_DESCRIPTION "Strike Price for an option instrument"
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_FIX         202
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_FILTER      "globex.mdp3.strikepriceex"
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_MASK        0x0
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_STRIKE_PRICE_EX_SIZE        8
+#define GLOBEX_MDP3_STRIKE_PRICE_EX_FIX  202
+#define GLOBEX_MDP3_STRIKE_PRICE_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_strike_price_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_strike_price_ex, tvb, offset, GLOBEX_MDP3_STRIKE_PRICE_EX_SIZE, GLOBEX_MDP3_STRIKE_PRICE_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_strike_price_ex, tvb, offset, GLOBEX_MDP3_STRIKE_PRICE_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_STRIKE_PRICE_EX_SIZE;
 }
 
 /* Sub Fraction */
-#define GLOBEX_MDP3_SUB_FRACTION_NAME        "Sub Fraction"
-#define GLOBEX_MDP3_SUB_FRACTION_DESCRIPTION "Price Denominator of Sub Fraction"
-#define GLOBEX_MDP3_SUB_FRACTION_FIX         37703
-#define GLOBEX_MDP3_SUB_FRACTION_FILTER      "globex.mdp3.subfraction"
-#define GLOBEX_MDP3_SUB_FRACTION_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SUB_FRACTION_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_SUB_FRACTION_MASK        0x0
-#define GLOBEX_MDP3_SUB_FRACTION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SUB_FRACTION_SIZE        1
+#define GLOBEX_MDP3_SUB_FRACTION_FIX  37703
+#define GLOBEX_MDP3_SUB_FRACTION_SIZE 1
 
 static unsigned
 parse_globex_mdp3_sub_fraction(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_sub_fraction, tvb, offset, GLOBEX_MDP3_SUB_FRACTION_SIZE, GLOBEX_MDP3_SUB_FRACTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_sub_fraction, tvb, offset, GLOBEX_MDP3_SUB_FRACTION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SUB_FRACTION_SIZE;
 }
 
 /* Subscription Req Type */
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_NAME        "Subscription Req Type"
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_DESCRIPTION "Subscription Request Type indicates to the type of response expected"
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_FIX         263
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_FILTER      "globex.mdp3.subscriptionreqtype"
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_MASK        0x0
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_SIZE        1
+#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_FIX  263
+#define GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_SIZE 1
 
 static const value_string globex_mdp3_subscription_req_type_vals[] = {
     { 0, "Snapshot" },
@@ -5700,44 +3887,30 @@ static const value_string globex_mdp3_subscription_req_type_vals[] = {
 static unsigned
 parse_globex_mdp3_subscription_req_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_subscription_req_type, tvb, offset, GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_SIZE, GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_subscription_req_type, tvb, offset, GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_SIZE;
 }
 
 /* Symbol */
-#define GLOBEX_MDP3_SYMBOL_NAME        "Symbol"
-#define GLOBEX_MDP3_SYMBOL_DESCRIPTION "Instrument Name or Symbol"
-#define GLOBEX_MDP3_SYMBOL_FIX         55
-#define GLOBEX_MDP3_SYMBOL_FILTER      "globex.mdp3.symbol"
-#define GLOBEX_MDP3_SYMBOL_TYPE        FT_STRING
-#define GLOBEX_MDP3_SYMBOL_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_SYMBOL_MASK        0x0
-#define GLOBEX_MDP3_SYMBOL_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_SYMBOL_SIZE        20
+#define GLOBEX_MDP3_SYMBOL_FIX  55
+#define GLOBEX_MDP3_SYMBOL_SIZE 20
 
 static unsigned
 parse_globex_mdp3_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_symbol, tvb, offset, GLOBEX_MDP3_SYMBOL_SIZE, GLOBEX_MDP3_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_symbol, tvb, offset, GLOBEX_MDP3_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_SYMBOL_SIZE;
 }
 
 /* Tcp Sending Time */
-#define GLOBEX_MDP3_TCP_SENDING_TIME_NAME        "Tcp Sending Time"
-#define GLOBEX_MDP3_TCP_SENDING_TIME_DESCRIPTION "Packet Sending Time, nanoseconds since the Unix epoch"
-#define GLOBEX_MDP3_TCP_SENDING_TIME_FILTER      "globex.mdp3.tcpsendingtime"
-#define GLOBEX_MDP3_TCP_SENDING_TIME_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_TCP_SENDING_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_TCP_SENDING_TIME_MASK        0x0
-#define GLOBEX_MDP3_TCP_SENDING_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TCP_SENDING_TIME_SIZE        8
+#define GLOBEX_MDP3_TCP_SENDING_TIME_SIZE 8
 
 static unsigned
 parse_globex_mdp3_tcp_sending_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_tcp_sending_time, tvb, offset, GLOBEX_MDP3_TCP_SENDING_TIME_SIZE, GLOBEX_MDP3_TCP_SENDING_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_tcp_sending_time, tvb, offset, GLOBEX_MDP3_TCP_SENDING_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TCP_SENDING_TIME_SIZE;
 }
@@ -5798,13 +3971,7 @@ parse_globex_mdp3_tcp_sending_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
 #define GLOBEX_MDP3_TEMPLATE_ID_MD_INCREMENTAL_REFRESH_TRADE                       36
 
 /* Template Id */
-#define GLOBEX_MDP3_TEMPLATE_ID_NAME     "Template Id"
-#define GLOBEX_MDP3_TEMPLATE_ID_FILTER   "globex.mdp3.templateid"
-#define GLOBEX_MDP3_TEMPLATE_ID_TYPE     FT_UINT16
-#define GLOBEX_MDP3_TEMPLATE_ID_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_TEMPLATE_ID_MASK     0x0
-#define GLOBEX_MDP3_TEMPLATE_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TEMPLATE_ID_SIZE     2
+#define GLOBEX_MDP3_TEMPLATE_ID_SIZE 2
 
 static const value_string globex_mdp3_template_id_vals[] = {
     { GLOBEX_MDP3_TEMPLATE_ID_CHANNEL_RESET, "Channel Reset" },
@@ -5866,135 +4033,86 @@ static const value_string globex_mdp3_template_id_vals[] = {
 static unsigned
 parse_globex_mdp3_template_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_template_id, tvb, offset, GLOBEX_MDP3_TEMPLATE_ID_SIZE, GLOBEX_MDP3_TEMPLATE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_template_id, tvb, offset, GLOBEX_MDP3_TEMPLATE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TEMPLATE_ID_SIZE;
 }
 
 /* Term Code */
-#define GLOBEX_MDP3_TERM_CODE_NAME        "Term Code"
-#define GLOBEX_MDP3_TERM_CODE_DESCRIPTION "Full Repo Term Code"
-#define GLOBEX_MDP3_TERM_CODE_FIX         37716
-#define GLOBEX_MDP3_TERM_CODE_FILTER      "globex.mdp3.termcode"
-#define GLOBEX_MDP3_TERM_CODE_TYPE        FT_STRING
-#define GLOBEX_MDP3_TERM_CODE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_TERM_CODE_MASK        0x0
-#define GLOBEX_MDP3_TERM_CODE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_TERM_CODE_SIZE        20
+#define GLOBEX_MDP3_TERM_CODE_FIX  37716
+#define GLOBEX_MDP3_TERM_CODE_SIZE 20
 
 static unsigned
 parse_globex_mdp3_term_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_term_code, tvb, offset, GLOBEX_MDP3_TERM_CODE_SIZE, GLOBEX_MDP3_TERM_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_term_code, tvb, offset, GLOBEX_MDP3_TERM_CODE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_TERM_CODE_SIZE;
 }
 
 /* Termination Type */
-#define GLOBEX_MDP3_TERMINATION_TYPE_NAME        "Termination Type"
-#define GLOBEX_MDP3_TERMINATION_TYPE_DESCRIPTION "For Repos the timing or method for terminating the agreement. Term code"
-#define GLOBEX_MDP3_TERMINATION_TYPE_FIX         788
-#define GLOBEX_MDP3_TERMINATION_TYPE_FILTER      "globex.mdp3.terminationtype"
-#define GLOBEX_MDP3_TERMINATION_TYPE_TYPE        FT_STRING
-#define GLOBEX_MDP3_TERMINATION_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_TERMINATION_TYPE_MASK        0x0
-#define GLOBEX_MDP3_TERMINATION_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_TERMINATION_TYPE_SIZE        8
+#define GLOBEX_MDP3_TERMINATION_TYPE_FIX  788
+#define GLOBEX_MDP3_TERMINATION_TYPE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_termination_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_termination_type, tvb, offset, GLOBEX_MDP3_TERMINATION_TYPE_SIZE, GLOBEX_MDP3_TERMINATION_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_termination_type, tvb, offset, GLOBEX_MDP3_TERMINATION_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_TERMINATION_TYPE_SIZE;
 }
 
 /* Text */
-#define GLOBEX_MDP3_TEXT_NAME        "Text"
-#define GLOBEX_MDP3_TEXT_DESCRIPTION "Free format text string. May include logout confirmation or reason for logout"
-#define GLOBEX_MDP3_TEXT_FIX         58
-#define GLOBEX_MDP3_TEXT_FILTER      "globex.mdp3.text"
-#define GLOBEX_MDP3_TEXT_TYPE        FT_STRING
-#define GLOBEX_MDP3_TEXT_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_TEXT_MASK        0x0
-#define GLOBEX_MDP3_TEXT_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_TEXT_SIZE        180
+#define GLOBEX_MDP3_TEXT_FIX  58
+#define GLOBEX_MDP3_TEXT_SIZE 180
 
 static unsigned
 parse_globex_mdp3_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_text, tvb, offset, GLOBEX_MDP3_TEXT_SIZE, GLOBEX_MDP3_TEXT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_text, tvb, offset, GLOBEX_MDP3_TEXT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_TEXT_SIZE;
 }
 
 /* Tick Rule */
-#define GLOBEX_MDP3_TICK_RULE_NAME        "Tick Rule"
-#define GLOBEX_MDP3_TICK_RULE_DESCRIPTION "VTT code referencing variable tick table"
-#define GLOBEX_MDP3_TICK_RULE_FIX         6350
-#define GLOBEX_MDP3_TICK_RULE_FILTER      "globex.mdp3.tickrule"
-#define GLOBEX_MDP3_TICK_RULE_TYPE        FT_INT8
-#define GLOBEX_MDP3_TICK_RULE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_TICK_RULE_MASK        0x0
-#define GLOBEX_MDP3_TICK_RULE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TICK_RULE_SIZE        1
+#define GLOBEX_MDP3_TICK_RULE_FIX  6350
+#define GLOBEX_MDP3_TICK_RULE_SIZE 1
 
 static unsigned
 parse_globex_mdp3_tick_rule(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_tick_rule, tvb, offset, GLOBEX_MDP3_TICK_RULE_SIZE, GLOBEX_MDP3_TICK_RULE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_tick_rule, tvb, offset, GLOBEX_MDP3_TICK_RULE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TICK_RULE_SIZE;
 }
 
 /* Tot Num Reports */
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_NAME        "Tot Num Reports"
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_DESCRIPTION "Total number of messages replayed in the loop"
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_FIX         911
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_FILTER      "globex.mdp3.totnumreports"
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_TYPE        FT_UINT32
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_MASK        0x0
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_SIZE        4
+#define GLOBEX_MDP3_TOT_NUM_REPORTS_FIX  911
+#define GLOBEX_MDP3_TOT_NUM_REPORTS_SIZE 4
 
 static unsigned
 parse_globex_mdp3_tot_num_reports(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_tot_num_reports, tvb, offset, GLOBEX_MDP3_TOT_NUM_REPORTS_SIZE, GLOBEX_MDP3_TOT_NUM_REPORTS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_tot_num_reports, tvb, offset, GLOBEX_MDP3_TOT_NUM_REPORTS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TOT_NUM_REPORTS_SIZE;
 }
 
 /* Tot Num Reports Optional */
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_NAME        "Tot Num Reports Optional"
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_DESCRIPTION "Total number of instruments in the Replay loop. Used on Replay Feed only"
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_FIX         911
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_FILTER      "globex.mdp3.totnumreportsoptional"
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_TYPE        FT_UINT32
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_FIX  911
+#define GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_tot_num_reports_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_tot_num_reports_optional, tvb, offset, GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_SIZE, GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_tot_num_reports_optional, tvb, offset, GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_SIZE;
 }
 
 /* Trade Date */
-#define GLOBEX_MDP3_TRADE_DATE_NAME        "Trade Date"
-#define GLOBEX_MDP3_TRADE_DATE_DESCRIPTION "Trade Session Date"
-#define GLOBEX_MDP3_TRADE_DATE_FIX         75
-#define GLOBEX_MDP3_TRADE_DATE_FILTER      "globex.mdp3.tradedate"
-#define GLOBEX_MDP3_TRADE_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_TRADE_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_TRADE_DATE_MASK        0x0
-#define GLOBEX_MDP3_TRADE_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADE_DATE_SIZE        2
+#define GLOBEX_MDP3_TRADE_DATE_FIX  75
+#define GLOBEX_MDP3_TRADE_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -6017,72 +4135,44 @@ parse_globex_mdp3_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 }
 
 /* Trade Id */
-#define GLOBEX_MDP3_TRADE_ID_NAME        "Trade Id"
-#define GLOBEX_MDP3_TRADE_ID_DESCRIPTION "Unique Trade ID per instrument and Trading Date"
-#define GLOBEX_MDP3_TRADE_ID_FIX         1003
-#define GLOBEX_MDP3_TRADE_ID_FILTER      "globex.mdp3.tradeid"
-#define GLOBEX_MDP3_TRADE_ID_TYPE        FT_INT32
-#define GLOBEX_MDP3_TRADE_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_TRADE_ID_MASK        0x0
-#define GLOBEX_MDP3_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADE_ID_SIZE        4
+#define GLOBEX_MDP3_TRADE_ID_FIX  1003
+#define GLOBEX_MDP3_TRADE_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_trade_id, tvb, offset, GLOBEX_MDP3_TRADE_ID_SIZE, GLOBEX_MDP3_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_trade_id, tvb, offset, GLOBEX_MDP3_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRADE_ID_SIZE;
 }
 
 /* Trade Link Id */
-#define GLOBEX_MDP3_TRADE_LINK_ID_NAME        "Trade Link Id"
-#define GLOBEX_MDP3_TRADE_LINK_ID_DESCRIPTION "Contains the workup ID; unique per instrument per day"
-#define GLOBEX_MDP3_TRADE_LINK_ID_FIX         820
-#define GLOBEX_MDP3_TRADE_LINK_ID_FILTER      "globex.mdp3.tradelinkid"
-#define GLOBEX_MDP3_TRADE_LINK_ID_TYPE        FT_UINT32
-#define GLOBEX_MDP3_TRADE_LINK_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_TRADE_LINK_ID_MASK        0x0
-#define GLOBEX_MDP3_TRADE_LINK_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADE_LINK_ID_SIZE        4
+#define GLOBEX_MDP3_TRADE_LINK_ID_FIX  820
+#define GLOBEX_MDP3_TRADE_LINK_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_trade_link_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_trade_link_id, tvb, offset, GLOBEX_MDP3_TRADE_LINK_ID_SIZE, GLOBEX_MDP3_TRADE_LINK_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_trade_link_id, tvb, offset, GLOBEX_MDP3_TRADE_LINK_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRADE_LINK_ID_SIZE;
 }
 
 /* Tradeable Size */
-#define GLOBEX_MDP3_TRADEABLE_SIZE_NAME        "Tradeable Size"
-#define GLOBEX_MDP3_TRADEABLE_SIZE_DESCRIPTION "Tradeable qty"
-#define GLOBEX_MDP3_TRADEABLE_SIZE_FIX         37719
-#define GLOBEX_MDP3_TRADEABLE_SIZE_FILTER      "globex.mdp3.tradeablesize"
-#define GLOBEX_MDP3_TRADEABLE_SIZE_TYPE        FT_INT32
-#define GLOBEX_MDP3_TRADEABLE_SIZE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_TRADEABLE_SIZE_MASK        0x0
-#define GLOBEX_MDP3_TRADEABLE_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADEABLE_SIZE_SIZE        4
+#define GLOBEX_MDP3_TRADEABLE_SIZE_FIX  37719
+#define GLOBEX_MDP3_TRADEABLE_SIZE_SIZE 4
 
 static unsigned
 parse_globex_mdp3_tradeable_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_tradeable_size, tvb, offset, GLOBEX_MDP3_TRADEABLE_SIZE_SIZE, GLOBEX_MDP3_TRADEABLE_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_tradeable_size, tvb, offset, GLOBEX_MDP3_TRADEABLE_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRADEABLE_SIZE_SIZE;
 }
 
 /* Trading Reference Date */
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_NAME        "Trading Reference Date"
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_DESCRIPTION "Indicates session date corresponding to the settlement price in tag 1150-TradingReferencePrice"
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_FIX         5796
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_FILTER      "globex.mdp3.tradingreferencedate"
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_MASK        0x0
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_SIZE        2
+#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_FIX  5796
+#define GLOBEX_MDP3_TRADING_REFERENCE_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_trading_reference_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -6105,194 +4195,116 @@ parse_globex_mdp3_trading_reference_date(tvbuff_t *tvb, packet_info *pinfo _U_, 
 }
 
 /* Trading Reference Price */
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_NAME        "Trading Reference Price"
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_DESCRIPTION "Reference price for prelisted instruments or the last calculated Settlement whether it be Theoretical, Preliminary or a Final Settle of the session."
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_FIX         1150
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_FILTER      "globex.mdp3.tradingreferenceprice"
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_TYPE        FT_INT64
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_MASK        0x0
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_SIZE        8
+#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_FIX  1150
+#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_SIZE 8
 
 static unsigned
 parse_globex_mdp3_trading_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_trading_reference_price, tvb, offset, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_SIZE, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_trading_reference_price, tvb, offset, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRADING_REFERENCE_PRICE_SIZE;
 }
 
 /* Trading Reference Price V19 */
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_NAME        "Trading Reference Price"
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_DESCRIPTION "Reference price for prelisted instruments or the last calculated Settlement whether it be Theoretical, Preliminary or a Final Settle of the session."
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_FIX         1150
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_FILTER      "globex.mdp3.tradingreferenceprice"
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_MASK        0x0
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_SIZE        8
+#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_FIX  1150
+#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_trading_reference_price_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_trading_reference_price_v19, tvb, offset, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_SIZE, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_trading_reference_price_v19, tvb, offset, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_SIZE;
 }
 
 /* Trading Reference Price Ex */
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_NAME        "Trading Reference Price Ex"
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_DESCRIPTION "Reference price for prelisted instruments or the last calculated Settlement whether it be Theoretical, Preliminary or a Final Settle of the session."
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_FIX         1150
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_FILTER      "globex.mdp3.tradingreferencepriceex"
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_MASK        0x0
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_SIZE        8
+#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_FIX  1150
+#define GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_trading_reference_price_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_trading_reference_price_ex, tvb, offset, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_SIZE, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_trading_reference_price_ex, tvb, offset, GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_SIZE;
 }
 
 /* Transact Time */
-#define GLOBEX_MDP3_TRANSACT_TIME_NAME        "Transact Time"
-#define GLOBEX_MDP3_TRANSACT_TIME_DESCRIPTION "Start of event processing time in number of nanoseconds since Unix epoch"
-#define GLOBEX_MDP3_TRANSACT_TIME_FIX         60
-#define GLOBEX_MDP3_TRANSACT_TIME_FILTER      "globex.mdp3.transacttime"
-#define GLOBEX_MDP3_TRANSACT_TIME_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_TRANSACT_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_TRANSACT_TIME_MASK        0x0
-#define GLOBEX_MDP3_TRANSACT_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_TRANSACT_TIME_SIZE        8
+#define GLOBEX_MDP3_TRANSACT_TIME_FIX  60
+#define GLOBEX_MDP3_TRANSACT_TIME_SIZE 8
 
 static unsigned
 parse_globex_mdp3_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_transact_time, tvb, offset, GLOBEX_MDP3_TRANSACT_TIME_SIZE, GLOBEX_MDP3_TRANSACT_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_transact_time, tvb, offset, GLOBEX_MDP3_TRANSACT_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_TRANSACT_TIME_SIZE;
 }
 
-/* Triangulation Eligible */
-#define GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_NAME        "Triangulation Eligible"
-#define GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_DESCRIPTION "TriangulationEligible"
-#define GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_FILTER      "globex.mdp3.triangulationeligible"
-#define GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_MASK        0x100000
-
 /* Underlying Country Of Issue */
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_NAME        "Underlying Country Of Issue"
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_DESCRIPTION "Underlying Security's CountryOfIssue. See CountryOfIssue (470) field for description"
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_FIX         592
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_FILTER      "globex.mdp3.underlyingcountryofissue"
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_TYPE        FT_STRING
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_SIZE        2
+#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_FIX  592
+#define GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_underlying_country_of_issue(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_country_of_issue, tvb, offset, GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_SIZE, GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_country_of_issue, tvb, offset, GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_SIZE;
 }
 
 /* Underlying Financial Instrument Full Name */
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_NAME        "Underlying Financial Instrument Full Name"
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_DESCRIPTION "Long Name of the Underlying Instrument. For the instruments listed on Globex this value will be the same as of that contained in Security Definition Tag 2714-FinancialInstrumentFullName"
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_FIX         2720
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_FILTER      "globex.mdp3.underlyingfinancialinstrumentfullname"
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_TYPE        FT_STRING
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE        35
+#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_FIX  2720
+#define GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE 35
 
 static unsigned
 parse_globex_mdp3_underlying_financial_instrument_full_name(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_financial_instrument_full_name, tvb, offset, GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE, GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_financial_instrument_full_name, tvb, offset, GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE;
 }
 
 /* Underlying Instrument Guid */
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_NAME        "Underlying Instrument Guid"
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_DESCRIPTION "Underlying Instrument GUID. Collateral security identifier in REF Data API services"
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_FIX         37519
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_FILTER      "globex.mdp3.underlyinginstrumentguid"
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_TYPE        FT_UINT64
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_SIZE        8
+#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_FIX  37519
+#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_SIZE 8
 
 static unsigned
 parse_globex_mdp3_underlying_instrument_guid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_instrument_guid, tvb, offset, GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_SIZE, GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_instrument_guid, tvb, offset, GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_SIZE;
 }
 
 /* Underlying Instrument Guid Optional */
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_NAME        "Underlying Instrument Guid Optional"
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_DESCRIPTION "Underlying GUID. For Repo specials populated with individual instrument GUID of the underlying security"
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_FIX         37519
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_FILTER      "globex.mdp3.underlyinginstrumentguidoptional"
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_SIZE        8
+#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_FIX  37519
+#define GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_mdp3_underlying_instrument_guid_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_instrument_guid_optional, tvb, offset, GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_SIZE, GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_instrument_guid_optional, tvb, offset, GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_SIZE;
 }
 
 /* Underlying Issuer */
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_NAME        "Underlying Issuer"
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_DESCRIPTION "Underlying Security's Issuer. See Tag 106-Issuer field for description"
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_FIX         306
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_FILTER      "globex.mdp3.underlyingissuer"
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_TYPE        FT_STRING
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_UNDERLYING_ISSUER_SIZE        25
+#define GLOBEX_MDP3_UNDERLYING_ISSUER_FIX  306
+#define GLOBEX_MDP3_UNDERLYING_ISSUER_SIZE 25
 
 static unsigned
 parse_globex_mdp3_underlying_issuer(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_issuer, tvb, offset, GLOBEX_MDP3_UNDERLYING_ISSUER_SIZE, GLOBEX_MDP3_UNDERLYING_ISSUER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_issuer, tvb, offset, GLOBEX_MDP3_UNDERLYING_ISSUER_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNDERLYING_ISSUER_SIZE;
 }
 
 /* Underlying Maturity Date */
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_NAME        "Underlying Maturity Date"
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_DESCRIPTION "Underlying Security's Maturity Date. Will be populated with Maturity Date of the underlying security instrument for Repo Specials only"
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_FIX         542
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_FILTER      "globex.mdp3.underlyingmaturitydate"
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_SIZE        2
+#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_FIX  542
+#define GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_SIZE 2
 
 static unsigned
 parse_globex_mdp3_underlying_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -6315,110 +4327,68 @@ parse_globex_mdp3_underlying_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_
 }
 
 /* Underlying Max Life Time */
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_NAME        "Underlying Max Life Time"
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_DESCRIPTION "Max life time of the underlying instruments qualifying for the GC basket in number of year. Will contain null value for Repo specials"
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_FIX         37717
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_FILTER      "globex.mdp3.underlyingmaxlifetime"
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_TYPE        FT_UINT8
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_SIZE        1
+#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_FIX  37717
+#define GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_SIZE 1
 
 static unsigned
 parse_globex_mdp3_underlying_max_life_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_max_life_time, tvb, offset, GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_SIZE, GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_max_life_time, tvb, offset, GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_SIZE;
 }
 
 /* Underlying Min Days To Maturity */
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_NAME        "Underlying Min Days To Maturity"
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_DESCRIPTION "Minimum days to maturity remaining of the underlying instruments to qualify for GC basket. Will contain null value for Repo specials"
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_FIX         37718
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_FILTER      "globex.mdp3.underlyingmindaystomaturity"
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_TYPE        FT_UINT16
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_SIZE        2
+#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_FIX  37718
+#define GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_SIZE 2
 
 static unsigned
 parse_globex_mdp3_underlying_min_days_to_maturity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_min_days_to_maturity, tvb, offset, GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_SIZE, GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_min_days_to_maturity, tvb, offset, GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_SIZE;
 }
 
 /* Underlying Product */
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_NAME        "Underlying Product"
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_DESCRIPTION "Product complex"
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_FIX         462
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_FILTER      "globex.mdp3.underlyingproduct"
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_TYPE        FT_UINT8
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_SIZE        1
+#define GLOBEX_MDP3_UNDERLYING_PRODUCT_FIX  462
+#define GLOBEX_MDP3_UNDERLYING_PRODUCT_SIZE 1
 
 static unsigned
 parse_globex_mdp3_underlying_product(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_product, tvb, offset, GLOBEX_MDP3_UNDERLYING_PRODUCT_SIZE, GLOBEX_MDP3_UNDERLYING_PRODUCT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_product, tvb, offset, GLOBEX_MDP3_UNDERLYING_PRODUCT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_PRODUCT_SIZE;
 }
 
 /* Underlying Product Optional */
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_NAME        "Underlying Product Optional"
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_DESCRIPTION "Product complex"
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_FIX         462
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_FILTER      "globex.mdp3.underlyingproductoptional"
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_SIZE        1
+#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_FIX  462
+#define GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_mdp3_underlying_product_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_product_optional, tvb, offset, GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_SIZE, GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_product_optional, tvb, offset, GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_SIZE;
 }
 
 /* Underlying Security Alt Id */
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_NAME        "Underlying Security Alt Id"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_DESCRIPTION "Underlying Alternate Security identifier value as qualified by Tag 305-UnderlyingSecuityAltIDSource (e.g. CUSIP, ISIN, etc). For Repo special will contain underlying CUSIP or ISIN. For GC Repo may contain a synthetic CUSIP or ISIN representing a basket"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_FIX         458
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_FILTER      "globex.mdp3.underlyingsecurityaltid"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_TYPE        FT_STRING
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SIZE        12
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_FIX  458
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SIZE 12
 
 static unsigned
 parse_globex_mdp3_underlying_security_alt_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_alt_id, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SIZE, GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_alt_id, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SIZE;
 }
 
 /* Underlying Security Alt Id Source */
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_NAME        "Underlying Security Alt Id Source"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_DESCRIPTION "Identifies class or source of the UnderlyingSecurityAltID (458) value"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_FIX         459
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_FILTER      "globex.mdp3.underlyingsecurityaltidsource"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_SIZE        1
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_FIX  459
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_SIZE 1
 
 static const value_string globex_mdp3_underlying_security_alt_id_source_vals[] = {
     { 1, "Cusip" },
@@ -6443,269 +4413,156 @@ globex_mdp3_format_underlying_security_alt_id_source(char *buf, uint32_t raw)
 static unsigned
 parse_globex_mdp3_underlying_security_alt_id_source(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_alt_id_source, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_SIZE, GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_alt_id_source, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_SIZE;
 }
 
 /* Underlying Security Id */
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_NAME        "Underlying Security Id"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_DESCRIPTION "Unique Instrument ID as qualified by the exchange per tag 305-UnderlyingSecurityIDSource"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_FIX         309
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_FILTER      "globex.mdp3.underlyingsecurityid"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_TYPE        FT_INT32
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_SIZE        4
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_FIX  309
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_mdp3_underlying_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_id, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ID_SIZE, GLOBEX_MDP3_UNDERLYING_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_id, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_SECURITY_ID_SIZE;
 }
 
 /* Underlying Security Id Optional */
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_NAME        "Underlying Security Id Optional"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_DESCRIPTION "Underlying Security ID as qualified by tag 305-UnderlyingSecurityIDSource. Provided only if the underlying is a Globex listed instrument, this value will be the same as that contained in Security Definition Tag 48-SecurityID."
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_FIX         309
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_FILTER      "globex.mdp3.underlyingsecurityidoptional"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_TYPE        FT_INT32
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_SIZE        4
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_FIX  309
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_mdp3_underlying_security_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_id_optional, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_SIZE, GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_id_optional, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_SIZE;
 }
 
 /* Underlying Security Type */
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_NAME     "Underlying Security Type"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_FIX      310
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_FILTER   "globex.mdp3.underlyingsecuritytype"
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_TYPE     FT_STRING
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_DISPLAY  BASE_NONE
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_MASK     0x0
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_ENCODING ENC_ASCII
-#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_SIZE     6
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_FIX  310
+#define GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_SIZE 6
 
 static unsigned
 parse_globex_mdp3_underlying_security_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_type, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_SIZE, GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_security_type, tvb, offset, GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_SIZE;
 }
 
 /* Underlying Symbol */
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_NAME        "Underlying Symbol"
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_DESCRIPTION "Underlying Instrument Symbol (Contract Name)"
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_FIX         311
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_FILTER      "globex.mdp3.underlyingsymbol"
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_TYPE        FT_STRING
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_MASK        0x0
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_UNDERLYING_SYMBOL_SIZE        20
+#define GLOBEX_MDP3_UNDERLYING_SYMBOL_FIX  311
+#define GLOBEX_MDP3_UNDERLYING_SYMBOL_SIZE 20
 
 static unsigned
 parse_globex_mdp3_underlying_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_underlying_symbol, tvb, offset, GLOBEX_MDP3_UNDERLYING_SYMBOL_SIZE, GLOBEX_MDP3_UNDERLYING_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_underlying_symbol, tvb, offset, GLOBEX_MDP3_UNDERLYING_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNDERLYING_SYMBOL_SIZE;
 }
 
 /* Unit Of Measure */
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_NAME        "Unit Of Measure"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_DESCRIPTION "Unit of measure for the products' original contract size. This will be populated for all products listed on CME Globex"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_FIX         996
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_FILTER      "globex.mdp3.unitofmeasure"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_TYPE        FT_STRING
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_DISPLAY     BASE_NONE
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_MASK        0x0
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_SIZE        30
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_FIX  996
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_SIZE 30
 
 static unsigned
 parse_globex_mdp3_unit_of_measure(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_SIZE, GLOBEX_MDP3_UNIT_OF_MEASURE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_UNIT_OF_MEASURE_SIZE;
 }
 
 /* Unit Of Measure Qty */
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_NAME        "Unit Of Measure Qty"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_DESCRIPTION "This field contains the contract size for each instrument. Used in combination with tag 996-UnitofMeasure"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_FIX         1147
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_FILTER      "globex.mdp3.unitofmeasureqty"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_TYPE        FT_INT64
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_MASK        0x0
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_SIZE        8
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_FIX  1147
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_SIZE 8
 
 static unsigned
 parse_globex_mdp3_unit_of_measure_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure_qty, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_SIZE, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure_qty, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_SIZE;
 }
 
 /* Unit Of Measure Qty V19 */
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_NAME        "Unit Of Measure Qty"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_DESCRIPTION "This field contains the contract size for each instrument. Used in combination with tag 996-UnitofMeasure"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_FIX         1147
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_FILTER      "globex.mdp3.unitofmeasureqty"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_TYPE        FT_INT64
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_MASK        0x0
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_SIZE        8
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_FIX  1147
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_SIZE 8
 
 static unsigned
 parse_globex_mdp3_unit_of_measure_qty_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure_qty_v19, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_SIZE, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure_qty_v19, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_SIZE;
 }
 
 /* Unit Of Measure Qty Ex */
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_NAME        "Unit Of Measure Qty Ex"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_DESCRIPTION "This field contains the contract size for each instrument. Used in combination with tag 996-UnitofMeasure"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_FIX         1147
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_FILTER      "globex.mdp3.unitofmeasureqtyex"
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_TYPE        FT_INT64
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_MASK        0x0
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_SIZE        8
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_FIX  1147
+#define GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_SIZE 8
 
 static unsigned
 parse_globex_mdp3_unit_of_measure_qty_ex(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure_qty_ex, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_SIZE, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_unit_of_measure_qty_ex, tvb, offset, GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_SIZE;
 }
 
 /* User Defined Instrument */
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_NAME        "User Defined Instrument"
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_DESCRIPTION "User-defined instruments flag"
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_FIX         9779
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_FILTER      "globex.mdp3.userdefinedinstrument"
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_TYPE        FT_CHAR
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_MASK        0x0
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_ENCODING    ENC_ASCII
-#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_SIZE        1
+#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_FIX  9779
+#define GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_SIZE 1
 
 static unsigned
 parse_globex_mdp3_user_defined_instrument(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_user_defined_instrument, tvb, offset, GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_SIZE, GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_user_defined_instrument, tvb, offset, GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_SIZE;
 }
 
 /* Uuid */
-#define GLOBEX_MDP3_UUID_NAME        "Uuid"
-#define GLOBEX_MDP3_UUID_DESCRIPTION "Session Identifier defined as type long uInt64, recommended to use timestamp as number of microseconds since Unix epoch"
-#define GLOBEX_MDP3_UUID_FIX         39001
-#define GLOBEX_MDP3_UUID_FILTER      "globex.mdp3.uuid"
-#define GLOBEX_MDP3_UUID_TYPE        FT_UINT64
-#define GLOBEX_MDP3_UUID_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_UUID_MASK        0x0
-#define GLOBEX_MDP3_UUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_UUID_SIZE        8
+#define GLOBEX_MDP3_UUID_FIX  39001
+#define GLOBEX_MDP3_UUID_SIZE 8
 
 static unsigned
 parse_globex_mdp3_uuid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_uuid, tvb, offset, GLOBEX_MDP3_UUID_SIZE, GLOBEX_MDP3_UUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_uuid, tvb, offset, GLOBEX_MDP3_UUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_UUID_SIZE;
 }
 
-/* Variable Cab Eligible */
-#define GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_NAME        "Variable Cab Eligible"
-#define GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_DESCRIPTION "VariableCabEligible"
-#define GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_FILTER      "globex.mdp3.variablecabeligible"
-#define GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_MASK        0x200000
-
-/* Variable Product Eligibility */
-#define GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_NAME        "Variable Product Eligibility"
-#define GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_DESCRIPTION "VariableProductEligibility"
-#define GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_FILTER      "globex.mdp3.variableproducteligibility"
-#define GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_DISPLAY     32
-#define GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_MASK        0x10000
-
 /* Version */
-#define GLOBEX_MDP3_VERSION_NAME     "Version"
-#define GLOBEX_MDP3_VERSION_FILTER   "globex.mdp3.version"
-#define GLOBEX_MDP3_VERSION_TYPE     FT_UINT16
-#define GLOBEX_MDP3_VERSION_DISPLAY  BASE_DEC
-#define GLOBEX_MDP3_VERSION_MASK     0x0
-#define GLOBEX_MDP3_VERSION_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_VERSION_SIZE     2
+#define GLOBEX_MDP3_VERSION_SIZE 2
 
 static unsigned
 parse_globex_mdp3_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_version, tvb, offset, GLOBEX_MDP3_VERSION_SIZE, GLOBEX_MDP3_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_version, tvb, offset, GLOBEX_MDP3_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_VERSION_SIZE;
 }
 
-/* Volatility Quoted Option */
-#define GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_NAME        "Volatility Quoted Option"
-#define GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_DESCRIPTION "VolatilityQuotedOption"
-#define GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_FILTER      "globex.mdp3.volatilityquotedoption"
-#define GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_DISPLAY     32
-#define GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_MASK        0x1000
-
 /* Week */
-#define GLOBEX_MDP3_WEEK_NAME        "Week"
-#define GLOBEX_MDP3_WEEK_DESCRIPTION "WW"
-#define GLOBEX_MDP3_WEEK_FILTER      "globex.mdp3.week"
-#define GLOBEX_MDP3_WEEK_TYPE        FT_UINT8
-#define GLOBEX_MDP3_WEEK_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_WEEK_MASK        0x0
-#define GLOBEX_MDP3_WEEK_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_WEEK_SIZE        1
+#define GLOBEX_MDP3_WEEK_SIZE 1
 
 static unsigned
 parse_globex_mdp3_week(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_week, tvb, offset, GLOBEX_MDP3_WEEK_SIZE, GLOBEX_MDP3_WEEK_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_week, tvb, offset, GLOBEX_MDP3_WEEK_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_WEEK_SIZE;
 }
 
 /* Workup Trading Status */
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_NAME        "Workup Trading Status"
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_DESCRIPTION "Identifies the trading status applicable to the instrument"
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_FIX         326
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_FILTER      "globex.mdp3.workuptradingstatus"
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_TYPE        FT_UINT8
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_MASK        0x0
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_SIZE        1
+#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_FIX  326
+#define GLOBEX_MDP3_WORKUP_TRADING_STATUS_SIZE 1
 
 static const value_string globex_mdp3_workup_trading_status_vals[] = {
     { 17, "Ready To Trade" },
@@ -6718,50 +4575,28 @@ static const value_string globex_mdp3_workup_trading_status_vals[] = {
 static unsigned
 parse_globex_mdp3_workup_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_workup_trading_status, tvb, offset, GLOBEX_MDP3_WORKUP_TRADING_STATUS_SIZE, GLOBEX_MDP3_WORKUP_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_workup_trading_status, tvb, offset, GLOBEX_MDP3_WORKUP_TRADING_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_WORKUP_TRADING_STATUS_SIZE;
 }
 
 /* Year */
-#define GLOBEX_MDP3_YEAR_NAME        "Year"
-#define GLOBEX_MDP3_YEAR_DESCRIPTION "YYYY"
-#define GLOBEX_MDP3_YEAR_FILTER      "globex.mdp3.year"
-#define GLOBEX_MDP3_YEAR_TYPE        FT_UINT16
-#define GLOBEX_MDP3_YEAR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_MDP3_YEAR_MASK        0x0
-#define GLOBEX_MDP3_YEAR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_YEAR_SIZE        2
+#define GLOBEX_MDP3_YEAR_SIZE 2
 
 static unsigned
 parse_globex_mdp3_year(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_mdp3_year, tvb, offset, GLOBEX_MDP3_YEAR_SIZE, GLOBEX_MDP3_YEAR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_mdp3_year, tvb, offset, GLOBEX_MDP3_YEAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_YEAR_SIZE;
 }
-
-/* Zero Price Outright Eligible */
-#define GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_NAME        "Zero Price Outright Eligible"
-#define GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_DESCRIPTION "ZeroPriceOutrightEligible"
-#define GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_FILTER      "globex.mdp3.zeropriceoutrighteligible"
-#define GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_TYPE        FT_BOOLEAN
-#define GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_DISPLAY     32
-#define GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_MASK        0x4000
 
 /*
  * Globex Mdp3 Structs
  */
 
 /* Match Event Indicator */
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_NAME        "Match Event Indicator"
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_DESCRIPTION "MatchEventIndicator bit set"
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_FILTER      "globex.mdp3.matcheventindicator"
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_MASK        0x0
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_SIZE        1
+#define GLOBEX_MDP3_MATCH_EVENT_INDICATOR_SIZE 1
 
 static int * const globex_mdp3_match_event_indicator_fields[] = {
     &hf_globex_mdp3_end_of_event,
@@ -6779,20 +4614,13 @@ static unsigned
 parse_globex_mdp3_match_event_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_match_event_indicator,
-        ett_globex_mdp3_match_event_indicator, globex_mdp3_match_event_indicator_fields, GLOBEX_MDP3_MATCH_EVENT_INDICATOR_ENCODING);
+        ett_globex_mdp3_match_event_indicator, globex_mdp3_match_event_indicator_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_MATCH_EVENT_INDICATOR_SIZE;
 }
 
 /* Settl Price Type */
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_NAME        "Settl Price Type"
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_DESCRIPTION "SettlPriceType bit set"
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_FILTER      "globex.mdp3.settlpricetype"
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_MASK        0x0
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_SIZE        1
+#define GLOBEX_MDP3_SETTL_PRICE_TYPE_SIZE 1
 
 static int * const globex_mdp3_settl_price_type_fields[] = {
     &hf_globex_mdp3_null_value,
@@ -6808,20 +4636,13 @@ static unsigned
 parse_globex_mdp3_settl_price_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_settl_price_type,
-        ett_globex_mdp3_settl_price_type, globex_mdp3_settl_price_type_fields, GLOBEX_MDP3_SETTL_PRICE_TYPE_ENCODING);
+        ett_globex_mdp3_settl_price_type, globex_mdp3_settl_price_type_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SETTL_PRICE_TYPE_SIZE;
 }
 
 /* Inst Attrib Value */
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_NAME        "Inst Attrib Value"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_DESCRIPTION "InstAttribValue bit set"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_FILTER      "globex.mdp3.instattribvalue"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_TYPE        FT_UINT32
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_MASK        0x0
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_SIZE        4
+#define GLOBEX_MDP3_INST_ATTRIB_VALUE_SIZE 4
 
 static int * const globex_mdp3_inst_attrib_value_fields[] = {
     &hf_globex_mdp3_reserved_29_to_32,
@@ -6860,20 +4681,13 @@ static unsigned
 parse_globex_mdp3_inst_attrib_value(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_inst_attrib_value,
-        ett_globex_mdp3_inst_attrib_value, globex_mdp3_inst_attrib_value_fields, GLOBEX_MDP3_INST_ATTRIB_VALUE_ENCODING);
+        ett_globex_mdp3_inst_attrib_value, globex_mdp3_inst_attrib_value_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_INST_ATTRIB_VALUE_SIZE;
 }
 
 /* Inst Attrib Value */
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_NAME        "Inst Attrib Value"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_DESCRIPTION "InstAttribValue bit set"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_FILTER      "globex.mdp3.instattribvalue"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_TYPE        FT_UINT32
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_MASK        0x0
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_SIZE        4
+#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_SIZE 4
 
 static int * const globex_mdp3_inst_attrib_value_v111_fields[] = {
     &hf_globex_mdp3_reserved_25_to_32,
@@ -6908,20 +4722,13 @@ static unsigned
 parse_globex_mdp3_inst_attrib_value_v111(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_inst_attrib_value_v111,
-        ett_globex_mdp3_inst_attrib_value_v111, globex_mdp3_inst_attrib_value_v111_fields, GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_ENCODING);
+        ett_globex_mdp3_inst_attrib_value_v111, globex_mdp3_inst_attrib_value_v111_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_SIZE;
 }
 
 /* Inst Attrib Value */
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_NAME        "Inst Attrib Value"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_DESCRIPTION "InstAttribValue bit set"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_FILTER      "globex.mdp3.instattribvalue"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_TYPE        FT_UINT32
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_MASK        0x0
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_SIZE        4
+#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_SIZE 4
 
 static int * const globex_mdp3_inst_attrib_value_v19_fields[] = {
     &hf_globex_mdp3_reserved_23_to_32,
@@ -6954,20 +4761,13 @@ static unsigned
 parse_globex_mdp3_inst_attrib_value_v19(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_inst_attrib_value_v19,
-        ett_globex_mdp3_inst_attrib_value_v19, globex_mdp3_inst_attrib_value_v19_fields, GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_ENCODING);
+        ett_globex_mdp3_inst_attrib_value_v19, globex_mdp3_inst_attrib_value_v19_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_SIZE;
 }
 
 /* Settl Price Type */
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_NAME        "Settl Price Type"
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_DESCRIPTION "SettlPriceType bit set"
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_FILTER      "globex.mdp3.settlpricetype"
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_TYPE        FT_UINT8
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_MASK        0x0
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_SIZE        1
+#define GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_SIZE 1
 
 static int * const globex_mdp3_settl_price_type_v18_fields[] = {
     &hf_globex_mdp3_null_value,
@@ -6983,20 +4783,13 @@ static unsigned
 parse_globex_mdp3_settl_price_type_v18(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_settl_price_type_v18,
-        ett_globex_mdp3_settl_price_type_v18, globex_mdp3_settl_price_type_v18_fields, GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_ENCODING);
+        ett_globex_mdp3_settl_price_type_v18, globex_mdp3_settl_price_type_v18_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_SIZE;
 }
 
 /* Inst Attrib Value */
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_NAME        "Inst Attrib Value"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_DESCRIPTION "InstAttribValue bit set"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_FILTER      "globex.mdp3.instattribvalue"
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_TYPE        FT_UINT32
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_DISPLAY     BASE_HEX
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_MASK        0x0
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_SIZE        4
+#define GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_SIZE 4
 
 static int * const globex_mdp3_inst_attrib_value_v18_fields[] = {
     &hf_globex_mdp3_reserved_21_to_32,
@@ -7027,7 +4820,7 @@ static unsigned
 parse_globex_mdp3_inst_attrib_value_v18(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_mdp3_inst_attrib_value_v18,
-        ett_globex_mdp3_inst_attrib_value_v18, globex_mdp3_inst_attrib_value_v18_fields, GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_ENCODING);
+        ett_globex_mdp3_inst_attrib_value_v18, globex_mdp3_inst_attrib_value_v18_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_SIZE;
 }
@@ -7538,7 +5331,7 @@ dissect_globex_mdp3_md_incremental_refresh_volume(tvbuff_t *tvb, packet_info *pi
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_volume_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7590,7 +5383,7 @@ dissect_globex_mdp3_incremental_refresh_volume_group(tvbuff_t *tvb, packet_info 
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_rpt_seq(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -7604,7 +5397,7 @@ dissect_globex_mdp3_quote_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
     offset = dissect_globex_mdp3_related_sym_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7657,7 +5450,7 @@ dissect_globex_mdp3_related_sym_group(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_globex_mdp3_order_qty(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_quote_type(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_side_optional(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -7670,7 +5463,7 @@ dissect_globex_mdp3_md_incremental_refresh_book(tvbuff_t *tvb, packet_info *pinf
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_book_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -7728,7 +5521,7 @@ dissect_globex_mdp3_incremental_refresh_book_group(tvbuff_t *tvb, packet_info *p
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_tradeable_size(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, GLOBEX_MDP3_PADDING_1_ENCODING); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -7776,7 +5569,7 @@ dissect_globex_mdp3_group_size_8_byte(tvbuff_t *tvb, packet_info *pinfo, proto_t
     unsigned start = offset;
 
     offset = parse_globex_mdp3_block_length(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
     offset = parse_globex_mdp3_num_in_group(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
@@ -7804,7 +5597,7 @@ dissect_globex_mdp3_incremental_refresh_book_order_id_group(tvbuff_t *tvb, packe
     offset = parse_globex_mdp3_md_display_qty_optional(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_reference_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_order_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -7817,7 +5610,7 @@ dissect_globex_mdp3_md_incremental_refresh_order_book(tvbuff_t *tvb, packet_info
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_order_book_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7872,7 +5665,7 @@ dissect_globex_mdp3_incremental_refresh_order_book_group(tvbuff_t *tvb, packet_i
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, GLOBEX_MDP3_PADDING_6_ENCODING); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -7885,7 +5678,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary(tvbuff_t *tvb, packet_i
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -7942,7 +5735,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_group(tvbuff_t *tvb, packe
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_trade_entry_optional(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -7993,7 +5786,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_group(tvbuff_t *t
 
     offset = parse_globex_mdp3_order_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_last_qty(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_4, tvb, offset, GLOBEX_MDP3_PADDING_4_SIZE, GLOBEX_MDP3_PADDING_4_ENCODING); } offset += GLOBEX_MDP3_PADDING_4_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_4, tvb, offset, GLOBEX_MDP3_PADDING_4_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_4_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -8006,7 +5799,7 @@ dissect_globex_mdp3_md_incremental_refresh_daily_statistics(tvbuff_t *tvb, packe
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_daily_statistics_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8062,7 +5855,7 @@ dissect_globex_mdp3_incremental_refresh_daily_statistics_group(tvbuff_t *tvb, pa
     offset = parse_globex_mdp3_settl_price_type(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_daily_statistics(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, GLOBEX_MDP3_PADDING_7_ENCODING); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -8075,7 +5868,7 @@ dissect_globex_mdp3_md_incremental_refresh_limits_banding(tvbuff_t *tvb, packet_
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_limits_banding_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8140,7 +5933,7 @@ dissect_globex_mdp3_md_incremental_refresh_session_statistics(tvbuff_t *tvb, pac
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_session_statistics_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8195,7 +5988,7 @@ dissect_globex_mdp3_incremental_refresh_session_statistics_group(tvbuff_t *tvb, 
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_statistics(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_size_short_optional(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, GLOBEX_MDP3_PADDING_1_ENCODING); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9389,7 +7182,7 @@ dissect_globex_mdp3_collateral_market_value(tvbuff_t *tvb, packet_info *pinfo, p
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_collateral_market_value_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9443,7 +7236,7 @@ dissect_globex_mdp3_collateral_market_value_group(tvbuff_t *tvb, packet_info *pi
     offset = parse_globex_mdp3_dirty_price(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_underlying_instrument_guid(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_stream_id(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9618,7 +7411,7 @@ dissect_globex_mdp3_md_incremental_refresh_book_long_qty(tvbuff_t *tvb, packet_i
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_long_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_book_long_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -9675,7 +7468,7 @@ dissect_globex_mdp3_incremental_refresh_book_long_group(tvbuff_t *tvb, packet_in
     offset = parse_globex_mdp3_md_price_level(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, GLOBEX_MDP3_PADDING_1_ENCODING); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9729,7 +7522,7 @@ dissect_globex_mdp3_incremental_refresh_book_long_order_id_group(tvbuff_t *tvb, 
     offset = parse_globex_mdp3_md_display_qty_optional(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_reference_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_order_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9742,7 +7535,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_long_qty(tvbuff_t *tvb,
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_long_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_long_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -9799,7 +7592,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_long_group(tvbuff_t *tvb, 
     offset = parse_globex_mdp3_md_trade_entry(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, GLOBEX_MDP3_PADDING_6_ENCODING); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9850,7 +7643,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_long_order_id_group(tvbuff
 
     offset = parse_globex_mdp3_order_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_last_qty(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_4, tvb, offset, GLOBEX_MDP3_PADDING_4_SIZE, GLOBEX_MDP3_PADDING_4_ENCODING); } offset += GLOBEX_MDP3_PADDING_4_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_4, tvb, offset, GLOBEX_MDP3_PADDING_4_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_4_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9863,7 +7656,7 @@ dissect_globex_mdp3_md_incremental_refresh_volume_long_qty(tvbuff_t *tvb, packet
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_volume_long_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9915,7 +7708,7 @@ dissect_globex_mdp3_incremental_refresh_volume_long_group(tvbuff_t *tvb, packet_
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_rpt_seq(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, GLOBEX_MDP3_PADDING_7_ENCODING); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -9928,7 +7721,7 @@ dissect_globex_mdp3_md_incremental_refresh_session_statistics_long_qty(tvbuff_t 
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_session_statistics_long_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9983,7 +7776,7 @@ dissect_globex_mdp3_incremental_refresh_session_statistics_long_group(tvbuff_t *
     offset = parse_globex_mdp3_open_close_settl_flag(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_statistics(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -10155,7 +7948,7 @@ dissect_globex_mdp3_negotiation_reject(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_globex_mdp3_uuid(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_request_timestamp(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_error_codes(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     return offset;
 }
@@ -10167,7 +7960,7 @@ dissect_globex_mdp3_negotiation_response(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_globex_mdp3_uuid(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_request_timestamp(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_secret_key_secure_id_expiration(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_4, tvb, offset, GLOBEX_MDP3_PADDING_4_SIZE, GLOBEX_MDP3_PADDING_4_ENCODING); } offset += GLOBEX_MDP3_PADDING_4_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_4, tvb, offset, GLOBEX_MDP3_PADDING_4_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_4_SIZE;
 
     return offset;
 }
@@ -10180,7 +7973,7 @@ dissect_globex_mdp3_terminate(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_globex_mdp3_uuid(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_request_timestamp(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_error_codes(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     return offset;
 }
@@ -10828,7 +8621,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_v111(tvbuff_t *tvb, pac
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups_v111(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -10885,7 +8678,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_group_v111(tvbuff_t *tvb, 
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_trade_entry_id(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -11252,7 +9045,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_v110(tvbuff_t *tvb, pac
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups_v111(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -11845,7 +9638,7 @@ dissect_globex_mdp3_md_incremental_refresh_book_legacy(tvbuff_t *tvb, packet_inf
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_legacy_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_book_order_id_groups_v19(tvb, pinfo, tree, offset);
 
@@ -11902,7 +9695,7 @@ dissect_globex_mdp3_incremental_refresh_book_legacy_group(tvbuff_t *tvb, packet_
     offset = parse_globex_mdp3_md_price_level(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -11956,7 +9749,7 @@ dissect_globex_mdp3_incremental_refresh_book_order_id_group_v19(tvbuff_t *tvb, p
     offset = parse_globex_mdp3_md_display_qty_optional(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_reference_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_order_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -11969,7 +9762,7 @@ dissect_globex_mdp3_md_incremental_refresh_daily_statistics_legacy(tvbuff_t *tvb
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_daily_statistics_legacy_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -12025,7 +9818,7 @@ dissect_globex_mdp3_incremental_refresh_daily_statistics_legacy_group(tvbuff_t *
     offset = parse_globex_mdp3_settl_price_type(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_daily_statistics(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, GLOBEX_MDP3_PADDING_7_ENCODING); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12038,7 +9831,7 @@ dissect_globex_mdp3_md_incremental_refresh_limits_banding_legacy(tvbuff_t *tvb, 
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_limits_banding_legacy_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -12103,7 +9896,7 @@ dissect_globex_mdp3_md_incremental_refresh_session_statistics_legacy(tvbuff_t *t
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_session_statistics_legacy_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -12158,7 +9951,7 @@ dissect_globex_mdp3_incremental_refresh_session_statistics_legacy_group(tvbuff_t
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_statistics(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_size_short_optional(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, GLOBEX_MDP3_PADDING_1_ENCODING); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12248,7 +10041,7 @@ dissect_globex_mdp3_quote_request_v19(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
     offset = dissect_globex_mdp3_related_sym_groups_v19(tvb, pinfo, tree, offset);
 
     return offset;
@@ -12301,7 +10094,7 @@ dissect_globex_mdp3_related_sym_group_v19(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_globex_mdp3_order_qty(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_quote_type(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_side_v19(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12370,7 +10163,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_legacy(tvbuff_t *tvb, p
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_legacy_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -12427,7 +10220,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_legacy_group(tvbuff_t *tvb
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_trade_entry_id(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12440,7 +10233,7 @@ dissect_globex_mdp3_md_incremental_refresh_order_book_legacy(tvbuff_t *tvb, pack
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_order_book_legacy_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -12495,7 +10288,7 @@ dissect_globex_mdp3_incremental_refresh_order_book_legacy_group(tvbuff_t *tvb, p
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, GLOBEX_MDP3_PADDING_6_ENCODING); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12576,7 +10369,7 @@ dissect_globex_mdp3_md_incremental_refresh_book_v19(tvbuff_t *tvb, packet_info *
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_groups_v19(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_book_order_id_groups_v19(tvb, pinfo, tree, offset);
 
@@ -12633,7 +10426,7 @@ dissect_globex_mdp3_incremental_refresh_book_group_v19(tvbuff_t *tvb, packet_inf
     offset = parse_globex_mdp3_md_price_level(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12646,7 +10439,7 @@ dissect_globex_mdp3_md_incremental_refresh_order_book_v19(tvbuff_t *tvb, packet_
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_order_book_groups_v19(tvb, pinfo, tree, offset);
 
     return offset;
@@ -12701,7 +10494,7 @@ dissect_globex_mdp3_incremental_refresh_order_book_group_v19(tvbuff_t *tvb, pack
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, GLOBEX_MDP3_PADDING_6_ENCODING); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -12714,7 +10507,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_v19(tvbuff_t *tvb, pack
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups_v111(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -12727,7 +10520,7 @@ dissect_globex_mdp3_md_incremental_refresh_limits_banding_v19(tvbuff_t *tvb, pac
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_limits_banding_groups_v19(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13275,7 +11068,7 @@ dissect_globex_mdp3_md_incremental_refresh_book_v18(tvbuff_t *tvb, packet_info *
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_groups_v18(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_book_order_id_groups_v19(tvb, pinfo, tree, offset);
 
@@ -13332,7 +11125,7 @@ dissect_globex_mdp3_incremental_refresh_book_group_v18(tvbuff_t *tvb, packet_inf
     offset = parse_globex_mdp3_md_price_level(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -13345,7 +11138,7 @@ dissect_globex_mdp3_md_incremental_refresh_daily_statistics_v18(tvbuff_t *tvb, p
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_daily_statistics_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13401,7 +11194,7 @@ dissect_globex_mdp3_incremental_refresh_daily_statistics_group_v18(tvbuff_t *tvb
     offset = parse_globex_mdp3_settl_price_type_v18(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_daily_statistics(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, GLOBEX_MDP3_PADDING_7_ENCODING); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_7, tvb, offset, GLOBEX_MDP3_PADDING_7_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_7_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -13414,7 +11207,7 @@ dissect_globex_mdp3_md_incremental_refresh_limits_banding_v18(tvbuff_t *tvb, pac
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_limits_banding_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13479,7 +11272,7 @@ dissect_globex_mdp3_md_incremental_refresh_session_statistics_v18(tvbuff_t *tvb,
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_session_statistics_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13534,7 +11327,7 @@ dissect_globex_mdp3_incremental_refresh_session_statistics_group_v18(tvbuff_t *t
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_statistics(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_size_optional_v18(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, GLOBEX_MDP3_PADDING_1_ENCODING); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_1, tvb, offset, GLOBEX_MDP3_PADDING_1_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_1_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -13547,7 +11340,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade(tvbuff_t *tvb, packet_info *pin
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_groups(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13603,7 +11396,7 @@ dissect_globex_mdp3_incremental_refresh_trade_group(tvbuff_t *tvb, packet_info *
     offset = parse_globex_mdp3_trade_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -13616,7 +11409,7 @@ dissect_globex_mdp3_md_incremental_refresh_volume_v18(tvbuff_t *tvb, packet_info
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_volume_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13668,7 +11461,7 @@ dissect_globex_mdp3_incremental_refresh_volume_group_v18(tvbuff_t *tvb, packet_i
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_rpt_seq(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -13758,7 +11551,7 @@ dissect_globex_mdp3_quote_request_v18(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
     offset = dissect_globex_mdp3_related_sym_groups_v19(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13826,7 +11619,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_v18(tvbuff_t *tvb, pack
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups_v18(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -13883,7 +11676,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_group_v18(tvbuff_t *tvb, p
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_trade_entry_id(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -13896,7 +11689,7 @@ dissect_globex_mdp3_md_incremental_refresh_order_book_v18(tvbuff_t *tvb, packet_
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_order_book_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -13951,7 +11744,7 @@ dissect_globex_mdp3_incremental_refresh_order_book_group_v18(tvbuff_t *tvb, pack
     offset = parse_globex_mdp3_security_id(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_book(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, GLOBEX_MDP3_PADDING_6_ENCODING); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -14162,7 +11955,7 @@ dissect_globex_mdp3_md_incremental_refresh_book_v16(tvbuff_t *tvb, packet_info *
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14174,7 +11967,7 @@ dissect_globex_mdp3_md_incremental_refresh_daily_statistics_v16(tvbuff_t *tvb, p
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_daily_statistics_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14186,7 +11979,7 @@ dissect_globex_mdp3_md_incremental_refresh_session_statistics_v16(tvbuff_t *tvb,
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_session_statistics_groups_v16(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14240,7 +12033,7 @@ dissect_globex_mdp3_incremental_refresh_session_statistics_group_v16(tvbuff_t *t
     offset = parse_globex_mdp3_open_close_settl_flag(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_entry_type_statistics(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, GLOBEX_MDP3_PADDING_5_ENCODING); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_5, tvb, offset, GLOBEX_MDP3_PADDING_5_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_5_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -14253,7 +12046,7 @@ dissect_globex_mdp3_md_incremental_refresh_volume_v16(tvbuff_t *tvb, packet_info
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_volume_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14286,7 +12079,7 @@ dissect_globex_mdp3_quote_request_v16(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
     offset = dissect_globex_mdp3_related_sym_groups_v19(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14353,7 +12146,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_v16(tvbuff_t *tvb, pack
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups_v16(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -14409,7 +12202,7 @@ dissect_globex_mdp3_incremental_refresh_trade_summary_group_v16(tvbuff_t *tvb, p
     offset = parse_globex_mdp3_number_of_orders_v18(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_aggressor_side(tvb, pinfo, group, offset);
     offset = parse_globex_mdp3_md_update_action(tvb, pinfo, group, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, GLOBEX_MDP3_PADDING_6_ENCODING); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(group, hf_globex_mdp3_padding_6, tvb, offset, GLOBEX_MDP3_PADDING_6_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_6_SIZE;
 
     proto_item_set_len(item, offset - start);
 
@@ -14550,7 +12343,7 @@ dissect_globex_mdp3_md_incremental_refresh_book_v15(tvbuff_t *tvb, packet_info *
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_book_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14562,7 +12355,7 @@ dissect_globex_mdp3_md_incremental_refresh_daily_statistics_v15(tvbuff_t *tvb, p
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_daily_statistics_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14574,7 +12367,7 @@ dissect_globex_mdp3_md_incremental_refresh_session_statistics_v15(tvbuff_t *tvb,
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_session_statistics_groups_v16(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14586,7 +12379,7 @@ dissect_globex_mdp3_md_incremental_refresh_volume_v15(tvbuff_t *tvb, packet_info
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_volume_groups_v18(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14619,7 +12412,7 @@ dissect_globex_mdp3_quote_request_v15(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_quote_req_id(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, GLOBEX_MDP3_PADDING_3_ENCODING); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_3, tvb, offset, GLOBEX_MDP3_PADDING_3_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_3_SIZE;
     offset = dissect_globex_mdp3_related_sym_groups_v19(tvb, pinfo, tree, offset);
 
     return offset;
@@ -14685,7 +12478,7 @@ dissect_globex_mdp3_md_incremental_refresh_trade_summary_v15(tvbuff_t *tvb, pack
 {
     offset = parse_globex_mdp3_transact_time(tvb, pinfo, tree, offset);
     offset = parse_globex_mdp3_match_event_indicator(tvb, pinfo, tree, offset);
-    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, GLOBEX_MDP3_PADDING_2_ENCODING); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
+    if (globex_mdp3_show_padding) { proto_tree_add_item(tree, hf_globex_mdp3_padding_2, tvb, offset, GLOBEX_MDP3_PADDING_2_SIZE, ENC_NA); } offset += GLOBEX_MDP3_PADDING_2_SIZE;
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_groups_v16(tvb, pinfo, tree, offset);
     offset = dissect_globex_mdp3_incremental_refresh_trade_summary_order_id_groups(tvb, pinfo, tree, offset);
 
@@ -16793,7 +14586,7 @@ dissect_globex_mdp3_udp_packet_messages(tvbuff_t *tvb, packet_info *pinfo, proto
 static int
 dissect_globex_mdp3_udp_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, GLOBEX_MDP3_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "GLOBEX/MDP3");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_globex_mdp3, tvb, 0, -1, ENC_NA);
@@ -16903,7 +14696,7 @@ dissect_globex_mdp3_client_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
 static int
 dissect_globex_mdp3_client_tcp_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, GLOBEX_MDP3_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "GLOBEX/MDP3");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_globex_mdp3, tvb, 0, -1, ENC_NA);
@@ -17016,7 +14809,7 @@ dissect_globex_mdp3_server_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
 static int
 dissect_globex_mdp3_server_tcp_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, GLOBEX_MDP3_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "GLOBEX/MDP3");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_globex_mdp3, tvb, 0, -1, ENC_NA);
@@ -17336,2753 +15129,2753 @@ proto_register_globex_mdp3(void)
 
         /* Fields */
         { &hf_globex_mdp3_access_key_id,
-            { GLOBEX_MDP3_ACCESS_KEY_ID_NAME,
-              GLOBEX_MDP3_ACCESS_KEY_ID_FILTER,
-              GLOBEX_MDP3_ACCESS_KEY_ID_TYPE,
-              GLOBEX_MDP3_ACCESS_KEY_ID_DISPLAY,
+            { "Access Key Id",
+              "globex.mdp3.accesskeyid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_ACCESS_KEY_ID_MASK,
-              GLOBEX_MDP3_ACCESS_KEY_ID_DESCRIPTION,
+              0x0,
+              "Contains the AccessKeyID assigned to this session on this port",
               HFILL } },
         { &hf_globex_mdp3_aggressor_indicator,
-            { GLOBEX_MDP3_AGGRESSOR_INDICATOR_NAME,
-              GLOBEX_MDP3_AGGRESSOR_INDICATOR_FILTER,
-              GLOBEX_MDP3_AGGRESSOR_INDICATOR_TYPE,
-              GLOBEX_MDP3_AGGRESSOR_INDICATOR_DISPLAY,
+            { "Aggressor Indicator",
+              "globex.mdp3.aggressorindicator",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_aggressor_indicator),
-              GLOBEX_MDP3_AGGRESSOR_INDICATOR_MASK,
-              GLOBEX_MDP3_AGGRESSOR_INDICATOR_DESCRIPTION,
+              0x0,
+              "Aggressor Indicator 1=Aggressor Order 0=Passive Order",
               HFILL } },
         { &hf_globex_mdp3_aggressor_side,
-            { GLOBEX_MDP3_AGGRESSOR_SIDE_NAME,
-              GLOBEX_MDP3_AGGRESSOR_SIDE_FILTER,
-              GLOBEX_MDP3_AGGRESSOR_SIDE_TYPE,
-              GLOBEX_MDP3_AGGRESSOR_SIDE_DISPLAY,
+            { "Aggressor Side",
+              "globex.mdp3.aggressorside",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_aggressor_side),
-              GLOBEX_MDP3_AGGRESSOR_SIDE_MASK,
-              GLOBEX_MDP3_AGGRESSOR_SIDE_DESCRIPTION,
+              0x0,
+              "Indicates which side is the aggressor or if there is no aggressor",
               HFILL } },
         { &hf_globex_mdp3_alt_min_price_increment,
-            { GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_NAME,
-              GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_FILTER,
-              GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_TYPE,
-              GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_DISPLAY,
+            { "Alt Min Price Increment",
+              "globex.mdp3.altminpriceincrement",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_MASK,
-              GLOBEX_MDP3_ALT_MIN_PRICE_INCREMENT_DESCRIPTION,
+              0x0,
+              "New sub-tick which is only available for order entry when certain conditions are met, tick value which corresponds to the Alt Min Quote Life",
               HFILL } },
         { &hf_globex_mdp3_alt_min_quote_life,
-            { GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_NAME,
-              GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_FILTER,
-              GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_TYPE,
-              GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_DISPLAY,
+            { "Alt Min Quote Life",
+              "globex.mdp3.altminquotelife",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_4294967295),
-              GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_MASK,
-              GLOBEX_MDP3_ALT_MIN_QUOTE_LIFE_DESCRIPTION,
+              0x0,
+              "MQL duration in number of microseconds applied to orders at AltMinPriceIncrement",
               HFILL } },
         { &hf_globex_mdp3_alt_price_increment_constraint,
-            { GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_NAME,
-              GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_FILTER,
-              GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_TYPE,
-              GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_DISPLAY,
+            { "Alt Price Increment Constraint",
+              "globex.mdp3.altpriceincrementconstraint",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_MASK,
-              GLOBEX_MDP3_ALT_PRICE_INCREMENT_CONSTRAINT_DESCRIPTION,
+              0x0,
+              "Minimum price offset better than the best Standard Tick order for an order to be allowed into the market",
               HFILL } },
         { &hf_globex_mdp3_appl_id,
-            { GLOBEX_MDP3_APPL_ID_NAME,
-              GLOBEX_MDP3_APPL_ID_FILTER,
-              GLOBEX_MDP3_APPL_ID_TYPE,
-              GLOBEX_MDP3_APPL_ID_DISPLAY,
+            { "Appl Id",
+              "globex.mdp3.applid",
+              FT_INT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_APPL_ID_MASK,
-              GLOBEX_MDP3_APPL_ID_DESCRIPTION,
+              0x0,
+              "The channel ID as defined in the XML Configuration file",
               HFILL } },
         { &hf_globex_mdp3_asset,
-            { GLOBEX_MDP3_ASSET_NAME,
-              GLOBEX_MDP3_ASSET_FILTER,
-              GLOBEX_MDP3_ASSET_TYPE,
-              GLOBEX_MDP3_ASSET_DISPLAY,
+            { "Asset",
+              "globex.mdp3.asset",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_ASSET_MASK,
-              GLOBEX_MDP3_ASSET_DESCRIPTION,
+              0x0,
+              "Product Code within Security Group specified",
               HFILL } },
         { &hf_globex_mdp3_block_length,
-            { GLOBEX_MDP3_BLOCK_LENGTH_NAME,
-              GLOBEX_MDP3_BLOCK_LENGTH_FILTER,
-              GLOBEX_MDP3_BLOCK_LENGTH_TYPE,
-              GLOBEX_MDP3_BLOCK_LENGTH_DISPLAY,
+            { "Block Length",
+              "globex.mdp3.blocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_BLOCK_LENGTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_broken_date_end,
-            { GLOBEX_MDP3_BROKEN_DATE_END_NAME,
-              GLOBEX_MDP3_BROKEN_DATE_END_FILTER,
-              GLOBEX_MDP3_BROKEN_DATE_END_TYPE,
-              GLOBEX_MDP3_BROKEN_DATE_END_DISPLAY,
+            { "Broken Date End",
+              "globex.mdp3.brokendateend",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_BROKEN_DATE_END_MASK,
-              GLOBEX_MDP3_BROKEN_DATE_END_DESCRIPTION,
+              0x0,
+              "End date of a broken date period",
               HFILL } },
         { &hf_globex_mdp3_broken_date_guid,
-            { GLOBEX_MDP3_BROKEN_DATE_GUID_NAME,
-              GLOBEX_MDP3_BROKEN_DATE_GUID_FILTER,
-              GLOBEX_MDP3_BROKEN_DATE_GUID_TYPE,
-              GLOBEX_MDP3_BROKEN_DATE_GUID_DISPLAY,
+            { "Broken Date Guid",
+              "globex.mdp3.brokendateguid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_BROKEN_DATE_GUID_MASK,
-              GLOBEX_MDP3_BROKEN_DATE_GUID_DESCRIPTION,
+              0x0,
+              "External unique broken date Instrument ID",
               HFILL } },
         { &hf_globex_mdp3_broken_date_security_id,
-            { GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_NAME,
-              GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_FILTER,
-              GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_TYPE,
-              GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_DISPLAY,
+            { "Broken Date Security Id",
+              "globex.mdp3.brokendatesecurityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_MASK,
-              GLOBEX_MDP3_BROKEN_DATE_SECURITY_ID_DESCRIPTION,
+              0x0,
+              "Broken date Instrument Globex Security ID",
               HFILL } },
         { &hf_globex_mdp3_broken_date_start,
-            { GLOBEX_MDP3_BROKEN_DATE_START_NAME,
-              GLOBEX_MDP3_BROKEN_DATE_START_FILTER,
-              GLOBEX_MDP3_BROKEN_DATE_START_TYPE,
-              GLOBEX_MDP3_BROKEN_DATE_START_DISPLAY,
+            { "Broken Date Start",
+              "globex.mdp3.brokendatestart",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_BROKEN_DATE_START_MASK,
-              GLOBEX_MDP3_BROKEN_DATE_START_DESCRIPTION,
+              0x0,
+              "Start date of a broken date period",
               HFILL } },
         { &hf_globex_mdp3_broken_date_term_type,
-            { GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_NAME,
-              GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_FILTER,
-              GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_TYPE,
-              GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_DISPLAY,
+            { "Broken Date Term Type",
+              "globex.mdp3.brokendatetermtype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_MASK,
-              GLOBEX_MDP3_BROKEN_DATE_TERM_TYPE_DESCRIPTION,
+              0x0,
+              "Optionally used in tailor made repo contracts and defines the type of broken dates as requested by trader. Null = Not applicable, 0 = Custom, 1 = Quarterly, 2 = Monthly",
               HFILL } },
         { &hf_globex_mdp3_cfi_code,
-            { GLOBEX_MDP3_CFI_CODE_NAME,
-              GLOBEX_MDP3_CFI_CODE_FILTER,
-              GLOBEX_MDP3_CFI_CODE_TYPE,
-              GLOBEX_MDP3_CFI_CODE_DISPLAY,
+            { "Cfi Code",
+              "globex.mdp3.cficode",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_CFI_CODE_MASK,
-              GLOBEX_MDP3_CFI_CODE_DESCRIPTION,
+              0x0,
+              "ISO standard instrument categorization code",
               HFILL } },
         { &hf_globex_mdp3_cleared_volume,
-            { GLOBEX_MDP3_CLEARED_VOLUME_NAME,
-              GLOBEX_MDP3_CLEARED_VOLUME_FILTER,
-              GLOBEX_MDP3_CLEARED_VOLUME_TYPE,
-              GLOBEX_MDP3_CLEARED_VOLUME_DISPLAY,
+            { "Cleared Volume",
+              "globex.mdp3.clearedvolume",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_CLEARED_VOLUME_MASK,
-              GLOBEX_MDP3_CLEARED_VOLUME_DESCRIPTION,
+              0x0,
+              "The total cleared volume of instrument traded during the prior trading session.",
               HFILL } },
         { &hf_globex_mdp3_collateral_market_price,
-            { GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_NAME,
-              GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_FILTER,
-              GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_TYPE,
-              GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_DISPLAY,
+            { "Collateral Market Price",
+              "globex.mdp3.collateralmarketprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_MASK,
-              GLOBEX_MDP3_COLLATERAL_MARKET_PRICE_DESCRIPTION,
+              0x0,
+              "Market price of the collateral, either from external market sources or a result of trading activity on the platform. Clean price",
               HFILL } },
         { &hf_globex_mdp3_contract_multiplier,
-            { GLOBEX_MDP3_CONTRACT_MULTIPLIER_NAME,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_FILTER,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_TYPE,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_DISPLAY,
+            { "Contract Multiplier",
+              "globex.mdp3.contractmultiplier",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_MASK,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_DESCRIPTION,
+              0x0,
+              "Number of deliverable units per instrument, e.g., peak days in maturity month or number of calendar days in maturity month",
               HFILL } },
         { &hf_globex_mdp3_contract_multiplier_unit,
-            { GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_NAME,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_FILTER,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_TYPE,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_DISPLAY,
+            { "Contract Multiplier Unit",
+              "globex.mdp3.contractmultiplierunit",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_127),
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_MASK,
-              GLOBEX_MDP3_CONTRACT_MULTIPLIER_UNIT_DESCRIPTION,
+              0x0,
+              "Indicates the type of multiplier being applied to the product. Optionally used in combination with tag 231-ContractMultiplier",
               HFILL } },
         { &hf_globex_mdp3_country_of_issue,
-            { GLOBEX_MDP3_COUNTRY_OF_ISSUE_NAME,
-              GLOBEX_MDP3_COUNTRY_OF_ISSUE_FILTER,
-              GLOBEX_MDP3_COUNTRY_OF_ISSUE_TYPE,
-              GLOBEX_MDP3_COUNTRY_OF_ISSUE_DISPLAY,
+            { "Country Of Issue",
+              "globex.mdp3.countryofissue",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_COUNTRY_OF_ISSUE_MASK,
-              GLOBEX_MDP3_COUNTRY_OF_ISSUE_DESCRIPTION,
+              0x0,
+              "Country of Origin, ISO alpha-2 country code",
               HFILL } },
         { &hf_globex_mdp3_coupon_day_count,
-            { GLOBEX_MDP3_COUPON_DAY_COUNT_NAME,
-              GLOBEX_MDP3_COUPON_DAY_COUNT_FILTER,
-              GLOBEX_MDP3_COUPON_DAY_COUNT_TYPE,
-              GLOBEX_MDP3_COUPON_DAY_COUNT_DISPLAY,
+            { "Coupon Day Count",
+              "globex.mdp3.coupondaycount",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_COUPON_DAY_COUNT_MASK,
-              GLOBEX_MDP3_COUPON_DAY_COUNT_DESCRIPTION,
+              0x0,
+              "The day count convention used in interest calculations for a bond or an interest bearing security",
               HFILL } },
         { &hf_globex_mdp3_coupon_frequency_period,
-            { GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_NAME,
-              GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_FILTER,
-              GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_TYPE,
-              GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_DISPLAY,
+            { "Coupon Frequency Period",
+              "globex.mdp3.couponfrequencyperiod",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_65535),
-              GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_MASK,
-              GLOBEX_MDP3_COUPON_FREQUENCY_PERIOD_DESCRIPTION,
+              0x0,
+              "Time unit multiplier for the frequency of the bond's coupon payment",
               HFILL } },
         { &hf_globex_mdp3_coupon_frequency_unit,
-            { GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_NAME,
-              GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_FILTER,
-              GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_TYPE,
-              GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_DISPLAY,
+            { "Coupon Frequency Unit",
+              "globex.mdp3.couponfrequencyunit",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_MASK,
-              GLOBEX_MDP3_COUPON_FREQUENCY_UNIT_DESCRIPTION,
+              0x0,
+              "Time unit associated with the frequency of the bond's coupon payment",
               HFILL } },
         { &hf_globex_mdp3_coupon_rate,
-            { GLOBEX_MDP3_COUPON_RATE_NAME,
-              GLOBEX_MDP3_COUPON_RATE_FILTER,
-              GLOBEX_MDP3_COUPON_RATE_TYPE,
-              GLOBEX_MDP3_COUPON_RATE_DISPLAY,
+            { "Coupon Rate",
+              "globex.mdp3.couponrate",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_COUPON_RATE_MASK,
-              GLOBEX_MDP3_COUPON_RATE_DESCRIPTION,
+              0x0,
+              "The rate of interest that, when multiplied by the principal, par value, or face value of a bond, provides the currency amount of the periodic interest payment",
               HFILL } },
         { &hf_globex_mdp3_currency,
-            { GLOBEX_MDP3_CURRENCY_NAME,
-              GLOBEX_MDP3_CURRENCY_FILTER,
-              GLOBEX_MDP3_CURRENCY_TYPE,
-              GLOBEX_MDP3_CURRENCY_DISPLAY,
+            { "Currency",
+              "globex.mdp3.currency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_CURRENCY_MASK,
-              GLOBEX_MDP3_CURRENCY_DESCRIPTION,
+              0x0,
+              "Identifies currency used for price",
               HFILL } },
         { &hf_globex_mdp3_current_chunk,
-            { GLOBEX_MDP3_CURRENT_CHUNK_NAME,
-              GLOBEX_MDP3_CURRENT_CHUNK_FILTER,
-              GLOBEX_MDP3_CURRENT_CHUNK_TYPE,
-              GLOBEX_MDP3_CURRENT_CHUNK_DISPLAY,
+            { "Current Chunk",
+              "globex.mdp3.currentchunk",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_CURRENT_CHUNK_MASK,
-              GLOBEX_MDP3_CURRENT_CHUNK_DESCRIPTION,
+              0x0,
+              "Chunk sequence",
               HFILL } },
         { &hf_globex_mdp3_dated_date,
-            { GLOBEX_MDP3_DATED_DATE_NAME,
-              GLOBEX_MDP3_DATED_DATE_FILTER,
-              GLOBEX_MDP3_DATED_DATE_TYPE,
-              GLOBEX_MDP3_DATED_DATE_DISPLAY,
+            { "Dated Date",
+              "globex.mdp3.dateddate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_DATED_DATE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_day,
-            { GLOBEX_MDP3_DAY_NAME,
-              GLOBEX_MDP3_DAY_FILTER,
-              GLOBEX_MDP3_DAY_TYPE,
-              GLOBEX_MDP3_DAY_DISPLAY,
+            { "Day",
+              "globex.mdp3.day",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_DAY_MASK,
-              GLOBEX_MDP3_DAY_DESCRIPTION,
+              0x0,
+              "DD",
               HFILL } },
         { &hf_globex_mdp3_decay_quantity,
-            { GLOBEX_MDP3_DECAY_QUANTITY_NAME,
-              GLOBEX_MDP3_DECAY_QUANTITY_FILTER,
-              GLOBEX_MDP3_DECAY_QUANTITY_TYPE,
-              GLOBEX_MDP3_DECAY_QUANTITY_DISPLAY,
+            { "Decay Quantity",
+              "globex.mdp3.decayquantity",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_DECAY_QUANTITY_MASK,
-              GLOBEX_MDP3_DECAY_QUANTITY_DESCRIPTION,
+              0x0,
+              "Indicates the quantity that a contract will decay daily by once the decay start date is reached",
               HFILL } },
         { &hf_globex_mdp3_decay_start_date,
-            { GLOBEX_MDP3_DECAY_START_DATE_NAME,
-              GLOBEX_MDP3_DECAY_START_DATE_FILTER,
-              GLOBEX_MDP3_DECAY_START_DATE_TYPE,
-              GLOBEX_MDP3_DECAY_START_DATE_DISPLAY,
+            { "Decay Start Date",
+              "globex.mdp3.decaystartdate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_DECAY_START_DATE_MASK,
-              GLOBEX_MDP3_DECAY_START_DATE_DESCRIPTION,
+              0x0,
+              "Indicates the date at which a decaying contract will begin to decay",
               HFILL } },
         { &hf_globex_mdp3_dirty_price,
-            { GLOBEX_MDP3_DIRTY_PRICE_NAME,
-              GLOBEX_MDP3_DIRTY_PRICE_FILTER,
-              GLOBEX_MDP3_DIRTY_PRICE_TYPE,
-              GLOBEX_MDP3_DIRTY_PRICE_DISPLAY,
+            { "Dirty Price",
+              "globex.mdp3.dirtyprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_DIRTY_PRICE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_display_factor,
-            { GLOBEX_MDP3_DISPLAY_FACTOR_NAME,
-              GLOBEX_MDP3_DISPLAY_FACTOR_FILTER,
-              GLOBEX_MDP3_DISPLAY_FACTOR_TYPE,
-              GLOBEX_MDP3_DISPLAY_FACTOR_DISPLAY,
+            { "Display Factor",
+              "globex.mdp3.displayfactor",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_DISPLAY_FACTOR_MASK,
-              GLOBEX_MDP3_DISPLAY_FACTOR_DESCRIPTION,
+              0x0,
+              "Contains the multiplier to convert the CME Globex display price to the conventional price",
               HFILL } },
         { &hf_globex_mdp3_display_factor_v19,
-            { GLOBEX_MDP3_DISPLAY_FACTOR_V19_NAME,
-              GLOBEX_MDP3_DISPLAY_FACTOR_V19_FILTER,
-              GLOBEX_MDP3_DISPLAY_FACTOR_V19_TYPE,
-              GLOBEX_MDP3_DISPLAY_FACTOR_V19_DISPLAY,
+            { "Display Factor",
+              "globex.mdp3.displayfactor",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64),
-              GLOBEX_MDP3_DISPLAY_FACTOR_V19_MASK,
-              GLOBEX_MDP3_DISPLAY_FACTOR_V19_DESCRIPTION,
+              0x0,
+              "Contains the multiplier to convert the CME Globex display price to the conventional price",
               HFILL } },
         { &hf_globex_mdp3_display_factor_ex,
-            { GLOBEX_MDP3_DISPLAY_FACTOR_EX_NAME,
-              GLOBEX_MDP3_DISPLAY_FACTOR_EX_FILTER,
-              GLOBEX_MDP3_DISPLAY_FACTOR_EX_TYPE,
-              GLOBEX_MDP3_DISPLAY_FACTOR_EX_DISPLAY,
+            { "Display Factor Ex",
+              "globex.mdp3.displayfactorex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_DISPLAY_FACTOR_EX_MASK,
-              GLOBEX_MDP3_DISPLAY_FACTOR_EX_DESCRIPTION,
+              0x0,
+              "Contains the multiplier to convert the CME Globex display price to the conventional price",
               HFILL } },
         { &hf_globex_mdp3_encoding_type,
-            { GLOBEX_MDP3_ENCODING_TYPE_NAME,
-              GLOBEX_MDP3_ENCODING_TYPE_FILTER,
-              GLOBEX_MDP3_ENCODING_TYPE_TYPE,
-              GLOBEX_MDP3_ENCODING_TYPE_DISPLAY,
+            { "Encoding Type",
+              "globex.mdp3.encodingtype",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_mdp3_encoding_type_vals),
-              GLOBEX_MDP3_ENCODING_TYPE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_end_date,
-            { GLOBEX_MDP3_END_DATE_NAME,
-              GLOBEX_MDP3_END_DATE_FILTER,
-              GLOBEX_MDP3_END_DATE_TYPE,
-              GLOBEX_MDP3_END_DATE_DISPLAY,
+            { "End Date",
+              "globex.mdp3.enddate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_END_DATE_MASK,
-              GLOBEX_MDP3_END_DATE_DESCRIPTION,
+              0x0,
+              "End date of a financing deal, i.e. the date the seller reimburses the buyer and takes back control of the collateral",
               HFILL } },
         { &hf_globex_mdp3_error_codes,
-            { GLOBEX_MDP3_ERROR_CODES_NAME,
-              GLOBEX_MDP3_ERROR_CODES_FILTER,
-              GLOBEX_MDP3_ERROR_CODES_TYPE,
-              GLOBEX_MDP3_ERROR_CODES_DISPLAY,
+            { "Error Codes",
+              "globex.mdp3.errorcodes",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_error_codes_vals),
-              GLOBEX_MDP3_ERROR_CODES_MASK,
-              GLOBEX_MDP3_ERROR_CODES_DESCRIPTION,
+              0x0,
+              "Error code for reject reason",
               HFILL } },
         { &hf_globex_mdp3_event_time,
-            { GLOBEX_MDP3_EVENT_TIME_NAME,
-              GLOBEX_MDP3_EVENT_TIME_FILTER,
-              GLOBEX_MDP3_EVENT_TIME_TYPE,
-              GLOBEX_MDP3_EVENT_TIME_DISPLAY,
+            { "Event Time",
+              "globex.mdp3.eventtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_EVENT_TIME_MASK,
-              GLOBEX_MDP3_EVENT_TIME_DESCRIPTION,
+              0x0,
+              "Date and Time of instument Activation or Expiration event sent as number of nanoseconds since Unix epoch",
               HFILL } },
         { &hf_globex_mdp3_event_type,
-            { GLOBEX_MDP3_EVENT_TYPE_NAME,
-              GLOBEX_MDP3_EVENT_TYPE_FILTER,
-              GLOBEX_MDP3_EVENT_TYPE_TYPE,
-              GLOBEX_MDP3_EVENT_TYPE_DISPLAY,
+            { "Event Type",
+              "globex.mdp3.eventtype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_event_type_vals),
-              GLOBEX_MDP3_EVENT_TYPE_MASK,
-              GLOBEX_MDP3_EVENT_TYPE_DESCRIPTION,
+              0x0,
+              "Code to represent the type of event",
               HFILL } },
         { &hf_globex_mdp3_financial_instrument_full_name,
-            { GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_NAME,
-              GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_FILTER,
-              GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_TYPE,
-              GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_DISPLAY,
+            { "Financial Instrument Full Name",
+              "globex.mdp3.financialinstrumentfullname",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_MASK,
-              GLOBEX_MDP3_FINANCIAL_INSTRUMENT_FULL_NAME_DESCRIPTION,
+              0x0,
+              "Long name of the instrument",
               HFILL } },
         { &hf_globex_mdp3_firm,
-            { GLOBEX_MDP3_FIRM_NAME,
-              GLOBEX_MDP3_FIRM_FILTER,
-              GLOBEX_MDP3_FIRM_TYPE,
-              GLOBEX_MDP3_FIRM_DISPLAY,
+            { "Firm",
+              "globex.mdp3.firm",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_FIRM_MASK,
-              GLOBEX_MDP3_FIRM_DESCRIPTION,
+              0x0,
+              "Firm ID",
               HFILL } },
         { &hf_globex_mdp3_fix_rate_local_time,
-            { GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_NAME,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_FILTER,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_TYPE,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_DISPLAY,
+            { "Fix Rate Local Time",
+              "globex.mdp3.fixratelocaltime",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_MASK,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_DESCRIPTION,
+              0x0,
+              "Fixing Rate Local Time, denoted in HH:MM:SS format",
               HFILL } },
         { &hf_globex_mdp3_fix_rate_local_time_zone,
-            { GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_NAME,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_FILTER,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_TYPE,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_DISPLAY,
+            { "Fix Rate Local Time Zone",
+              "globex.mdp3.fixratelocaltimezone",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_MASK,
-              GLOBEX_MDP3_FIX_RATE_LOCAL_TIME_ZONE_DESCRIPTION,
+              0x0,
+              "Fixing Rate Local Time Zone corresponding to Fixing Local Time.",
               HFILL } },
         { &hf_globex_mdp3_flow_schedule_type,
-            { GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_NAME,
-              GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_FILTER,
-              GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_TYPE,
-              GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_DISPLAY,
+            { "Flow Schedule Type",
+              "globex.mdp3.flowscheduletype",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_127),
-              GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_MASK,
-              GLOBEX_MDP3_FLOW_SCHEDULE_TYPE_DESCRIPTION,
+              0x0,
+              "The schedule according to which the electricity is delivered in a physical contract, or priced in a financial contract. Specifies whether the contract is defined according to the Easter Peak, Eastern Off-Peak, Western Peak or Western Off-Peak.",
               HFILL } },
         { &hf_globex_mdp3_fx_benchmark_rate_fix,
-            { GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_NAME,
-              GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_FILTER,
-              GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_TYPE,
-              GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_DISPLAY,
+            { "Fx Benchmark Rate Fix",
+              "globex.mdp3.fxbenchmarkratefix",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_MASK,
-              GLOBEX_MDP3_FX_BENCHMARK_RATE_FIX_DESCRIPTION,
+              0x0,
+              "Fixing Rate Description",
               HFILL } },
         { &hf_globex_mdp3_fx_currency_symbol,
-            { GLOBEX_MDP3_FX_CURRENCY_SYMBOL_NAME,
-              GLOBEX_MDP3_FX_CURRENCY_SYMBOL_FILTER,
-              GLOBEX_MDP3_FX_CURRENCY_SYMBOL_TYPE,
-              GLOBEX_MDP3_FX_CURRENCY_SYMBOL_DISPLAY,
+            { "Fx Currency Symbol",
+              "globex.mdp3.fxcurrencysymbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_FX_CURRENCY_SYMBOL_MASK,
-              GLOBEX_MDP3_FX_CURRENCY_SYMBOL_DESCRIPTION,
+              0x0,
+              "Base/Local. Denotes the currency pair in CCY1/CCY2 convention",
               HFILL } },
         { &hf_globex_mdp3_fx_min_lot_size,
-            { GLOBEX_MDP3_FX_MIN_LOT_SIZE_NAME,
-              GLOBEX_MDP3_FX_MIN_LOT_SIZE_FILTER,
-              GLOBEX_MDP3_FX_MIN_LOT_SIZE_TYPE,
-              GLOBEX_MDP3_FX_MIN_LOT_SIZE_DISPLAY,
+            { "Fx Min Lot Size",
+              "globex.mdp3.fxminlotsize",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_FX_MIN_LOT_SIZE_MASK,
-              GLOBEX_MDP3_FX_MIN_LOT_SIZE_DESCRIPTION,
+              0x0,
+              "For FX instruments in the repeating group with Tag 1093-LotType=2, Tag 1231-MinLotSize provides a Regular Amount - a default order size on the Workstation screen. With tag 1093-LotType= 5, Tag 1231-MinLotSize value represents standard min order qty increment. With tag 1093-LotType=6 tag 1231-MinLotSize contains SizePriorityQty for instruments trading with Match Algorithm = P (Size Priority)",
               HFILL } },
         { &hf_globex_mdp3_halt_reason,
-            { GLOBEX_MDP3_HALT_REASON_NAME,
-              GLOBEX_MDP3_HALT_REASON_FILTER,
-              GLOBEX_MDP3_HALT_REASON_TYPE,
-              GLOBEX_MDP3_HALT_REASON_DISPLAY,
+            { "Halt Reason",
+              "globex.mdp3.haltreason",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_halt_reason_vals),
-              GLOBEX_MDP3_HALT_REASON_MASK,
-              GLOBEX_MDP3_HALT_REASON_DESCRIPTION,
+              0x0,
+              "Identifies the reason for the status change",
               HFILL } },
         { &hf_globex_mdp3_heart_bt_int,
-            { GLOBEX_MDP3_HEART_BT_INT_NAME,
-              GLOBEX_MDP3_HEART_BT_INT_FILTER,
-              GLOBEX_MDP3_HEART_BT_INT_TYPE,
-              GLOBEX_MDP3_HEART_BT_INT_DISPLAY,
+            { "Heart Bt Int",
+              "globex.mdp3.heartbtint",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_HEART_BT_INT_MASK,
-              GLOBEX_MDP3_HEART_BT_INT_DESCRIPTION,
+              0x0,
+              "Heartbeat interval (seconds)",
               HFILL } },
         { &hf_globex_mdp3_high_limit_price,
-            { GLOBEX_MDP3_HIGH_LIMIT_PRICE_NAME,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_FILTER,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_TYPE,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_DISPLAY,
+            { "High Limit Price",
+              "globex.mdp3.highlimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_MASK,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_DESCRIPTION,
+              0x0,
+              "Upper price threshold for the instrument",
               HFILL } },
         { &hf_globex_mdp3_high_limit_price_v19,
-            { GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_NAME,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_FILTER,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_TYPE,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_DISPLAY,
+            { "High Limit Price",
+              "globex.mdp3.highlimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_MASK,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_V19_DESCRIPTION,
+              0x0,
+              "Allowable high limit price for the trading day",
               HFILL } },
         { &hf_globex_mdp3_high_limit_price_ex,
-            { GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_NAME,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_FILTER,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_TYPE,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_DISPLAY,
+            { "High Limit Price Ex",
+              "globex.mdp3.highlimitpriceex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_MASK,
-              GLOBEX_MDP3_HIGH_LIMIT_PRICE_EX_DESCRIPTION,
+              0x0,
+              "Upper price threshold for the instrument",
               HFILL } },
         { &hf_globex_mdp3_hmac_signature,
-            { GLOBEX_MDP3_HMAC_SIGNATURE_NAME,
-              GLOBEX_MDP3_HMAC_SIGNATURE_FILTER,
-              GLOBEX_MDP3_HMAC_SIGNATURE_TYPE,
-              GLOBEX_MDP3_HMAC_SIGNATURE_DISPLAY,
+            { "Hmac Signature",
+              "globex.mdp3.hmacsignature",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_HMAC_SIGNATURE_MASK,
-              GLOBEX_MDP3_HMAC_SIGNATURE_DESCRIPTION,
+              0x0,
+              "Contains the HMAC signature",
               HFILL } },
         { &hf_globex_mdp3_instrument_guid,
-            { GLOBEX_MDP3_INSTRUMENT_GUID_NAME,
-              GLOBEX_MDP3_INSTRUMENT_GUID_FILTER,
-              GLOBEX_MDP3_INSTRUMENT_GUID_TYPE,
-              GLOBEX_MDP3_INSTRUMENT_GUID_DISPLAY,
+            { "Instrument Guid",
+              "globex.mdp3.instrumentguid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_INSTRUMENT_GUID_MASK,
-              GLOBEX_MDP3_INSTRUMENT_GUID_DESCRIPTION,
+              0x0,
+              "External unique instrument ID",
               HFILL } },
         { &hf_globex_mdp3_intervening_days,
-            { GLOBEX_MDP3_INTERVENING_DAYS_NAME,
-              GLOBEX_MDP3_INTERVENING_DAYS_FILTER,
-              GLOBEX_MDP3_INTERVENING_DAYS_TYPE,
-              GLOBEX_MDP3_INTERVENING_DAYS_DISPLAY,
+            { "Intervening Days",
+              "globex.mdp3.interveningdays",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_INTERVENING_DAYS_MASK,
-              GLOBEX_MDP3_INTERVENING_DAYS_DESCRIPTION,
+              0x0,
+              "For SPOT, number of business days between trade date and value (settlement) date. For NDF, number of business days between NDF valuation (fixing) and settlement",
               HFILL } },
         { &hf_globex_mdp3_issue_date,
-            { GLOBEX_MDP3_ISSUE_DATE_NAME,
-              GLOBEX_MDP3_ISSUE_DATE_FILTER,
-              GLOBEX_MDP3_ISSUE_DATE_TYPE,
-              GLOBEX_MDP3_ISSUE_DATE_DISPLAY,
+            { "Issue Date",
+              "globex.mdp3.issuedate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_ISSUE_DATE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_issuer,
-            { GLOBEX_MDP3_ISSUER_NAME,
-              GLOBEX_MDP3_ISSUER_FILTER,
-              GLOBEX_MDP3_ISSUER_TYPE,
-              GLOBEX_MDP3_ISSUER_DISPLAY,
+            { "Issuer",
+              "globex.mdp3.issuer",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_ISSUER_MASK,
-              GLOBEX_MDP3_ISSUER_DESCRIPTION,
+              0x0,
+              "Name of security issuer or the Legal Entity Identifier (LEI - the International ISO standard 17442)",
               HFILL } },
         { &hf_globex_mdp3_last_msg_seq_num_processed,
-            { GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_NAME,
-              GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_FILTER,
-              GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_TYPE,
-              GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_DISPLAY,
+            { "Last Msg Seq Num Processed",
+              "globex.mdp3.lastmsgseqnumprocessed",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_MASK,
-              GLOBEX_MDP3_LAST_MSG_SEQ_NUM_PROCESSED_DESCRIPTION,
+              0x0,
+              "Sequence number of the last Incremental feed packet processed. This value is used to synchronize the snapshot loop with the real-time feed",
               HFILL } },
         { &hf_globex_mdp3_last_qty,
-            { GLOBEX_MDP3_LAST_QTY_NAME,
-              GLOBEX_MDP3_LAST_QTY_FILTER,
-              GLOBEX_MDP3_LAST_QTY_TYPE,
-              GLOBEX_MDP3_LAST_QTY_DISPLAY,
+            { "Last Qty",
+              "globex.mdp3.lastqty",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_LAST_QTY_MASK,
-              GLOBEX_MDP3_LAST_QTY_DESCRIPTION,
+              0x0,
+              "Quantity bought or sold on this last fill",
               HFILL } },
         { &hf_globex_mdp3_last_update_time,
-            { GLOBEX_MDP3_LAST_UPDATE_TIME_NAME,
-              GLOBEX_MDP3_LAST_UPDATE_TIME_FILTER,
-              GLOBEX_MDP3_LAST_UPDATE_TIME_TYPE,
-              GLOBEX_MDP3_LAST_UPDATE_TIME_DISPLAY,
+            { "Last Update Time",
+              "globex.mdp3.lastupdatetime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_LAST_UPDATE_TIME_MASK,
-              GLOBEX_MDP3_LAST_UPDATE_TIME_DESCRIPTION,
+              0x0,
+              "UTC Date and time of last Security Definition add, update or delete on a given Market Data channel",
               HFILL } },
         { &hf_globex_mdp3_leg_option_delta,
-            { GLOBEX_MDP3_LEG_OPTION_DELTA_NAME,
-              GLOBEX_MDP3_LEG_OPTION_DELTA_FILTER,
-              GLOBEX_MDP3_LEG_OPTION_DELTA_TYPE,
-              GLOBEX_MDP3_LEG_OPTION_DELTA_DISPLAY,
+            { "Leg Option Delta",
+              "globex.mdp3.legoptiondelta",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_4_32_nullable),
-              GLOBEX_MDP3_LEG_OPTION_DELTA_MASK,
-              GLOBEX_MDP3_LEG_OPTION_DELTA_DESCRIPTION,
+              0x0,
+              "Delta used to calculate the quantity of futures used to cover the option or option strategy",
               HFILL } },
         { &hf_globex_mdp3_leg_price,
-            { GLOBEX_MDP3_LEG_PRICE_NAME,
-              GLOBEX_MDP3_LEG_PRICE_FILTER,
-              GLOBEX_MDP3_LEG_PRICE_TYPE,
-              GLOBEX_MDP3_LEG_PRICE_DISPLAY,
+            { "Leg Price",
+              "globex.mdp3.legprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_LEG_PRICE_MASK,
-              GLOBEX_MDP3_LEG_PRICE_DESCRIPTION,
+              0x0,
+              "Price for the future leg of a UDS Covered instrument",
               HFILL } },
         { &hf_globex_mdp3_leg_price_v19,
-            { GLOBEX_MDP3_LEG_PRICE_V19_NAME,
-              GLOBEX_MDP3_LEG_PRICE_V19_FILTER,
-              GLOBEX_MDP3_LEG_PRICE_V19_TYPE,
-              GLOBEX_MDP3_LEG_PRICE_V19_DISPLAY,
+            { "Leg Price",
+              "globex.mdp3.legprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_LEG_PRICE_V19_MASK,
-              GLOBEX_MDP3_LEG_PRICE_V19_DESCRIPTION,
+              0x0,
+              "Price for the future leg of a UDS Covered instrument",
               HFILL } },
         { &hf_globex_mdp3_leg_price_ex,
-            { GLOBEX_MDP3_LEG_PRICE_EX_NAME,
-              GLOBEX_MDP3_LEG_PRICE_EX_FILTER,
-              GLOBEX_MDP3_LEG_PRICE_EX_TYPE,
-              GLOBEX_MDP3_LEG_PRICE_EX_DISPLAY,
+            { "Leg Price Ex",
+              "globex.mdp3.legpriceex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_LEG_PRICE_EX_MASK,
-              GLOBEX_MDP3_LEG_PRICE_EX_DESCRIPTION,
+              0x0,
+              "Price for the future leg of a UDS Covered instrument",
               HFILL } },
         { &hf_globex_mdp3_leg_ratio_qty,
-            { GLOBEX_MDP3_LEG_RATIO_QTY_NAME,
-              GLOBEX_MDP3_LEG_RATIO_QTY_FILTER,
-              GLOBEX_MDP3_LEG_RATIO_QTY_TYPE,
-              GLOBEX_MDP3_LEG_RATIO_QTY_DISPLAY,
+            { "Leg Ratio Qty",
+              "globex.mdp3.legratioqty",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_LEG_RATIO_QTY_MASK,
-              GLOBEX_MDP3_LEG_RATIO_QTY_DESCRIPTION,
+              0x0,
+              "Leg ratio of quantity for this individual leg relative to the entire multi-leg instrument",
               HFILL } },
         { &hf_globex_mdp3_leg_security_id,
-            { GLOBEX_MDP3_LEG_SECURITY_ID_NAME,
-              GLOBEX_MDP3_LEG_SECURITY_ID_FILTER,
-              GLOBEX_MDP3_LEG_SECURITY_ID_TYPE,
-              GLOBEX_MDP3_LEG_SECURITY_ID_DISPLAY,
+            { "Leg Security Id",
+              "globex.mdp3.legsecurityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_LEG_SECURITY_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_leg_side,
-            { GLOBEX_MDP3_LEG_SIDE_NAME,
-              GLOBEX_MDP3_LEG_SIDE_FILTER,
-              GLOBEX_MDP3_LEG_SIDE_TYPE,
-              GLOBEX_MDP3_LEG_SIDE_DISPLAY,
+            { "Leg Side",
+              "globex.mdp3.legside",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_leg_side_vals),
-              GLOBEX_MDP3_LEG_SIDE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_logout_text,
-            { GLOBEX_MDP3_LOGOUT_TEXT_NAME,
-              GLOBEX_MDP3_LOGOUT_TEXT_FILTER,
-              GLOBEX_MDP3_LOGOUT_TEXT_TYPE,
-              GLOBEX_MDP3_LOGOUT_TEXT_DISPLAY,
+            { "Logout Text",
+              "globex.mdp3.logouttext",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_LOGOUT_TEXT_MASK,
-              GLOBEX_MDP3_LOGOUT_TEXT_DESCRIPTION,
+              0x0,
+              "Free format text string. May include logout confirmation or reason for logout",
               HFILL } },
         { &hf_globex_mdp3_lot_type,
-            { GLOBEX_MDP3_LOT_TYPE_NAME,
-              GLOBEX_MDP3_LOT_TYPE_FILTER,
-              GLOBEX_MDP3_LOT_TYPE_TYPE,
-              GLOBEX_MDP3_LOT_TYPE_DISPLAY,
+            { "Lot Type",
+              "globex.mdp3.lottype",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_LOT_TYPE_MASK,
-              GLOBEX_MDP3_LOT_TYPE_DESCRIPTION,
+              0x0,
+              "This tag is required to interpret the value in tag 1231-MinLotSize",
               HFILL } },
         { &hf_globex_mdp3_low_limit_price,
-            { GLOBEX_MDP3_LOW_LIMIT_PRICE_NAME,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_FILTER,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_TYPE,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_DISPLAY,
+            { "Low Limit Price",
+              "globex.mdp3.lowlimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_MASK,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_DESCRIPTION,
+              0x0,
+              "Lower price threshold for the instrument",
               HFILL } },
         { &hf_globex_mdp3_low_limit_price_v19,
-            { GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_NAME,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_FILTER,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_TYPE,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_DISPLAY,
+            { "Low Limit Price",
+              "globex.mdp3.lowlimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_MASK,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_V19_DESCRIPTION,
+              0x0,
+              "Allowable low limit price for the trading day",
               HFILL } },
         { &hf_globex_mdp3_low_limit_price_ex,
-            { GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_NAME,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_FILTER,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_TYPE,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_DISPLAY,
+            { "Low Limit Price Ex",
+              "globex.mdp3.lowlimitpriceex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_MASK,
-              GLOBEX_MDP3_LOW_LIMIT_PRICE_EX_DESCRIPTION,
+              0x0,
+              "Lower price threshold for the instrument",
               HFILL } },
         { &hf_globex_mdp3_main_fraction,
-            { GLOBEX_MDP3_MAIN_FRACTION_NAME,
-              GLOBEX_MDP3_MAIN_FRACTION_FILTER,
-              GLOBEX_MDP3_MAIN_FRACTION_TYPE,
-              GLOBEX_MDP3_MAIN_FRACTION_DISPLAY,
+            { "Main Fraction",
+              "globex.mdp3.mainfraction",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_MAIN_FRACTION_MASK,
-              GLOBEX_MDP3_MAIN_FRACTION_DESCRIPTION,
+              0x0,
+              "Price Denominator of Main Fraction",
               HFILL } },
         { &hf_globex_mdp3_market_depth,
-            { GLOBEX_MDP3_MARKET_DEPTH_NAME,
-              GLOBEX_MDP3_MARKET_DEPTH_FILTER,
-              GLOBEX_MDP3_MARKET_DEPTH_TYPE,
-              GLOBEX_MDP3_MARKET_DEPTH_DISPLAY,
+            { "Market Depth",
+              "globex.mdp3.marketdepth",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MARKET_DEPTH_MASK,
-              GLOBEX_MDP3_MARKET_DEPTH_DESCRIPTION,
+              0x0,
+              "Book depth",
               HFILL } },
         { &hf_globex_mdp3_market_segment_id,
-            { GLOBEX_MDP3_MARKET_SEGMENT_ID_NAME,
-              GLOBEX_MDP3_MARKET_SEGMENT_ID_FILTER,
-              GLOBEX_MDP3_MARKET_SEGMENT_ID_TYPE,
-              GLOBEX_MDP3_MARKET_SEGMENT_ID_DISPLAY,
+            { "Market Segment Id",
+              "globex.mdp3.marketsegmentid",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MARKET_SEGMENT_ID_MASK,
-              GLOBEX_MDP3_MARKET_SEGMENT_ID_DESCRIPTION,
+              0x0,
+              "Identifies the market segment, populated for all CME Globex instruments",
               HFILL } },
         { &hf_globex_mdp3_market_set,
-            { GLOBEX_MDP3_MARKET_SET_NAME,
-              GLOBEX_MDP3_MARKET_SET_FILTER,
-              GLOBEX_MDP3_MARKET_SET_TYPE,
-              GLOBEX_MDP3_MARKET_SET_DISPLAY,
+            { "Market Set",
+              "globex.mdp3.marketset",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_MARKET_SET_MASK,
-              GLOBEX_MDP3_MARKET_SET_DESCRIPTION,
+              0x0,
+              "Market Set defines the bilateral relationship and Self Match Prevention configuration for eligible markets",
               HFILL } },
         { &hf_globex_mdp3_match_algorithm,
-            { GLOBEX_MDP3_MATCH_ALGORITHM_NAME,
-              GLOBEX_MDP3_MATCH_ALGORITHM_FILTER,
-              GLOBEX_MDP3_MATCH_ALGORITHM_TYPE,
-              GLOBEX_MDP3_MATCH_ALGORITHM_DISPLAY,
+            { "Match Algorithm",
+              "globex.mdp3.matchalgorithm",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_MATCH_ALGORITHM_MASK,
-              GLOBEX_MDP3_MATCH_ALGORITHM_DESCRIPTION,
+              0x0,
+              "Matching algorithm",
               HFILL } },
         { &hf_globex_mdp3_maturity_date,
-            { GLOBEX_MDP3_MATURITY_DATE_NAME,
-              GLOBEX_MDP3_MATURITY_DATE_FILTER,
-              GLOBEX_MDP3_MATURITY_DATE_TYPE,
-              GLOBEX_MDP3_MATURITY_DATE_DISPLAY,
+            { "Maturity Date",
+              "globex.mdp3.maturitydate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_MATURITY_DATE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_max_bid_ask_constraint,
-            { GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_NAME,
-              GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_FILTER,
-              GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_TYPE,
-              GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_DISPLAY,
+            { "Max Bid Ask Constraint",
+              "globex.mdp3.maxbidaskconstraint",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_MASK,
-              GLOBEX_MDP3_MAX_BID_ASK_CONSTRAINT_DESCRIPTION,
+              0x0,
+              "Maximum bid/ask spread for which sub-tick orders will be accepted (Sub tick orders will be rejected if bid/ask spread is greater than this value)",
               HFILL } },
         { &hf_globex_mdp3_max_no_of_substitutions,
-            { GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_NAME,
-              GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_FILTER,
-              GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_TYPE,
-              GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_DISPLAY,
+            { "Max No Of Substitutions",
+              "globex.mdp3.maxnoofsubstitutions",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_MASK,
-              GLOBEX_MDP3_MAX_NO_OF_SUBSTITUTIONS_DESCRIPTION,
+              0x0,
+              "Max number of substitutions allowed. The value of 0 indicates that substitutions are not allowed",
               HFILL } },
         { &hf_globex_mdp3_max_price_discretion_offset,
-            { GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_NAME,
-              GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_FILTER,
-              GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_TYPE,
-              GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_DISPLAY,
+            { "Max Price Discretion Offset",
+              "globex.mdp3.maxpricediscretionoffset",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_MASK,
-              GLOBEX_MDP3_MAX_PRICE_DISCRETION_OFFSET_DESCRIPTION,
+              0x0,
+              "Max allowed discretionary offset from Limit order price. When the value in this field = 0, discretionary price cannot be submitted for the instrument",
               HFILL } },
         { &hf_globex_mdp3_max_price_variation,
-            { GLOBEX_MDP3_MAX_PRICE_VARIATION_NAME,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_FILTER,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_TYPE,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_DISPLAY,
+            { "Max Price Variation",
+              "globex.mdp3.maxpricevariation",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_MASK,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_DESCRIPTION,
+              0x0,
+              "Differential value for price banding",
               HFILL } },
         { &hf_globex_mdp3_max_price_variation_v19,
-            { GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_NAME,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_FILTER,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_TYPE,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_DISPLAY,
+            { "Max Price Variation",
+              "globex.mdp3.maxpricevariation",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_MASK,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_V19_DESCRIPTION,
+              0x0,
+              "Differential value for price banding.",
               HFILL } },
         { &hf_globex_mdp3_max_price_variation_ex,
-            { GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_NAME,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_FILTER,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_TYPE,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_DISPLAY,
+            { "Max Price Variation Ex",
+              "globex.mdp3.maxpricevariationex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_MASK,
-              GLOBEX_MDP3_MAX_PRICE_VARIATION_EX_DESCRIPTION,
+              0x0,
+              "Differential value for price banding",
               HFILL } },
         { &hf_globex_mdp3_max_trade_vol,
-            { GLOBEX_MDP3_MAX_TRADE_VOL_NAME,
-              GLOBEX_MDP3_MAX_TRADE_VOL_FILTER,
-              GLOBEX_MDP3_MAX_TRADE_VOL_TYPE,
-              GLOBEX_MDP3_MAX_TRADE_VOL_DISPLAY,
+            { "Max Trade Vol",
+              "globex.mdp3.maxtradevol",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MAX_TRADE_VOL_MASK,
-              GLOBEX_MDP3_MAX_TRADE_VOL_DESCRIPTION,
+              0x0,
+              "The maximum trading volume for a security",
               HFILL } },
         { &hf_globex_mdp3_md_display_qty,
-            { GLOBEX_MDP3_MD_DISPLAY_QTY_NAME,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_FILTER,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_TYPE,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_DISPLAY,
+            { "Md Display Qty",
+              "globex.mdp3.mddisplayqty",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_MASK,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_DESCRIPTION,
+              0x0,
+              "Visible order qty",
               HFILL } },
         { &hf_globex_mdp3_md_display_qty_optional,
-            { GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_DISPLAY,
+            { "Md Display Qty Optional",
+              "globex.mdp3.mddisplayqtyoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_DISPLAY_QTY_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Visible qty of order",
               HFILL } },
         { &hf_globex_mdp3_md_entry_px,
-            { GLOBEX_MDP3_MD_ENTRY_PX_NAME,
-              GLOBEX_MDP3_MD_ENTRY_PX_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_PX_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_PX_DISPLAY,
+            { "Md Entry Px",
+              "globex.mdp3.mdentrypx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64),
-              GLOBEX_MDP3_MD_ENTRY_PX_MASK,
-              GLOBEX_MDP3_MD_ENTRY_PX_DESCRIPTION,
+              0x0,
+              "Market Data entry price",
               HFILL } },
         { &hf_globex_mdp3_md_entry_px_ex,
-            { GLOBEX_MDP3_MD_ENTRY_PX_EX_NAME,
-              GLOBEX_MDP3_MD_ENTRY_PX_EX_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_PX_EX_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_PX_EX_DISPLAY,
+            { "Md Entry Px Ex",
+              "globex.mdp3.mdentrypxex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_MD_ENTRY_PX_EX_MASK,
-              GLOBEX_MDP3_MD_ENTRY_PX_EX_DESCRIPTION,
+              0x0,
+              "Trade price",
               HFILL } },
         { &hf_globex_mdp3_md_entry_px_optional,
-            { GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_DISPLAY,
+            { "Md Entry Px Optional",
+              "globex.mdp3.mdentrypxoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Market Data entry price",
               HFILL } },
         { &hf_globex_mdp3_md_entry_px_optional_ex,
-            { GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_NAME,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_DISPLAY,
+            { "Md Entry Px Optional Ex",
+              "globex.mdp3.mdentrypxoptionalex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_MASK,
-              GLOBEX_MDP3_MD_ENTRY_PX_OPTIONAL_EX_DESCRIPTION,
+              0x0,
+              "Workup price",
               HFILL } },
         { &hf_globex_mdp3_md_entry_size,
-            { GLOBEX_MDP3_MD_ENTRY_SIZE_NAME,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_DISPLAY,
+            { "Md Entry Size",
+              "globex.mdp3.mdentrysize",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_MASK,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_DESCRIPTION,
+              0x0,
+              "Consolidated trade quantity, notional",
               HFILL } },
         { &hf_globex_mdp3_md_entry_size_v18,
-            { GLOBEX_MDP3_MD_ENTRY_SIZE_V18_NAME,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_V18_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_V18_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_V18_DISPLAY,
+            { "Md Entry Size",
+              "globex.mdp3.mdentrysize",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_V18_MASK,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_V18_DESCRIPTION,
+              0x0,
+              "Trade quantity",
               HFILL } },
         { &hf_globex_mdp3_md_entry_size_optional,
-            { GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_DISPLAY,
+            { "Md Entry Size Optional",
+              "globex.mdp3.mdentrysizeoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Aggregate booked qty at price level, notional",
               HFILL } },
         { &hf_globex_mdp3_md_entry_size_optional_v18,
-            { GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_NAME,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_DISPLAY,
+            { "Md Entry Size Optional",
+              "globex.mdp3.mdentrysizeoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_MASK,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_OPTIONAL_V18_DESCRIPTION,
+              0x0,
+              "Market Data entry size",
               HFILL } },
         { &hf_globex_mdp3_md_entry_size_short,
-            { GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_NAME,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_DISPLAY,
+            { "Md Entry Size Short",
+              "globex.mdp3.mdentrysizeshort",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_MASK,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_DESCRIPTION,
+              0x0,
+              "Cumulative traded volume",
               HFILL } },
         { &hf_globex_mdp3_md_entry_size_short_optional,
-            { GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_DISPLAY,
+            { "Md Entry Size Short Optional",
+              "globex.mdp3.mdentrysizeshortoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_ENTRY_SIZE_SHORT_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Market Data entry size",
               HFILL } },
         { &hf_globex_mdp3_md_entry_type,
-            { GLOBEX_MDP3_MD_ENTRY_TYPE_NAME,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DISPLAY,
+            { "Md Entry Type",
+              "globex.mdp3.mdentrytype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_mdp3_md_entry_type_vals),
-              GLOBEX_MDP3_MD_ENTRY_TYPE_MASK,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DESCRIPTION,
+              0x0,
+              "Market Data entry type",
               HFILL } },
         { &hf_globex_mdp3_md_entry_type_book,
-            { GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_NAME,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_DISPLAY,
+            { "Md Entry Type Book",
+              "globex.mdp3.mdentrytypebook",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_mdp3_md_entry_type_book_vals),
-              GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_MASK,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_BOOK_DESCRIPTION,
+              0x0,
+              "Market Data entry type",
               HFILL } },
         { &hf_globex_mdp3_md_entry_type_daily_statistics,
-            { GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_NAME,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_DISPLAY,
+            { "Md Entry Type Daily Statistics",
+              "globex.mdp3.mdentrytypedailystatistics",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_mdp3_md_entry_type_daily_statistics_vals),
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_MASK,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_DAILY_STATISTICS_DESCRIPTION,
+              0x0,
+              "Market Data entry type",
               HFILL } },
         { &hf_globex_mdp3_md_entry_type_statistics,
-            { GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_NAME,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_FILTER,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_TYPE,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_DISPLAY,
+            { "Md Entry Type Statistics",
+              "globex.mdp3.mdentrytypestatistics",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_mdp3_md_entry_type_statistics_vals),
-              GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_MASK,
-              GLOBEX_MDP3_MD_ENTRY_TYPE_STATISTICS_DESCRIPTION,
+              0x0,
+              "Market Data entry type",
               HFILL } },
         { &hf_globex_mdp3_md_feed_type,
-            { GLOBEX_MDP3_MD_FEED_TYPE_NAME,
-              GLOBEX_MDP3_MD_FEED_TYPE_FILTER,
-              GLOBEX_MDP3_MD_FEED_TYPE_TYPE,
-              GLOBEX_MDP3_MD_FEED_TYPE_DISPLAY,
+            { "Md Feed Type",
+              "globex.mdp3.mdfeedtype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_MD_FEED_TYPE_MASK,
-              GLOBEX_MDP3_MD_FEED_TYPE_DESCRIPTION,
+              0x0,
+              "Describes a class of service for a given data feed. GBX- Real Book, GBI-Implied Book",
               HFILL } },
         { &hf_globex_mdp3_md_order_priority,
-            { GLOBEX_MDP3_MD_ORDER_PRIORITY_NAME,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_FILTER,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_TYPE,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_DISPLAY,
+            { "Md Order Priority",
+              "globex.mdp3.mdorderpriority",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_MASK,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_DESCRIPTION,
+              0x0,
+              "Order priority for execution on the order book",
               HFILL } },
         { &hf_globex_mdp3_md_order_priority_v19,
-            { GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_NAME,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_FILTER,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_TYPE,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_DISPLAY,
+            { "Md Order Priority",
+              "globex.mdp3.mdorderpriority",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_MASK,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_V19_DESCRIPTION,
+              0x0,
+              "Order priority for execution on the order book",
               HFILL } },
         { &hf_globex_mdp3_md_order_priority_optional,
-            { GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_DISPLAY,
+            { "Md Order Priority Optional",
+              "globex.mdp3.mdorderpriorityoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_ORDER_PRIORITY_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Order priority for execution on the order book",
               HFILL } },
         { &hf_globex_mdp3_md_price_level,
-            { GLOBEX_MDP3_MD_PRICE_LEVEL_NAME,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_FILTER,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_TYPE,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_DISPLAY,
+            { "Md Price Level",
+              "globex.mdp3.mdpricelevel",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_MASK,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_DESCRIPTION,
+              0x0,
+              "Aggregate book level",
               HFILL } },
         { &hf_globex_mdp3_md_price_level_optional,
-            { GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_DISPLAY,
+            { "Md Price Level Optional",
+              "globex.mdp3.mdpriceleveloptional",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_127),
-              GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Aggregate book position",
               HFILL } },
         { &hf_globex_mdp3_md_price_level_unsigned_optional,
-            { GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_DISPLAY,
+            { "Md Price Level Unsigned Optional",
+              "globex.mdp3.mdpricelevelunsignedoptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_PRICE_LEVEL_UNSIGNED_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Aggregate book level",
               HFILL } },
         { &hf_globex_mdp3_md_req_id,
-            { GLOBEX_MDP3_MD_REQ_ID_NAME,
-              GLOBEX_MDP3_MD_REQ_ID_FILTER,
-              GLOBEX_MDP3_MD_REQ_ID_TYPE,
-              GLOBEX_MDP3_MD_REQ_ID_DISPLAY,
+            { "Md Req Id",
+              "globex.mdp3.mdreqid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_REQ_ID_MASK,
-              GLOBEX_MDP3_MD_REQ_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier for Market Data Request. Must be unique per session so it can be referenced in Request Ack or Request Reject responses from the exchange",
               HFILL } },
         { &hf_globex_mdp3_md_req_id_optional,
-            { GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_DISPLAY,
+            { "Md Req Id Optional",
+              "globex.mdp3.mdreqidoptional",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_4294967295),
-              GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_REQ_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Unique identifier for Market Data Request",
               HFILL } },
         { &hf_globex_mdp3_md_req_id_status,
-            { GLOBEX_MDP3_MD_REQ_ID_STATUS_NAME,
-              GLOBEX_MDP3_MD_REQ_ID_STATUS_FILTER,
-              GLOBEX_MDP3_MD_REQ_ID_STATUS_TYPE,
-              GLOBEX_MDP3_MD_REQ_ID_STATUS_DISPLAY,
+            { "Md Req Id Status",
+              "globex.mdp3.mdreqidstatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_md_req_id_status_vals),
-              GLOBEX_MDP3_MD_REQ_ID_STATUS_MASK,
-              GLOBEX_MDP3_MD_REQ_ID_STATUS_DESCRIPTION,
+              0x0,
+              "Status of the request acknowledgement",
               HFILL } },
         { &hf_globex_mdp3_md_req_rej_reason,
-            { GLOBEX_MDP3_MD_REQ_REJ_REASON_NAME,
-              GLOBEX_MDP3_MD_REQ_REJ_REASON_FILTER,
-              GLOBEX_MDP3_MD_REQ_REJ_REASON_TYPE,
-              GLOBEX_MDP3_MD_REQ_REJ_REASON_DISPLAY,
+            { "Md Req Rej Reason",
+              "globex.mdp3.mdreqrejreason",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_md_req_rej_reason_vals),
-              GLOBEX_MDP3_MD_REQ_REJ_REASON_MASK,
-              GLOBEX_MDP3_MD_REQ_REJ_REASON_DESCRIPTION,
+              0x0,
+              "Market Data Request Reject reason code",
               HFILL } },
         { &hf_globex_mdp3_md_security_trading_status,
-            { GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_NAME,
-              GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_FILTER,
-              GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_TYPE,
-              GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_DISPLAY,
+            { "Md Security Trading Status",
+              "globex.mdp3.mdsecuritytradingstatus",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_md_security_trading_status),
-              GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_MASK,
-              GLOBEX_MDP3_MD_SECURITY_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "Identifies the current trading state of the instrument",
               HFILL } },
         { &hf_globex_mdp3_md_stream_id,
-            { GLOBEX_MDP3_MD_STREAM_ID_NAME,
-              GLOBEX_MDP3_MD_STREAM_ID_FILTER,
-              GLOBEX_MDP3_MD_STREAM_ID_TYPE,
-              GLOBEX_MDP3_MD_STREAM_ID_DISPLAY,
+            { "Md Stream Id",
+              "globex.mdp3.mdstreamid",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_md_stream_id),
-              GLOBEX_MDP3_MD_STREAM_ID_MASK,
-              GLOBEX_MDP3_MD_STREAM_ID_DESCRIPTION,
+              0x0,
+              "Source of the Clean Price",
               HFILL } },
         { &hf_globex_mdp3_md_trade_entry,
-            { GLOBEX_MDP3_MD_TRADE_ENTRY_NAME,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_FILTER,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_TYPE,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_DISPLAY,
+            { "Md Trade Entry",
+              "globex.mdp3.mdtradeentry",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_MASK,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_DESCRIPTION,
+              0x0,
+              "Market Data Trade Entry ID",
               HFILL } },
         { &hf_globex_mdp3_md_trade_entry_id,
-            { GLOBEX_MDP3_MD_TRADE_ENTRY_ID_NAME,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_ID_FILTER,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_ID_TYPE,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_ID_DISPLAY,
+            { "Md Trade Entry Id",
+              "globex.mdp3.mdtradeentryid",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_4294967295),
-              GLOBEX_MDP3_MD_TRADE_ENTRY_ID_MASK,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_ID_DESCRIPTION,
+              0x0,
+              "Market Data Trade entry ID",
               HFILL } },
         { &hf_globex_mdp3_md_trade_entry_optional,
-            { GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_NAME,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_DISPLAY,
+            { "Md Trade Entry Optional",
+              "globex.mdp3.mdtradeentryoptional",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_4294967295),
-              GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_MASK,
-              GLOBEX_MDP3_MD_TRADE_ENTRY_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Market Data Trade entry ID",
               HFILL } },
         { &hf_globex_mdp3_md_update_action,
-            { GLOBEX_MDP3_MD_UPDATE_ACTION_NAME,
-              GLOBEX_MDP3_MD_UPDATE_ACTION_FILTER,
-              GLOBEX_MDP3_MD_UPDATE_ACTION_TYPE,
-              GLOBEX_MDP3_MD_UPDATE_ACTION_DISPLAY,
+            { "Md Update Action",
+              "globex.mdp3.mdupdateaction",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_md_update_action_vals),
-              GLOBEX_MDP3_MD_UPDATE_ACTION_MASK,
-              GLOBEX_MDP3_MD_UPDATE_ACTION_DESCRIPTION,
+              0x0,
+              "Market Data update action",
               HFILL } },
         { &hf_globex_mdp3_message_sequence_number,
-            { GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_NAME,
-              GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_FILTER,
-              GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_TYPE,
-              GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_DISPLAY,
+            { "Message Sequence Number",
+              "globex.mdp3.messagesequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_MASK,
-              GLOBEX_MDP3_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Packet Sequence Number",
               HFILL } },
         { &hf_globex_mdp3_message_size,
-            { GLOBEX_MDP3_MESSAGE_SIZE_NAME,
-              GLOBEX_MDP3_MESSAGE_SIZE_FILTER,
-              GLOBEX_MDP3_MESSAGE_SIZE_TYPE,
-              GLOBEX_MDP3_MESSAGE_SIZE_DISPLAY,
+            { "Message Size",
+              "globex.mdp3.messagesize",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MESSAGE_SIZE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_min_cab_price,
-            { GLOBEX_MDP3_MIN_CAB_PRICE_NAME,
-              GLOBEX_MDP3_MIN_CAB_PRICE_FILTER,
-              GLOBEX_MDP3_MIN_CAB_PRICE_TYPE,
-              GLOBEX_MDP3_MIN_CAB_PRICE_DISPLAY,
+            { "Min Cab Price",
+              "globex.mdp3.mincabprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MIN_CAB_PRICE_MASK,
-              GLOBEX_MDP3_MIN_CAB_PRICE_DESCRIPTION,
+              0x0,
+              "Defines cabinet price for outright options products",
               HFILL } },
         { &hf_globex_mdp3_min_cab_price_v19,
-            { GLOBEX_MDP3_MIN_CAB_PRICE_V19_NAME,
-              GLOBEX_MDP3_MIN_CAB_PRICE_V19_FILTER,
-              GLOBEX_MDP3_MIN_CAB_PRICE_V19_TYPE,
-              GLOBEX_MDP3_MIN_CAB_PRICE_V19_DISPLAY,
+            { "Min Cab Price",
+              "globex.mdp3.mincabprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_MIN_CAB_PRICE_V19_MASK,
-              GLOBEX_MDP3_MIN_CAB_PRICE_V19_DESCRIPTION,
+              0x0,
+              "Defines cabinet price for outright options products",
               HFILL } },
         { &hf_globex_mdp3_min_cab_price_ex,
-            { GLOBEX_MDP3_MIN_CAB_PRICE_EX_NAME,
-              GLOBEX_MDP3_MIN_CAB_PRICE_EX_FILTER,
-              GLOBEX_MDP3_MIN_CAB_PRICE_EX_TYPE,
-              GLOBEX_MDP3_MIN_CAB_PRICE_EX_DISPLAY,
+            { "Min Cab Price Ex",
+              "globex.mdp3.mincabpriceex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MIN_CAB_PRICE_EX_MASK,
-              GLOBEX_MDP3_MIN_CAB_PRICE_EX_DESCRIPTION,
+              0x0,
+              "Defines cabinet price for outright options products",
               HFILL } },
         { &hf_globex_mdp3_min_lot_size,
-            { GLOBEX_MDP3_MIN_LOT_SIZE_NAME,
-              GLOBEX_MDP3_MIN_LOT_SIZE_FILTER,
-              GLOBEX_MDP3_MIN_LOT_SIZE_TYPE,
-              GLOBEX_MDP3_MIN_LOT_SIZE_DISPLAY,
+            { "Min Lot Size",
+              "globex.mdp3.minlotsize",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_4_32_nullable),
-              GLOBEX_MDP3_MIN_LOT_SIZE_MASK,
-              GLOBEX_MDP3_MIN_LOT_SIZE_DESCRIPTION,
+              0x0,
+              "Minimum quantity accepted for order entry. If tag 1093-LotType=4, this value is the minimum quantity for order entry expressed in the applicable units, specified in tag 996-UnitOfMeasure, e.g. megawatts",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_DISPLAY,
+            { "Min Price Increment",
+              "globex.mdp3.minpriceincrement",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_DESCRIPTION,
+              0x0,
+              "Minimum constant tick for the instrument, sent only if instrument is non-VTT (Variable Tick table) eligible",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment_amount,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_DISPLAY,
+            { "Min Price Increment Amount",
+              "globex.mdp3.minpriceincrementamount",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_DESCRIPTION,
+              0x0,
+              "Monetary value equivalent to the minimum price fluctuation",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment_amount_v19,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_DISPLAY,
+            { "Min Price Increment Amount",
+              "globex.mdp3.minpriceincrementamount",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_V19_DESCRIPTION,
+              0x0,
+              "Monetary value equivalent to the minimum price fluctuation",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment_amount_ex,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_DISPLAY,
+            { "Min Price Increment Amount Ex",
+              "globex.mdp3.minpriceincrementamountex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_AMOUNT_EX_DESCRIPTION,
+              0x0,
+              "Monetary value equivalent to the minimum price fluctuation",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment_ex,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_DISPLAY,
+            { "Min Price Increment Ex",
+              "globex.mdp3.minpriceincrementex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_EX_DESCRIPTION,
+              0x0,
+              "Minimum constant tick for the instrument, sent only if instrument is non-VTT (Variable Tick table) eligible",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment_optional,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_DISPLAY,
+            { "Min Price Increment Optional",
+              "globex.mdp3.minpriceincrementoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Minimum constant tick for the instrument",
               HFILL } },
         { &hf_globex_mdp3_min_price_increment_optional_ex,
-            { GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_NAME,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_FILTER,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_TYPE,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_DISPLAY,
+            { "Min Price Increment Optional Ex",
+              "globex.mdp3.minpriceincrementoptionalex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_MASK,
-              GLOBEX_MDP3_MIN_PRICE_INCREMENT_OPTIONAL_EX_DESCRIPTION,
+              0x0,
+              "Minimum constant tick for the instrument",
               HFILL } },
         { &hf_globex_mdp3_min_quote_life,
-            { GLOBEX_MDP3_MIN_QUOTE_LIFE_NAME,
-              GLOBEX_MDP3_MIN_QUOTE_LIFE_FILTER,
-              GLOBEX_MDP3_MIN_QUOTE_LIFE_TYPE,
-              GLOBEX_MDP3_MIN_QUOTE_LIFE_DISPLAY,
+            { "Min Quote Life",
+              "globex.mdp3.minquotelife",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MIN_QUOTE_LIFE_MASK,
-              GLOBEX_MDP3_MIN_QUOTE_LIFE_DESCRIPTION,
+              0x0,
+              "Minimum Quote Life in number of microseconds",
               HFILL } },
         { &hf_globex_mdp3_min_trade_vol,
-            { GLOBEX_MDP3_MIN_TRADE_VOL_NAME,
-              GLOBEX_MDP3_MIN_TRADE_VOL_FILTER,
-              GLOBEX_MDP3_MIN_TRADE_VOL_TYPE,
-              GLOBEX_MDP3_MIN_TRADE_VOL_DISPLAY,
+            { "Min Trade Vol",
+              "globex.mdp3.mintradevol",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_MIN_TRADE_VOL_MASK,
-              GLOBEX_MDP3_MIN_TRADE_VOL_DESCRIPTION,
+              0x0,
+              "The minimum trading volume for a security",
               HFILL } },
         { &hf_globex_mdp3_money_or_par,
-            { GLOBEX_MDP3_MONEY_OR_PAR_NAME,
-              GLOBEX_MDP3_MONEY_OR_PAR_FILTER,
-              GLOBEX_MDP3_MONEY_OR_PAR_TYPE,
-              GLOBEX_MDP3_MONEY_OR_PAR_DISPLAY,
+            { "Money Or Par",
+              "globex.mdp3.moneyorpar",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_money_or_par),
-              GLOBEX_MDP3_MONEY_OR_PAR_MASK,
-              GLOBEX_MDP3_MONEY_OR_PAR_DESCRIPTION,
+              0x0,
+              "Money or Par indicates if the GC is filled by par amount or by money amount",
               HFILL } },
         { &hf_globex_mdp3_month,
-            { GLOBEX_MDP3_MONTH_NAME,
-              GLOBEX_MDP3_MONTH_FILTER,
-              GLOBEX_MDP3_MONTH_TYPE,
-              GLOBEX_MDP3_MONTH_DISPLAY,
+            { "Month",
+              "globex.mdp3.month",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_MONTH_MASK,
-              GLOBEX_MDP3_MONTH_DESCRIPTION,
+              0x0,
+              "MM",
               HFILL } },
         { &hf_globex_mdp3_no_chunks,
-            { GLOBEX_MDP3_NO_CHUNKS_NAME,
-              GLOBEX_MDP3_NO_CHUNKS_FILTER,
-              GLOBEX_MDP3_NO_CHUNKS_TYPE,
-              GLOBEX_MDP3_NO_CHUNKS_DISPLAY,
+            { "No Chunks",
+              "globex.mdp3.nochunks",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_NO_CHUNKS_MASK,
-              GLOBEX_MDP3_NO_CHUNKS_DESCRIPTION,
+              0x0,
+              "Total number of packets that constitutes a single instrument order book",
               HFILL } },
         { &hf_globex_mdp3_num_in_group,
-            { GLOBEX_MDP3_NUM_IN_GROUP_NAME,
-              GLOBEX_MDP3_NUM_IN_GROUP_FILTER,
-              GLOBEX_MDP3_NUM_IN_GROUP_TYPE,
-              GLOBEX_MDP3_NUM_IN_GROUP_DISPLAY,
+            { "Num In Group",
+              "globex.mdp3.numingroup",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_NUM_IN_GROUP_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_number_of_orders,
-            { GLOBEX_MDP3_NUMBER_OF_ORDERS_NAME,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_FILTER,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_TYPE,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_DISPLAY,
+            { "Number Of Orders",
+              "globex.mdp3.numberoforders",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_MASK,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_DESCRIPTION,
+              0x0,
+              "The total number of real orders per instrument that participated in a match step within a match event",
               HFILL } },
         { &hf_globex_mdp3_number_of_orders_v18,
-            { GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_NAME,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_FILTER,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_TYPE,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_DISPLAY,
+            { "Number Of Orders",
+              "globex.mdp3.numberoforders",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_MASK,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_V18_DESCRIPTION,
+              0x0,
+              "In Book entry - aggregate number of orders at given price level",
               HFILL } },
         { &hf_globex_mdp3_number_of_orders_optional,
-            { GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_NAME,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_FILTER,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_TYPE,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_DISPLAY,
+            { "Number Of Orders Optional",
+              "globex.mdp3.numberofordersoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_MASK,
-              GLOBEX_MDP3_NUMBER_OF_ORDERS_OPTIONAL_DESCRIPTION,
+              0x0,
+              "In Book entry - aggregate number of orders at given price level",
               HFILL } },
         { &hf_globex_mdp3_open_close_settl_flag,
-            { GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_NAME,
-              GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_FILTER,
-              GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_TYPE,
-              GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_DISPLAY,
+            { "Open Close Settl Flag",
+              "globex.mdp3.openclosesettlflag",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_open_close_settl_flag),
-              GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_MASK,
-              GLOBEX_MDP3_OPEN_CLOSE_SETTL_FLAG_DESCRIPTION,
+              0x0,
+              "Flag describing IOP and Open Price entries",
               HFILL } },
         { &hf_globex_mdp3_open_interest_qty,
-            { GLOBEX_MDP3_OPEN_INTEREST_QTY_NAME,
-              GLOBEX_MDP3_OPEN_INTEREST_QTY_FILTER,
-              GLOBEX_MDP3_OPEN_INTEREST_QTY_TYPE,
-              GLOBEX_MDP3_OPEN_INTEREST_QTY_DISPLAY,
+            { "Open Interest Qty",
+              "globex.mdp3.openinterestqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_OPEN_INTEREST_QTY_MASK,
-              GLOBEX_MDP3_OPEN_INTEREST_QTY_DESCRIPTION,
+              0x0,
+              "The total open interest for the market at the close of the prior trading session.",
               HFILL } },
         { &hf_globex_mdp3_order_id,
-            { GLOBEX_MDP3_ORDER_ID_NAME,
-              GLOBEX_MDP3_ORDER_ID_FILTER,
-              GLOBEX_MDP3_ORDER_ID_TYPE,
-              GLOBEX_MDP3_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "globex.mdp3.orderid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_ORDER_ID_MASK,
-              GLOBEX_MDP3_ORDER_ID_DESCRIPTION,
+              0x0,
+              "Unique Order ID",
               HFILL } },
         { &hf_globex_mdp3_order_id_optional,
-            { GLOBEX_MDP3_ORDER_ID_OPTIONAL_NAME,
-              GLOBEX_MDP3_ORDER_ID_OPTIONAL_FILTER,
-              GLOBEX_MDP3_ORDER_ID_OPTIONAL_TYPE,
-              GLOBEX_MDP3_ORDER_ID_OPTIONAL_DISPLAY,
+            { "Order Id Optional",
+              "globex.mdp3.orderidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_ORDER_ID_OPTIONAL_MASK,
-              GLOBEX_MDP3_ORDER_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Order ID",
               HFILL } },
         { &hf_globex_mdp3_order_qty,
-            { GLOBEX_MDP3_ORDER_QTY_NAME,
-              GLOBEX_MDP3_ORDER_QTY_FILTER,
-              GLOBEX_MDP3_ORDER_QTY_TYPE,
-              GLOBEX_MDP3_ORDER_QTY_DISPLAY,
+            { "Order Qty",
+              "globex.mdp3.orderqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_ORDER_QTY_MASK,
-              GLOBEX_MDP3_ORDER_QTY_DESCRIPTION,
+              0x0,
+              "Quantity requested",
               HFILL } },
         { &hf_globex_mdp3_order_update_action,
-            { GLOBEX_MDP3_ORDER_UPDATE_ACTION_NAME,
-              GLOBEX_MDP3_ORDER_UPDATE_ACTION_FILTER,
-              GLOBEX_MDP3_ORDER_UPDATE_ACTION_TYPE,
-              GLOBEX_MDP3_ORDER_UPDATE_ACTION_DISPLAY,
+            { "Order Update Action",
+              "globex.mdp3.orderupdateaction",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_order_update_action_vals),
-              GLOBEX_MDP3_ORDER_UPDATE_ACTION_MASK,
-              GLOBEX_MDP3_ORDER_UPDATE_ACTION_DESCRIPTION,
+              0x0,
+              "Order book update action to be applied to the order referenced by OrderID",
               HFILL } },
         { &hf_globex_mdp3_original_contract_size,
-            { GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_NAME,
-              GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_FILTER,
-              GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_TYPE,
-              GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_DISPLAY,
+            { "Original Contract Size",
+              "globex.mdp3.originalcontractsize",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_MASK,
-              GLOBEX_MDP3_ORIGINAL_CONTRACT_SIZE_DESCRIPTION,
+              0x0,
+              "Fixed contract value assigned to each product",
               HFILL } },
         { &hf_globex_mdp3_packet_sequence_number,
-            { GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_NAME,
-              GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_FILTER,
-              GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_TYPE,
-              GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_DISPLAY,
+            { "Packet Sequence Number",
+              "globex.mdp3.packetsequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_PACKET_SEQUENCE_NUMBER_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_padding_1,
-            { GLOBEX_MDP3_PADDING_1_NAME,
-              GLOBEX_MDP3_PADDING_1_FILTER,
-              GLOBEX_MDP3_PADDING_1_TYPE,
-              GLOBEX_MDP3_PADDING_1_DISPLAY,
+            { "Padding 1",
+              "globex.mdp3.padding1",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_1_MASK,
-              GLOBEX_MDP3_PADDING_1_DESCRIPTION,
+              0x0,
+              "1 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_padding_2,
-            { GLOBEX_MDP3_PADDING_2_NAME,
-              GLOBEX_MDP3_PADDING_2_FILTER,
-              GLOBEX_MDP3_PADDING_2_TYPE,
-              GLOBEX_MDP3_PADDING_2_DISPLAY,
+            { "Padding 2",
+              "globex.mdp3.padding2",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_2_MASK,
-              GLOBEX_MDP3_PADDING_2_DESCRIPTION,
+              0x0,
+              "2 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_padding_3,
-            { GLOBEX_MDP3_PADDING_3_NAME,
-              GLOBEX_MDP3_PADDING_3_FILTER,
-              GLOBEX_MDP3_PADDING_3_TYPE,
-              GLOBEX_MDP3_PADDING_3_DISPLAY,
+            { "Padding 3",
+              "globex.mdp3.padding3",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_3_MASK,
-              GLOBEX_MDP3_PADDING_3_DESCRIPTION,
+              0x0,
+              "3 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_padding_4,
-            { GLOBEX_MDP3_PADDING_4_NAME,
-              GLOBEX_MDP3_PADDING_4_FILTER,
-              GLOBEX_MDP3_PADDING_4_TYPE,
-              GLOBEX_MDP3_PADDING_4_DISPLAY,
+            { "Padding 4",
+              "globex.mdp3.padding4",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_4_MASK,
-              GLOBEX_MDP3_PADDING_4_DESCRIPTION,
+              0x0,
+              "4 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_padding_5,
-            { GLOBEX_MDP3_PADDING_5_NAME,
-              GLOBEX_MDP3_PADDING_5_FILTER,
-              GLOBEX_MDP3_PADDING_5_TYPE,
-              GLOBEX_MDP3_PADDING_5_DISPLAY,
+            { "Padding 5",
+              "globex.mdp3.padding5",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_5_MASK,
-              GLOBEX_MDP3_PADDING_5_DESCRIPTION,
+              0x0,
+              "5 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_padding_6,
-            { GLOBEX_MDP3_PADDING_6_NAME,
-              GLOBEX_MDP3_PADDING_6_FILTER,
-              GLOBEX_MDP3_PADDING_6_TYPE,
-              GLOBEX_MDP3_PADDING_6_DISPLAY,
+            { "Padding 6",
+              "globex.mdp3.padding6",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_6_MASK,
-              GLOBEX_MDP3_PADDING_6_DESCRIPTION,
+              0x0,
+              "6 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_padding_7,
-            { GLOBEX_MDP3_PADDING_7_NAME,
-              GLOBEX_MDP3_PADDING_7_FILTER,
-              GLOBEX_MDP3_PADDING_7_TYPE,
-              GLOBEX_MDP3_PADDING_7_DISPLAY,
+            { "Padding 7",
+              "globex.mdp3.padding7",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PADDING_7_MASK,
-              GLOBEX_MDP3_PADDING_7_DESCRIPTION,
+              0x0,
+              "7 bytes padding",
               HFILL } },
         { &hf_globex_mdp3_par_value,
-            { GLOBEX_MDP3_PAR_VALUE_NAME,
-              GLOBEX_MDP3_PAR_VALUE_FILTER,
-              GLOBEX_MDP3_PAR_VALUE_TYPE,
-              GLOBEX_MDP3_PAR_VALUE_DISPLAY,
+            { "Par Value",
+              "globex.mdp3.parvalue",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_PAR_VALUE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_party_role_clearing_org,
-            { GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_NAME,
-              GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_FILTER,
-              GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_TYPE,
-              GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_DISPLAY,
+            { "Party Role Clearing Org",
+              "globex.mdp3.partyroleclearingorg",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_MASK,
-              GLOBEX_MDP3_PARTY_ROLE_CLEARING_ORG_DESCRIPTION,
+              0x0,
+              "Clearing organization",
               HFILL } },
         { &hf_globex_mdp3_price_display_format,
-            { GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_NAME,
-              GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_FILTER,
-              GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_TYPE,
-              GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_DISPLAY,
+            { "Price Display Format",
+              "globex.mdp3.pricedisplayformat",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_MASK,
-              GLOBEX_MDP3_PRICE_DISPLAY_FORMAT_DESCRIPTION,
+              0x0,
+              "Number of decimals in fractional display price",
               HFILL } },
         { &hf_globex_mdp3_price_precision,
-            { GLOBEX_MDP3_PRICE_PRECISION_NAME,
-              GLOBEX_MDP3_PRICE_PRECISION_FILTER,
-              GLOBEX_MDP3_PRICE_PRECISION_TYPE,
-              GLOBEX_MDP3_PRICE_PRECISION_DISPLAY,
+            { "Price Precision",
+              "globex.mdp3.priceprecision",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_PRICE_PRECISION_MASK,
-              GLOBEX_MDP3_PRICE_PRECISION_DESCRIPTION,
+              0x0,
+              "Specifies price decimal precision for EBS instrument",
               HFILL } },
         { &hf_globex_mdp3_price_quote_currency,
-            { GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_NAME,
-              GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_FILTER,
-              GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_TYPE,
-              GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_DISPLAY,
+            { "Price Quote Currency",
+              "globex.mdp3.pricequotecurrency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_MASK,
-              GLOBEX_MDP3_PRICE_QUOTE_CURRENCY_DESCRIPTION,
+              0x0,
+              "Local (counter) currency",
               HFILL } },
         { &hf_globex_mdp3_price_quote_method,
-            { GLOBEX_MDP3_PRICE_QUOTE_METHOD_NAME,
-              GLOBEX_MDP3_PRICE_QUOTE_METHOD_FILTER,
-              GLOBEX_MDP3_PRICE_QUOTE_METHOD_TYPE,
-              GLOBEX_MDP3_PRICE_QUOTE_METHOD_DISPLAY,
+            { "Price Quote Method",
+              "globex.mdp3.pricequotemethod",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_PRICE_QUOTE_METHOD_MASK,
-              GLOBEX_MDP3_PRICE_QUOTE_METHOD_DESCRIPTION,
+              0x0,
+              "Price quotation method",
               HFILL } },
         { &hf_globex_mdp3_price_ratio,
-            { GLOBEX_MDP3_PRICE_RATIO_NAME,
-              GLOBEX_MDP3_PRICE_RATIO_FILTER,
-              GLOBEX_MDP3_PRICE_RATIO_TYPE,
-              GLOBEX_MDP3_PRICE_RATIO_DISPLAY,
+            { "Price Ratio",
+              "globex.mdp3.priceratio",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_PRICE_RATIO_MASK,
-              GLOBEX_MDP3_PRICE_RATIO_DESCRIPTION,
+              0x0,
+              "Used for price calculation in spread and leg pricing",
               HFILL } },
         { &hf_globex_mdp3_price_ratio_v19,
-            { GLOBEX_MDP3_PRICE_RATIO_V19_NAME,
-              GLOBEX_MDP3_PRICE_RATIO_V19_FILTER,
-              GLOBEX_MDP3_PRICE_RATIO_V19_TYPE,
-              GLOBEX_MDP3_PRICE_RATIO_V19_DISPLAY,
+            { "Price Ratio",
+              "globex.mdp3.priceratio",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_PRICE_RATIO_V19_MASK,
-              GLOBEX_MDP3_PRICE_RATIO_V19_DESCRIPTION,
+              0x0,
+              "Used for price calculation in spread and leg pricing",
               HFILL } },
         { &hf_globex_mdp3_price_ratio_ex,
-            { GLOBEX_MDP3_PRICE_RATIO_EX_NAME,
-              GLOBEX_MDP3_PRICE_RATIO_EX_FILTER,
-              GLOBEX_MDP3_PRICE_RATIO_EX_TYPE,
-              GLOBEX_MDP3_PRICE_RATIO_EX_DISPLAY,
+            { "Price Ratio Ex",
+              "globex.mdp3.priceratioex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_PRICE_RATIO_EX_MASK,
-              GLOBEX_MDP3_PRICE_RATIO_EX_DESCRIPTION,
+              0x0,
+              "Used for price calculation in spread and leg pricing",
               HFILL } },
         { &hf_globex_mdp3_put_or_call,
-            { GLOBEX_MDP3_PUT_OR_CALL_NAME,
-              GLOBEX_MDP3_PUT_OR_CALL_FILTER,
-              GLOBEX_MDP3_PUT_OR_CALL_TYPE,
-              GLOBEX_MDP3_PUT_OR_CALL_DISPLAY,
+            { "Put Or Call",
+              "globex.mdp3.putorcall",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_put_or_call_vals),
-              GLOBEX_MDP3_PUT_OR_CALL_MASK,
-              GLOBEX_MDP3_PUT_OR_CALL_DESCRIPTION,
+              0x0,
+              "Indicates whether an option instrument is a put or call",
               HFILL } },
         { &hf_globex_mdp3_quote_req_id,
-            { GLOBEX_MDP3_QUOTE_REQ_ID_NAME,
-              GLOBEX_MDP3_QUOTE_REQ_ID_FILTER,
-              GLOBEX_MDP3_QUOTE_REQ_ID_TYPE,
-              GLOBEX_MDP3_QUOTE_REQ_ID_DISPLAY,
+            { "Quote Req Id",
+              "globex.mdp3.quotereqid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_QUOTE_REQ_ID_MASK,
-              GLOBEX_MDP3_QUOTE_REQ_ID_DESCRIPTION,
+              0x0,
+              "Quote Request ID defined by the exchange",
               HFILL } },
         { &hf_globex_mdp3_quote_type,
-            { GLOBEX_MDP3_QUOTE_TYPE_NAME,
-              GLOBEX_MDP3_QUOTE_TYPE_FILTER,
-              GLOBEX_MDP3_QUOTE_TYPE_TYPE,
-              GLOBEX_MDP3_QUOTE_TYPE_DISPLAY,
+            { "Quote Type",
+              "globex.mdp3.quotetype",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_QUOTE_TYPE_MASK,
-              GLOBEX_MDP3_QUOTE_TYPE_DESCRIPTION,
+              0x0,
+              "Type of quote requested",
               HFILL } },
         { &hf_globex_mdp3_rate_source,
-            { GLOBEX_MDP3_RATE_SOURCE_NAME,
-              GLOBEX_MDP3_RATE_SOURCE_FILTER,
-              GLOBEX_MDP3_RATE_SOURCE_TYPE,
-              GLOBEX_MDP3_RATE_SOURCE_DISPLAY,
+            { "Rate Source",
+              "globex.mdp3.ratesource",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_RATE_SOURCE_MASK,
-              GLOBEX_MDP3_RATE_SOURCE_DESCRIPTION,
+              0x0,
+              "Fixing Rate Source",
               HFILL } },
         { &hf_globex_mdp3_reason,
-            { GLOBEX_MDP3_REASON_NAME,
-              GLOBEX_MDP3_REASON_FILTER,
-              GLOBEX_MDP3_REASON_TYPE,
-              GLOBEX_MDP3_REASON_DISPLAY,
+            { "Reason",
+              "globex.mdp3.reason",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_REASON_MASK,
-              GLOBEX_MDP3_REASON_DESCRIPTION,
+              0x0,
+              "Reject reason details",
               HFILL } },
         { &hf_globex_mdp3_reference_id,
-            { GLOBEX_MDP3_REFERENCE_ID_NAME,
-              GLOBEX_MDP3_REFERENCE_ID_FILTER,
-              GLOBEX_MDP3_REFERENCE_ID_TYPE,
-              GLOBEX_MDP3_REFERENCE_ID_DISPLAY,
+            { "Reference Id",
+              "globex.mdp3.referenceid",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_REFERENCE_ID_MASK,
-              GLOBEX_MDP3_REFERENCE_ID_DESCRIPTION,
+              0x0,
+              "Reference to corresponding Price and Security ID, sequence of MD entry in the message",
               HFILL } },
         { &hf_globex_mdp3_related_instrument_guid,
-            { GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_NAME,
-              GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_FILTER,
-              GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_TYPE,
-              GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_DISPLAY,
+            { "Related Instrument Guid",
+              "globex.mdp3.relatedinstrumentguid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_RELATED_INSTRUMENT_GUID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_related_security_id,
-            { GLOBEX_MDP3_RELATED_SECURITY_ID_NAME,
-              GLOBEX_MDP3_RELATED_SECURITY_ID_FILTER,
-              GLOBEX_MDP3_RELATED_SECURITY_ID_TYPE,
-              GLOBEX_MDP3_RELATED_SECURITY_ID_DISPLAY,
+            { "Related Security Id",
+              "globex.mdp3.relatedsecurityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RELATED_SECURITY_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_related_symbol,
-            { GLOBEX_MDP3_RELATED_SYMBOL_NAME,
-              GLOBEX_MDP3_RELATED_SYMBOL_FILTER,
-              GLOBEX_MDP3_RELATED_SYMBOL_TYPE,
-              GLOBEX_MDP3_RELATED_SYMBOL_DISPLAY,
+            { "Related Symbol",
+              "globex.mdp3.relatedsymbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_RELATED_SYMBOL_MASK,
-              GLOBEX_MDP3_RELATED_SYMBOL_DESCRIPTION,
+              0x0,
+              "Related instrument Symbol",
               HFILL } },
         { &hf_globex_mdp3_repo_sub_type,
-            { GLOBEX_MDP3_REPO_SUB_TYPE_NAME,
-              GLOBEX_MDP3_REPO_SUB_TYPE_FILTER,
-              GLOBEX_MDP3_REPO_SUB_TYPE_TYPE,
-              GLOBEX_MDP3_REPO_SUB_TYPE_DISPLAY,
+            { "Repo Sub Type",
+              "globex.mdp3.reposubtype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_repo_sub_type_vals),
-              GLOBEX_MDP3_REPO_SUB_TYPE_MASK,
-              GLOBEX_MDP3_REPO_SUB_TYPE_DESCRIPTION,
+              0x0,
+              "Repo Sub Security Type",
               HFILL } },
         { &hf_globex_mdp3_request_timestamp,
-            { GLOBEX_MDP3_REQUEST_TIMESTAMP_NAME,
-              GLOBEX_MDP3_REQUEST_TIMESTAMP_FILTER,
-              GLOBEX_MDP3_REQUEST_TIMESTAMP_TYPE,
-              GLOBEX_MDP3_REQUEST_TIMESTAMP_DISPLAY,
+            { "Request Timestamp",
+              "globex.mdp3.requesttimestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_REQUEST_TIMESTAMP_MASK,
-              GLOBEX_MDP3_REQUEST_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "Time of request, recommended to use timestamp as number of nanoseconds since Unix epoch",
               HFILL } },
         { &hf_globex_mdp3_risk_set,
-            { GLOBEX_MDP3_RISK_SET_NAME,
-              GLOBEX_MDP3_RISK_SET_FILTER,
-              GLOBEX_MDP3_RISK_SET_TYPE,
-              GLOBEX_MDP3_RISK_SET_DISPLAY,
+            { "Risk Set",
+              "globex.mdp3.riskset",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_RISK_SET_MASK,
-              GLOBEX_MDP3_RISK_SET_DESCRIPTION,
+              0x0,
+              "Risk Set identifies the list of instruments sharing credit limits set up",
               HFILL } },
         { &hf_globex_mdp3_rpt_seq,
-            { GLOBEX_MDP3_RPT_SEQ_NAME,
-              GLOBEX_MDP3_RPT_SEQ_FILTER,
-              GLOBEX_MDP3_RPT_SEQ_TYPE,
-              GLOBEX_MDP3_RPT_SEQ_DISPLAY,
+            { "Rpt Seq",
+              "globex.mdp3.rptseq",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RPT_SEQ_MASK,
-              GLOBEX_MDP3_RPT_SEQ_DESCRIPTION,
+              0x0,
+              "Sequence number of the last Market Data entry processed for the instrument",
               HFILL } },
         { &hf_globex_mdp3_schema_id,
-            { GLOBEX_MDP3_SCHEMA_ID_NAME,
-              GLOBEX_MDP3_SCHEMA_ID_FILTER,
-              GLOBEX_MDP3_SCHEMA_ID_TYPE,
-              GLOBEX_MDP3_SCHEMA_ID_DISPLAY,
+            { "Schema Id",
+              "globex.mdp3.schemaid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_mdp3_schema_id_vals),
-              GLOBEX_MDP3_SCHEMA_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_secret_key_secure_id_expiration,
-            { GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_NAME,
-              GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_FILTER,
-              GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_TYPE,
-              GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_DISPLAY,
+            { "Secret Key Secure Id Expiration",
+              "globex.mdp3.secretkeysecureidexpiration",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_65535),
-              GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_MASK,
-              GLOBEX_MDP3_SECRET_KEY_SECURE_ID_EXPIRATION_DESCRIPTION,
+              0x0,
+              "This indicates in how many days the HMAC secret key will expire",
               HFILL } },
         { &hf_globex_mdp3_security_alt_id,
-            { GLOBEX_MDP3_SECURITY_ALT_ID_NAME,
-              GLOBEX_MDP3_SECURITY_ALT_ID_FILTER,
-              GLOBEX_MDP3_SECURITY_ALT_ID_TYPE,
-              GLOBEX_MDP3_SECURITY_ALT_ID_DISPLAY,
+            { "Security Alt Id",
+              "globex.mdp3.securityaltid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SECURITY_ALT_ID_MASK,
-              GLOBEX_MDP3_SECURITY_ALT_ID_DESCRIPTION,
+              0x0,
+              "Expanded instrument description. Will contain either ISIN or CUSIP",
               HFILL } },
         { &hf_globex_mdp3_security_alt_id_source,
-            { GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_NAME,
-              GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_FILTER,
-              GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_TYPE,
-              GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_DISPLAY,
+            { "Security Alt Id Source",
+              "globex.mdp3.securityaltidsource",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_security_alt_id_source),
-              GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_MASK,
-              GLOBEX_MDP3_SECURITY_ALT_ID_SOURCE_DESCRIPTION,
+              0x0,
+              "Identifies class or source of the SecurityAltID (455) value",
               HFILL } },
         { &hf_globex_mdp3_security_exchange,
-            { GLOBEX_MDP3_SECURITY_EXCHANGE_NAME,
-              GLOBEX_MDP3_SECURITY_EXCHANGE_FILTER,
-              GLOBEX_MDP3_SECURITY_EXCHANGE_TYPE,
-              GLOBEX_MDP3_SECURITY_EXCHANGE_DISPLAY,
+            { "Security Exchange",
+              "globex.mdp3.securityexchange",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SECURITY_EXCHANGE_MASK,
-              GLOBEX_MDP3_SECURITY_EXCHANGE_DESCRIPTION,
+              0x0,
+              "Exchange used to identify a security",
               HFILL } },
         { &hf_globex_mdp3_security_group,
-            { GLOBEX_MDP3_SECURITY_GROUP_NAME,
-              GLOBEX_MDP3_SECURITY_GROUP_FILTER,
-              GLOBEX_MDP3_SECURITY_GROUP_TYPE,
-              GLOBEX_MDP3_SECURITY_GROUP_DISPLAY,
+            { "Security Group",
+              "globex.mdp3.securitygroup",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SECURITY_GROUP_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_security_id,
-            { GLOBEX_MDP3_SECURITY_ID_NAME,
-              GLOBEX_MDP3_SECURITY_ID_FILTER,
-              GLOBEX_MDP3_SECURITY_ID_TYPE,
-              GLOBEX_MDP3_SECURITY_ID_DISPLAY,
+            { "Security Id",
+              "globex.mdp3.securityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_SECURITY_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_security_id_optional,
-            { GLOBEX_MDP3_SECURITY_ID_OPTIONAL_NAME,
-              GLOBEX_MDP3_SECURITY_ID_OPTIONAL_FILTER,
-              GLOBEX_MDP3_SECURITY_ID_OPTIONAL_TYPE,
-              GLOBEX_MDP3_SECURITY_ID_OPTIONAL_DISPLAY,
+            { "Security Id Optional",
+              "globex.mdp3.securityidoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_SECURITY_ID_OPTIONAL_MASK,
-              GLOBEX_MDP3_SECURITY_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "If this tag is present, 35=f message is sent for the instrument",
               HFILL } },
         { &hf_globex_mdp3_security_sub_type,
-            { GLOBEX_MDP3_SECURITY_SUB_TYPE_NAME,
-              GLOBEX_MDP3_SECURITY_SUB_TYPE_FILTER,
-              GLOBEX_MDP3_SECURITY_SUB_TYPE_TYPE,
-              GLOBEX_MDP3_SECURITY_SUB_TYPE_DISPLAY,
+            { "Security Sub Type",
+              "globex.mdp3.securitysubtype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SECURITY_SUB_TYPE_MASK,
-              GLOBEX_MDP3_SECURITY_SUB_TYPE_DESCRIPTION,
+              0x0,
+              "Strategy type",
               HFILL } },
         { &hf_globex_mdp3_security_trading_event,
-            { GLOBEX_MDP3_SECURITY_TRADING_EVENT_NAME,
-              GLOBEX_MDP3_SECURITY_TRADING_EVENT_FILTER,
-              GLOBEX_MDP3_SECURITY_TRADING_EVENT_TYPE,
-              GLOBEX_MDP3_SECURITY_TRADING_EVENT_DISPLAY,
+            { "Security Trading Event",
+              "globex.mdp3.securitytradingevent",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_security_trading_event_vals),
-              GLOBEX_MDP3_SECURITY_TRADING_EVENT_MASK,
-              GLOBEX_MDP3_SECURITY_TRADING_EVENT_DESCRIPTION,
+              0x0,
+              "Identifies an additional event or a rule related to the status",
               HFILL } },
         { &hf_globex_mdp3_security_trading_status,
-            { GLOBEX_MDP3_SECURITY_TRADING_STATUS_NAME,
-              GLOBEX_MDP3_SECURITY_TRADING_STATUS_FILTER,
-              GLOBEX_MDP3_SECURITY_TRADING_STATUS_TYPE,
-              GLOBEX_MDP3_SECURITY_TRADING_STATUS_DISPLAY,
+            { "Security Trading Status",
+              "globex.mdp3.securitytradingstatus",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_security_trading_status),
-              GLOBEX_MDP3_SECURITY_TRADING_STATUS_MASK,
-              GLOBEX_MDP3_SECURITY_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "Identifies the trading status applicable to the instrument or Security Group",
               HFILL } },
         { &hf_globex_mdp3_security_type,
-            { GLOBEX_MDP3_SECURITY_TYPE_NAME,
-              GLOBEX_MDP3_SECURITY_TYPE_FILTER,
-              GLOBEX_MDP3_SECURITY_TYPE_TYPE,
-              GLOBEX_MDP3_SECURITY_TYPE_DISPLAY,
+            { "Security Type",
+              "globex.mdp3.securitytype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SECURITY_TYPE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_security_update_action,
-            { GLOBEX_MDP3_SECURITY_UPDATE_ACTION_NAME,
-              GLOBEX_MDP3_SECURITY_UPDATE_ACTION_FILTER,
-              GLOBEX_MDP3_SECURITY_UPDATE_ACTION_TYPE,
-              GLOBEX_MDP3_SECURITY_UPDATE_ACTION_DISPLAY,
+            { "Security Update Action",
+              "globex.mdp3.securityupdateaction",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_mdp3_security_update_action_vals),
-              GLOBEX_MDP3_SECURITY_UPDATE_ACTION_MASK,
-              GLOBEX_MDP3_SECURITY_UPDATE_ACTION_DESCRIPTION,
+              0x0,
+              "Last Security update action on Incremental feed, 'D' or 'M' is used when a mid-week deletion or modification (i.e. extension) occurs",
               HFILL } },
         { &hf_globex_mdp3_sending_time,
-            { GLOBEX_MDP3_SENDING_TIME_NAME,
-              GLOBEX_MDP3_SENDING_TIME_FILTER,
-              GLOBEX_MDP3_SENDING_TIME_TYPE,
-              GLOBEX_MDP3_SENDING_TIME_DISPLAY,
+            { "Sending Time",
+              "globex.mdp3.sendingtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_SENDING_TIME_MASK,
-              GLOBEX_MDP3_SENDING_TIME_DESCRIPTION,
+              0x0,
+              "Packet Sending Time",
               HFILL } },
         { &hf_globex_mdp3_session,
-            { GLOBEX_MDP3_SESSION_NAME,
-              GLOBEX_MDP3_SESSION_FILTER,
-              GLOBEX_MDP3_SESSION_TYPE,
-              GLOBEX_MDP3_SESSION_DISPLAY,
+            { "Session",
+              "globex.mdp3.session",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SESSION_MASK,
-              GLOBEX_MDP3_SESSION_DESCRIPTION,
+              0x0,
+              "Session ID",
               HFILL } },
         { &hf_globex_mdp3_session_text,
-            { GLOBEX_MDP3_SESSION_TEXT_NAME,
-              GLOBEX_MDP3_SESSION_TEXT_FILTER,
-              GLOBEX_MDP3_SESSION_TEXT_TYPE,
-              GLOBEX_MDP3_SESSION_TEXT_DISPLAY,
+            { "Session Text",
+              "globex.mdp3.sessiontext",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SESSION_TEXT_MASK,
-              GLOBEX_MDP3_SESSION_TEXT_DESCRIPTION,
+              0x0,
+              "Reject reason details",
               HFILL } },
         { &hf_globex_mdp3_settl_currency,
-            { GLOBEX_MDP3_SETTL_CURRENCY_NAME,
-              GLOBEX_MDP3_SETTL_CURRENCY_FILTER,
-              GLOBEX_MDP3_SETTL_CURRENCY_TYPE,
-              GLOBEX_MDP3_SETTL_CURRENCY_DISPLAY,
+            { "Settl Currency",
+              "globex.mdp3.settlcurrency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SETTL_CURRENCY_MASK,
-              GLOBEX_MDP3_SETTL_CURRENCY_DESCRIPTION,
+              0x0,
+              "Identifies currency used for settlement, if different from trading currency",
               HFILL } },
         { &hf_globex_mdp3_settl_date,
-            { GLOBEX_MDP3_SETTL_DATE_NAME,
-              GLOBEX_MDP3_SETTL_DATE_FILTER,
-              GLOBEX_MDP3_SETTL_DATE_TYPE,
-              GLOBEX_MDP3_SETTL_DATE_DISPLAY,
+            { "Settl Date",
+              "globex.mdp3.settldate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_SETTL_DATE_MASK,
-              GLOBEX_MDP3_SETTL_DATE_DESCRIPTION,
+              0x0,
+              "Settle (Value) Date corresponding to Trade Date",
               HFILL } },
         { &hf_globex_mdp3_settl_type,
-            { GLOBEX_MDP3_SETTL_TYPE_NAME,
-              GLOBEX_MDP3_SETTL_TYPE_FILTER,
-              GLOBEX_MDP3_SETTL_TYPE_TYPE,
-              GLOBEX_MDP3_SETTL_TYPE_DISPLAY,
+            { "Settl Type",
+              "globex.mdp3.settltype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SETTL_TYPE_MASK,
-              GLOBEX_MDP3_SETTL_TYPE_DESCRIPTION,
+              0x0,
+              "For SPOTs will contain 0. For Fixed date NDFs will contain the value 'B'. For the standard NDFs tenors expressed using Dx, Mx, Wx, and Yx values, where 'x' does not denote business days, but calendar days",
               HFILL } },
         { &hf_globex_mdp3_settlement_locale,
-            { GLOBEX_MDP3_SETTLEMENT_LOCALE_NAME,
-              GLOBEX_MDP3_SETTLEMENT_LOCALE_FILTER,
-              GLOBEX_MDP3_SETTLEMENT_LOCALE_TYPE,
-              GLOBEX_MDP3_SETTLEMENT_LOCALE_DISPLAY,
+            { "Settlement Locale",
+              "globex.mdp3.settlementlocale",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SETTLEMENT_LOCALE_MASK,
-              GLOBEX_MDP3_SETTLEMENT_LOCALE_DESCRIPTION,
+              0x0,
+              "Settlement Locale. Optionally used to differentiate settlement location",
               HFILL } },
         { &hf_globex_mdp3_side,
-            { GLOBEX_MDP3_SIDE_NAME,
-              GLOBEX_MDP3_SIDE_FILTER,
-              GLOBEX_MDP3_SIDE_TYPE,
-              GLOBEX_MDP3_SIDE_DISPLAY,
+            { "Side",
+              "globex.mdp3.side",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_side_vals),
-              GLOBEX_MDP3_SIDE_MASK,
-              GLOBEX_MDP3_SIDE_DESCRIPTION,
+              0x0,
+              "Side of order",
               HFILL } },
         { &hf_globex_mdp3_side_v19,
-            { GLOBEX_MDP3_SIDE_V19_NAME,
-              GLOBEX_MDP3_SIDE_V19_FILTER,
-              GLOBEX_MDP3_SIDE_V19_TYPE,
-              GLOBEX_MDP3_SIDE_V19_DISPLAY,
+            { "Side",
+              "globex.mdp3.side",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_127),
-              GLOBEX_MDP3_SIDE_V19_MASK,
-              GLOBEX_MDP3_SIDE_V19_DESCRIPTION,
+              0x0,
+              "Side requested",
               HFILL } },
         { &hf_globex_mdp3_side_optional,
-            { GLOBEX_MDP3_SIDE_OPTIONAL_NAME,
-              GLOBEX_MDP3_SIDE_OPTIONAL_FILTER,
-              GLOBEX_MDP3_SIDE_OPTIONAL_TYPE,
-              GLOBEX_MDP3_SIDE_OPTIONAL_DISPLAY,
+            { "Side Optional",
+              "globex.mdp3.sideoptional",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_127),
-              GLOBEX_MDP3_SIDE_OPTIONAL_MASK,
-              GLOBEX_MDP3_SIDE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Side requested",
               HFILL } },
         { &hf_globex_mdp3_start_date,
-            { GLOBEX_MDP3_START_DATE_NAME,
-              GLOBEX_MDP3_START_DATE_FILTER,
-              GLOBEX_MDP3_START_DATE_TYPE,
-              GLOBEX_MDP3_START_DATE_DISPLAY,
+            { "Start Date",
+              "globex.mdp3.startdate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_START_DATE_MASK,
-              GLOBEX_MDP3_START_DATE_DESCRIPTION,
+              0x0,
+              "Start date of a financing deal, i.e. the date the buyer pays the seller cash and takes control of the collateral",
               HFILL } },
         { &hf_globex_mdp3_strike_currency,
-            { GLOBEX_MDP3_STRIKE_CURRENCY_NAME,
-              GLOBEX_MDP3_STRIKE_CURRENCY_FILTER,
-              GLOBEX_MDP3_STRIKE_CURRENCY_TYPE,
-              GLOBEX_MDP3_STRIKE_CURRENCY_DISPLAY,
+            { "Strike Currency",
+              "globex.mdp3.strikecurrency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_STRIKE_CURRENCY_MASK,
-              GLOBEX_MDP3_STRIKE_CURRENCY_DESCRIPTION,
+              0x0,
+              "Currency in which the StrikePrice is denominated",
               HFILL } },
         { &hf_globex_mdp3_strike_price,
-            { GLOBEX_MDP3_STRIKE_PRICE_NAME,
-              GLOBEX_MDP3_STRIKE_PRICE_FILTER,
-              GLOBEX_MDP3_STRIKE_PRICE_TYPE,
-              GLOBEX_MDP3_STRIKE_PRICE_DISPLAY,
+            { "Strike Price",
+              "globex.mdp3.strikeprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_STRIKE_PRICE_MASK,
-              GLOBEX_MDP3_STRIKE_PRICE_DESCRIPTION,
+              0x0,
+              "Strike Price for an option instrument",
               HFILL } },
         { &hf_globex_mdp3_strike_price_v19,
-            { GLOBEX_MDP3_STRIKE_PRICE_V19_NAME,
-              GLOBEX_MDP3_STRIKE_PRICE_V19_FILTER,
-              GLOBEX_MDP3_STRIKE_PRICE_V19_TYPE,
-              GLOBEX_MDP3_STRIKE_PRICE_V19_DISPLAY,
+            { "Strike Price",
+              "globex.mdp3.strikeprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_STRIKE_PRICE_V19_MASK,
-              GLOBEX_MDP3_STRIKE_PRICE_V19_DESCRIPTION,
+              0x0,
+              "Strike Price for an option instrument",
               HFILL } },
         { &hf_globex_mdp3_strike_price_ex,
-            { GLOBEX_MDP3_STRIKE_PRICE_EX_NAME,
-              GLOBEX_MDP3_STRIKE_PRICE_EX_FILTER,
-              GLOBEX_MDP3_STRIKE_PRICE_EX_TYPE,
-              GLOBEX_MDP3_STRIKE_PRICE_EX_DISPLAY,
+            { "Strike Price Ex",
+              "globex.mdp3.strikepriceex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_STRIKE_PRICE_EX_MASK,
-              GLOBEX_MDP3_STRIKE_PRICE_EX_DESCRIPTION,
+              0x0,
+              "Strike Price for an option instrument",
               HFILL } },
         { &hf_globex_mdp3_sub_fraction,
-            { GLOBEX_MDP3_SUB_FRACTION_NAME,
-              GLOBEX_MDP3_SUB_FRACTION_FILTER,
-              GLOBEX_MDP3_SUB_FRACTION_TYPE,
-              GLOBEX_MDP3_SUB_FRACTION_DISPLAY,
+            { "Sub Fraction",
+              "globex.mdp3.subfraction",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_SUB_FRACTION_MASK,
-              GLOBEX_MDP3_SUB_FRACTION_DESCRIPTION,
+              0x0,
+              "Price Denominator of Sub Fraction",
               HFILL } },
         { &hf_globex_mdp3_subscription_req_type,
-            { GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_NAME,
-              GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_FILTER,
-              GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_TYPE,
-              GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_DISPLAY,
+            { "Subscription Req Type",
+              "globex.mdp3.subscriptionreqtype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_subscription_req_type_vals),
-              GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_MASK,
-              GLOBEX_MDP3_SUBSCRIPTION_REQ_TYPE_DESCRIPTION,
+              0x0,
+              "Subscription Request Type indicates to the type of response expected",
               HFILL } },
         { &hf_globex_mdp3_symbol,
-            { GLOBEX_MDP3_SYMBOL_NAME,
-              GLOBEX_MDP3_SYMBOL_FILTER,
-              GLOBEX_MDP3_SYMBOL_TYPE,
-              GLOBEX_MDP3_SYMBOL_DISPLAY,
+            { "Symbol",
+              "globex.mdp3.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_SYMBOL_MASK,
-              GLOBEX_MDP3_SYMBOL_DESCRIPTION,
+              0x0,
+              "Instrument Name or Symbol",
               HFILL } },
         { &hf_globex_mdp3_tcp_sending_time,
-            { GLOBEX_MDP3_TCP_SENDING_TIME_NAME,
-              GLOBEX_MDP3_TCP_SENDING_TIME_FILTER,
-              GLOBEX_MDP3_TCP_SENDING_TIME_TYPE,
-              GLOBEX_MDP3_TCP_SENDING_TIME_DISPLAY,
+            { "Tcp Sending Time",
+              "globex.mdp3.tcpsendingtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_TCP_SENDING_TIME_MASK,
-              GLOBEX_MDP3_TCP_SENDING_TIME_DESCRIPTION,
+              0x0,
+              "Packet Sending Time, nanoseconds since the Unix epoch",
               HFILL } },
         { &hf_globex_mdp3_template_id,
-            { GLOBEX_MDP3_TEMPLATE_ID_NAME,
-              GLOBEX_MDP3_TEMPLATE_ID_FILTER,
-              GLOBEX_MDP3_TEMPLATE_ID_TYPE,
-              GLOBEX_MDP3_TEMPLATE_ID_DISPLAY,
+            { "Template Id",
+              "globex.mdp3.templateid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_mdp3_template_id_vals),
-              GLOBEX_MDP3_TEMPLATE_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_term_code,
-            { GLOBEX_MDP3_TERM_CODE_NAME,
-              GLOBEX_MDP3_TERM_CODE_FILTER,
-              GLOBEX_MDP3_TERM_CODE_TYPE,
-              GLOBEX_MDP3_TERM_CODE_DISPLAY,
+            { "Term Code",
+              "globex.mdp3.termcode",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_TERM_CODE_MASK,
-              GLOBEX_MDP3_TERM_CODE_DESCRIPTION,
+              0x0,
+              "Full Repo Term Code",
               HFILL } },
         { &hf_globex_mdp3_termination_type,
-            { GLOBEX_MDP3_TERMINATION_TYPE_NAME,
-              GLOBEX_MDP3_TERMINATION_TYPE_FILTER,
-              GLOBEX_MDP3_TERMINATION_TYPE_TYPE,
-              GLOBEX_MDP3_TERMINATION_TYPE_DISPLAY,
+            { "Termination Type",
+              "globex.mdp3.terminationtype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_TERMINATION_TYPE_MASK,
-              GLOBEX_MDP3_TERMINATION_TYPE_DESCRIPTION,
+              0x0,
+              "For Repos the timing or method for terminating the agreement. Term code",
               HFILL } },
         { &hf_globex_mdp3_text,
-            { GLOBEX_MDP3_TEXT_NAME,
-              GLOBEX_MDP3_TEXT_FILTER,
-              GLOBEX_MDP3_TEXT_TYPE,
-              GLOBEX_MDP3_TEXT_DISPLAY,
+            { "Text",
+              "globex.mdp3.text",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_TEXT_MASK,
-              GLOBEX_MDP3_TEXT_DESCRIPTION,
+              0x0,
+              "Free format text string. May include logout confirmation or reason for logout",
               HFILL } },
         { &hf_globex_mdp3_tick_rule,
-            { GLOBEX_MDP3_TICK_RULE_NAME,
-              GLOBEX_MDP3_TICK_RULE_FILTER,
-              GLOBEX_MDP3_TICK_RULE_TYPE,
-              GLOBEX_MDP3_TICK_RULE_DISPLAY,
+            { "Tick Rule",
+              "globex.mdp3.tickrule",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_127),
-              GLOBEX_MDP3_TICK_RULE_MASK,
-              GLOBEX_MDP3_TICK_RULE_DESCRIPTION,
+              0x0,
+              "VTT code referencing variable tick table",
               HFILL } },
         { &hf_globex_mdp3_tot_num_reports,
-            { GLOBEX_MDP3_TOT_NUM_REPORTS_NAME,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_FILTER,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_TYPE,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_DISPLAY,
+            { "Tot Num Reports",
+              "globex.mdp3.totnumreports",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_MASK,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_DESCRIPTION,
+              0x0,
+              "Total number of messages replayed in the loop",
               HFILL } },
         { &hf_globex_mdp3_tot_num_reports_optional,
-            { GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_NAME,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_FILTER,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_TYPE,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_DISPLAY,
+            { "Tot Num Reports Optional",
+              "globex.mdp3.totnumreportsoptional",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_4294967295),
-              GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_MASK,
-              GLOBEX_MDP3_TOT_NUM_REPORTS_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Total number of instruments in the Replay loop. Used on Replay Feed only",
               HFILL } },
         { &hf_globex_mdp3_trade_date,
-            { GLOBEX_MDP3_TRADE_DATE_NAME,
-              GLOBEX_MDP3_TRADE_DATE_FILTER,
-              GLOBEX_MDP3_TRADE_DATE_TYPE,
-              GLOBEX_MDP3_TRADE_DATE_DISPLAY,
+            { "Trade Date",
+              "globex.mdp3.tradedate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_TRADE_DATE_MASK,
-              GLOBEX_MDP3_TRADE_DATE_DESCRIPTION,
+              0x0,
+              "Trade Session Date",
               HFILL } },
         { &hf_globex_mdp3_trade_id,
-            { GLOBEX_MDP3_TRADE_ID_NAME,
-              GLOBEX_MDP3_TRADE_ID_FILTER,
-              GLOBEX_MDP3_TRADE_ID_TYPE,
-              GLOBEX_MDP3_TRADE_ID_DISPLAY,
+            { "Trade Id",
+              "globex.mdp3.tradeid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_TRADE_ID_MASK,
-              GLOBEX_MDP3_TRADE_ID_DESCRIPTION,
+              0x0,
+              "Unique Trade ID per instrument and Trading Date",
               HFILL } },
         { &hf_globex_mdp3_trade_link_id,
-            { GLOBEX_MDP3_TRADE_LINK_ID_NAME,
-              GLOBEX_MDP3_TRADE_LINK_ID_FILTER,
-              GLOBEX_MDP3_TRADE_LINK_ID_TYPE,
-              GLOBEX_MDP3_TRADE_LINK_ID_DISPLAY,
+            { "Trade Link Id",
+              "globex.mdp3.tradelinkid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_TRADE_LINK_ID_MASK,
-              GLOBEX_MDP3_TRADE_LINK_ID_DESCRIPTION,
+              0x0,
+              "Contains the workup ID; unique per instrument per day",
               HFILL } },
         { &hf_globex_mdp3_tradeable_size,
-            { GLOBEX_MDP3_TRADEABLE_SIZE_NAME,
-              GLOBEX_MDP3_TRADEABLE_SIZE_FILTER,
-              GLOBEX_MDP3_TRADEABLE_SIZE_TYPE,
-              GLOBEX_MDP3_TRADEABLE_SIZE_DISPLAY,
+            { "Tradeable Size",
+              "globex.mdp3.tradeablesize",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_TRADEABLE_SIZE_MASK,
-              GLOBEX_MDP3_TRADEABLE_SIZE_DESCRIPTION,
+              0x0,
+              "Tradeable qty",
               HFILL } },
         { &hf_globex_mdp3_trading_reference_date,
-            { GLOBEX_MDP3_TRADING_REFERENCE_DATE_NAME,
-              GLOBEX_MDP3_TRADING_REFERENCE_DATE_FILTER,
-              GLOBEX_MDP3_TRADING_REFERENCE_DATE_TYPE,
-              GLOBEX_MDP3_TRADING_REFERENCE_DATE_DISPLAY,
+            { "Trading Reference Date",
+              "globex.mdp3.tradingreferencedate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_TRADING_REFERENCE_DATE_MASK,
-              GLOBEX_MDP3_TRADING_REFERENCE_DATE_DESCRIPTION,
+              0x0,
+              "Indicates session date corresponding to the settlement price in tag 1150-TradingReferencePrice",
               HFILL } },
         { &hf_globex_mdp3_trading_reference_price,
-            { GLOBEX_MDP3_TRADING_REFERENCE_PRICE_NAME,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_FILTER,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_TYPE,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_DISPLAY,
+            { "Trading Reference Price",
+              "globex.mdp3.tradingreferenceprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_MASK,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_DESCRIPTION,
+              0x0,
+              "Reference price for prelisted instruments or the last calculated Settlement whether it be Theoretical, Preliminary or a Final Settle of the session.",
               HFILL } },
         { &hf_globex_mdp3_trading_reference_price_v19,
-            { GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_NAME,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_FILTER,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_TYPE,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_DISPLAY,
+            { "Trading Reference Price",
+              "globex.mdp3.tradingreferenceprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_MASK,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_V19_DESCRIPTION,
+              0x0,
+              "Reference price for prelisted instruments or the last calculated Settlement whether it be Theoretical, Preliminary or a Final Settle of the session.",
               HFILL } },
         { &hf_globex_mdp3_trading_reference_price_ex,
-            { GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_NAME,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_FILTER,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_TYPE,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_DISPLAY,
+            { "Trading Reference Price Ex",
+              "globex.mdp3.tradingreferencepriceex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_MASK,
-              GLOBEX_MDP3_TRADING_REFERENCE_PRICE_EX_DESCRIPTION,
+              0x0,
+              "Reference price for prelisted instruments or the last calculated Settlement whether it be Theoretical, Preliminary or a Final Settle of the session.",
               HFILL } },
         { &hf_globex_mdp3_transact_time,
-            { GLOBEX_MDP3_TRANSACT_TIME_NAME,
-              GLOBEX_MDP3_TRANSACT_TIME_FILTER,
-              GLOBEX_MDP3_TRANSACT_TIME_TYPE,
-              GLOBEX_MDP3_TRANSACT_TIME_DISPLAY,
+            { "Transact Time",
+              "globex.mdp3.transacttime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_TRANSACT_TIME_MASK,
-              GLOBEX_MDP3_TRANSACT_TIME_DESCRIPTION,
+              0x0,
+              "Start of event processing time in number of nanoseconds since Unix epoch",
               HFILL } },
         { &hf_globex_mdp3_underlying_country_of_issue,
-            { GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_NAME,
-              GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_FILTER,
-              GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_TYPE,
-              GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_DISPLAY,
+            { "Underlying Country Of Issue",
+              "globex.mdp3.underlyingcountryofissue",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_MASK,
-              GLOBEX_MDP3_UNDERLYING_COUNTRY_OF_ISSUE_DESCRIPTION,
+              0x0,
+              "Underlying Security's CountryOfIssue. See CountryOfIssue (470) field for description",
               HFILL } },
         { &hf_globex_mdp3_underlying_financial_instrument_full_name,
-            { GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_NAME,
-              GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_FILTER,
-              GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_TYPE,
-              GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_DISPLAY,
+            { "Underlying Financial Instrument Full Name",
+              "globex.mdp3.underlyingfinancialinstrumentfullname",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_MASK,
-              GLOBEX_MDP3_UNDERLYING_FINANCIAL_INSTRUMENT_FULL_NAME_DESCRIPTION,
+              0x0,
+              "Long Name of the Underlying Instrument. For the instruments listed on Globex this value will be the same as of that contained in Security Definition Tag 2714-FinancialInstrumentFullName",
               HFILL } },
         { &hf_globex_mdp3_underlying_instrument_guid,
-            { GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_NAME,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_FILTER,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_TYPE,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_DISPLAY,
+            { "Underlying Instrument Guid",
+              "globex.mdp3.underlyinginstrumentguid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_MASK,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_DESCRIPTION,
+              0x0,
+              "Underlying Instrument GUID. Collateral security identifier in REF Data API services",
               HFILL } },
         { &hf_globex_mdp3_underlying_instrument_guid_optional,
-            { GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_NAME,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_FILTER,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_TYPE,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_DISPLAY,
+            { "Underlying Instrument Guid Optional",
+              "globex.mdp3.underlyinginstrumentguidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_MASK,
-              GLOBEX_MDP3_UNDERLYING_INSTRUMENT_GUID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Underlying GUID. For Repo specials populated with individual instrument GUID of the underlying security",
               HFILL } },
         { &hf_globex_mdp3_underlying_issuer,
-            { GLOBEX_MDP3_UNDERLYING_ISSUER_NAME,
-              GLOBEX_MDP3_UNDERLYING_ISSUER_FILTER,
-              GLOBEX_MDP3_UNDERLYING_ISSUER_TYPE,
-              GLOBEX_MDP3_UNDERLYING_ISSUER_DISPLAY,
+            { "Underlying Issuer",
+              "globex.mdp3.underlyingissuer",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_ISSUER_MASK,
-              GLOBEX_MDP3_UNDERLYING_ISSUER_DESCRIPTION,
+              0x0,
+              "Underlying Security's Issuer. See Tag 106-Issuer field for description",
               HFILL } },
         { &hf_globex_mdp3_underlying_maturity_date,
-            { GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_NAME,
-              GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_FILTER,
-              GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_TYPE,
-              GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_DISPLAY,
+            { "Underlying Maturity Date",
+              "globex.mdp3.underlyingmaturitydate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_MASK,
-              GLOBEX_MDP3_UNDERLYING_MATURITY_DATE_DESCRIPTION,
+              0x0,
+              "Underlying Security's Maturity Date. Will be populated with Maturity Date of the underlying security instrument for Repo Specials only",
               HFILL } },
         { &hf_globex_mdp3_underlying_max_life_time,
-            { GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_NAME,
-              GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_FILTER,
-              GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_TYPE,
-              GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_DISPLAY,
+            { "Underlying Max Life Time",
+              "globex.mdp3.underlyingmaxlifetime",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_MASK,
-              GLOBEX_MDP3_UNDERLYING_MAX_LIFE_TIME_DESCRIPTION,
+              0x0,
+              "Max life time of the underlying instruments qualifying for the GC basket in number of year. Will contain null value for Repo specials",
               HFILL } },
         { &hf_globex_mdp3_underlying_min_days_to_maturity,
-            { GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_NAME,
-              GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_FILTER,
-              GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_TYPE,
-              GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_DISPLAY,
+            { "Underlying Min Days To Maturity",
+              "globex.mdp3.underlyingmindaystomaturity",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_65535),
-              GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_MASK,
-              GLOBEX_MDP3_UNDERLYING_MIN_DAYS_TO_MATURITY_DESCRIPTION,
+              0x0,
+              "Minimum days to maturity remaining of the underlying instruments to qualify for GC basket. Will contain null value for Repo specials",
               HFILL } },
         { &hf_globex_mdp3_underlying_product,
-            { GLOBEX_MDP3_UNDERLYING_PRODUCT_NAME,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_FILTER,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_TYPE,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_DISPLAY,
+            { "Underlying Product",
+              "globex.mdp3.underlyingproduct",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_MASK,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_DESCRIPTION,
+              0x0,
+              "Product complex",
               HFILL } },
         { &hf_globex_mdp3_underlying_product_optional,
-            { GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_NAME,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_FILTER,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_TYPE,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_DISPLAY,
+            { "Underlying Product Optional",
+              "globex.mdp3.underlyingproductoptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_MASK,
-              GLOBEX_MDP3_UNDERLYING_PRODUCT_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Product complex",
               HFILL } },
         { &hf_globex_mdp3_underlying_security_alt_id,
-            { GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_NAME,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_FILTER,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_TYPE,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_DISPLAY,
+            { "Underlying Security Alt Id",
+              "globex.mdp3.underlyingsecurityaltid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_MASK,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_DESCRIPTION,
+              0x0,
+              "Underlying Alternate Security identifier value as qualified by Tag 305-UnderlyingSecuityAltIDSource (e.g. CUSIP, ISIN, etc). For Repo special will contain underlying CUSIP or ISIN. For GC Repo may contain a synthetic CUSIP or ISIN representing a basket",
               HFILL } },
         { &hf_globex_mdp3_underlying_security_alt_id_source,
-            { GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_NAME,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_FILTER,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_TYPE,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_DISPLAY,
+            { "Underlying Security Alt Id Source",
+              "globex.mdp3.underlyingsecurityaltidsource",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_underlying_security_alt_id_source),
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_MASK,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ALT_ID_SOURCE_DESCRIPTION,
+              0x0,
+              "Identifies class or source of the UnderlyingSecurityAltID (458) value",
               HFILL } },
         { &hf_globex_mdp3_underlying_security_id,
-            { GLOBEX_MDP3_UNDERLYING_SECURITY_ID_NAME,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_FILTER,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_TYPE,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_DISPLAY,
+            { "Underlying Security Id",
+              "globex.mdp3.underlyingsecurityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_MASK,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_DESCRIPTION,
+              0x0,
+              "Unique Instrument ID as qualified by the exchange per tag 305-UnderlyingSecurityIDSource",
               HFILL } },
         { &hf_globex_mdp3_underlying_security_id_optional,
-            { GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_NAME,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_FILTER,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_TYPE,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_DISPLAY,
+            { "Underlying Security Id Optional",
+              "globex.mdp3.underlyingsecurityidoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_int32_2147483647),
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_MASK,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Underlying Security ID as qualified by tag 305-UnderlyingSecurityIDSource. Provided only if the underlying is a Globex listed instrument, this value will be the same as that contained in Security Definition Tag 48-SecurityID.",
               HFILL } },
         { &hf_globex_mdp3_underlying_security_type,
-            { GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_NAME,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_FILTER,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_TYPE,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_DISPLAY,
+            { "Underlying Security Type",
+              "globex.mdp3.underlyingsecuritytype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_SECURITY_TYPE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_underlying_symbol,
-            { GLOBEX_MDP3_UNDERLYING_SYMBOL_NAME,
-              GLOBEX_MDP3_UNDERLYING_SYMBOL_FILTER,
-              GLOBEX_MDP3_UNDERLYING_SYMBOL_TYPE,
-              GLOBEX_MDP3_UNDERLYING_SYMBOL_DISPLAY,
+            { "Underlying Symbol",
+              "globex.mdp3.underlyingsymbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNDERLYING_SYMBOL_MASK,
-              GLOBEX_MDP3_UNDERLYING_SYMBOL_DESCRIPTION,
+              0x0,
+              "Underlying Instrument Symbol (Contract Name)",
               HFILL } },
         { &hf_globex_mdp3_unit_of_measure,
-            { GLOBEX_MDP3_UNIT_OF_MEASURE_NAME,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_FILTER,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_TYPE,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_DISPLAY,
+            { "Unit Of Measure",
+              "globex.mdp3.unitofmeasure",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_MASK,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_DESCRIPTION,
+              0x0,
+              "Unit of measure for the products' original contract size. This will be populated for all products listed on CME Globex",
               HFILL } },
         { &hf_globex_mdp3_unit_of_measure_qty,
-            { GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_NAME,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_FILTER,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_TYPE,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_DISPLAY,
+            { "Unit Of Measure Qty",
+              "globex.mdp3.unitofmeasureqty",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_MASK,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_DESCRIPTION,
+              0x0,
+              "This field contains the contract size for each instrument. Used in combination with tag 996-UnitofMeasure",
               HFILL } },
         { &hf_globex_mdp3_unit_of_measure_qty_v19,
-            { GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_NAME,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_FILTER,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_TYPE,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_DISPLAY,
+            { "Unit Of Measure Qty",
+              "globex.mdp3.unitofmeasureqty",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_7_64_nullable),
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_MASK,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_V19_DESCRIPTION,
+              0x0,
+              "This field contains the contract size for each instrument. Used in combination with tag 996-UnitofMeasure",
               HFILL } },
         { &hf_globex_mdp3_unit_of_measure_qty_ex,
-            { GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_NAME,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_FILTER,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_TYPE,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_DISPLAY,
+            { "Unit Of Measure Qty Ex",
+              "globex.mdp3.unitofmeasureqtyex",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_decimal_9_64_nullable),
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_MASK,
-              GLOBEX_MDP3_UNIT_OF_MEASURE_QTY_EX_DESCRIPTION,
+              0x0,
+              "This field contains the contract size for each instrument. Used in combination with tag 996-UnitofMeasure",
               HFILL } },
         { &hf_globex_mdp3_user_defined_instrument,
-            { GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_NAME,
-              GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_FILTER,
-              GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_TYPE,
-              GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_DISPLAY,
+            { "User Defined Instrument",
+              "globex.mdp3.userdefinedinstrument",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_MASK,
-              GLOBEX_MDP3_USER_DEFINED_INSTRUMENT_DESCRIPTION,
+              0x0,
+              "User-defined instruments flag",
               HFILL } },
         { &hf_globex_mdp3_uuid,
-            { GLOBEX_MDP3_UUID_NAME,
-              GLOBEX_MDP3_UUID_FILTER,
-              GLOBEX_MDP3_UUID_TYPE,
-              GLOBEX_MDP3_UUID_DISPLAY,
+            { "Uuid",
+              "globex.mdp3.uuid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_UUID_MASK,
-              GLOBEX_MDP3_UUID_DESCRIPTION,
+              0x0,
+              "Session Identifier defined as type long uInt64, recommended to use timestamp as number of microseconds since Unix epoch",
               HFILL } },
         { &hf_globex_mdp3_version,
-            { GLOBEX_MDP3_VERSION_NAME,
-              GLOBEX_MDP3_VERSION_FILTER,
-              GLOBEX_MDP3_VERSION_TYPE,
-              GLOBEX_MDP3_VERSION_DISPLAY,
+            { "Version",
+              "globex.mdp3.version",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_VERSION_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_week,
-            { GLOBEX_MDP3_WEEK_NAME,
-              GLOBEX_MDP3_WEEK_FILTER,
-              GLOBEX_MDP3_WEEK_TYPE,
-              GLOBEX_MDP3_WEEK_DISPLAY,
+            { "Week",
+              "globex.mdp3.week",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_255),
-              GLOBEX_MDP3_WEEK_MASK,
-              GLOBEX_MDP3_WEEK_DESCRIPTION,
+              0x0,
+              "WW",
               HFILL } },
         { &hf_globex_mdp3_workup_trading_status,
-            { GLOBEX_MDP3_WORKUP_TRADING_STATUS_NAME,
-              GLOBEX_MDP3_WORKUP_TRADING_STATUS_FILTER,
-              GLOBEX_MDP3_WORKUP_TRADING_STATUS_TYPE,
-              GLOBEX_MDP3_WORKUP_TRADING_STATUS_DISPLAY,
+            { "Workup Trading Status",
+              "globex.mdp3.workuptradingstatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_mdp3_workup_trading_status_vals),
-              GLOBEX_MDP3_WORKUP_TRADING_STATUS_MASK,
-              GLOBEX_MDP3_WORKUP_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "Identifies the trading status applicable to the instrument",
               HFILL } },
         { &hf_globex_mdp3_year,
-            { GLOBEX_MDP3_YEAR_NAME,
-              GLOBEX_MDP3_YEAR_FILTER,
-              GLOBEX_MDP3_YEAR_TYPE,
-              GLOBEX_MDP3_YEAR_DISPLAY,
+            { "Year",
+              "globex.mdp3.year",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_mdp3_format_nullable_uint32_65535),
-              GLOBEX_MDP3_YEAR_MASK,
-              GLOBEX_MDP3_YEAR_DESCRIPTION,
+              0x0,
+              "YYYY",
               HFILL } },
 
         /* Bit Fields */
         { &hf_globex_mdp3_actual,
-            { GLOBEX_MDP3_ACTUAL_NAME,
-              GLOBEX_MDP3_ACTUAL_FILTER,
-              GLOBEX_MDP3_ACTUAL_TYPE,
-              GLOBEX_MDP3_ACTUAL_DISPLAY,
+            { "Actual",
+              "globex.mdp3.actual",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_ACTUAL_MASK,
+              0x02,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_block_trade_eligible,
-            { GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_NAME,
-              GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_DISPLAY,
+            { "Block Trade Eligible",
+              "globex.mdp3.blocktradeeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_MASK,
-              GLOBEX_MDP3_BLOCK_TRADE_ELIGIBLE_DESCRIPTION,
+              0x04,
+              "BlockTradeEligible",
               HFILL } },
         { &hf_globex_mdp3_daily_product_eligibility,
-            { GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_NAME,
-              GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_FILTER,
-              GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_TYPE,
-              GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_DISPLAY,
+            { "Daily Product Eligibility",
+              "globex.mdp3.dailyproducteligibility",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_MASK,
-              GLOBEX_MDP3_DAILY_PRODUCT_ELIGIBILITY_DESCRIPTION,
+              0x20000,
+              "DailyProductEligibility",
               HFILL } },
         { &hf_globex_mdp3_decaying_product_eligibility,
-            { GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_NAME,
-              GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_FILTER,
-              GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_TYPE,
-              GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_DISPLAY,
+            { "Decaying Product Eligibility",
+              "globex.mdp3.decayingproducteligibility",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_MASK,
-              GLOBEX_MDP3_DECAYING_PRODUCT_ELIGIBILITY_DESCRIPTION,
+              0x8000,
+              "DecayingProductEligibility",
               HFILL } },
         { &hf_globex_mdp3_ebf_eligible,
-            { GLOBEX_MDP3_EBF_ELIGIBLE_NAME,
-              GLOBEX_MDP3_EBF_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_EBF_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_EBF_ELIGIBLE_DISPLAY,
+            { "Ebf Eligible",
+              "globex.mdp3.ebfeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_EBF_ELIGIBLE_MASK,
-              GLOBEX_MDP3_EBF_ELIGIBLE_DESCRIPTION,
+              0x10,
+              "EBFEligible",
               HFILL } },
         { &hf_globex_mdp3_efix_instrument,
-            { GLOBEX_MDP3_EFIX_INSTRUMENT_NAME,
-              GLOBEX_MDP3_EFIX_INSTRUMENT_FILTER,
-              GLOBEX_MDP3_EFIX_INSTRUMENT_TYPE,
-              GLOBEX_MDP3_EFIX_INSTRUMENT_DISPLAY,
+            { "Efix Instrument",
+              "globex.mdp3.efixinstrument",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_EFIX_INSTRUMENT_MASK,
-              GLOBEX_MDP3_EFIX_INSTRUMENT_DESCRIPTION,
+              0x4000000,
+              "eFIXInstrument",
               HFILL } },
         { &hf_globex_mdp3_efp_eligible,
-            { GLOBEX_MDP3_EFP_ELIGIBLE_NAME,
-              GLOBEX_MDP3_EFP_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_EFP_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_EFP_ELIGIBLE_DISPLAY,
+            { "Efp Eligible",
+              "globex.mdp3.efpeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_EFP_ELIGIBLE_MASK,
-              GLOBEX_MDP3_EFP_ELIGIBLE_DESCRIPTION,
+              0x08,
+              "EFPEligible",
               HFILL } },
         { &hf_globex_mdp3_efr_eligible,
-            { GLOBEX_MDP3_EFR_ELIGIBLE_NAME,
-              GLOBEX_MDP3_EFR_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_EFR_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_EFR_ELIGIBLE_DISPLAY,
+            { "Efr Eligible",
+              "globex.mdp3.efreligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_EFR_ELIGIBLE_MASK,
-              GLOBEX_MDP3_EFR_ELIGIBLE_DESCRIPTION,
+              0x40,
+              "EFREligible",
               HFILL } },
         { &hf_globex_mdp3_efs_eligible,
-            { GLOBEX_MDP3_EFS_ELIGIBLE_NAME,
-              GLOBEX_MDP3_EFS_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_EFS_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_EFS_ELIGIBLE_DISPLAY,
+            { "Efs Eligible",
+              "globex.mdp3.efseligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_EFS_ELIGIBLE_MASK,
-              GLOBEX_MDP3_EFS_ELIGIBLE_DESCRIPTION,
+              0x20,
+              "EFSEligible",
               HFILL } },
         { &hf_globex_mdp3_electronic_match_eligible,
-            { GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_NAME,
-              GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_DISPLAY,
+            { "Electronic Match Eligible",
+              "globex.mdp3.electronicmatcheligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_MASK,
-              GLOBEX_MDP3_ELECTRONIC_MATCH_ELIGIBLE_DESCRIPTION,
+              0x01,
+              "ElectronicMatchEligible",
               HFILL } },
         { &hf_globex_mdp3_end_of_event,
-            { GLOBEX_MDP3_END_OF_EVENT_NAME,
-              GLOBEX_MDP3_END_OF_EVENT_FILTER,
-              GLOBEX_MDP3_END_OF_EVENT_TYPE,
-              GLOBEX_MDP3_END_OF_EVENT_DISPLAY,
+            { "End Of Event",
+              "globex.mdp3.endofevent",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_END_OF_EVENT_MASK,
-              GLOBEX_MDP3_END_OF_EVENT_DESCRIPTION,
+              0x80,
+              "EndOfEvent",
               HFILL } },
         { &hf_globex_mdp3_final,
-            { GLOBEX_MDP3_FINAL_NAME,
-              GLOBEX_MDP3_FINAL_FILTER,
-              GLOBEX_MDP3_FINAL_TYPE,
-              GLOBEX_MDP3_FINAL_DISPLAY,
+            { "Final",
+              "globex.mdp3.final",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_FINAL_MASK,
+              0x01,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_final_daily,
-            { GLOBEX_MDP3_FINAL_DAILY_NAME,
-              GLOBEX_MDP3_FINAL_DAILY_FILTER,
-              GLOBEX_MDP3_FINAL_DAILY_TYPE,
-              GLOBEX_MDP3_FINAL_DAILY_DISPLAY,
+            { "Final Daily",
+              "globex.mdp3.finaldaily",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_FINAL_DAILY_MASK,
-              GLOBEX_MDP3_FINAL_DAILY_DESCRIPTION,
+              0x01,
+              "FinalDaily",
               HFILL } },
         { &hf_globex_mdp3_gt_orders_eligibility,
-            { GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_NAME,
-              GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_FILTER,
-              GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_TYPE,
-              GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_DISPLAY,
+            { "Gt Orders Eligibility",
+              "globex.mdp3.gtorderseligibility",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_MASK,
-              GLOBEX_MDP3_GT_ORDERS_ELIGIBILITY_DESCRIPTION,
+              0x40000,
+              "GTOrdersEligibility",
               HFILL } },
         { &hf_globex_mdp3_hedge_instrument,
-            { GLOBEX_MDP3_HEDGE_INSTRUMENT_NAME,
-              GLOBEX_MDP3_HEDGE_INSTRUMENT_FILTER,
-              GLOBEX_MDP3_HEDGE_INSTRUMENT_TYPE,
-              GLOBEX_MDP3_HEDGE_INSTRUMENT_DISPLAY,
+            { "Hedge Instrument",
+              "globex.mdp3.hedgeinstrument",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_HEDGE_INSTRUMENT_MASK,
-              GLOBEX_MDP3_HEDGE_INSTRUMENT_DESCRIPTION,
+              0x8000000,
+              "HedgeInstrument",
               HFILL } },
         { &hf_globex_mdp3_ilink_indicative_mass_quoting_eligible,
-            { GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_NAME,
-              GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_DISPLAY,
+            { "ILink Indicative Mass Quoting Eligible",
+              "globex.mdp3.ilinkindicativemassquotingeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_MASK,
-              GLOBEX_MDP3_ILINK_INDICATIVE_MASS_QUOTING_ELIGIBLE_DESCRIPTION,
+              0x100,
+              "iLinkIndicativeMassQuotingEligible",
               HFILL } },
         { &hf_globex_mdp3_implied_matching_eligibility,
-            { GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_NAME,
-              GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_FILTER,
-              GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_TYPE,
-              GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_DISPLAY,
+            { "Implied Matching Eligibility",
+              "globex.mdp3.impliedmatchingeligibility",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_MASK,
-              GLOBEX_MDP3_IMPLIED_MATCHING_ELIGIBILITY_DESCRIPTION,
+              0x80000,
+              "ImpliedMatchingEligibility",
               HFILL } },
         { &hf_globex_mdp3_intraday,
-            { GLOBEX_MDP3_INTRADAY_NAME,
-              GLOBEX_MDP3_INTRADAY_FILTER,
-              GLOBEX_MDP3_INTRADAY_TYPE,
-              GLOBEX_MDP3_INTRADAY_DISPLAY,
+            { "Intraday",
+              "globex.mdp3.intraday",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_INTRADAY_MASK,
+              0x08,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_inverted_book,
-            { GLOBEX_MDP3_INVERTED_BOOK_NAME,
-              GLOBEX_MDP3_INVERTED_BOOK_FILTER,
-              GLOBEX_MDP3_INVERTED_BOOK_TYPE,
-              GLOBEX_MDP3_INVERTED_BOOK_DISPLAY,
+            { "Inverted Book",
+              "globex.mdp3.invertedbook",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_INVERTED_BOOK_MASK,
-              GLOBEX_MDP3_INVERTED_BOOK_DESCRIPTION,
+              0x400000,
+              "InvertedBook",
               HFILL } },
         { &hf_globex_mdp3_is_aon_instrument,
-            { GLOBEX_MDP3_IS_AON_INSTRUMENT_NAME,
-              GLOBEX_MDP3_IS_AON_INSTRUMENT_FILTER,
-              GLOBEX_MDP3_IS_AON_INSTRUMENT_TYPE,
-              GLOBEX_MDP3_IS_AON_INSTRUMENT_DISPLAY,
+            { "Is Aon Instrument",
+              "globex.mdp3.isaoninstrument",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_IS_AON_INSTRUMENT_MASK,
-              GLOBEX_MDP3_IS_AON_INSTRUMENT_DESCRIPTION,
+              0x800000,
+              "IsAoNInstrument",
               HFILL } },
         { &hf_globex_mdp3_is_fractional,
-            { GLOBEX_MDP3_IS_FRACTIONAL_NAME,
-              GLOBEX_MDP3_IS_FRACTIONAL_FILTER,
-              GLOBEX_MDP3_IS_FRACTIONAL_TYPE,
-              GLOBEX_MDP3_IS_FRACTIONAL_DISPLAY,
+            { "Is Fractional",
+              "globex.mdp3.isfractional",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_IS_FRACTIONAL_MASK,
-              GLOBEX_MDP3_IS_FRACTIONAL_DESCRIPTION,
+              0x800,
+              "IsFractional",
               HFILL } },
         { &hf_globex_mdp3_last_implied_msg,
-            { GLOBEX_MDP3_LAST_IMPLIED_MSG_NAME,
-              GLOBEX_MDP3_LAST_IMPLIED_MSG_FILTER,
-              GLOBEX_MDP3_LAST_IMPLIED_MSG_TYPE,
-              GLOBEX_MDP3_LAST_IMPLIED_MSG_DISPLAY,
+            { "Last Implied Msg",
+              "globex.mdp3.lastimpliedmsg",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_LAST_IMPLIED_MSG_MASK,
-              GLOBEX_MDP3_LAST_IMPLIED_MSG_DESCRIPTION,
+              0x10,
+              "LastImpliedMsg",
               HFILL } },
         { &hf_globex_mdp3_last_quote_msg,
-            { GLOBEX_MDP3_LAST_QUOTE_MSG_NAME,
-              GLOBEX_MDP3_LAST_QUOTE_MSG_FILTER,
-              GLOBEX_MDP3_LAST_QUOTE_MSG_TYPE,
-              GLOBEX_MDP3_LAST_QUOTE_MSG_DISPLAY,
+            { "Last Quote Msg",
+              "globex.mdp3.lastquotemsg",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_LAST_QUOTE_MSG_MASK,
-              GLOBEX_MDP3_LAST_QUOTE_MSG_DESCRIPTION,
+              0x04,
+              "LastQuoteMsg",
               HFILL } },
         { &hf_globex_mdp3_last_stats_msg,
-            { GLOBEX_MDP3_LAST_STATS_MSG_NAME,
-              GLOBEX_MDP3_LAST_STATS_MSG_FILTER,
-              GLOBEX_MDP3_LAST_STATS_MSG_TYPE,
-              GLOBEX_MDP3_LAST_STATS_MSG_DISPLAY,
+            { "Last Stats Msg",
+              "globex.mdp3.laststatsmsg",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_LAST_STATS_MSG_MASK,
-              GLOBEX_MDP3_LAST_STATS_MSG_DESCRIPTION,
+              0x08,
+              "LastStatsMsg",
               HFILL } },
         { &hf_globex_mdp3_last_trade_msg,
-            { GLOBEX_MDP3_LAST_TRADE_MSG_NAME,
-              GLOBEX_MDP3_LAST_TRADE_MSG_FILTER,
-              GLOBEX_MDP3_LAST_TRADE_MSG_TYPE,
-              GLOBEX_MDP3_LAST_TRADE_MSG_DISPLAY,
+            { "Last Trade Msg",
+              "globex.mdp3.lasttrademsg",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_LAST_TRADE_MSG_MASK,
-              GLOBEX_MDP3_LAST_TRADE_MSG_DESCRIPTION,
+              0x01,
+              "LastTradeMsg",
               HFILL } },
         { &hf_globex_mdp3_last_volume_msg,
-            { GLOBEX_MDP3_LAST_VOLUME_MSG_NAME,
-              GLOBEX_MDP3_LAST_VOLUME_MSG_FILTER,
-              GLOBEX_MDP3_LAST_VOLUME_MSG_TYPE,
-              GLOBEX_MDP3_LAST_VOLUME_MSG_DISPLAY,
+            { "Last Volume Msg",
+              "globex.mdp3.lastvolumemsg",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_LAST_VOLUME_MSG_MASK,
-              GLOBEX_MDP3_LAST_VOLUME_MSG_DESCRIPTION,
+              0x02,
+              "LastVolumeMsg",
               HFILL } },
         { &hf_globex_mdp3_mtf_regulated,
-            { GLOBEX_MDP3_MTF_REGULATED_NAME,
-              GLOBEX_MDP3_MTF_REGULATED_FILTER,
-              GLOBEX_MDP3_MTF_REGULATED_TYPE,
-              GLOBEX_MDP3_MTF_REGULATED_DISPLAY,
+            { "Mtf Regulated",
+              "globex.mdp3.mtfregulated",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_MTF_REGULATED_MASK,
-              GLOBEX_MDP3_MTF_REGULATED_DESCRIPTION,
+              0x2000000,
+              "MTFRegulated",
               HFILL } },
         { &hf_globex_mdp3_negative_price_outright_eligible,
-            { GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_NAME,
-              GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_DISPLAY,
+            { "Negative Price Outright Eligible",
+              "globex.mdp3.negativepriceoutrighteligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_MASK,
-              GLOBEX_MDP3_NEGATIVE_PRICE_OUTRIGHT_ELIGIBLE_DESCRIPTION,
+              0x400,
+              "NegativePriceOutrightEligible",
               HFILL } },
         { &hf_globex_mdp3_negative_strike_eligible,
-            { GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_NAME,
-              GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_DISPLAY,
+            { "Negative Strike Eligible",
+              "globex.mdp3.negativestrikeeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_MASK,
-              GLOBEX_MDP3_NEGATIVE_STRIKE_ELIGIBLE_DESCRIPTION,
+              0x200,
+              "NegativeStrikeEligible",
               HFILL } },
         { &hf_globex_mdp3_null_value,
-            { GLOBEX_MDP3_NULL_VALUE_NAME,
-              GLOBEX_MDP3_NULL_VALUE_FILTER,
-              GLOBEX_MDP3_NULL_VALUE_TYPE,
-              GLOBEX_MDP3_NULL_VALUE_DISPLAY,
+            { "Null Value",
+              "globex.mdp3.nullvalue",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_NULL_VALUE_MASK,
-              GLOBEX_MDP3_NULL_VALUE_DESCRIPTION,
+              0x80,
+              "NullValue",
               HFILL } },
         { &hf_globex_mdp3_order_cross_eligible,
-            { GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_NAME,
-              GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_DISPLAY,
+            { "Order Cross Eligible",
+              "globex.mdp3.ordercrosseligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_MASK,
-              GLOBEX_MDP3_ORDER_CROSS_ELIGIBLE_DESCRIPTION,
+              0x02,
+              "OrderCrossEligible",
               HFILL } },
         { &hf_globex_mdp3_otc_eligible,
-            { GLOBEX_MDP3_OTC_ELIGIBLE_NAME,
-              GLOBEX_MDP3_OTC_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_OTC_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_OTC_ELIGIBLE_DISPLAY,
+            { "Otc Eligible",
+              "globex.mdp3.otceligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_OTC_ELIGIBLE_MASK,
-              GLOBEX_MDP3_OTC_ELIGIBLE_DESCRIPTION,
+              0x80,
+              "OTCEligible",
               HFILL } },
         { &hf_globex_mdp3_recovery_msg,
-            { GLOBEX_MDP3_RECOVERY_MSG_NAME,
-              GLOBEX_MDP3_RECOVERY_MSG_FILTER,
-              GLOBEX_MDP3_RECOVERY_MSG_TYPE,
-              GLOBEX_MDP3_RECOVERY_MSG_DISPLAY,
+            { "Recovery Msg",
+              "globex.mdp3.recoverymsg",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_RECOVERY_MSG_MASK,
-              GLOBEX_MDP3_RECOVERY_MSG_DESCRIPTION,
+              0x20,
+              "RecoveryMsg",
               HFILL } },
         { &hf_globex_mdp3_reserved_21_to_32,
-            { GLOBEX_MDP3_RESERVED_21_TO_32_NAME,
-              GLOBEX_MDP3_RESERVED_21_TO_32_FILTER,
-              GLOBEX_MDP3_RESERVED_21_TO_32_TYPE,
-              GLOBEX_MDP3_RESERVED_21_TO_32_DISPLAY,
+            { "Reserved 21 To 32",
+              "globex.mdp3.reserved21to32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RESERVED_21_TO_32_MASK,
-              GLOBEX_MDP3_RESERVED_21_TO_32_DESCRIPTION,
+              0xFFF00000,
+              "12 reserved bits",
               HFILL } },
         { &hf_globex_mdp3_reserved_23_to_32,
-            { GLOBEX_MDP3_RESERVED_23_TO_32_NAME,
-              GLOBEX_MDP3_RESERVED_23_TO_32_FILTER,
-              GLOBEX_MDP3_RESERVED_23_TO_32_TYPE,
-              GLOBEX_MDP3_RESERVED_23_TO_32_DISPLAY,
+            { "Reserved 23 To 32",
+              "globex.mdp3.reserved23to32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RESERVED_23_TO_32_MASK,
-              GLOBEX_MDP3_RESERVED_23_TO_32_DESCRIPTION,
+              0xFFC00000,
+              "10 reserved bits",
               HFILL } },
         { &hf_globex_mdp3_reserved_25_to_32,
-            { GLOBEX_MDP3_RESERVED_25_TO_32_NAME,
-              GLOBEX_MDP3_RESERVED_25_TO_32_FILTER,
-              GLOBEX_MDP3_RESERVED_25_TO_32_TYPE,
-              GLOBEX_MDP3_RESERVED_25_TO_32_DISPLAY,
+            { "Reserved 25 To 32",
+              "globex.mdp3.reserved25to32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RESERVED_25_TO_32_MASK,
-              GLOBEX_MDP3_RESERVED_25_TO_32_DESCRIPTION,
+              0xFF000000,
+              "8 reserved bits",
               HFILL } },
         { &hf_globex_mdp3_reserved_29_to_32,
-            { GLOBEX_MDP3_RESERVED_29_TO_32_NAME,
-              GLOBEX_MDP3_RESERVED_29_TO_32_FILTER,
-              GLOBEX_MDP3_RESERVED_29_TO_32_TYPE,
-              GLOBEX_MDP3_RESERVED_29_TO_32_DISPLAY,
+            { "Reserved 29 To 32",
+              "globex.mdp3.reserved29to32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RESERVED_29_TO_32_MASK,
-              GLOBEX_MDP3_RESERVED_29_TO_32_DESCRIPTION,
+              0xF0000000,
+              "4 reserved bits",
               HFILL } },
         { &hf_globex_mdp3_reserved_5_to_7,
-            { GLOBEX_MDP3_RESERVED_5_TO_7_NAME,
-              GLOBEX_MDP3_RESERVED_5_TO_7_FILTER,
-              GLOBEX_MDP3_RESERVED_5_TO_7_TYPE,
-              GLOBEX_MDP3_RESERVED_5_TO_7_DISPLAY,
+            { "Reserved 5 To 7",
+              "globex.mdp3.reserved5to7",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_MDP3_RESERVED_5_TO_7_MASK,
-              GLOBEX_MDP3_RESERVED_5_TO_7_DESCRIPTION,
+              0x70,
+              "3 reserved bits",
               HFILL } },
         { &hf_globex_mdp3_reserved_7,
-            { GLOBEX_MDP3_RESERVED_7_NAME,
-              GLOBEX_MDP3_RESERVED_7_FILTER,
-              GLOBEX_MDP3_RESERVED_7_TYPE,
-              GLOBEX_MDP3_RESERVED_7_DISPLAY,
+            { "Reserved 7",
+              "globex.mdp3.reserved7",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_RESERVED_7_MASK,
-              GLOBEX_MDP3_RESERVED_7_DESCRIPTION,
+              0x40,
+              "1 reserved bit",
               HFILL } },
         { &hf_globex_mdp3_rfq_cross_eligible,
-            { GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_NAME,
-              GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_DISPLAY,
+            { "Rfq Cross Eligible",
+              "globex.mdp3.rfqcrosseligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_MASK,
-              GLOBEX_MDP3_RFQ_CROSS_ELIGIBLE_DESCRIPTION,
+              0x2000,
+              "RFQCrossEligible",
               HFILL } },
         { &hf_globex_mdp3_rounded,
-            { GLOBEX_MDP3_ROUNDED_NAME,
-              GLOBEX_MDP3_ROUNDED_FILTER,
-              GLOBEX_MDP3_ROUNDED_TYPE,
-              GLOBEX_MDP3_ROUNDED_DISPLAY,
+            { "Rounded",
+              "globex.mdp3.rounded",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_MDP3_ROUNDED_MASK,
+              0x04,
               NULL,
               HFILL } },
         { &hf_globex_mdp3_sef_regulated,
-            { GLOBEX_MDP3_SEF_REGULATED_NAME,
-              GLOBEX_MDP3_SEF_REGULATED_FILTER,
-              GLOBEX_MDP3_SEF_REGULATED_TYPE,
-              GLOBEX_MDP3_SEF_REGULATED_DISPLAY,
+            { "Sef Regulated",
+              "globex.mdp3.sefregulated",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_SEF_REGULATED_MASK,
-              GLOBEX_MDP3_SEF_REGULATED_DESCRIPTION,
+              0x1000000,
+              "SEFRegulated",
               HFILL } },
         { &hf_globex_mdp3_triangulation_eligible,
-            { GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_NAME,
-              GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_DISPLAY,
+            { "Triangulation Eligible",
+              "globex.mdp3.triangulationeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_MASK,
-              GLOBEX_MDP3_TRIANGULATION_ELIGIBLE_DESCRIPTION,
+              0x100000,
+              "TriangulationEligible",
               HFILL } },
         { &hf_globex_mdp3_variable_cab_eligible,
-            { GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_NAME,
-              GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_DISPLAY,
+            { "Variable Cab Eligible",
+              "globex.mdp3.variablecabeligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_MASK,
-              GLOBEX_MDP3_VARIABLE_CAB_ELIGIBLE_DESCRIPTION,
+              0x200000,
+              "VariableCabEligible",
               HFILL } },
         { &hf_globex_mdp3_variable_product_eligibility,
-            { GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_NAME,
-              GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_FILTER,
-              GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_TYPE,
-              GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_DISPLAY,
+            { "Variable Product Eligibility",
+              "globex.mdp3.variableproducteligibility",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_MASK,
-              GLOBEX_MDP3_VARIABLE_PRODUCT_ELIGIBILITY_DESCRIPTION,
+              0x10000,
+              "VariableProductEligibility",
               HFILL } },
         { &hf_globex_mdp3_volatility_quoted_option,
-            { GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_NAME,
-              GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_FILTER,
-              GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_TYPE,
-              GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_DISPLAY,
+            { "Volatility Quoted Option",
+              "globex.mdp3.volatilityquotedoption",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_MASK,
-              GLOBEX_MDP3_VOLATILITY_QUOTED_OPTION_DESCRIPTION,
+              0x1000,
+              "VolatilityQuotedOption",
               HFILL } },
         { &hf_globex_mdp3_zero_price_outright_eligible,
-            { GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_NAME,
-              GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_FILTER,
-              GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_TYPE,
-              GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_DISPLAY,
+            { "Zero Price Outright Eligible",
+              "globex.mdp3.zeropriceoutrighteligible",
+              FT_BOOLEAN,
+              32,
               NULL,
-              GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_MASK,
-              GLOBEX_MDP3_ZERO_PRICE_OUTRIGHT_ELIGIBLE_DESCRIPTION,
+              0x4000,
+              "ZeroPriceOutrightEligible",
               HFILL } },
 
         /* Bitfields */
         { &hf_globex_mdp3_match_event_indicator,
-            { GLOBEX_MDP3_MATCH_EVENT_INDICATOR_NAME,
-              GLOBEX_MDP3_MATCH_EVENT_INDICATOR_FILTER,
-              GLOBEX_MDP3_MATCH_EVENT_INDICATOR_TYPE,
-              GLOBEX_MDP3_MATCH_EVENT_INDICATOR_DISPLAY,
+            { "Match Event Indicator",
+              "globex.mdp3.matcheventindicator",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_MATCH_EVENT_INDICATOR_MASK,
-              GLOBEX_MDP3_MATCH_EVENT_INDICATOR_DESCRIPTION,
+              0x0,
+              "MatchEventIndicator bit set",
               HFILL } },
         { &hf_globex_mdp3_settl_price_type,
-            { GLOBEX_MDP3_SETTL_PRICE_TYPE_NAME,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_FILTER,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_TYPE,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_DISPLAY,
+            { "Settl Price Type",
+              "globex.mdp3.settlpricetype",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_MASK,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_DESCRIPTION,
+              0x0,
+              "SettlPriceType bit set",
               HFILL } },
         { &hf_globex_mdp3_inst_attrib_value,
-            { GLOBEX_MDP3_INST_ATTRIB_VALUE_NAME,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_FILTER,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_TYPE,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_DISPLAY,
+            { "Inst Attrib Value",
+              "globex.mdp3.instattribvalue",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_MASK,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_DESCRIPTION,
+              0x0,
+              "InstAttribValue bit set",
               HFILL } },
         { &hf_globex_mdp3_inst_attrib_value_v111,
-            { GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_NAME,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_FILTER,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_TYPE,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_DISPLAY,
+            { "Inst Attrib Value",
+              "globex.mdp3.instattribvalue",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_MASK,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V111_DESCRIPTION,
+              0x0,
+              "InstAttribValue bit set",
               HFILL } },
         { &hf_globex_mdp3_inst_attrib_value_v19,
-            { GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_NAME,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_FILTER,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_TYPE,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_DISPLAY,
+            { "Inst Attrib Value",
+              "globex.mdp3.instattribvalue",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_MASK,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V19_DESCRIPTION,
+              0x0,
+              "InstAttribValue bit set",
               HFILL } },
         { &hf_globex_mdp3_settl_price_type_v18,
-            { GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_NAME,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_FILTER,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_TYPE,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_DISPLAY,
+            { "Settl Price Type",
+              "globex.mdp3.settlpricetype",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_MASK,
-              GLOBEX_MDP3_SETTL_PRICE_TYPE_V18_DESCRIPTION,
+              0x0,
+              "SettlPriceType bit set",
               HFILL } },
         { &hf_globex_mdp3_inst_attrib_value_v18,
-            { GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_NAME,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_FILTER,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_TYPE,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_DISPLAY,
+            { "Inst Attrib Value",
+              "globex.mdp3.instattribvalue",
+              FT_UINT32,
+              BASE_HEX,
               NULL,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_MASK,
-              GLOBEX_MDP3_INST_ATTRIB_VALUE_V18_DESCRIPTION,
+              0x0,
+              "InstAttribValue bit set",
               HFILL } },
     };
 
@@ -20264,14 +18057,14 @@ proto_register_globex_mdp3(void)
 
     static ei_register_info ei[] = {
         { &ei_globex_mdp3_length,
-            { GLOBEX_MDP3_LENGTH_EXPERT_FILTER,
-              GLOBEX_MDP3_LENGTH_EXPERT_GROUP,
-              GLOBEX_MDP3_LENGTH_EXPERT_SEVERITY,
-              GLOBEX_MDP3_LENGTH_EXPERT_SUMMARY,
+            { "globex.mdp3.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_globex_mdp3 = proto_register_protocol(GLOBEX_MDP3_PROTOCOL_NAME, GLOBEX_MDP3_PROTOCOL_SHORT, GLOBEX_MDP3_PROTOCOL_FILTER);
+    proto_globex_mdp3 = proto_register_protocol("Cme Mdp3", "GLOBEX/MDP3", "globex.mdp3");
 
     proto_register_field_array(proto_globex_mdp3, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -20283,85 +18076,85 @@ proto_register_globex_mdp3(void)
 
     prefs_register_enum_preference(
         preferences,
-        GLOBEX_MDP3_VERSION_PREFERENCE_NAME,
-        GLOBEX_MDP3_VERSION_PREFERENCE_TITLE,
-        GLOBEX_MDP3_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &globex_mdp3_pref_version,
         globex_mdp3_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_SHOW_HEADERS_PREFERENCE_NAME,
-        GLOBEX_MDP3_SHOW_HEADERS_PREFERENCE_TITLE,
-        GLOBEX_MDP3_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &globex_mdp3_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_SHOW_SCHEMA_MESSAGES_PREFERENCE_NAME,
-        GLOBEX_MDP3_SHOW_SCHEMA_MESSAGES_PREFERENCE_TITLE,
-        GLOBEX_MDP3_SHOW_SCHEMA_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.schemamessages",
+        "Show Schema Messages",
+        "Show Schema Messages in the protocol tree",
         &globex_mdp3_show_schema_messages);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        GLOBEX_MDP3_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        GLOBEX_MDP3_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &globex_mdp3_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_SHOW_STRUCTS_PREFERENCE_NAME,
-        GLOBEX_MDP3_SHOW_STRUCTS_PREFERENCE_TITLE,
-        GLOBEX_MDP3_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &globex_mdp3_show_structs);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_SHOW_PADDING_PREFERENCE_NAME,
-        GLOBEX_MDP3_SHOW_PADDING_PREFERENCE_TITLE,
-        GLOBEX_MDP3_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &globex_mdp3_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        GLOBEX_MDP3_DECIMAL_PREFERENCE_NAME,
-        GLOBEX_MDP3_DECIMAL_PREFERENCE_TITLE,
-        GLOBEX_MDP3_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &globex_mdp3_pref_decimal_places);
 
     prefs_register_enum_preference(
         preferences,
-        GLOBEX_MDP3_ASSUME_ROLE_PREFERENCE_NAME,
-        GLOBEX_MDP3_ASSUME_ROLE_PREFERENCE_TITLE,
-        GLOBEX_MDP3_ASSUME_ROLE_PREFERENCE_DESCRIPTION,
+        "role.assume",
+        "Assume role",
+        "Connection role assumed for every frame, for captures that start mid conversation",
         &globex_mdp3_pref_assume_role,
         globex_mdp3_assume_role_vals,
         false);
 
     prefs_register_uint_preference(
         preferences,
-        GLOBEX_MDP3_ACCEPTOR_PORT_PREFERENCE_NAME,
-        GLOBEX_MDP3_ACCEPTOR_PORT_PREFERENCE_TITLE,
-        GLOBEX_MDP3_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION,
+        "role.acceptorport",
+        "Acceptor port",
+        "Port the acceptor listens on, 0 resolves each frame's role from its conversation",
         10,
         &globex_mdp3_pref_acceptor_port);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_SWAP_SIDES_PREFERENCE_NAME,
-        GLOBEX_MDP3_SWAP_SIDES_PREFERENCE_TITLE,
-        GLOBEX_MDP3_SWAP_SIDES_PREFERENCE_DESCRIPTION,
+        "role.swapsides",
+        "Swap sides",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
         &globex_mdp3_pref_swap_sides);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_MDP3_INDEXES_PREFERENCE_NAME,
-        GLOBEX_MDP3_INDEXES_PREFERENCE_TITLE,
-        GLOBEX_MDP3_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &globex_mdp3_pref_show_indexes);
 
     range_convert_str(
@@ -20371,13 +18164,13 @@ proto_register_globex_mdp3(void)
         GLOBEX_MDP3_PORTS_PREFERENCE_MAXIMUM);
     prefs_register_range_preference(
         preferences,
-        GLOBEX_MDP3_PORTS_PREFERENCE_NAME,
-        GLOBEX_MDP3_PORTS_PREFERENCE_TITLE,
-        GLOBEX_MDP3_PORTS_PREFERENCE_DESCRIPTION,
+        "ports",
+        "Ports",
+        "Ports this feed arrives on, set to the ports the exchange assigned this deployment",
         &globex_mdp3_pref_ports,
         GLOBEX_MDP3_PORTS_PREFERENCE_MAXIMUM);
 
-    globex_mdp3_handle = register_dissector(GLOBEX_MDP3_PROTOCOL_FILTER, dissect_globex_mdp3, proto_globex_mdp3);
+    globex_mdp3_handle = register_dissector("globex.mdp3", dissect_globex_mdp3, proto_globex_mdp3);
 }
 
 void

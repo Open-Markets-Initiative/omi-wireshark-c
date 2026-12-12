@@ -47,14 +47,6 @@ static dissector_handle_t jnxequities_pts_itch_handle;
 static int proto_jnxequities_pts_itch;
 
 /*
- * JnxEquities Pts Protocol
- */
-
-#define JNXEQUITIES_PTS_ITCH_PROTOCOL_NAME "Jnx Pts Itch"
-#define JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT "JNXEQUITIES/PTS/ITCH"
-#define JNXEQUITIES_PTS_ITCH_PROTOCOL_FILTER "jnxequities.pts.itch"
-
-/*
  * JnxEquities Pts Header
  */
 
@@ -117,34 +109,6 @@ static int hf_jnxequities_pts_itch_elapsed_nanoseconds;
 static int hf_jnxequities_pts_itch_elapsed_seconds;
 static int hf_jnxequities_pts_itch_sequenced_data_packet_sequence_number;
 
-/* The number a Sequenced Data Packet takes, counted on from the stream's anchor */
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_NAME "Sequenced Data Packet Sequence Number"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_FILTER "jnxequities.pts.itch.sequenceddatapacketsequencenumber"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_DESCRIPTION "The sequenced message's number, counted on from the first the login accepted"
-
-/* The time of day a timestamp reads as, beneath the instant it names */
-#define JNXEQUITIES_PTS_ITCH_TIME_OF_DAY_NAME "Time Of Day"
-#define JNXEQUITIES_PTS_ITCH_TIME_OF_DAY_FILTER "jnxequities.pts.itch.timeofday"
-#define JNXEQUITIES_PTS_ITCH_TIME_OF_DAY_DESCRIPTION "Time of day composed from the second the feed established and the count within it"
-
-/* The instant a time of day names, dated by the frame that carried it */
-#define JNXEQUITIES_PTS_ITCH_UTC_NAME "Utc"
-#define JNXEQUITIES_PTS_ITCH_UTC_FILTER "jnxequities.pts.itch.utc"
-#define JNXEQUITIES_PTS_ITCH_UTC_DESCRIPTION "The instant the time of day names, dated by the frame that carried the message"
-
-/* The same instant as the reader's own clock reads it */
-#define JNXEQUITIES_PTS_ITCH_LOCAL_NAME "Local"
-#define JNXEQUITIES_PTS_ITCH_LOCAL_FILTER "jnxequities.pts.itch.local"
-#define JNXEQUITIES_PTS_ITCH_LOCAL_DESCRIPTION "The instant the time of day names, in the reader's own timezone"
-
-/* The count the wire carries, under the reading of it */
-#define JNXEQUITIES_PTS_ITCH_ELAPSED_NANOSECONDS_NAME "Nanoseconds"
-#define JNXEQUITIES_PTS_ITCH_ELAPSED_NANOSECONDS_FILTER "jnxequities.pts.itch.elapsed.nanoseconds"
-#define JNXEQUITIES_PTS_ITCH_ELAPSED_NANOSECONDS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
-#define JNXEQUITIES_PTS_ITCH_ELAPSED_SECONDS_NAME "Seconds"
-#define JNXEQUITIES_PTS_ITCH_ELAPSED_SECONDS_FILTER "jnxequities.pts.itch.elapsed.seconds"
-#define JNXEQUITIES_PTS_ITCH_ELAPSED_SECONDS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
-
 /*
  * JnxEquities Pts Subtrees
  */
@@ -161,21 +125,12 @@ static int ett_jnxequities_pts_itch_message_header;
  * JnxEquities Pts Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_FILTER "jnxequities.pts.itch.length.invalid"
-#define JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_jnxequities_pts_itch_length;
 
 /*
  * JnxEquities Pts Preferences
  */
 
-#define JNXEQUITIES_PTS_ITCH_VERSION_PREFERENCE_NAME "version"
-#define JNXEQUITIES_PTS_ITCH_VERSION_PREFERENCE_TITLE "Protocol version"
-#define JNXEQUITIES_PTS_ITCH_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define JNXEQUITIES_PTS_ITCH_VERSION_AUTOMATIC 0
 #define JNXEQUITIES_PTS_ITCH_VERSION_1_7     1
@@ -203,40 +158,22 @@ static int jnxequities_pts_itch_pref_version = JNXEQUITIES_PTS_ITCH_VERSION_AUTO
 /* Version effective times, seconds since the unix epoch */
 
 /* Show preferences, one per message and struct */
-#define JNXEQUITIES_PTS_ITCH_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define JNXEQUITIES_PTS_ITCH_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define JNXEQUITIES_PTS_ITCH_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define JNXEQUITIES_PTS_ITCH_SHOW_SESSION_MESSAGES_PREFERENCE_NAME "show.sessionmessages"
-#define JNXEQUITIES_PTS_ITCH_SHOW_SESSION_MESSAGES_PREFERENCE_TITLE "Show Session Messages"
-#define JNXEQUITIES_PTS_ITCH_SHOW_SESSION_MESSAGES_PREFERENCE_DESCRIPTION "Show Session Messages in the protocol tree"
 
-#define JNXEQUITIES_PTS_ITCH_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define JNXEQUITIES_PTS_ITCH_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define JNXEQUITIES_PTS_ITCH_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
 static bool jnxequities_pts_itch_show_headers = true;
 static bool jnxequities_pts_itch_show_session_messages = true;
 static bool jnxequities_pts_itch_show_application_messages = true;
 
 /* Decimal places shown, the wire precision by default */
-#define JNXEQUITIES_PTS_ITCH_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define JNXEQUITIES_PTS_ITCH_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define JNXEQUITIES_PTS_ITCH_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned jnxequities_pts_itch_pref_decimal_places = 1;
 
 /* Nanoseconds read as a time of day, which is the default */
-#define JNXEQUITIES_PTS_ITCH_READ_NANOSECONDS_PREFERENCE_NAME "read.nanoseconds"
-#define JNXEQUITIES_PTS_ITCH_READ_NANOSECONDS_PREFERENCE_TITLE "Read Nanoseconds as a time"
-#define JNXEQUITIES_PTS_ITCH_READ_NANOSECONDS_PREFERENCE_DESCRIPTION "Read Nanoseconds as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else"
 
 static bool jnxequities_pts_itch_pref_read_nanoseconds = true;
 
 /* Seconds read as a time of day, which is the default */
-#define JNXEQUITIES_PTS_ITCH_READ_SECONDS_PREFERENCE_NAME "read.seconds"
-#define JNXEQUITIES_PTS_ITCH_READ_SECONDS_PREFERENCE_TITLE "Read Seconds as a time"
-#define JNXEQUITIES_PTS_ITCH_READ_SECONDS_PREFERENCE_DESCRIPTION "Read Seconds as a time of day, with the instant it names beneath it. Off states the seconds since midnight the wire carries and nothing else"
 
 static bool jnxequities_pts_itch_pref_read_seconds = true;
 
@@ -245,15 +182,6 @@ static bool jnxequities_pts_itch_pref_read_seconds = true;
 #define JNXEQUITIES_PTS_ITCH_ROLE_INITIATOR 1
 #define JNXEQUITIES_PTS_ITCH_ROLE_ACCEPTOR 2
 
-#define JNXEQUITIES_PTS_ITCH_ASSUME_ROLE_PREFERENCE_NAME "role.assume"
-#define JNXEQUITIES_PTS_ITCH_ASSUME_ROLE_PREFERENCE_TITLE "Assume role"
-#define JNXEQUITIES_PTS_ITCH_ASSUME_ROLE_PREFERENCE_DESCRIPTION "Connection role assumed for every frame, for captures that start mid conversation"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTOR_PORT_PREFERENCE_NAME "role.acceptorport"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTOR_PORT_PREFERENCE_TITLE "Acceptor port"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION "Port the acceptor listens on, 0 resolves each frame's role from its conversation"
-#define JNXEQUITIES_PTS_ITCH_SWAP_SIDES_PREFERENCE_NAME "role.swapsides"
-#define JNXEQUITIES_PTS_ITCH_SWAP_SIDES_PREFERENCE_TITLE "Swap sides"
-#define JNXEQUITIES_PTS_ITCH_SWAP_SIDES_PREFERENCE_DESCRIPTION "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation"
 
 static int jnxequities_pts_itch_pref_assume_role = JNXEQUITIES_PTS_ITCH_ROLE_RESOLVE;
 static unsigned jnxequities_pts_itch_pref_acceptor_port = 0;
@@ -267,16 +195,10 @@ static const enum_val_t jnxequities_pts_itch_assume_role_vals[] = {
 };
 
 /* Entries of a repeating group are numbered */
-#define JNXEQUITIES_PTS_ITCH_INDEXES_PREFERENCE_NAME "show.indexes"
-#define JNXEQUITIES_PTS_ITCH_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define JNXEQUITIES_PTS_ITCH_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool jnxequities_pts_itch_pref_show_indexes = true;
 
 /* Ports the feed arrives on, assigned per deployment */
-#define JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_NAME "ports"
-#define JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_TITLE "Ports"
-#define JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_DESCRIPTION "Ports this feed arrives on, set to the ports the exchange assigned this deployment"
 #define JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_DEFAULT "11002,15001,15002"
 #define JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_MAXIMUM 65535
 
@@ -518,14 +440,7 @@ jnxequities_pts_itch_is_spaces(tvbuff_t *tvb, unsigned offset, unsigned size)
  */
 
 /* Accepted Sequence Number */
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_NAME        "Accepted Sequence Number"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_DESCRIPTION "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces."
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_FILTER      "jnxequities.pts.itch.acceptedsequencenumber"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_SIZE        20
+#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_SIZE 20
 
 static unsigned
 parse_jnxequities_pts_itch_accepted_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -550,19 +465,12 @@ parse_jnxequities_pts_itch_accepted_sequence_number(tvbuff_t *tvb, packet_info *
 }
 
 /* Accepted Session */
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_NAME        "Accepted Session"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_DESCRIPTION "The session ID of the session that is now logged into. Left padded with spaces."
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_FILTER      "jnxequities.pts.itch.acceptedsession"
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_SIZE        10
+#define JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_SIZE 10
 
 static unsigned
 parse_jnxequities_pts_itch_accepted_session(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_SIZE, JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -573,19 +481,12 @@ parse_jnxequities_pts_itch_accepted_session(tvbuff_t *tvb, packet_info *pinfo, p
 }
 
 /* Attribution */
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_NAME        "Attribution"
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_DESCRIPTION "Reserved; always blank."
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_FILTER      "jnxequities.pts.itch.attribution"
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_ATTRIBUTION_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_attribution(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ATTRIBUTION_SIZE, JNXEQUITIES_PTS_ITCH_ATTRIBUTION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ATTRIBUTION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -596,14 +497,7 @@ parse_jnxequities_pts_itch_attribution(tvbuff_t *tvb, packet_info *pinfo, proto_
 }
 
 /* Buy Sell Indicator */
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_NAME        "Buy Sell Indicator"
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_DESCRIPTION "Side of the order."
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_FILTER      "jnxequities.pts.itch.buysellindicator"
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_SIZE 1
 
 static const value_string jnxequities_pts_itch_buy_sell_indicator_vals[] = {
     { 'B', "Buy" },
@@ -614,7 +508,7 @@ static const value_string jnxequities_pts_itch_buy_sell_indicator_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_buy_sell_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_buy_sell_indicator, tvb, offset, JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_SIZE, JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_buy_sell_indicator, tvb, offset, JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_SIZE;
 }
@@ -627,14 +521,7 @@ parse_jnxequities_pts_itch_buy_sell_indicator(tvbuff_t *tvb, packet_info *pinfo 
 #define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_LOGOUT_REQUEST_PACKET   'O'
 
 /* Client Packet Type */
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_NAME        "Packet Type"
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_DESCRIPTION "Code identifying this packet type sent by the client"
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_FILTER      "jnxequities.pts.itch.clientpackettype"
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE 1
 
 static const value_string jnxequities_pts_itch_client_packet_type_vals[] = {
     { JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
@@ -648,47 +535,24 @@ static const value_string jnxequities_pts_itch_client_packet_type_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_client_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_client_packet_type, tvb, offset, JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE, JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_client_packet_type, tvb, offset, JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE;
 }
 
-/* Debug Text */
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_NAME        "Debug Text"
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_DESCRIPTION "Free form human readable text"
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_FILTER      "jnxequities.pts.itch.debugtext"
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_ENCODING    ENC_NA
-
 /* Executed Quantity */
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_NAME        "Executed Quantity"
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_DESCRIPTION "Number of shares executed."
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_FILTER      "jnxequities.pts.itch.executedquantity"
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_executed_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_executed_quantity, tvb, offset, JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_SIZE, JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_executed_quantity, tvb, offset, JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_SIZE;
 }
 
 /* Group */
-#define JNXEQUITIES_PTS_ITCH_GROUP_NAME        "Group"
-#define JNXEQUITIES_PTS_ITCH_GROUP_DESCRIPTION "Orderbook group identifier."
-#define JNXEQUITIES_PTS_ITCH_GROUP_FILTER      "jnxequities.pts.itch.group"
-#define JNXEQUITIES_PTS_ITCH_GROUP_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_GROUP_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_GROUP_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_GROUP_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_GROUP_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_GROUP_SIZE 4
 
 static const string_string jnxequities_pts_itch_group_vals[] = {
     { "DAY", "Daytime Market" },
@@ -701,7 +565,7 @@ static const string_string jnxequities_pts_itch_group_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_group(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_GROUP_SIZE, JNXEQUITIES_PTS_ITCH_GROUP_ENCODING);
+    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_GROUP_SIZE, ENC_ASCII);
 
     /* Left justified and filled with spaces */
     value = g_strchomp(value);
@@ -713,37 +577,23 @@ parse_jnxequities_pts_itch_group(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 }
 
 /* Lower Price Limit */
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_NAME        "Lower Price Limit"
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_DESCRIPTION "Minimum tradable price."
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_FILTER      "jnxequities.pts.itch.lowerpricelimit"
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_DISPLAY     BASE_CUSTOM
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_lower_price_limit(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_lower_price_limit, tvb, offset, JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_SIZE, JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_lower_price_limit, tvb, offset, JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_SIZE;
 }
 
 /* Match Number */
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_NAME        "Match Number"
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_DESCRIPTION "Reference number of the match."
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_FILTER      "jnxequities.pts.itch.matchnumber"
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_SIZE        8
+#define JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_SIZE 8
 
 static unsigned
 parse_jnxequities_pts_itch_match_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_match_number, tvb, offset, JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_SIZE, JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_match_number, tvb, offset, JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_SIZE;
 }
@@ -753,37 +603,23 @@ parse_jnxequities_pts_itch_match_number(tvbuff_t *tvb, packet_info *pinfo _U_, p
 #define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_END_OF_SESSION UINT16_MAX
 
 /* Message Count */
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_NAME        "Message Count"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_DESCRIPTION "Number of messages to follow this header"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_FILTER      "jnxequities.pts.itch.messagecount"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_TYPE        FT_UINT16
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_SIZE        2
+#define JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_SIZE 2
 
 static unsigned
 parse_jnxequities_pts_itch_message_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_message_count, tvb, offset, JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_SIZE, JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_message_count, tvb, offset, JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_SIZE;
 }
 
 /* Message Length */
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_NAME        "Message Length"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_DESCRIPTION "Length of data message not including this field"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_FILTER      "jnxequities.pts.itch.messagelength"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_SIZE        2
+#define JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_jnxequities_pts_itch_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_message_length, tvb, offset, JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_SIZE, JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_message_length, tvb, offset, JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_SIZE;
 }
@@ -802,14 +638,7 @@ parse_jnxequities_pts_itch_message_length(tvbuff_t *tvb, packet_info *pinfo _U_,
 #define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_ORDER_REPLACED                        'U'
 
 /* Message Type */
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_NAME        "Message Type"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_DESCRIPTION "Code identifying this message type"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_FILTER      "jnxequities.pts.itch.messagetype"
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_SIZE 1
 
 static const value_string jnxequities_pts_itch_message_type_vals[] = {
     { JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_SECONDS, "Seconds Message" },
@@ -829,27 +658,20 @@ static const value_string jnxequities_pts_itch_message_type_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_message_type, tvb, offset, JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_SIZE, JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_message_type, tvb, offset, JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_SIZE;
 }
 
 /* Nanoseconds */
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_NAME        "Nanoseconds"
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_DESCRIPTION "Number of nanoseconds since last Timestamp Seconds Message."
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_FILTER      "jnxequities.pts.itch.nanoseconds"
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_TYPE        FT_RELATIVE_TIME
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_ENCODING    ENC_TIME_NSECS | ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_NANOSECONDS_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_nanoseconds(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     uint64_t counted = tvb_get_ntohl(tvb, offset);
 
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_nanoseconds, tvb, offset, JNXEQUITIES_PTS_ITCH_NANOSECONDS_SIZE, JNXEQUITIES_PTS_ITCH_NANOSECONDS_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_nanoseconds, tvb, offset, JNXEQUITIES_PTS_ITCH_NANOSECONDS_SIZE, ENC_TIME_NSECS | ENC_BIG_ENDIAN);
 
     if (jnxequities_pts_itch_pref_read_nanoseconds) {
         /* The second the feed established composes the time of day */
@@ -885,50 +707,29 @@ parse_jnxequities_pts_itch_nanoseconds(tvbuff_t *tvb, packet_info *pinfo, proto_
 }
 
 /* New Order Number */
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_NAME        "New Order Number"
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_DESCRIPTION "Reference number of the replaced order."
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_FILTER      "jnxequities.pts.itch.newordernumber"
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_SIZE        8
+#define JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_SIZE 8
 
 static unsigned
 parse_jnxequities_pts_itch_new_order_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_new_order_number, tvb, offset, JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_SIZE, JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_new_order_number, tvb, offset, JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_SIZE;
 }
 
 /* Order Number */
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_NAME        "Order Number"
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_DESCRIPTION "Reference number of the accepted order; zero indicates a reference price message."
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_FILTER      "jnxequities.pts.itch.ordernumber"
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_SIZE        8
+#define JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_SIZE 8
 
 static unsigned
 parse_jnxequities_pts_itch_order_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_order_number, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_SIZE, JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_order_number, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_SIZE;
 }
 
 /* Order Type */
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_NAME        "Order Type"
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_DESCRIPTION "Type of the order."
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_FILTER      "jnxequities.pts.itch.ordertype"
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_ORDER_TYPE_SIZE 1
 
 static const value_string jnxequities_pts_itch_order_type_vals[] = {
     { 'Q', "Dlp Order" },
@@ -938,25 +739,18 @@ static const value_string jnxequities_pts_itch_order_type_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_order_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_order_type, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDER_TYPE_SIZE, JNXEQUITIES_PTS_ITCH_ORDER_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_order_type, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDER_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_ORDER_TYPE_SIZE;
 }
 
 /* Orderbook Code */
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_NAME        "Orderbook Code"
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_DESCRIPTION "International Securities Identification Number (ISIN)."
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_FILTER      "jnxequities.pts.itch.orderbookcode"
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_SIZE        12
+#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_SIZE 12
 
 static unsigned
 parse_jnxequities_pts_itch_orderbook_code(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_SIZE, JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -967,73 +761,45 @@ parse_jnxequities_pts_itch_orderbook_code(tvbuff_t *tvb, packet_info *pinfo, pro
 }
 
 /* Orderbook Id */
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_NAME        "Orderbook Id"
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_DESCRIPTION "4 digit Quick code."
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_FILTER      "jnxequities.pts.itch.orderbookid"
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_orderbook_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_orderbook_id, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_SIZE, JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_orderbook_id, tvb, offset, JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_SIZE;
 }
 
 /* Original Order Number */
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_NAME        "Original Order Number"
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_DESCRIPTION "Reference number of the original order."
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_FILTER      "jnxequities.pts.itch.originalordernumber"
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_SIZE        8
+#define JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_SIZE 8
 
 static unsigned
 parse_jnxequities_pts_itch_original_order_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_original_order_number, tvb, offset, JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_SIZE, JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_original_order_number, tvb, offset, JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_SIZE;
 }
 
 /* Packet Length */
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_NAME        "Packet Length"
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_DESCRIPTION "Length of data message not including this field"
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_FILTER      "jnxequities.pts.itch.packetlength"
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_TYPE        FT_UINT16
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_SIZE        2
+#define JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_SIZE 2
 
 static unsigned
 parse_jnxequities_pts_itch_packet_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_packet_length, tvb, offset, JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_SIZE, JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_packet_length, tvb, offset, JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_SIZE;
 }
 
 /* Password */
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_NAME        "Password"
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_DESCRIPTION "Login password"
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_FILTER      "jnxequities.pts.itch.password"
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_PASSWORD_SIZE        10
+#define JNXEQUITIES_PTS_ITCH_PASSWORD_SIZE 10
 
 static unsigned
 parse_jnxequities_pts_itch_password(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_PASSWORD_SIZE, JNXEQUITIES_PTS_ITCH_PASSWORD_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_PASSWORD_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1044,122 +810,73 @@ parse_jnxequities_pts_itch_password(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 }
 
 /* Price */
-#define JNXEQUITIES_PTS_ITCH_PRICE_NAME        "Price"
-#define JNXEQUITIES_PTS_ITCH_PRICE_DESCRIPTION "Price of the order; for a reference price message, a value of 214,748,364.7 (7FFFFFFF hex) denotes no reference price available."
-#define JNXEQUITIES_PTS_ITCH_PRICE_FILTER      "jnxequities.pts.itch.price"
-#define JNXEQUITIES_PTS_ITCH_PRICE_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_PRICE_DISPLAY     BASE_CUSTOM
-#define JNXEQUITIES_PTS_ITCH_PRICE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_PRICE_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_PRICE_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_SIZE, JNXEQUITIES_PTS_ITCH_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_PRICE_SIZE;
 }
 
 /* Price Decimals */
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_NAME        "Price Decimals"
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_DESCRIPTION "Number of decimal places in price fields; value is 1."
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_FILTER      "jnxequities.pts.itch.pricedecimals"
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_price_decimals(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_decimals, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_SIZE, JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_decimals, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_SIZE;
 }
 
 /* Price Start */
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_NAME        "Price Start"
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_DESCRIPTION "Start of price range for this price tick size."
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_FILTER      "jnxequities.pts.itch.pricestart"
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_DISPLAY     BASE_CUSTOM
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_PRICE_START_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_PRICE_START_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_price_start(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_start, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_START_SIZE, JNXEQUITIES_PTS_ITCH_PRICE_START_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_start, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_START_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_PRICE_START_SIZE;
 }
 
 /* Price Tick Size */
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_NAME        "Price Tick Size"
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_DESCRIPTION "Price tick size."
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_FILTER      "jnxequities.pts.itch.priceticksize"
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_DISPLAY     BASE_CUSTOM
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_price_tick_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_tick_size, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_SIZE, JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_tick_size, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_SIZE;
 }
 
 /* Price Tick Size Table Id */
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_NAME        "Price Tick Size Table Id"
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_DESCRIPTION "Price tick size table identifier."
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_FILTER      "jnxequities.pts.itch.priceticksizetableid"
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_price_tick_size_table_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_tick_size_table_id, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_SIZE, JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_price_tick_size_table_id, tvb, offset, JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_SIZE;
 }
 
 /* Quantity */
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_NAME        "Quantity"
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_DESCRIPTION "Total number of shares added to the book."
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_FILTER      "jnxequities.pts.itch.quantity"
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_QUANTITY_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_QUANTITY_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_quantity, tvb, offset, JNXEQUITIES_PTS_ITCH_QUANTITY_SIZE, JNXEQUITIES_PTS_ITCH_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_quantity, tvb, offset, JNXEQUITIES_PTS_ITCH_QUANTITY_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_QUANTITY_SIZE;
 }
 
 /* Reject Reason Code */
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_NAME        "Reject Reason Code"
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_DESCRIPTION "Login Reject Codes"
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_FILTER      "jnxequities.pts.itch.rejectreasoncode"
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_SIZE 1
 
 static const value_string jnxequities_pts_itch_reject_reason_code_vals[] = {
     { 'A', "Not Authorized" },
@@ -1170,20 +887,13 @@ static const value_string jnxequities_pts_itch_reject_reason_code_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_reject_reason_code, tvb, offset, JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_SIZE, JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_reject_reason_code, tvb, offset, JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_SIZE;
 }
 
 /* Requested Sequence Number */
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_NAME        "Requested Sequence Number"
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_DESCRIPTION "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message."
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_FILTER      "jnxequities.pts.itch.requestedsequencenumber"
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_SIZE        20
+#define JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_SIZE 20
 
 static unsigned
 parse_jnxequities_pts_itch_requested_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1205,19 +915,12 @@ parse_jnxequities_pts_itch_requested_sequence_number(tvbuff_t *tvb, packet_info 
 }
 
 /* Requested Session */
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_NAME        "Requested Session"
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_DESCRIPTION "Specifies the session the client would like to log into, or all blanks to log into the currently active session."
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_FILTER      "jnxequities.pts.itch.requestedsession"
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_SIZE        10
+#define JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_SIZE 10
 
 static unsigned
 parse_jnxequities_pts_itch_requested_session(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_SIZE, JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -1228,32 +931,18 @@ parse_jnxequities_pts_itch_requested_session(tvbuff_t *tvb, packet_info *pinfo, 
 }
 
 /* Round Lot Size */
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_NAME        "Round Lot Size"
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_DESCRIPTION "Number of shares that represent a round lot."
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_FILTER      "jnxequities.pts.itch.roundlotsize"
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_round_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_round_lot_size, tvb, offset, JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_SIZE, JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_round_lot_size, tvb, offset, JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_SIZE;
 }
 
 /* Seconds */
-#define JNXEQUITIES_PTS_ITCH_SECONDS_NAME        "Seconds"
-#define JNXEQUITIES_PTS_ITCH_SECONDS_DESCRIPTION "Number of seconds since midnight of the day that the trading session started."
-#define JNXEQUITIES_PTS_ITCH_SECONDS_FILTER      "jnxequities.pts.itch.seconds"
-#define JNXEQUITIES_PTS_ITCH_SECONDS_TYPE        FT_ABSOLUTE_TIME
-#define JNXEQUITIES_PTS_ITCH_SECONDS_DISPLAY     ABSOLUTE_TIME_UTC
-#define JNXEQUITIES_PTS_ITCH_SECONDS_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SECONDS_ENCODING    ENC_TIME_SECS | ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_SECONDS_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_SECONDS_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_seconds(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1295,19 +984,12 @@ parse_jnxequities_pts_itch_seconds(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 }
 
 /* Sequence Number */
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_NAME        "Sequence Number"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_DESCRIPTION "Sequence number of the first message to follow this header"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_FILTER      "jnxequities.pts.itch.sequencenumber"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_SIZE        8
+#define JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_jnxequities_pts_itch_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_sequence_number, tvb, offset, JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_SIZE, JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_sequence_number, tvb, offset, JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_SIZE;
 }
@@ -1326,14 +1008,7 @@ parse_jnxequities_pts_itch_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_
 #define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACED                        'U'
 
 /* Sequenced Message Type */
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_NAME        "Sequenced Message Type"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_DESCRIPTION "Value identifying sequenced message type"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_FILTER      "jnxequities.pts.itch.sequencedmessagetype"
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_SIZE 1
 
 static const value_string jnxequities_pts_itch_sequenced_message_type_vals[] = {
     { JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_TIMESTAMP_SECONDS, "Timestamp Seconds Message" },
@@ -1353,7 +1028,7 @@ static const value_string jnxequities_pts_itch_sequenced_message_type_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_sequenced_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_sequenced_message_type, tvb, offset, JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_SIZE, JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_sequenced_message_type, tvb, offset, JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_SIZE;
 }
@@ -1367,14 +1042,7 @@ parse_jnxequities_pts_itch_sequenced_message_type(tvbuff_t *tvb, packet_info *pi
 #define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET   'Z'
 
 /* Server Packet Type */
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_NAME        "Packet Type"
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_DESCRIPTION "Code identifying this packet type sent by the server"
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_FILTER      "jnxequities.pts.itch.serverpackettype"
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_SIZE 1
 
 static const value_string jnxequities_pts_itch_server_packet_type_vals[] = {
     { JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
@@ -1389,38 +1057,24 @@ static const value_string jnxequities_pts_itch_server_packet_type_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_server_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_server_packet_type, tvb, offset, JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_SIZE, JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_server_packet_type, tvb, offset, JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_SIZE;
 }
 
 /* Session */
-#define JNXEQUITIES_PTS_ITCH_SESSION_NAME        "Session"
-#define JNXEQUITIES_PTS_ITCH_SESSION_DESCRIPTION "Identity of the multicast session"
-#define JNXEQUITIES_PTS_ITCH_SESSION_FILTER      "jnxequities.pts.itch.session"
-#define JNXEQUITIES_PTS_ITCH_SESSION_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_SESSION_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_SESSION_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SESSION_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_SESSION_SIZE        10
+#define JNXEQUITIES_PTS_ITCH_SESSION_SIZE 10
 
 static unsigned
 parse_jnxequities_pts_itch_session(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_session, tvb, offset, JNXEQUITIES_PTS_ITCH_SESSION_SIZE, JNXEQUITIES_PTS_ITCH_SESSION_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_session, tvb, offset, JNXEQUITIES_PTS_ITCH_SESSION_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_SESSION_SIZE;
 }
 
 /* Short Selling State */
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_NAME        "Short Selling State"
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_DESCRIPTION "Current short selling price restriction state; values: 0 = No price restriction, 1 = Price restriction in effect."
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_FILTER      "jnxequities.pts.itch.shortsellingstate"
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_SIZE 1
 
 static const value_string jnxequities_pts_itch_short_selling_state_vals[] = {
     { '0', "No Price Restriction" },
@@ -1431,20 +1085,13 @@ static const value_string jnxequities_pts_itch_short_selling_state_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_short_selling_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_short_selling_state, tvb, offset, JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_SIZE, JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_short_selling_state, tvb, offset, JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_SIZE;
 }
 
 /* System Event */
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_NAME        "System Event"
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_DESCRIPTION "Refer to the System Events table below."
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_FILTER      "jnxequities.pts.itch.systemevent"
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_SIZE 1
 
 static const value_string jnxequities_pts_itch_system_event_vals[] = {
     { 'O', "Start Of Messages" },
@@ -1459,20 +1106,13 @@ static const value_string jnxequities_pts_itch_system_event_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_system_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_system_event, tvb, offset, JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_SIZE, JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_system_event, tvb, offset, JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_SIZE;
 }
 
 /* Trading State */
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_NAME        "Trading State"
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_DESCRIPTION "Current trading state."
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_FILTER      "jnxequities.pts.itch.tradingstate"
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_TRADING_STATE_SIZE 1
 
 static const value_string jnxequities_pts_itch_trading_state_vals[] = {
     { 'T', "Trading" },
@@ -1483,70 +1123,40 @@ static const value_string jnxequities_pts_itch_trading_state_vals[] = {
 static unsigned
 parse_jnxequities_pts_itch_trading_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_trading_state, tvb, offset, JNXEQUITIES_PTS_ITCH_TRADING_STATE_SIZE, JNXEQUITIES_PTS_ITCH_TRADING_STATE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_trading_state, tvb, offset, JNXEQUITIES_PTS_ITCH_TRADING_STATE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_TRADING_STATE_SIZE;
 }
 
-/* Unsequenced Message */
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_NAME        "Unsequenced Message"
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_DESCRIPTION "The unsequenced (client to server) message carried by the packet, opaque bytes unless an application source dispatches it"
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_FILTER      "jnxequities.pts.itch.unsequencedmessage"
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE        FT_BYTES
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_ENCODING    ENC_NA
-
 /* Unsequenced Message Type */
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_NAME        "Unsequenced Message Type"
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_DESCRIPTION "Value identifying unsequenced message type"
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_FILTER      "jnxequities.pts.itch.unsequencedmessagetype"
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_TYPE        FT_CHAR
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_SIZE        1
+#define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_SIZE 1
 
 static unsigned
 parse_jnxequities_pts_itch_unsequenced_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_unsequenced_message_type, tvb, offset, JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_SIZE, JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_unsequenced_message_type, tvb, offset, JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_SIZE;
 }
 
 /* Upper Price Limit */
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_NAME        "Upper Price Limit"
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_DESCRIPTION "Maximum tradable price."
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_FILTER      "jnxequities.pts.itch.upperpricelimit"
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_TYPE        FT_UINT32
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_DISPLAY     BASE_CUSTOM
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_ENCODING    ENC_BIG_ENDIAN
-#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_SIZE        4
+#define JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_SIZE 4
 
 static unsigned
 parse_jnxequities_pts_itch_upper_price_limit(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_jnxequities_pts_itch_upper_price_limit, tvb, offset, JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_SIZE, JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_ENCODING);
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_upper_price_limit, tvb, offset, JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_SIZE, ENC_BIG_ENDIAN);
 
     return offset + JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_SIZE;
 }
 
 /* Username */
-#define JNXEQUITIES_PTS_ITCH_USERNAME_NAME        "Username"
-#define JNXEQUITIES_PTS_ITCH_USERNAME_DESCRIPTION "Session username"
-#define JNXEQUITIES_PTS_ITCH_USERNAME_FILTER      "jnxequities.pts.itch.username"
-#define JNXEQUITIES_PTS_ITCH_USERNAME_TYPE        FT_STRING
-#define JNXEQUITIES_PTS_ITCH_USERNAME_DISPLAY     BASE_NONE
-#define JNXEQUITIES_PTS_ITCH_USERNAME_MASK        0x0
-#define JNXEQUITIES_PTS_ITCH_USERNAME_ENCODING    ENC_ASCII
-#define JNXEQUITIES_PTS_ITCH_USERNAME_SIZE        6
+#define JNXEQUITIES_PTS_ITCH_USERNAME_SIZE 6
 
 static unsigned
 parse_jnxequities_pts_itch_username(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_USERNAME_SIZE, JNXEQUITIES_PTS_ITCH_USERNAME_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, JNXEQUITIES_PTS_ITCH_USERNAME_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -2269,7 +1879,7 @@ dissect_jnxequities_pts_itch_client_packet_messages(tvbuff_t *tvb, packet_info *
 static int
 dissect_jnxequities_pts_itch_client_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "JNXEQUITIES/PTS/ITCH");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_jnxequities_pts_itch, tvb, 0, -1, ENC_NA);
@@ -2371,7 +1981,7 @@ dissect_jnxequities_pts_itch_server_packet_messages(tvbuff_t *tvb, packet_info *
 static int
 dissect_jnxequities_pts_itch_server_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "JNXEQUITIES/PTS/ITCH");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_jnxequities_pts_itch, tvb, 0, -1, ENC_NA);
@@ -2459,7 +2069,7 @@ dissect_jnxequities_pts_itch_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
 static int
 dissect_jnxequities_pts_itch_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "JNXEQUITIES/PTS/ITCH");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_jnxequities_pts_itch, tvb, 0, -1, ENC_NA);
@@ -2720,461 +2330,461 @@ proto_register_jnxequities_pts_itch(void)
 
         /* Fields */
         { &hf_jnxequities_pts_itch_accepted_sequence_number,
-            { JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_DISPLAY,
+            { "Accepted Sequence Number",
+              "jnxequities.pts.itch.acceptedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces.",
               HFILL } },
         { &hf_jnxequities_pts_itch_accepted_session,
-            { JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_NAME,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_FILTER,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_TYPE,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_DISPLAY,
+            { "Accepted Session",
+              "jnxequities.pts.itch.acceptedsession",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_MASK,
-              JNXEQUITIES_PTS_ITCH_ACCEPTED_SESSION_DESCRIPTION,
+              0x0,
+              "The session ID of the session that is now logged into. Left padded with spaces.",
               HFILL } },
         { &hf_jnxequities_pts_itch_attribution,
-            { JNXEQUITIES_PTS_ITCH_ATTRIBUTION_NAME,
-              JNXEQUITIES_PTS_ITCH_ATTRIBUTION_FILTER,
-              JNXEQUITIES_PTS_ITCH_ATTRIBUTION_TYPE,
-              JNXEQUITIES_PTS_ITCH_ATTRIBUTION_DISPLAY,
+            { "Attribution",
+              "jnxequities.pts.itch.attribution",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              JNXEQUITIES_PTS_ITCH_ATTRIBUTION_MASK,
-              JNXEQUITIES_PTS_ITCH_ATTRIBUTION_DESCRIPTION,
+              0x0,
+              "Reserved; always blank.",
               HFILL } },
         { &hf_jnxequities_pts_itch_buy_sell_indicator,
-            { JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_NAME,
-              JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_FILTER,
-              JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_TYPE,
-              JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_DISPLAY,
+            { "Buy Sell Indicator",
+              "jnxequities.pts.itch.buysellindicator",
+              FT_CHAR,
+              BASE_HEX,
               VALS(jnxequities_pts_itch_buy_sell_indicator_vals),
-              JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_MASK,
-              JNXEQUITIES_PTS_ITCH_BUY_SELL_INDICATOR_DESCRIPTION,
+              0x0,
+              "Side of the order.",
               HFILL } },
         { &hf_jnxequities_pts_itch_client_packet_type,
-            { JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_NAME,
-              JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_FILTER,
-              JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_TYPE,
-              JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_DISPLAY,
+            { "Packet Type",
+              "jnxequities.pts.itch.clientpackettype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(jnxequities_pts_itch_client_packet_type_vals),
-              JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_MASK,
-              JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_DESCRIPTION,
+              0x0,
+              "Code identifying this packet type sent by the client",
               HFILL } },
         { &hf_jnxequities_pts_itch_debug_text,
-            { JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_NAME,
-              JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_FILTER,
-              JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_TYPE,
-              JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_DISPLAY,
+            { "Debug Text",
+              "jnxequities.pts.itch.debugtext",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_MASK,
-              JNXEQUITIES_PTS_ITCH_DEBUG_TEXT_DESCRIPTION,
+              0x0,
+              "Free form human readable text",
               HFILL } },
         { &hf_jnxequities_pts_itch_executed_quantity,
-            { JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_NAME,
-              JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_FILTER,
-              JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_TYPE,
-              JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_DISPLAY,
+            { "Executed Quantity",
+              "jnxequities.pts.itch.executedquantity",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_MASK,
-              JNXEQUITIES_PTS_ITCH_EXECUTED_QUANTITY_DESCRIPTION,
+              0x0,
+              "Number of shares executed.",
               HFILL } },
         { &hf_jnxequities_pts_itch_group,
-            { JNXEQUITIES_PTS_ITCH_GROUP_NAME,
-              JNXEQUITIES_PTS_ITCH_GROUP_FILTER,
-              JNXEQUITIES_PTS_ITCH_GROUP_TYPE,
-              JNXEQUITIES_PTS_ITCH_GROUP_DISPLAY,
+            { "Group",
+              "jnxequities.pts.itch.group",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              JNXEQUITIES_PTS_ITCH_GROUP_MASK,
-              JNXEQUITIES_PTS_ITCH_GROUP_DESCRIPTION,
+              0x0,
+              "Orderbook group identifier.",
               HFILL } },
         { &hf_jnxequities_pts_itch_lower_price_limit,
-            { JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_NAME,
-              JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_FILTER,
-              JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_TYPE,
-              JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_DISPLAY,
+            { "Lower Price Limit",
+              "jnxequities.pts.itch.lowerpricelimit",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
-              JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_MASK,
-              JNXEQUITIES_PTS_ITCH_LOWER_PRICE_LIMIT_DESCRIPTION,
+              0x0,
+              "Minimum tradable price.",
               HFILL } },
         { &hf_jnxequities_pts_itch_match_number,
-            { JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_DISPLAY,
+            { "Match Number",
+              "jnxequities.pts.itch.matchnumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_MATCH_NUMBER_DESCRIPTION,
+              0x0,
+              "Reference number of the match.",
               HFILL } },
         { &hf_jnxequities_pts_itch_message_count,
-            { JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_NAME,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_FILTER,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_TYPE,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_DISPLAY,
+            { "Message Count",
+              "jnxequities.pts.itch.messagecount",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_MASK,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_COUNT_DESCRIPTION,
+              0x0,
+              "Number of messages to follow this header",
               HFILL } },
         { &hf_jnxequities_pts_itch_message_length,
-            { JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_NAME,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_FILTER,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_TYPE,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "jnxequities.pts.itch.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_MASK,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of data message not including this field",
               HFILL } },
         { &hf_jnxequities_pts_itch_message_type,
-            { JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_NAME,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_FILTER,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_TYPE,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_DISPLAY,
+            { "Message Type",
+              "jnxequities.pts.itch.messagetype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(jnxequities_pts_itch_message_type_vals),
-              JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_MASK,
-              JNXEQUITIES_PTS_ITCH_MESSAGE_TYPE_DESCRIPTION,
+              0x0,
+              "Code identifying this message type",
               HFILL } },
         { &hf_jnxequities_pts_itch_nanoseconds,
-            { JNXEQUITIES_PTS_ITCH_NANOSECONDS_NAME,
-              JNXEQUITIES_PTS_ITCH_NANOSECONDS_FILTER,
-              JNXEQUITIES_PTS_ITCH_NANOSECONDS_TYPE,
-              JNXEQUITIES_PTS_ITCH_NANOSECONDS_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_NANOSECONDS_MASK,
-              JNXEQUITIES_PTS_ITCH_NANOSECONDS_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_new_order_number,
-            { JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_NEW_ORDER_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_order_number,
-            { JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_ORDER_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_order_type,
-            { JNXEQUITIES_PTS_ITCH_ORDER_TYPE_NAME,
-              JNXEQUITIES_PTS_ITCH_ORDER_TYPE_FILTER,
-              JNXEQUITIES_PTS_ITCH_ORDER_TYPE_TYPE,
-              JNXEQUITIES_PTS_ITCH_ORDER_TYPE_DISPLAY,
-              VALS(jnxequities_pts_itch_order_type_vals),
-              JNXEQUITIES_PTS_ITCH_ORDER_TYPE_MASK,
-              JNXEQUITIES_PTS_ITCH_ORDER_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_orderbook_code,
-            { JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_NAME,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_FILTER,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_TYPE,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_MASK,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_orderbook_id,
-            { JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_NAME,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_FILTER,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_TYPE,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_MASK,
-              JNXEQUITIES_PTS_ITCH_ORDERBOOK_ID_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_original_order_number,
-            { JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_ORIGINAL_ORDER_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_packet_length,
-            { JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_NAME,
-              JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_FILTER,
-              JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_TYPE,
-              JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_MASK,
-              JNXEQUITIES_PTS_ITCH_PACKET_LENGTH_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_password,
-            { JNXEQUITIES_PTS_ITCH_PASSWORD_NAME,
-              JNXEQUITIES_PTS_ITCH_PASSWORD_FILTER,
-              JNXEQUITIES_PTS_ITCH_PASSWORD_TYPE,
-              JNXEQUITIES_PTS_ITCH_PASSWORD_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_PASSWORD_MASK,
-              JNXEQUITIES_PTS_ITCH_PASSWORD_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_price,
-            { JNXEQUITIES_PTS_ITCH_PRICE_NAME,
-              JNXEQUITIES_PTS_ITCH_PRICE_FILTER,
-              JNXEQUITIES_PTS_ITCH_PRICE_TYPE,
-              JNXEQUITIES_PTS_ITCH_PRICE_DISPLAY,
-              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
-              JNXEQUITIES_PTS_ITCH_PRICE_MASK,
-              JNXEQUITIES_PTS_ITCH_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_price_decimals,
-            { JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_NAME,
-              JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_FILTER,
-              JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_TYPE,
-              JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_MASK,
-              JNXEQUITIES_PTS_ITCH_PRICE_DECIMALS_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_price_start,
-            { JNXEQUITIES_PTS_ITCH_PRICE_START_NAME,
-              JNXEQUITIES_PTS_ITCH_PRICE_START_FILTER,
-              JNXEQUITIES_PTS_ITCH_PRICE_START_TYPE,
-              JNXEQUITIES_PTS_ITCH_PRICE_START_DISPLAY,
-              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
-              JNXEQUITIES_PTS_ITCH_PRICE_START_MASK,
-              JNXEQUITIES_PTS_ITCH_PRICE_START_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_price_tick_size,
-            { JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_NAME,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_FILTER,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TYPE,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_DISPLAY,
-              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_MASK,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_price_tick_size_table_id,
-            { JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_NAME,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_FILTER,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_TYPE,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_MASK,
-              JNXEQUITIES_PTS_ITCH_PRICE_TICK_SIZE_TABLE_ID_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_quantity,
-            { JNXEQUITIES_PTS_ITCH_QUANTITY_NAME,
-              JNXEQUITIES_PTS_ITCH_QUANTITY_FILTER,
-              JNXEQUITIES_PTS_ITCH_QUANTITY_TYPE,
-              JNXEQUITIES_PTS_ITCH_QUANTITY_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_QUANTITY_MASK,
-              JNXEQUITIES_PTS_ITCH_QUANTITY_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_reject_reason_code,
-            { JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_NAME,
-              JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_FILTER,
-              JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_TYPE,
-              JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_DISPLAY,
-              VALS(jnxequities_pts_itch_reject_reason_code_vals),
-              JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_MASK,
-              JNXEQUITIES_PTS_ITCH_REJECT_REASON_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_requested_sequence_number,
-            { JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SEQUENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_requested_session,
-            { JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_NAME,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_FILTER,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_TYPE,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_MASK,
-              JNXEQUITIES_PTS_ITCH_REQUESTED_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_round_lot_size,
-            { JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_NAME,
-              JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_FILTER,
-              JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_TYPE,
-              JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_MASK,
-              JNXEQUITIES_PTS_ITCH_ROUND_LOT_SIZE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_seconds,
-            { JNXEQUITIES_PTS_ITCH_SECONDS_NAME,
-              JNXEQUITIES_PTS_ITCH_SECONDS_FILTER,
-              JNXEQUITIES_PTS_ITCH_SECONDS_TYPE,
-              JNXEQUITIES_PTS_ITCH_SECONDS_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_SECONDS_MASK,
-              JNXEQUITIES_PTS_ITCH_SECONDS_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_sequence_number,
-            { JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_FILTER,
-              JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_TYPE,
-              JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_MASK,
-              JNXEQUITIES_PTS_ITCH_SEQUENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_sequenced_message_type,
-            { JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_NAME,
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_FILTER,
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_TYPE,
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_DISPLAY,
-              VALS(jnxequities_pts_itch_sequenced_message_type_vals),
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_MASK,
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_server_packet_type,
-            { JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_NAME,
-              JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_FILTER,
-              JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_TYPE,
-              JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_DISPLAY,
-              VALS(jnxequities_pts_itch_server_packet_type_vals),
-              JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_MASK,
-              JNXEQUITIES_PTS_ITCH_SERVER_PACKET_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_session,
-            { JNXEQUITIES_PTS_ITCH_SESSION_NAME,
-              JNXEQUITIES_PTS_ITCH_SESSION_FILTER,
-              JNXEQUITIES_PTS_ITCH_SESSION_TYPE,
-              JNXEQUITIES_PTS_ITCH_SESSION_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_SESSION_MASK,
-              JNXEQUITIES_PTS_ITCH_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_short_selling_state,
-            { JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_NAME,
-              JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_FILTER,
-              JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_TYPE,
-              JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_DISPLAY,
-              VALS(jnxequities_pts_itch_short_selling_state_vals),
-              JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_MASK,
-              JNXEQUITIES_PTS_ITCH_SHORT_SELLING_STATE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_system_event,
-            { JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_NAME,
-              JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_FILTER,
-              JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_TYPE,
-              JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_DISPLAY,
-              VALS(jnxequities_pts_itch_system_event_vals),
-              JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_MASK,
-              JNXEQUITIES_PTS_ITCH_SYSTEM_EVENT_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_trading_state,
-            { JNXEQUITIES_PTS_ITCH_TRADING_STATE_NAME,
-              JNXEQUITIES_PTS_ITCH_TRADING_STATE_FILTER,
-              JNXEQUITIES_PTS_ITCH_TRADING_STATE_TYPE,
-              JNXEQUITIES_PTS_ITCH_TRADING_STATE_DISPLAY,
-              VALS(jnxequities_pts_itch_trading_state_vals),
-              JNXEQUITIES_PTS_ITCH_TRADING_STATE_MASK,
-              JNXEQUITIES_PTS_ITCH_TRADING_STATE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_unsequenced_message,
-            { JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_NAME,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_FILTER,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_MASK,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_unsequenced_message_type,
-            { JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_NAME,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_FILTER,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_TYPE,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_MASK,
-              JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_upper_price_limit,
-            { JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_NAME,
-              JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_FILTER,
-              JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_TYPE,
-              JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_DISPLAY,
-              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
-              JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_MASK,
-              JNXEQUITIES_PTS_ITCH_UPPER_PRICE_LIMIT_DESCRIPTION,
-              HFILL } },
-        { &hf_jnxequities_pts_itch_username,
-            { JNXEQUITIES_PTS_ITCH_USERNAME_NAME,
-              JNXEQUITIES_PTS_ITCH_USERNAME_FILTER,
-              JNXEQUITIES_PTS_ITCH_USERNAME_TYPE,
-              JNXEQUITIES_PTS_ITCH_USERNAME_DISPLAY,
-              NULL,
-              JNXEQUITIES_PTS_ITCH_USERNAME_MASK,
-              JNXEQUITIES_PTS_ITCH_USERNAME_DESCRIPTION,
-              HFILL } },
-
-        /* Generated */
-        { &hf_jnxequities_pts_itch_time_of_day,
-            { JNXEQUITIES_PTS_ITCH_TIME_OF_DAY_NAME,
-              JNXEQUITIES_PTS_ITCH_TIME_OF_DAY_FILTER,
+            { "Nanoseconds",
+              "jnxequities.pts.itch.nanoseconds",
               FT_RELATIVE_TIME,
               BASE_NONE,
               NULL,
               0x0,
-              JNXEQUITIES_PTS_ITCH_TIME_OF_DAY_DESCRIPTION,
+              "Number of nanoseconds since last Timestamp Seconds Message.",
               HFILL } },
-
-        { &hf_jnxequities_pts_itch_utc,
-            { JNXEQUITIES_PTS_ITCH_UTC_NAME,
-              JNXEQUITIES_PTS_ITCH_UTC_FILTER,
+        { &hf_jnxequities_pts_itch_new_order_number,
+            { "New Order Number",
+              "jnxequities.pts.itch.newordernumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Reference number of the replaced order.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_order_number,
+            { "Order Number",
+              "jnxequities.pts.itch.ordernumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Reference number of the accepted order; zero indicates a reference price message.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_order_type,
+            { "Order Type",
+              "jnxequities.pts.itch.ordertype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_order_type_vals),
+              0x0,
+              "Type of the order.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_orderbook_code,
+            { "Orderbook Code",
+              "jnxequities.pts.itch.orderbookcode",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "International Securities Identification Number (ISIN).",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_orderbook_id,
+            { "Orderbook Id",
+              "jnxequities.pts.itch.orderbookid",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "4 digit Quick code.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_original_order_number,
+            { "Original Order Number",
+              "jnxequities.pts.itch.originalordernumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Reference number of the original order.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_packet_length,
+            { "Packet Length",
+              "jnxequities.pts.itch.packetlength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Length of data message not including this field",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_password,
+            { "Password",
+              "jnxequities.pts.itch.password",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Login password",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_price,
+            { "Price",
+              "jnxequities.pts.itch.price",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
+              0x0,
+              "Price of the order; for a reference price message, a value of 214,748,364.7 (7FFFFFFF hex) denotes no reference price available.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_price_decimals,
+            { "Price Decimals",
+              "jnxequities.pts.itch.pricedecimals",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Number of decimal places in price fields; value is 1.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_price_start,
+            { "Price Start",
+              "jnxequities.pts.itch.pricestart",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
+              0x0,
+              "Start of price range for this price tick size.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_price_tick_size,
+            { "Price Tick Size",
+              "jnxequities.pts.itch.priceticksize",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
+              0x0,
+              "Price tick size.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_price_tick_size_table_id,
+            { "Price Tick Size Table Id",
+              "jnxequities.pts.itch.priceticksizetableid",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Price tick size table identifier.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_quantity,
+            { "Quantity",
+              "jnxequities.pts.itch.quantity",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Total number of shares added to the book.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_reject_reason_code,
+            { "Reject Reason Code",
+              "jnxequities.pts.itch.rejectreasoncode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_reject_reason_code_vals),
+              0x0,
+              "Login Reject Codes",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_requested_sequence_number,
+            { "Requested Sequence Number",
+              "jnxequities.pts.itch.requestedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_requested_session,
+            { "Requested Session",
+              "jnxequities.pts.itch.requestedsession",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Specifies the session the client would like to log into, or all blanks to log into the currently active session.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_round_lot_size,
+            { "Round Lot Size",
+              "jnxequities.pts.itch.roundlotsize",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Number of shares that represent a round lot.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_seconds,
+            { "Seconds",
+              "jnxequities.pts.itch.seconds",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_UTC,
               NULL,
               0x0,
-              JNXEQUITIES_PTS_ITCH_UTC_DESCRIPTION,
+              "Number of seconds since midnight of the day that the trading session started.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_sequence_number,
+            { "Sequence Number",
+              "jnxequities.pts.itch.sequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Sequence number of the first message to follow this header",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_sequenced_message_type,
+            { "Sequenced Message Type",
+              "jnxequities.pts.itch.sequencedmessagetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_sequenced_message_type_vals),
+              0x0,
+              "Value identifying sequenced message type",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_server_packet_type,
+            { "Packet Type",
+              "jnxequities.pts.itch.serverpackettype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_server_packet_type_vals),
+              0x0,
+              "Code identifying this packet type sent by the server",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_session,
+            { "Session",
+              "jnxequities.pts.itch.session",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Identity of the multicast session",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_short_selling_state,
+            { "Short Selling State",
+              "jnxequities.pts.itch.shortsellingstate",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_short_selling_state_vals),
+              0x0,
+              "Current short selling price restriction state; values: 0 = No price restriction, 1 = Price restriction in effect.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_system_event,
+            { "System Event",
+              "jnxequities.pts.itch.systemevent",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_system_event_vals),
+              0x0,
+              "Refer to the System Events table below.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_trading_state,
+            { "Trading State",
+              "jnxequities.pts.itch.tradingstate",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(jnxequities_pts_itch_trading_state_vals),
+              0x0,
+              "Current trading state.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_unsequenced_message,
+            { "Unsequenced Message",
+              "jnxequities.pts.itch.unsequencedmessage",
+              FT_BYTES,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The unsequenced (client to server) message carried by the packet, opaque bytes unless an application source dispatches it",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_unsequenced_message_type,
+            { "Unsequenced Message Type",
+              "jnxequities.pts.itch.unsequencedmessagetype",
+              FT_CHAR,
+              BASE_HEX,
+              NULL,
+              0x0,
+              "Value identifying unsequenced message type",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_upper_price_limit,
+            { "Upper Price Limit",
+              "jnxequities.pts.itch.upperpricelimit",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
+              0x0,
+              "Maximum tradable price.",
+              HFILL } },
+        { &hf_jnxequities_pts_itch_username,
+            { "Username",
+              "jnxequities.pts.itch.username",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Session username",
+              HFILL } },
+
+        /* Generated */
+        { &hf_jnxequities_pts_itch_time_of_day,
+            { "Time Of Day",
+              "jnxequities.pts.itch.timeofday",
+              FT_RELATIVE_TIME,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Time of day composed from the second the feed established and the count within it",
+              HFILL } },
+
+        { &hf_jnxequities_pts_itch_utc,
+            { "Utc",
+              "jnxequities.pts.itch.utc",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "The instant the time of day names, dated by the frame that carried the message",
               HFILL } },
 
         { &hf_jnxequities_pts_itch_local,
-            { JNXEQUITIES_PTS_ITCH_LOCAL_NAME,
-              JNXEQUITIES_PTS_ITCH_LOCAL_FILTER,
+            { "Local",
+              "jnxequities.pts.itch.local",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_LOCAL,
               NULL,
               0x0,
-              JNXEQUITIES_PTS_ITCH_LOCAL_DESCRIPTION,
+              "The instant the time of day names, in the reader's own timezone",
               HFILL } },
 
         { &hf_jnxequities_pts_itch_elapsed_nanoseconds,
-            { JNXEQUITIES_PTS_ITCH_ELAPSED_NANOSECONDS_NAME,
-              JNXEQUITIES_PTS_ITCH_ELAPSED_NANOSECONDS_FILTER,
+            { "Nanoseconds",
+              "jnxequities.pts.itch.elapsed.nanoseconds",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              JNXEQUITIES_PTS_ITCH_ELAPSED_NANOSECONDS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_jnxequities_pts_itch_elapsed_seconds,
-            { JNXEQUITIES_PTS_ITCH_ELAPSED_SECONDS_NAME,
-              JNXEQUITIES_PTS_ITCH_ELAPSED_SECONDS_FILTER,
+            { "Seconds",
+              "jnxequities.pts.itch.elapsed.seconds",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              JNXEQUITIES_PTS_ITCH_ELAPSED_SECONDS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_jnxequities_pts_itch_sequenced_data_packet_sequence_number,
-            { JNXEQUITIES_PTS_ITCH_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_NAME,
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_FILTER,
+            { "Sequenced Data Packet Sequence Number",
+              "jnxequities.pts.itch.sequenceddatapacketsequencenumber",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              JNXEQUITIES_PTS_ITCH_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_DESCRIPTION,
+              "The sequenced message's number, counted on from the first the login accepted",
               HFILL } },
     };
 
@@ -3190,14 +2800,14 @@ proto_register_jnxequities_pts_itch(void)
 
     static ei_register_info ei[] = {
         { &ei_jnxequities_pts_itch_length,
-            { JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_FILTER,
-              JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_GROUP,
-              JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_SEVERITY,
-              JNXEQUITIES_PTS_ITCH_LENGTH_EXPERT_SUMMARY,
+            { "jnxequities.pts.itch.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_jnxequities_pts_itch = proto_register_protocol(JNXEQUITIES_PTS_ITCH_PROTOCOL_NAME, JNXEQUITIES_PTS_ITCH_PROTOCOL_SHORT, JNXEQUITIES_PTS_ITCH_PROTOCOL_FILTER);
+    proto_jnxequities_pts_itch = proto_register_protocol("Jnx Pts Itch", "JNXEQUITIES/PTS/ITCH", "jnxequities.pts.itch");
 
     proto_register_field_array(proto_jnxequities_pts_itch, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -3209,85 +2819,85 @@ proto_register_jnxequities_pts_itch(void)
 
     prefs_register_enum_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_VERSION_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_VERSION_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &jnxequities_pts_itch_pref_version,
         jnxequities_pts_itch_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_SHOW_HEADERS_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_SHOW_HEADERS_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &jnxequities_pts_itch_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_SHOW_SESSION_MESSAGES_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_SHOW_SESSION_MESSAGES_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_SHOW_SESSION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.sessionmessages",
+        "Show Session Messages",
+        "Show Session Messages in the protocol tree",
         &jnxequities_pts_itch_show_session_messages);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &jnxequities_pts_itch_show_application_messages);
 
     prefs_register_uint_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_DECIMAL_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_DECIMAL_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &jnxequities_pts_itch_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_READ_NANOSECONDS_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_READ_NANOSECONDS_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_READ_NANOSECONDS_PREFERENCE_DESCRIPTION,
+        "read.nanoseconds",
+        "Read Nanoseconds as a time",
+        "Read Nanoseconds as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else",
         &jnxequities_pts_itch_pref_read_nanoseconds);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_READ_SECONDS_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_READ_SECONDS_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_READ_SECONDS_PREFERENCE_DESCRIPTION,
+        "read.seconds",
+        "Read Seconds as a time",
+        "Read Seconds as a time of day, with the instant it names beneath it. Off states the seconds since midnight the wire carries and nothing else",
         &jnxequities_pts_itch_pref_read_seconds);
 
     prefs_register_enum_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_ASSUME_ROLE_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_ASSUME_ROLE_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_ASSUME_ROLE_PREFERENCE_DESCRIPTION,
+        "role.assume",
+        "Assume role",
+        "Connection role assumed for every frame, for captures that start mid conversation",
         &jnxequities_pts_itch_pref_assume_role,
         jnxequities_pts_itch_assume_role_vals,
         false);
 
     prefs_register_uint_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_ACCEPTOR_PORT_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_ACCEPTOR_PORT_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION,
+        "role.acceptorport",
+        "Acceptor port",
+        "Port the acceptor listens on, 0 resolves each frame's role from its conversation",
         10,
         &jnxequities_pts_itch_pref_acceptor_port);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_SWAP_SIDES_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_SWAP_SIDES_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_SWAP_SIDES_PREFERENCE_DESCRIPTION,
+        "role.swapsides",
+        "Swap sides",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
         &jnxequities_pts_itch_pref_swap_sides);
 
     prefs_register_bool_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_INDEXES_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_INDEXES_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &jnxequities_pts_itch_pref_show_indexes);
 
     range_convert_str(
@@ -3297,13 +2907,13 @@ proto_register_jnxequities_pts_itch(void)
         JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_MAXIMUM);
     prefs_register_range_preference(
         preferences,
-        JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_NAME,
-        JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_TITLE,
-        JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_DESCRIPTION,
+        "ports",
+        "Ports",
+        "Ports this feed arrives on, set to the ports the exchange assigned this deployment",
         &jnxequities_pts_itch_pref_ports,
         JNXEQUITIES_PTS_ITCH_PORTS_PREFERENCE_MAXIMUM);
 
-    jnxequities_pts_itch_handle = register_dissector(JNXEQUITIES_PTS_ITCH_PROTOCOL_FILTER, dissect_jnxequities_pts_itch, proto_jnxequities_pts_itch);
+    jnxequities_pts_itch_handle = register_dissector("jnxequities.pts.itch", dissect_jnxequities_pts_itch, proto_jnxequities_pts_itch);
 }
 
 void

@@ -51,14 +51,6 @@ static dissector_handle_t coinbasederivatives_ordersapi_handle;
 static int proto_coinbasederivatives_ordersapi;
 
 /*
- * CoinbaseDerivatives OrdersApi Protocol
- */
-
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_NAME "CoinbaseDerivatives OrdersApi"
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_SHORT "COINBASEDERIVATIVES/ORDERSAPI"
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_FILTER "coinbasederivatives.ordersapi"
-
-/*
  * CoinbaseDerivatives OrdersApi Header
  */
 
@@ -178,21 +170,12 @@ static int ett_coinbasederivatives_ordersapi_data;
  * CoinbaseDerivatives OrdersApi Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_FILTER "coinbasederivatives.ordersapi.length.invalid"
-#define COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_coinbasederivatives_ordersapi_length;
 
 /*
  * CoinbaseDerivatives OrdersApi Preferences
  */
 
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_PREFERENCE_NAME "version"
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_PREFERENCE_TITLE "Protocol version"
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define COINBASEDERIVATIVES_ORDERSAPI_VERSION_AUTOMATIC 0
 #define COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_8     1
@@ -245,21 +228,9 @@ static int coinbasederivatives_ordersapi_pref_version = COINBASEDERIVATIVES_ORDE
 #define COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_4 UINT64_C(1595808000) /* 2020-07-27 */
 
 /* Show preferences, one per message and struct */
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_SCHEMA_MESSAGES_PREFERENCE_NAME "show.schemamessages"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_SCHEMA_MESSAGES_PREFERENCE_TITLE "Show Schema Messages"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_SCHEMA_MESSAGES_PREFERENCE_DESCRIPTION "Show Schema Messages in the protocol tree"
 
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool coinbasederivatives_ordersapi_show_headers = true;
 static bool coinbasederivatives_ordersapi_show_schema_messages = true;
@@ -267,16 +238,10 @@ static bool coinbasederivatives_ordersapi_show_application_messages = true;
 static bool coinbasederivatives_ordersapi_show_structs = true;
 
 /* Show padding preference */
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool coinbasederivatives_ordersapi_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define COINBASEDERIVATIVES_ORDERSAPI_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define COINBASEDERIVATIVES_ORDERSAPI_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define COINBASEDERIVATIVES_ORDERSAPI_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned coinbasederivatives_ordersapi_pref_decimal_places = 9;
 
@@ -466,104 +431,62 @@ coinbasederivatives_ordersapi_format_nullable_uint32_0(char *buf, uint32_t raw)
  */
 
 /* Account */
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_NAME        "Account"
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_DESCRIPTION "Account, a zero padded ascii string"
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_FILTER      "coinbasederivatives.ordersapi.account"
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_SIZE        16
+#define COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_SIZE 16
 
 static unsigned
 parse_coinbasederivatives_ordersapi_account(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_account, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_account, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_SIZE;
 }
 
 /* Available Qty */
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_NAME        "Available Qty"
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_DESCRIPTION "availableQty"
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_FILTER      "coinbasederivatives.ordersapi.availableqty"
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_available_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_available_qty, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_SIZE, COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_available_qty, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_SIZE;
 }
 
 /* Begin Exec Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_NAME        "Begin Exec Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_DESCRIPTION "beginExecId"
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_FILTER      "coinbasederivatives.ordersapi.beginexecid"
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_begin_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_begin_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_begin_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_SIZE;
 }
 
 /* Block Length */
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_NAME        "Block Length"
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_DESCRIPTION "Length of the root of the message contained before repeating groups or variable-length fields"
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_FILTER      "coinbasederivatives.ordersapi.blocklength"
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_SIZE        2
+#define COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_ordersapi_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_block_length, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_SIZE, COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_block_length, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_SIZE;
 }
 
 /* Cancel Order Reject Details */
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_NAME        "Cancel Order Reject Details"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_DESCRIPTION "details"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_FILTER      "coinbasederivatives.ordersapi.cancelorderrejectdetails"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_SIZE        31
+#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_SIZE 31
 
 static unsigned
 parse_coinbasederivatives_ordersapi_cancel_order_reject_details(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_cancel_order_reject_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_cancel_order_reject_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_SIZE;
 }
 
 /* Cancel Order Reject Reason */
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_NAME        "Cancel Order Reject Reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DESCRIPTION "rejectReason"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_FILTER      "coinbasederivatives.ordersapi.cancelorderrejectreason"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_cancel_order_reject_reason_vals[] = {
     { 1, "Error" },
@@ -575,20 +498,13 @@ static const value_string coinbasederivatives_ordersapi_cancel_order_reject_reas
 static unsigned
 parse_coinbasederivatives_ordersapi_cancel_order_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_cancel_order_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_cancel_order_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_SIZE;
 }
 
 /* Cancel Reason */
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_NAME        "Cancel Reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_DESCRIPTION "cancelReason"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_FILTER      "coinbasederivatives.ordersapi.cancelreason"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_cancel_reason_vals[] = {
     { 0, "Expired" },
@@ -606,74 +522,46 @@ static const value_string coinbasederivatives_ordersapi_cancel_reason_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_cancel_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_cancel_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_cancel_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_SIZE;
 }
 
 /* Canceled Count */
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_NAME        "Canceled Count"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_DESCRIPTION "canceledCount"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_FILTER      "coinbasederivatives.ordersapi.canceledcount"
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_canceled_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_canceled_count, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_canceled_count, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_SIZE;
 }
 
 /* Client Order Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_NAME        "Client Order Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_DESCRIPTION "clientOrderId"
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_FILTER      "coinbasederivatives.ordersapi.clientorderid"
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_client_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_client_order_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_client_order_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_SIZE;
 }
 
 /* Correlation Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_NAME        "Correlation Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_DESCRIPTION "correlationId"
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_FILTER      "coinbasederivatives.ordersapi.correlationid"
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_correlation_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_correlation_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_correlation_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_SIZE;
 }
 
 /* Current Session Only */
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_NAME        "Current Session Only"
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_DESCRIPTION "currentSessionOnly"
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_FILTER      "coinbasederivatives.ordersapi.currentsessiononly"
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_current_session_only_vals[] = {
     { 0, "False" },
@@ -684,315 +572,189 @@ static const value_string coinbasederivatives_ordersapi_current_session_only_val
 static unsigned
 parse_coinbasederivatives_ordersapi_current_session_only(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_current_session_only, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_SIZE, COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_current_session_only, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_SIZE;
 }
 
 /* Data Length */
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_NAME     "Data Length"
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_FILTER   "coinbasederivatives.ordersapi.datalength"
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_TYPE     FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_DISPLAY  BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_MASK     0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_ENCODING ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_SIZE     1
+#define COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_SIZE 1
 
 static unsigned
 parse_coinbasederivatives_ordersapi_data_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_data_length, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_SIZE, COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_data_length, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_SIZE;
 }
 
-/* Data Value */
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_NAME     "Data Value"
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_FILTER   "coinbasederivatives.ordersapi.datavalue"
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_TYPE     FT_BYTES
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_DISPLAY  BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_MASK     0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_ENCODING ENC_NA
-
 /* Details */
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_NAME        "Details"
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_DESCRIPTION "Logout details"
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_FILTER      "coinbasederivatives.ordersapi.details"
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_SIZE        64
+#define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_SIZE 64
 
 static unsigned
 parse_coinbasederivatives_ordersapi_details(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_DETAILS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_DETAILS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_DETAILS_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_DETAILS_SIZE;
 }
 
 /* End Exec Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_NAME        "End Exec Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_DESCRIPTION "endExecId"
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_FILTER      "coinbasederivatives.ordersapi.endexecid"
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_end_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_end_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_end_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_SIZE;
 }
 
 /* Error Message */
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_NAME        "Error Message"
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_DESCRIPTION "errorMessage"
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_FILTER      "coinbasederivatives.ordersapi.errormessage"
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_SIZE        32
+#define COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_SIZE 32
 
 static unsigned
 parse_coinbasederivatives_ordersapi_error_message(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_error_message, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_error_message, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_SIZE;
 }
 
 /* Event Resend Reject Details */
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_NAME        "Event Resend Reject Details"
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_DESCRIPTION "details"
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_FILTER      "coinbasederivatives.ordersapi.eventresendrejectdetails"
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_SIZE        55
+#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_SIZE 55
 
 static unsigned
 parse_coinbasederivatives_ordersapi_event_resend_reject_details(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_event_resend_reject_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_event_resend_reject_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_SIZE;
 }
 
 /* Event Resend Reject Details V15 */
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_NAME        "Event Resend Reject Details"
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_DESCRIPTION "details"
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_FILTER      "coinbasederivatives.ordersapi.eventresendrejectdetails"
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_SIZE        23
+#define COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_SIZE 23
 
 static unsigned
 parse_coinbasederivatives_ordersapi_event_resend_reject_details_v15(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_event_resend_reject_details_v15, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_SIZE, COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_event_resend_reject_details_v15, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_SIZE;
 }
 
 /* Exec Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_NAME        "Exec Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_DESCRIPTION "execId"
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_FILTER      "coinbasederivatives.ordersapi.execid"
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_SIZE;
 }
 
 /* Fill Price */
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_NAME        "Fill Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_DESCRIPTION "fillPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_FILTER      "coinbasederivatives.ordersapi.fillprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_fill_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_fill_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_fill_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_SIZE;
 }
 
 /* Fill Price V13 */
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_NAME        "Fill Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DESCRIPTION "fillPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.fillprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_fill_price_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_fill_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_fill_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_SIZE;
 }
 
 /* Fill Qty */
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_NAME        "Fill Qty"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_DESCRIPTION "fillQty"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_FILTER      "coinbasederivatives.ordersapi.fillqty"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_fill_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_fill_qty, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_fill_qty, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_SIZE;
 }
 
 /* Filled Vwap */
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_NAME        "Filled Vwap"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_DESCRIPTION "filledVwap"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_FILTER      "coinbasederivatives.ordersapi.filledvwap"
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_filled_vwap(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_filled_vwap, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_filled_vwap, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_SIZE;
 }
 
 /* From Sequence Number */
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_NAME        "From Sequence Number"
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_DESCRIPTION "fromSequenceNumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_FILTER      "coinbasederivatives.ordersapi.fromsequencenumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_from_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_from_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE, COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_from_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Gap Fill Padding */
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_NAME        "Gap Fill Padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_DESCRIPTION "padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_FILTER      "coinbasederivatives.ordersapi.gapfillpadding"
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_gap_fill_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_gap_fill_padding, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_SIZE, COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_gap_fill_padding, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_SIZE;
 }
 
 /* Good Til Date */
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_NAME        "Good Til Date"
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_DESCRIPTION "goodTilDate"
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_FILTER      "coinbasederivatives.ordersapi.goodtildate"
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_SIZE        2
+#define COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_ordersapi_good_til_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_good_til_date, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_good_til_date, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_SIZE;
 }
 
 /* Heartbeat Interval Seconds */
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_NAME        "Heartbeat Interval Seconds"
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DESCRIPTION "heartbeatIntervalSeconds"
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_FILTER      "coinbasederivatives.ordersapi.heartbeatintervalseconds"
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_heartbeat_interval_seconds(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_heartbeat_interval_seconds, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_heartbeat_interval_seconds, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_SIZE;
 }
 
 /* Instrument Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_NAME        "Instrument Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_DESCRIPTION "instrumentId"
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_FILTER      "coinbasederivatives.ordersapi.instrumentid"
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_instrument_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_instrument_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_SIZE;
 }
 
 /* Instrument Status */
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_NAME        "Instrument Status"
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_DESCRIPTION "status"
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_FILTER      "coinbasederivatives.ordersapi.instrumentstatus"
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_instrument_status_vals[] = {
     { 1, "Pre Open" },
@@ -1007,20 +769,13 @@ static const value_string coinbasederivatives_ordersapi_instrument_status_vals[]
 static unsigned
 parse_coinbasederivatives_ordersapi_instrument_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_instrument_status, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_instrument_status, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_SIZE;
 }
 
 /* Is Aggressor */
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_NAME        "Is Aggressor"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_DESCRIPTION "isAggressor"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_FILTER      "coinbasederivatives.ordersapi.isaggressor"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_is_aggressor_vals[] = {
     { 0, "False" },
@@ -1031,20 +786,13 @@ static const value_string coinbasederivatives_ordersapi_is_aggressor_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_is_aggressor(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_is_aggressor, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_SIZE, COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_is_aggressor, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_SIZE;
 }
 
 /* Is Last Message */
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_NAME        "Is Last Message"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_DESCRIPTION "isLastMessage"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_FILTER      "coinbasederivatives.ordersapi.islastmessage"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_is_last_message_vals[] = {
     { 0, "False" },
@@ -1055,370 +803,222 @@ static const value_string coinbasederivatives_ordersapi_is_last_message_vals[] =
 static unsigned
 parse_coinbasederivatives_ordersapi_is_last_message(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_is_last_message, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_is_last_message, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_SIZE;
 }
 
-/* Is Resend */
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_NAME        "Is Resend"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_DESCRIPTION "Possibly resent message indicator (Bit 0)"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_FILTER      "coinbasederivatives.ordersapi.isresend"
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_DISPLAY     8
-#define COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_MASK        0x01
-
 /* Last Exec Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_NAME        "Last Exec Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_DESCRIPTION "lastExecId"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_FILTER      "coinbasederivatives.ordersapi.lastexecid"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_last_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_last_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_last_exec_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_SIZE;
 }
 
 /* Last Processed Fill Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_NAME        "Last Processed Fill Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_DESCRIPTION "lastProcessedFillId"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_FILTER      "coinbasederivatives.ordersapi.lastprocessedfillid"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_last_processed_fill_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_last_processed_fill_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_last_processed_fill_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_SIZE;
 }
 
 /* Last Processed Seq No */
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_NAME        "Last Processed Seq No"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DESCRIPTION "Highest sequence number the sender has processed from the counterparty"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_FILTER      "coinbasederivatives.ordersapi.lastprocessedseqno"
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_last_processed_seq_no(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_last_processed_seq_no, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_last_processed_seq_no, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_SIZE;
 }
 
 /* Leg 1 Fill Price */
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_NAME        "Leg 1 Fill Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_DESCRIPTION "leg1FillPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_FILTER      "coinbasederivatives.ordersapi.leg1fillprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_leg_1_fill_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_1_fill_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_1_fill_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_SIZE;
 }
 
 /* Leg 1 Fill Price V13 */
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_NAME        "Leg 1 Fill Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DESCRIPTION "leg1FillPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.leg1fillprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_leg_1_fill_price_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_1_fill_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_1_fill_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_SIZE;
 }
 
 /* Leg 2 Fill Price */
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_NAME        "Leg 2 Fill Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_DESCRIPTION "leg2FillPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_FILTER      "coinbasederivatives.ordersapi.leg2fillprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_leg_2_fill_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_2_fill_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_2_fill_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_SIZE;
 }
 
 /* Leg 2 Fill Price V13 */
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_NAME        "Leg 2 Fill Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DESCRIPTION "leg2FillPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.leg2fillprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_leg_2_fill_price_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_2_fill_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_leg_2_fill_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_SIZE;
 }
 
 /* Limit Price */
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_NAME        "Limit Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_DESCRIPTION "limitPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_FILTER      "coinbasederivatives.ordersapi.limitprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_limit_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_limit_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_limit_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_SIZE;
 }
 
 /* Limit Price V13 */
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_NAME        "Limit Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DESCRIPTION "limitPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.limitprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_limit_price_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_limit_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_limit_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_SIZE;
 }
 
 /* Logout Reason */
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_NAME        "Logout Reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_DESCRIPTION "reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_FILTER      "coinbasederivatives.ordersapi.logoutreason"
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_SIZE        64
+#define COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_SIZE 64
 
 static unsigned
 parse_coinbasederivatives_ordersapi_logout_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_logout_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_SIZE, COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_logout_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_SIZE;
 }
 
 /* Match Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_NAME        "Match Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_DESCRIPTION "matchId"
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_FILTER      "coinbasederivatives.ordersapi.matchid"
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_match_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_match_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_match_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_SIZE;
 }
 
 /* Message Length */
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_NAME        "Message Length"
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_DESCRIPTION "Total message length in bytes including this header"
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_FILTER      "coinbasederivatives.ordersapi.messagelength"
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_SIZE        2
+#define COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_ordersapi_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_message_length, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_SIZE, COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_message_length, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_SIZE;
 }
 
 /* Min Qty */
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_NAME        "Min Qty"
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_DESCRIPTION "minQty"
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_FILTER      "coinbasederivatives.ordersapi.minqty"
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_min_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_min_qty, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_SIZE, COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_min_qty, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_SIZE;
 }
 
 /* New Limit Price */
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_NAME        "New Limit Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_DESCRIPTION "newLimitPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_FILTER      "coinbasederivatives.ordersapi.newlimitprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_new_limit_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_limit_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_limit_price, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_SIZE;
 }
 
 /* New Limit Price V13 */
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_NAME        "New Limit Price"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_DESCRIPTION "newLimitPrice"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_FILTER      "coinbasederivatives.ordersapi.newlimitprice"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_new_limit_price_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_limit_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_SIZE, COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_limit_price_v13, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_SIZE;
 }
 
 /* New Order Padding */
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_NAME        "New Order Padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_DESCRIPTION "padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_FILTER      "coinbasederivatives.ordersapi.neworderpadding"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_SIZE 1
 
 static unsigned
 parse_coinbasederivatives_ordersapi_new_order_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_order_padding, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_SIZE, COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_order_padding, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_SIZE;
 }
 
 /* New Quantity */
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_NAME        "New Quantity"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_DESCRIPTION "newQuantity"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_FILTER      "coinbasederivatives.ordersapi.newquantity"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_new_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_quantity, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_SIZE, COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_quantity, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_SIZE;
 }
 
 /* New Sequence Number */
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_NAME        "New Sequence Number"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_DESCRIPTION "newSequenceNumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_FILTER      "coinbasederivatives.ordersapi.newsequencenumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_new_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE, COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_new_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Num Users Affected */
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_NAME        "Num Users Affected"
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_DESCRIPTION "numUsersAffected"
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_FILTER      "coinbasederivatives.ordersapi.numusersaffected"
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_num_users_affected(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_num_users_affected, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_SIZE, COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_num_users_affected, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_SIZE;
 }
 
 /* Only Current Session */
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_NAME        "Only Current Session"
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_DESCRIPTION "onlyCurrentSession"
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_FILTER      "coinbasederivatives.ordersapi.onlycurrentsession"
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_only_current_session_vals[] = {
     { 0, "False" },
@@ -1429,74 +1029,46 @@ static const value_string coinbasederivatives_ordersapi_only_current_session_val
 static unsigned
 parse_coinbasederivatives_ordersapi_only_current_session(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_only_current_session, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_only_current_session, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_SIZE;
 }
 
 /* Order Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_NAME        "Order Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_DESCRIPTION "orderId"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_FILTER      "coinbasederivatives.ordersapi.orderid"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_SIZE;
 }
 
 /* Order Id Optional */
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_NAME        "Order Id Optional"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_DESCRIPTION "orderId"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_FILTER      "coinbasederivatives.ordersapi.orderidoptional"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_order_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_id_optional, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_id_optional, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_SIZE;
 }
 
 /* Order Reject Details */
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_NAME        "Order Reject Details"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_DESCRIPTION "details"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_FILTER      "coinbasederivatives.ordersapi.orderrejectdetails"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_SIZE        47
+#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_SIZE 47
 
 static unsigned
 parse_coinbasederivatives_ordersapi_order_reject_details(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_reject_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_reject_details, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_SIZE;
 }
 
 /* Order Reject Reason */
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_NAME        "Order Reject Reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_DESCRIPTION "rejectReason"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_FILTER      "coinbasederivatives.ordersapi.orderrejectreason"
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_order_reject_reason_vals[] = {
     { 1, "Error" },
@@ -1510,73 +1082,35 @@ static const value_string coinbasederivatives_ordersapi_order_reject_reason_vals
 static unsigned
 parse_coinbasederivatives_ordersapi_order_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE;
 }
 
-/* Padding */
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_NAME        "Padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_DESCRIPTION "Tcp sbe alignment padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_FILTER      "coinbasederivatives.ordersapi.padding"
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_TYPE        FT_BYTES
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_PADDING_ENCODING    ENC_NA
-
 /* Password */
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_NAME        "Password"
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_DESCRIPTION "Logon password"
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_FILTER      "coinbasederivatives.ordersapi.password"
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_SIZE        32
+#define COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_SIZE 32
 
 static unsigned
 parse_coinbasederivatives_ordersapi_password(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_password, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_SIZE, COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_password, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_SIZE;
 }
 
-/* Post Only */
-#define COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_NAME        "Post Only"
-#define COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_DESCRIPTION "postOnly"
-#define COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_FILTER      "coinbasederivatives.ordersapi.postonly"
-#define COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_DISPLAY     8
-#define COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_MASK        0x01
-
 /* Product Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_NAME        "Product Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_DESCRIPTION "productId"
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_FILTER      "coinbasederivatives.ordersapi.productid"
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_product_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_product_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_product_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_SIZE;
 }
 
 /* Protocol Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_NAME        "Protocol Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_DESCRIPTION "Coinbase protocol identifier"
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_FILTER      "coinbasederivatives.ordersapi.protocolid"
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_protocol_id_vals[] = {
     { 241, "Orders Api" },
@@ -1586,74 +1120,46 @@ static const value_string coinbasederivatives_ordersapi_protocol_id_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_protocol_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_protocol_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_protocol_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_SIZE;
 }
 
 /* Quantity */
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_NAME        "Quantity"
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_DESCRIPTION "Quantity with 0 decimal places"
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_FILTER      "coinbasederivatives.ordersapi.quantity"
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_quantity, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_SIZE, COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_quantity, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_SIZE;
 }
 
 /* Receive Time */
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_NAME        "Receive Time"
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_DESCRIPTION "receiveTime"
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_FILTER      "coinbasederivatives.ordersapi.receivetime"
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_receive_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_receive_time, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_SIZE, COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_receive_time, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_SIZE;
 }
 
 /* Ref Sequence Number */
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_NAME        "Ref Sequence Number"
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_DESCRIPTION "refSequenceNumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_FILTER      "coinbasederivatives.ordersapi.refsequencenumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_ref_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_ref_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE, COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_ref_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Reject Reason */
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_NAME        "Reject Reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_DESCRIPTION "reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_FILTER      "coinbasederivatives.ordersapi.rejectreason"
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_SIZE 4
 
 static const value_string coinbasederivatives_ordersapi_reject_reason_vals[] = {
     { 1, "Invalid Schema Id" },
@@ -1666,38 +1172,24 @@ static const value_string coinbasederivatives_ordersapi_reject_reason_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_SIZE, COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_SIZE;
 }
 
 /* Request Time */
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_NAME        "Request Time"
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_DESCRIPTION "requestTime"
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_FILTER      "coinbasederivatives.ordersapi.requesttime"
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_request_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_request_time, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_SIZE, COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_request_time, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_SIZE;
 }
 
 /* Request Trading Lock */
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_NAME        "Request Trading Lock"
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_DESCRIPTION "requestTradingLock"
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_FILTER      "coinbasederivatives.ordersapi.requesttradinglock"
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_request_trading_lock_vals[] = {
     { 0, "False" },
@@ -1708,20 +1200,13 @@ static const value_string coinbasederivatives_ordersapi_request_trading_lock_val
 static unsigned
 parse_coinbasederivatives_ordersapi_request_trading_lock(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_request_trading_lock, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_SIZE, COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_request_trading_lock, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_SIZE;
 }
 
 /* Resend Reject Reason */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_NAME        "Resend Reject Reason"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_DESCRIPTION "rejectReason"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_FILTER      "coinbasederivatives.ordersapi.resendrejectreason"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_resend_reject_reason_vals[] = {
     { 1, "Begin Exec Id Too Small" },
@@ -1735,90 +1220,46 @@ static const value_string coinbasederivatives_ordersapi_resend_reject_reason_val
 static unsigned
 parse_coinbasederivatives_ordersapi_resend_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_resend_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_SIZE, COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_resend_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_SIZE;
 }
 
 /* Resent Event Count */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_NAME        "Resent Event Count"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_DESCRIPTION "resentEventCount"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_FILTER      "coinbasederivatives.ordersapi.resenteventcount"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_resent_event_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_resent_event_count, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_SIZE, COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_resent_event_count, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_SIZE;
 }
 
 /* Reserved */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_NAME        "Reserved"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_DESCRIPTION "Reserved for future use"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_FILTER      "coinbasederivatives.ordersapi.reserved"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reserved, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESERVED_SIZE, COINBASEDERIVATIVES_ORDERSAPI_RESERVED_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reserved, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESERVED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_RESERVED_SIZE;
 }
 
-/* Reserved 2 To 8 */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_NAME        "Reserved 2 To 8"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_DESCRIPTION "7 reserved bits"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_FILTER      "coinbasederivatives.ordersapi.reserved2to8"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_MASK        0xFE
-
-/* Reserved Bits */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_NAME        "Reserved Bits"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_DESCRIPTION "Bits reserved for future use"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_FILTER      "coinbasederivatives.ordersapi.reservedbits"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_MASK        0xFE
-
 /* Reserved Byte */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_NAME        "Reserved Byte"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_DESCRIPTION "reserved"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_FILTER      "coinbasederivatives.ordersapi.reservedbyte"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_SIZE 1
 
 static unsigned
 parse_coinbasederivatives_ordersapi_reserved_byte(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reserved_byte, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reserved_byte, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_SIZE;
 }
 
 /* Reset Seq Num */
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_NAME        "Reset Seq Num"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_DESCRIPTION "resetSeqNum"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_FILTER      "coinbasederivatives.ordersapi.resetseqnum"
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_reset_seq_num_vals[] = {
     { 0, "False" },
@@ -1829,7 +1270,7 @@ static const value_string coinbasederivatives_ordersapi_reset_seq_num_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_reset_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reset_seq_num, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_SIZE, COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_reset_seq_num, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_SIZE;
 }
@@ -1839,14 +1280,7 @@ parse_coinbasederivatives_ordersapi_reset_seq_num(tvbuff_t *tvb, packet_info *pi
 #define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_ORDERS_API 1101
 
 /* Schema Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_NAME        "Schema Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_DESCRIPTION "Identifier of the schema publishing the message"
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_FILTER      "coinbasederivatives.ordersapi.schemaid"
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_SIZE        2
+#define COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_SIZE 2
 
 static const value_string coinbasederivatives_ordersapi_schema_id_vals[] = {
     { COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_SESSION, "Session" },
@@ -1857,20 +1291,13 @@ static const value_string coinbasederivatives_ordersapi_schema_id_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_schema_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_schema_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_schema_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_SIZE;
 }
 
 /* Security Type */
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_NAME        "Security Type"
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_DESCRIPTION "securityType"
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_FILTER      "coinbasederivatives.ordersapi.securitytype"
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_security_type_vals[] = {
     { 0, "Futures" },
@@ -1881,74 +1308,46 @@ static const value_string coinbasederivatives_ordersapi_security_type_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_security_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_security_type, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_security_type, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_SIZE;
 }
 
 /* Send Time Epoch Nanos */
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_NAME        "Send Time Epoch Nanos"
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_DESCRIPTION "UTC timestamp of when the message was sent, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)"
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_FILTER      "coinbasederivatives.ordersapi.sendtimeepochnanos"
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_send_time_epoch_nanos(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_send_time_epoch_nanos, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_send_time_epoch_nanos, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_SIZE;
 }
 
 /* Sequence Number */
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_NAME        "Sequence Number"
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_DESCRIPTION "Outbound sequence number per session"
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_FILTER      "coinbasederivatives.ordersapi.sequencenumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Server Time */
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_NAME        "Server Time"
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_DESCRIPTION "serverTime"
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_FILTER      "coinbasederivatives.ordersapi.servertime"
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_server_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_server_time, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_server_time, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_SIZE;
 }
 
 /* Side */
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_NAME        "Side"
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_DESCRIPTION "1 buy, -1 sell"
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_FILTER      "coinbasederivatives.ordersapi.side"
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_SIDE_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_side_vals[] = {
     { 1, "Buy" },
@@ -1959,25 +1358,18 @@ static const value_string coinbasederivatives_ordersapi_side_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_side, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SIDE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_side, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SIDE_SIZE;
 }
 
 /* Symbol */
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_NAME        "Symbol"
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_DESCRIPTION "Instrument symbol"
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_FILTER      "coinbasederivatives.ordersapi.symbol"
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_SIZE        32
+#define COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_SIZE 32
 
 static unsigned
 parse_coinbasederivatives_ordersapi_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_symbol, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_SIZE, COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_symbol, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_SIZE;
 }
@@ -2024,14 +1416,7 @@ parse_coinbasederivatives_ordersapi_symbol(tvbuff_t *tvb, packet_info *pinfo _U_
 #define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_RESET_OPTIONS_FILL_PROTECTION_REJECT 261
 
 /* Template Id */
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_NAME        "Template Id"
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_DESCRIPTION "Template ID used to encode the message"
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_FILTER      "coinbasederivatives.ordersapi.templateid"
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_SIZE        2
+#define COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_SIZE 2
 
 static const value_string coinbasederivatives_ordersapi_template_id_vals[] = {
     { COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_SESSION_LOGON, "Session Logon Message" },
@@ -2079,20 +1464,13 @@ static const value_string coinbasederivatives_ordersapi_template_id_vals[] = {
 static unsigned
 parse_coinbasederivatives_ordersapi_template_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_template_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_template_id, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_SIZE;
 }
 
 /* Time In Force */
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_NAME        "Time In Force"
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_DESCRIPTION "timeInForce"
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_FILTER      "coinbasederivatives.ordersapi.timeinforce"
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_time_in_force_vals[] = {
     { 0, "Day" },
@@ -2117,92 +1495,57 @@ coinbasederivatives_ordersapi_format_time_in_force(char *buf, uint32_t raw)
 static unsigned
 parse_coinbasederivatives_ordersapi_time_in_force(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_time_in_force, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_time_in_force, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_SIZE;
 }
 
 /* Timestamp */
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_NAME        "Timestamp"
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_DESCRIPTION "Nanoseconds since epoch"
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_FILTER      "coinbasederivatives.ordersapi.timestamp"
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_SIZE        8
+#define COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_ordersapi_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_timestamp, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_timestamp, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_SIZE;
 }
 
 /* To Sequence Number */
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_NAME        "To Sequence Number"
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_DESCRIPTION "toSequenceNumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_FILTER      "coinbasederivatives.ordersapi.tosequencenumber"
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_to_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_to_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_to_sequence_number, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Total Filled */
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_NAME        "Total Filled"
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_DESCRIPTION "totalFilled"
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_FILTER      "coinbasederivatives.ordersapi.totalfilled"
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_SIZE        4
+#define COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_ordersapi_total_filled(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_total_filled, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_total_filled, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_SIZE;
 }
 
 /* Trader */
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_NAME        "Trader"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_DESCRIPTION "Trader, a zero padded ascii string"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_FILTER      "coinbasederivatives.ordersapi.trader"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_SIZE        16
+#define COINBASEDERIVATIVES_ORDERSAPI_TRADER_SIZE 16
 
 static unsigned
 parse_coinbasederivatives_ordersapi_trader(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_trader, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TRADER_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TRADER_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_trader, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TRADER_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TRADER_SIZE;
 }
 
 /* Trading Instrument Status */
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_NAME        "Trading Instrument Status"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_DESCRIPTION "status"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_FILTER      "coinbasederivatives.ordersapi.tradinginstrumentstatus"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_trading_instrument_status_vals[] = {
     { 0, "Ok" },
@@ -2214,20 +1557,13 @@ static const value_string coinbasederivatives_ordersapi_trading_instrument_statu
 static unsigned
 parse_coinbasederivatives_ordersapi_trading_instrument_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_trading_instrument_status, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_trading_instrument_status, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_SIZE;
 }
 
 /* Trading Lock Applied */
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_NAME        "Trading Lock Applied"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_DESCRIPTION "tradingLockApplied"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_FILTER      "coinbasederivatives.ordersapi.tradinglockapplied"
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_SIZE 1
 
 static const value_string coinbasederivatives_ordersapi_trading_lock_applied_vals[] = {
     { 0, "False" },
@@ -2238,43 +1574,29 @@ static const value_string coinbasederivatives_ordersapi_trading_lock_applied_val
 static unsigned
 parse_coinbasederivatives_ordersapi_trading_lock_applied(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_trading_lock_applied, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_SIZE, COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_trading_lock_applied, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_SIZE;
 }
 
 /* Username */
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_NAME        "Username"
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_DESCRIPTION "Logon username"
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_FILTER      "coinbasederivatives.ordersapi.username"
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_SIZE        16
+#define COINBASEDERIVATIVES_ORDERSAPI_USERNAME_SIZE 16
 
 static unsigned
 parse_coinbasederivatives_ordersapi_username(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_username, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_USERNAME_SIZE, COINBASEDERIVATIVES_ORDERSAPI_USERNAME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_username, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_USERNAME_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_USERNAME_SIZE;
 }
 
 /* Version */
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_NAME        "Version"
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_DESCRIPTION "Schema version"
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_FILTER      "coinbasederivatives.ordersapi.version"
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_SIZE        2
+#define COINBASEDERIVATIVES_ORDERSAPI_VERSION_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_ordersapi_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_version, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_VERSION_SIZE, COINBASEDERIVATIVES_ORDERSAPI_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_version, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_VERSION_SIZE;
 }
@@ -2284,14 +1606,7 @@ parse_coinbasederivatives_ordersapi_version(tvbuff_t *tvb, packet_info *pinfo _U
  */
 
 /* Session Flags */
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_NAME        "Session Flags"
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_DESCRIPTION "Uint8 bit set carrying the isResend indicator"
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_FILTER      "coinbasederivatives.ordersapi.sessionflags"
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_SIZE 1
 
 static int * const coinbasederivatives_ordersapi_session_flags_fields[] = {
     &hf_coinbasederivatives_ordersapi_reserved_bits,
@@ -2303,20 +1618,13 @@ static unsigned
 parse_coinbasederivatives_ordersapi_session_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_ordersapi_session_flags,
-        ett_coinbasederivatives_ordersapi_session_flags, coinbasederivatives_ordersapi_session_flags_fields, COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_ENCODING);
+        ett_coinbasederivatives_ordersapi_session_flags, coinbasederivatives_ordersapi_session_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_SIZE;
 }
 
 /* New Order Flags */
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_NAME        "New Order Flags"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_DESCRIPTION "NewOrderFlags bit set"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_FILTER      "coinbasederivatives.ordersapi.neworderflags"
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_MASK        0x0
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_SIZE        1
+#define COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_SIZE 1
 
 static int * const coinbasederivatives_ordersapi_new_order_flags_fields[] = {
     &hf_coinbasederivatives_ordersapi_reserved_2_to_8,
@@ -2328,7 +1636,7 @@ static unsigned
 parse_coinbasederivatives_ordersapi_new_order_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_ordersapi_new_order_flags,
-        ett_coinbasederivatives_ordersapi_new_order_flags, coinbasederivatives_ordersapi_new_order_flags_fields, COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_ENCODING);
+        ett_coinbasederivatives_ordersapi_new_order_flags, coinbasederivatives_ordersapi_new_order_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_SIZE;
 }
@@ -4259,7 +3567,7 @@ dissect_coinbasederivatives_ordersapi_message(tvbuff_t *tvb, packet_info *pinfo,
 
     if (padding > 0) {
         if (coinbasederivatives_ordersapi_show_padding) {
-            proto_tree_add_item(message, hf_coinbasederivatives_ordersapi_padding, tvb, position, padding, COINBASEDERIVATIVES_ORDERSAPI_PADDING_ENCODING);
+            proto_tree_add_item(message, hf_coinbasederivatives_ordersapi_padding, tvb, position, padding, ENC_NA);
         }
         position += padding;
     }
@@ -4320,7 +3628,7 @@ dissect_coinbasederivatives_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo
 static int
 dissect_coinbasederivatives_ordersapi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "COINBASEDERIVATIVES/ORDERSAPI");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_coinbasederivatives_ordersapi, tvb, 0, -1, ENC_NA);
@@ -4401,845 +3709,845 @@ proto_register_coinbasederivatives_ordersapi(void)
 
         /* Fields */
         { &hf_coinbasederivatives_ordersapi_account,
-            { COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_DISPLAY,
+            { "Account",
+              "coinbasederivatives.ordersapi.account",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ACCOUNT_DESCRIPTION,
+              0x0,
+              "Account, a zero padded ascii string",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_available_qty,
-            { COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_DISPLAY,
+            { "Available Qty",
+              "coinbasederivatives.ordersapi.availableqty",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_AVAILABLE_QTY_DESCRIPTION,
+              0x0,
+              "availableQty",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_begin_exec_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_DISPLAY,
+            { "Begin Exec Id",
+              "coinbasederivatives.ordersapi.beginexecid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_BEGIN_EXEC_ID_DESCRIPTION,
+              0x0,
+              "beginExecId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_block_length,
-            { COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_DISPLAY,
+            { "Block Length",
+              "coinbasederivatives.ordersapi.blocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_BLOCK_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of the root of the message contained before repeating groups or variable-length fields",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_cancel_order_reject_details,
-            { COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_DISPLAY,
+            { "Cancel Order Reject Details",
+              "coinbasederivatives.ordersapi.cancelorderrejectdetails",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_DETAILS_DESCRIPTION,
+              0x0,
+              "details",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_cancel_order_reject_reason,
-            { COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DISPLAY,
+            { "Cancel Order Reject Reason",
+              "coinbasederivatives.ordersapi.cancelorderrejectreason",
+              FT_UINT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_cancel_order_reject_reason_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_ORDER_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "rejectReason",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_cancel_reason,
-            { COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_DISPLAY,
+            { "Cancel Reason",
+              "coinbasederivatives.ordersapi.cancelreason",
+              FT_UINT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_cancel_reason_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCEL_REASON_DESCRIPTION,
+              0x0,
+              "cancelReason",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_canceled_count,
-            { COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_DISPLAY,
+            { "Canceled Count",
+              "coinbasederivatives.ordersapi.canceledcount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CANCELED_COUNT_DESCRIPTION,
+              0x0,
+              "canceledCount",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_client_order_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_DISPLAY,
+            { "Client Order Id",
+              "coinbasederivatives.ordersapi.clientorderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CLIENT_ORDER_ID_DESCRIPTION,
+              0x0,
+              "clientOrderId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_correlation_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_DISPLAY,
+            { "Correlation Id",
+              "coinbasederivatives.ordersapi.correlationid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CORRELATION_ID_DESCRIPTION,
+              0x0,
+              "correlationId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_current_session_only,
-            { COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_DISPLAY,
+            { "Current Session Only",
+              "coinbasederivatives.ordersapi.currentsessiononly",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_current_session_only_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_CURRENT_SESSION_ONLY_DESCRIPTION,
+              0x0,
+              "currentSessionOnly",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_data_length,
-            { COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_DISPLAY,
+            { "Data Length",
+              "coinbasederivatives.ordersapi.datalength",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_data_value,
-            { COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_DISPLAY,
+            { "Data Value",
+              "coinbasederivatives.ordersapi.datavalue",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_DATA_VALUE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_details,
-            { COINBASEDERIVATIVES_ORDERSAPI_DETAILS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_DETAILS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_DETAILS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_DETAILS_DISPLAY,
+            { "Details",
+              "coinbasederivatives.ordersapi.details",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_DETAILS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_DETAILS_DESCRIPTION,
+              0x0,
+              "Logout details",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_end_exec_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_DISPLAY,
+            { "End Exec Id",
+              "coinbasederivatives.ordersapi.endexecid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_END_EXEC_ID_DESCRIPTION,
+              0x0,
+              "endExecId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_error_message,
-            { COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_DISPLAY,
+            { "Error Message",
+              "coinbasederivatives.ordersapi.errormessage",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ERROR_MESSAGE_DESCRIPTION,
+              0x0,
+              "errorMessage",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_event_resend_reject_details,
-            { COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_DISPLAY,
+            { "Event Resend Reject Details",
+              "coinbasederivatives.ordersapi.eventresendrejectdetails",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_DESCRIPTION,
+              0x0,
+              "details",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_event_resend_reject_details_v15,
-            { COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_DISPLAY,
+            { "Event Resend Reject Details",
+              "coinbasederivatives.ordersapi.eventresendrejectdetails",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_EVENT_RESEND_REJECT_DETAILS_V15_DESCRIPTION,
+              0x0,
+              "details",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_exec_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_DISPLAY,
+            { "Exec Id",
+              "coinbasederivatives.ordersapi.execid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_EXEC_ID_DESCRIPTION,
+              0x0,
+              "execId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_fill_price,
-            { COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_DISPLAY,
+            { "Fill Price",
+              "coinbasederivatives.ordersapi.fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_DESCRIPTION,
+              0x0,
+              "fillPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_fill_price_v13,
-            { COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DISPLAY,
+            { "Fill Price",
+              "coinbasederivatives.ordersapi.fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_PRICE_V13_DESCRIPTION,
+              0x0,
+              "fillPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_fill_qty,
-            { COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_DISPLAY,
+            { "Fill Qty",
+              "coinbasederivatives.ordersapi.fillqty",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_FILL_QTY_DESCRIPTION,
+              0x0,
+              "fillQty",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_filled_vwap,
-            { COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_DISPLAY,
+            { "Filled Vwap",
+              "coinbasederivatives.ordersapi.filledvwap",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_FILLED_VWAP_DESCRIPTION,
+              0x0,
+              "filledVwap",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_from_sequence_number,
-            { COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_DISPLAY,
+            { "From Sequence Number",
+              "coinbasederivatives.ordersapi.fromsequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_FROM_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "fromSequenceNumber",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_gap_fill_padding,
-            { COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_DISPLAY,
+            { "Gap Fill Padding",
+              "coinbasederivatives.ordersapi.gapfillpadding",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_GAP_FILL_PADDING_DESCRIPTION,
+              0x0,
+              "padding",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_good_til_date,
-            { COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_DISPLAY,
+            { "Good Til Date",
+              "coinbasederivatives.ordersapi.goodtildate",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_nullable_uint32_0),
-              COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_GOOD_TIL_DATE_DESCRIPTION,
+              0x0,
+              "goodTilDate",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_heartbeat_interval_seconds,
-            { COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DISPLAY,
+            { "Heartbeat Interval Seconds",
+              "coinbasederivatives.ordersapi.heartbeatintervalseconds",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_HEARTBEAT_INTERVAL_SECONDS_DESCRIPTION,
+              0x0,
+              "heartbeatIntervalSeconds",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_instrument_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_DISPLAY,
+            { "Instrument Id",
+              "coinbasederivatives.ordersapi.instrumentid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "instrumentId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_instrument_status,
-            { COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_DISPLAY,
+            { "Instrument Status",
+              "coinbasederivatives.ordersapi.instrumentstatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_instrument_status_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_INSTRUMENT_STATUS_DESCRIPTION,
+              0x0,
+              "status",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_is_aggressor,
-            { COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_DISPLAY,
+            { "Is Aggressor",
+              "coinbasederivatives.ordersapi.isaggressor",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_is_aggressor_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_AGGRESSOR_DESCRIPTION,
+              0x0,
+              "isAggressor",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_is_last_message,
-            { COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_DISPLAY,
+            { "Is Last Message",
+              "coinbasederivatives.ordersapi.islastmessage",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_is_last_message_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_LAST_MESSAGE_DESCRIPTION,
+              0x0,
+              "isLastMessage",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_last_exec_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_DISPLAY,
+            { "Last Exec Id",
+              "coinbasederivatives.ordersapi.lastexecid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_EXEC_ID_DESCRIPTION,
+              0x0,
+              "lastExecId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_last_processed_fill_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_DISPLAY,
+            { "Last Processed Fill Id",
+              "coinbasederivatives.ordersapi.lastprocessedfillid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_nullable_int64_minus9223372036854775808),
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_FILL_ID_DESCRIPTION,
+              0x0,
+              "lastProcessedFillId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_last_processed_seq_no,
-            { COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DISPLAY,
+            { "Last Processed Seq No",
+              "coinbasederivatives.ordersapi.lastprocessedseqno",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LAST_PROCESSED_SEQ_NO_DESCRIPTION,
+              0x0,
+              "Highest sequence number the sender has processed from the counterparty",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_leg_1_fill_price,
-            { COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_DISPLAY,
+            { "Leg 1 Fill Price",
+              "coinbasederivatives.ordersapi.leg1fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_DESCRIPTION,
+              0x0,
+              "leg1FillPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_leg_1_fill_price_v13,
-            { COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DISPLAY,
+            { "Leg 1 Fill Price",
+              "coinbasederivatives.ordersapi.leg1fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_1_FILL_PRICE_V13_DESCRIPTION,
+              0x0,
+              "leg1FillPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_leg_2_fill_price,
-            { COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_DISPLAY,
+            { "Leg 2 Fill Price",
+              "coinbasederivatives.ordersapi.leg2fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_DESCRIPTION,
+              0x0,
+              "leg2FillPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_leg_2_fill_price_v13,
-            { COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DISPLAY,
+            { "Leg 2 Fill Price",
+              "coinbasederivatives.ordersapi.leg2fillprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LEG_2_FILL_PRICE_V13_DESCRIPTION,
+              0x0,
+              "leg2FillPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_limit_price,
-            { COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_DISPLAY,
+            { "Limit Price",
+              "coinbasederivatives.ordersapi.limitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_DESCRIPTION,
+              0x0,
+              "limitPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_limit_price_v13,
-            { COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DISPLAY,
+            { "Limit Price",
+              "coinbasederivatives.ordersapi.limitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LIMIT_PRICE_V13_DESCRIPTION,
+              0x0,
+              "limitPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_logout_reason,
-            { COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_DISPLAY,
+            { "Logout Reason",
+              "coinbasederivatives.ordersapi.logoutreason",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_LOGOUT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_match_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_DISPLAY,
+            { "Match Id",
+              "coinbasederivatives.ordersapi.matchid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_MATCH_ID_DESCRIPTION,
+              0x0,
+              "matchId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_message_length,
-            { COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "coinbasederivatives.ordersapi.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Total message length in bytes including this header",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_min_qty,
-            { COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_DISPLAY,
+            { "Min Qty",
+              "coinbasederivatives.ordersapi.minqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_MIN_QTY_DESCRIPTION,
+              0x0,
+              "minQty",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_new_limit_price,
-            { COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_DISPLAY,
+            { "New Limit Price",
+              "coinbasederivatives.ordersapi.newlimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_DESCRIPTION,
+              0x0,
+              "newLimitPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_new_limit_price_v13,
-            { COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_DISPLAY,
+            { "New Limit Price",
+              "coinbasederivatives.ordersapi.newlimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_LIMIT_PRICE_V13_DESCRIPTION,
+              0x0,
+              "newLimitPrice",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_new_order_padding,
-            { COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_DISPLAY,
+            { "New Order Padding",
+              "coinbasederivatives.ordersapi.neworderpadding",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_PADDING_DESCRIPTION,
+              0x0,
+              "padding",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_new_quantity,
-            { COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_DISPLAY,
+            { "New Quantity",
+              "coinbasederivatives.ordersapi.newquantity",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_QUANTITY_DESCRIPTION,
+              0x0,
+              "newQuantity",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_new_sequence_number,
-            { COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_DISPLAY,
+            { "New Sequence Number",
+              "coinbasederivatives.ordersapi.newsequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "newSequenceNumber",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_num_users_affected,
-            { COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_DISPLAY,
+            { "Num Users Affected",
+              "coinbasederivatives.ordersapi.numusersaffected",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NUM_USERS_AFFECTED_DESCRIPTION,
+              0x0,
+              "numUsersAffected",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_only_current_session,
-            { COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_DISPLAY,
+            { "Only Current Session",
+              "coinbasederivatives.ordersapi.onlycurrentsession",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_only_current_session_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ONLY_CURRENT_SESSION_DESCRIPTION,
+              0x0,
+              "onlyCurrentSession",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_order_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "coinbasederivatives.ordersapi.orderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_DESCRIPTION,
+              0x0,
+              "orderId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_order_id_optional,
-            { COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_DISPLAY,
+            { "Order Id Optional",
+              "coinbasederivatives.ordersapi.orderidoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_nullable_int64_minus9223372036854775808),
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "orderId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_order_reject_details,
-            { COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_DISPLAY,
+            { "Order Reject Details",
+              "coinbasederivatives.ordersapi.orderrejectdetails",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_DETAILS_DESCRIPTION,
+              0x0,
+              "details",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_order_reject_reason,
-            { COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_DISPLAY,
+            { "Order Reject Reason",
+              "coinbasederivatives.ordersapi.orderrejectreason",
+              FT_UINT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_order_reject_reason_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "rejectReason",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_padding,
-            { COINBASEDERIVATIVES_ORDERSAPI_PADDING_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_PADDING_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_PADDING_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_PADDING_DISPLAY,
+            { "Padding",
+              "coinbasederivatives.ordersapi.padding",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_PADDING_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_PADDING_DESCRIPTION,
+              0x0,
+              "Tcp sbe alignment padding",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_password,
-            { COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_DISPLAY,
+            { "Password",
+              "coinbasederivatives.ordersapi.password",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_PASSWORD_DESCRIPTION,
+              0x0,
+              "Logon password",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_product_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_DISPLAY,
+            { "Product Id",
+              "coinbasederivatives.ordersapi.productid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_PRODUCT_ID_DESCRIPTION,
+              0x0,
+              "productId",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_protocol_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_DISPLAY,
+            { "Protocol Id",
+              "coinbasederivatives.ordersapi.protocolid",
+              FT_UINT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_protocol_id_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_ID_DESCRIPTION,
+              0x0,
+              "Coinbase protocol identifier",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_quantity,
-            { COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_DISPLAY,
+            { "Quantity",
+              "coinbasederivatives.ordersapi.quantity",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_QUANTITY_DESCRIPTION,
+              0x0,
+              "Quantity with 0 decimal places",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_receive_time,
-            { COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_DISPLAY,
+            { "Receive Time",
+              "coinbasederivatives.ordersapi.receivetime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RECEIVE_TIME_DESCRIPTION,
+              0x0,
+              "receiveTime",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_ref_sequence_number,
-            { COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_DISPLAY,
+            { "Ref Sequence Number",
+              "coinbasederivatives.ordersapi.refsequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_REF_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "refSequenceNumber",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_reject_reason,
-            { COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_DISPLAY,
+            { "Reject Reason",
+              "coinbasederivatives.ordersapi.rejectreason",
+              FT_INT32,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_reject_reason_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "reason",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_request_time,
-            { COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_DISPLAY,
+            { "Request Time",
+              "coinbasederivatives.ordersapi.requesttime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TIME_DESCRIPTION,
+              0x0,
+              "requestTime",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_request_trading_lock,
-            { COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_DISPLAY,
+            { "Request Trading Lock",
+              "coinbasederivatives.ordersapi.requesttradinglock",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_request_trading_lock_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_REQUEST_TRADING_LOCK_DESCRIPTION,
+              0x0,
+              "requestTradingLock",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_resend_reject_reason,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_DISPLAY,
+            { "Resend Reject Reason",
+              "coinbasederivatives.ordersapi.resendrejectreason",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_resend_reject_reason_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESEND_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "rejectReason",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_resent_event_count,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_DISPLAY,
+            { "Resent Event Count",
+              "coinbasederivatives.ordersapi.resenteventcount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESENT_EVENT_COUNT_DESCRIPTION,
+              0x0,
+              "resentEventCount",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_reserved,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESERVED_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_DISPLAY,
+            { "Reserved",
+              "coinbasederivatives.ordersapi.reserved",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_DESCRIPTION,
+              0x0,
+              "Reserved for future use",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_reserved_byte,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_DISPLAY,
+            { "Reserved Byte",
+              "coinbasederivatives.ordersapi.reservedbyte",
+              FT_INT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BYTE_DESCRIPTION,
+              0x0,
+              "reserved",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_reset_seq_num,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_DISPLAY,
+            { "Reset Seq Num",
+              "coinbasederivatives.ordersapi.resetseqnum",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_reset_seq_num_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESET_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "resetSeqNum",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_schema_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_DISPLAY,
+            { "Schema Id",
+              "coinbasederivatives.ordersapi.schemaid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_schema_id_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SCHEMA_ID_DESCRIPTION,
+              0x0,
+              "Identifier of the schema publishing the message",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_security_type,
-            { COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_DISPLAY,
+            { "Security Type",
+              "coinbasederivatives.ordersapi.securitytype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_security_type_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SECURITY_TYPE_DESCRIPTION,
+              0x0,
+              "securityType",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_send_time_epoch_nanos,
-            { COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_DISPLAY,
+            { "Send Time Epoch Nanos",
+              "coinbasederivatives.ordersapi.sendtimeepochnanos",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SEND_TIME_EPOCH_NANOS_DESCRIPTION,
+              0x0,
+              "UTC timestamp of when the message was sent, nanoseconds since Unix epoch (January 1st, 1970, 00:00:00 GMT)",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_sequence_number,
-            { COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_DISPLAY,
+            { "Sequence Number",
+              "coinbasederivatives.ordersapi.sequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Outbound sequence number per session",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_server_time,
-            { COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_DISPLAY,
+            { "Server Time",
+              "coinbasederivatives.ordersapi.servertime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SERVER_TIME_DESCRIPTION,
+              0x0,
+              "serverTime",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_side,
-            { COINBASEDERIVATIVES_ORDERSAPI_SIDE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SIDE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SIDE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SIDE_DISPLAY,
+            { "Side",
+              "coinbasederivatives.ordersapi.side",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_side_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_SIDE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SIDE_DESCRIPTION,
+              0x0,
+              "1 buy, -1 sell",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_symbol,
-            { COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_DISPLAY,
+            { "Symbol",
+              "coinbasederivatives.ordersapi.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SYMBOL_DESCRIPTION,
+              0x0,
+              "Instrument symbol",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_template_id,
-            { COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_DISPLAY,
+            { "Template Id",
+              "coinbasederivatives.ordersapi.templateid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_template_id_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TEMPLATE_ID_DESCRIPTION,
+              0x0,
+              "Template ID used to encode the message",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_time_in_force,
-            { COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_DISPLAY,
+            { "Time In Force",
+              "coinbasederivatives.ordersapi.timeinforce",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_ordersapi_format_time_in_force),
-              COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TIME_IN_FORCE_DESCRIPTION,
+              0x0,
+              "timeInForce",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_timestamp,
-            { COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_DISPLAY,
+            { "Timestamp",
+              "coinbasederivatives.ordersapi.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "Nanoseconds since epoch",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_to_sequence_number,
-            { COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_DISPLAY,
+            { "To Sequence Number",
+              "coinbasederivatives.ordersapi.tosequencenumber",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TO_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "toSequenceNumber",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_total_filled,
-            { COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_DISPLAY,
+            { "Total Filled",
+              "coinbasederivatives.ordersapi.totalfilled",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TOTAL_FILLED_DESCRIPTION,
+              0x0,
+              "totalFilled",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_trader,
-            { COINBASEDERIVATIVES_ORDERSAPI_TRADER_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADER_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADER_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADER_DISPLAY,
+            { "Trader",
+              "coinbasederivatives.ordersapi.trader",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADER_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADER_DESCRIPTION,
+              0x0,
+              "Trader, a zero padded ascii string",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_trading_instrument_status,
-            { COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_DISPLAY,
+            { "Trading Instrument Status",
+              "coinbasederivatives.ordersapi.tradinginstrumentstatus",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_trading_instrument_status_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_INSTRUMENT_STATUS_DESCRIPTION,
+              0x0,
+              "status",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_trading_lock_applied,
-            { COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_DISPLAY,
+            { "Trading Lock Applied",
+              "coinbasederivatives.ordersapi.tradinglockapplied",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_ordersapi_trading_lock_applied_vals),
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_TRADING_LOCK_APPLIED_DESCRIPTION,
+              0x0,
+              "tradingLockApplied",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_username,
-            { COINBASEDERIVATIVES_ORDERSAPI_USERNAME_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_USERNAME_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_USERNAME_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_USERNAME_DISPLAY,
+            { "Username",
+              "coinbasederivatives.ordersapi.username",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_USERNAME_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_USERNAME_DESCRIPTION,
+              0x0,
+              "Logon username",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_version,
-            { COINBASEDERIVATIVES_ORDERSAPI_VERSION_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_VERSION_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_VERSION_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_VERSION_DISPLAY,
+            { "Version",
+              "coinbasederivatives.ordersapi.version",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_VERSION_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_VERSION_DESCRIPTION,
+              0x0,
+              "Schema version",
               HFILL } },
 
         /* Bit Fields */
         { &hf_coinbasederivatives_ordersapi_is_resend,
-            { COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_DISPLAY,
+            { "Is Resend",
+              "coinbasederivatives.ordersapi.isresend",
+              FT_BOOLEAN,
+              8,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_IS_RESEND_DESCRIPTION,
+              0x01,
+              "Possibly resent message indicator (Bit 0)",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_post_only,
-            { COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_DISPLAY,
+            { "Post Only",
+              "coinbasederivatives.ordersapi.postonly",
+              FT_BOOLEAN,
+              8,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_POST_ONLY_DESCRIPTION,
+              0x01,
+              "postOnly",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_reserved_2_to_8,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_DISPLAY,
+            { "Reserved 2 To 8",
+              "coinbasederivatives.ordersapi.reserved2to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_2_TO_8_DESCRIPTION,
+              0xFE,
+              "7 reserved bits",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_reserved_bits,
-            { COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_DISPLAY,
+            { "Reserved Bits",
+              "coinbasederivatives.ordersapi.reservedbits",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_RESERVED_BITS_DESCRIPTION,
+              0xFE,
+              "Bits reserved for future use",
               HFILL } },
 
         /* Bitfields */
         { &hf_coinbasederivatives_ordersapi_session_flags,
-            { COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_DISPLAY,
+            { "Session Flags",
+              "coinbasederivatives.ordersapi.sessionflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_SESSION_FLAGS_DESCRIPTION,
+              0x0,
+              "Uint8 bit set carrying the isResend indicator",
               HFILL } },
         { &hf_coinbasederivatives_ordersapi_new_order_flags,
-            { COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_NAME,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_TYPE,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_DISPLAY,
+            { "New Order Flags",
+              "coinbasederivatives.ordersapi.neworderflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_MASK,
-              COINBASEDERIVATIVES_ORDERSAPI_NEW_ORDER_FLAGS_DESCRIPTION,
+              0x0,
+              "NewOrderFlags bit set",
               HFILL } },
     };
 
@@ -5255,14 +4563,14 @@ proto_register_coinbasederivatives_ordersapi(void)
 
     static ei_register_info ei[] = {
         { &ei_coinbasederivatives_ordersapi_length,
-            { COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_FILTER,
-              COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_GROUP,
-              COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_SEVERITY,
-              COINBASEDERIVATIVES_ORDERSAPI_LENGTH_EXPERT_SUMMARY,
+            { "coinbasederivatives.ordersapi.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_coinbasederivatives_ordersapi = proto_register_protocol(COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_NAME, COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_SHORT, COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_FILTER);
+    proto_coinbasederivatives_ordersapi = proto_register_protocol("CoinbaseDerivatives OrdersApi", "COINBASEDERIVATIVES/ORDERSAPI", "coinbasederivatives.ordersapi");
 
     proto_register_field_array(proto_coinbasederivatives_ordersapi, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -5274,57 +4582,57 @@ proto_register_coinbasederivatives_ordersapi(void)
 
     prefs_register_enum_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_VERSION_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_VERSION_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &coinbasederivatives_ordersapi_pref_version,
         coinbasederivatives_ordersapi_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_HEADERS_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_HEADERS_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &coinbasederivatives_ordersapi_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_SCHEMA_MESSAGES_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_SCHEMA_MESSAGES_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_SCHEMA_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.schemamessages",
+        "Show Schema Messages",
+        "Show Schema Messages in the protocol tree",
         &coinbasederivatives_ordersapi_show_schema_messages);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &coinbasederivatives_ordersapi_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &coinbasederivatives_ordersapi_show_structs);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_PADDING_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_PADDING_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &coinbasederivatives_ordersapi_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        COINBASEDERIVATIVES_ORDERSAPI_DECIMAL_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_ORDERSAPI_DECIMAL_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_ORDERSAPI_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &coinbasederivatives_ordersapi_pref_decimal_places);
 
-    coinbasederivatives_ordersapi_handle = register_dissector(COINBASEDERIVATIVES_ORDERSAPI_PROTOCOL_FILTER, dissect_coinbasederivatives_ordersapi, proto_coinbasederivatives_ordersapi);
+    coinbasederivatives_ordersapi_handle = register_dissector("coinbasederivatives.ordersapi", dissect_coinbasederivatives_ordersapi, proto_coinbasederivatives_ordersapi);
 }
 
 void

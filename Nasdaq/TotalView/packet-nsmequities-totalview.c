@@ -61,14 +61,6 @@ static dissector_handle_t nsmequities_totalview_handle;
 static int proto_nsmequities_totalview;
 
 /*
- * NsmEquities TotalView Protocol
- */
-
-#define NSMEQUITIES_TOTALVIEW_PROTOCOL_NAME "Nasdaq TotalView Itch"
-#define NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT "NSMEQUITIES/TOTALVIEW"
-#define NSMEQUITIES_TOTALVIEW_PROTOCOL_FILTER "nsmequities.totalview"
-
-/*
  * NsmEquities TotalView Header
  */
 
@@ -230,40 +222,6 @@ static int hf_nsmequities_totalview_elapsed_nanoseconds;
 static int hf_nsmequities_totalview_elapsed_seconds;
 static int hf_nsmequities_totalview_sequenced_data_packet_sequence_number;
 
-/* The number a Sequenced Data Packet takes, counted on from the stream's anchor */
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_NAME "Sequenced Data Packet Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_FILTER "nsmequities.totalview.sequenceddatapacketsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_DESCRIPTION "The sequenced message's number, counted on from the first the login accepted"
-
-/* The time of day a timestamp reads as, beneath the instant it names */
-#define NSMEQUITIES_TOTALVIEW_TIME_OF_DAY_NAME "Time Of Day"
-#define NSMEQUITIES_TOTALVIEW_TIME_OF_DAY_FILTER "nsmequities.totalview.timeofday"
-#define NSMEQUITIES_TOTALVIEW_TIME_OF_DAY_DESCRIPTION "Time of day composed from the second the feed established and the count within it"
-
-/* The instant a time of day names, dated by the frame that carried it */
-#define NSMEQUITIES_TOTALVIEW_UTC_NAME "Utc"
-#define NSMEQUITIES_TOTALVIEW_UTC_FILTER "nsmequities.totalview.utc"
-#define NSMEQUITIES_TOTALVIEW_UTC_DESCRIPTION "The instant the time of day names, dated by the frame that carried the message"
-
-/* The same instant as the reader's own clock reads it */
-#define NSMEQUITIES_TOTALVIEW_LOCAL_NAME "Local"
-#define NSMEQUITIES_TOTALVIEW_LOCAL_FILTER "nsmequities.totalview.local"
-#define NSMEQUITIES_TOTALVIEW_LOCAL_DESCRIPTION "The instant the time of day names, in the reader's own timezone"
-
-/* The count the wire carries, under the reading of it */
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_HUNDREDTHS_NAME "Hundredths"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_HUNDREDTHS_FILTER "nsmequities.totalview.elapsed.hundredths"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_HUNDREDTHS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_MILLISECONDS_NAME "Milliseconds"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_MILLISECONDS_FILTER "nsmequities.totalview.elapsed.milliseconds"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_MILLISECONDS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_NANOSECONDS_NAME "Nanoseconds"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_NANOSECONDS_FILTER "nsmequities.totalview.elapsed.nanoseconds"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_NANOSECONDS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_SECONDS_NAME "Seconds"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_SECONDS_FILTER "nsmequities.totalview.elapsed.seconds"
-#define NSMEQUITIES_TOTALVIEW_ELAPSED_SECONDS_DESCRIPTION "The count since midnight the message states, as the wire carries it"
-
 /*
  * NsmEquities TotalView Subtrees
  */
@@ -287,21 +245,12 @@ static int ett_nsmequities_totalview_sequenced_message_header_v10;
  * NsmEquities TotalView Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_FILTER "nsmequities.totalview.length.invalid"
-#define NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_nsmequities_totalview_length;
 
 /*
  * NsmEquities TotalView Preferences
  */
 
-#define NSMEQUITIES_TOTALVIEW_VERSION_PREFERENCE_NAME "version"
-#define NSMEQUITIES_TOTALVIEW_VERSION_PREFERENCE_TITLE "Protocol version"
-#define NSMEQUITIES_TOTALVIEW_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define NSMEQUITIES_TOTALVIEW_VERSION_AUTOMATIC 0
 #define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026     1
@@ -399,21 +348,9 @@ static int nsmequities_totalview_pref_version = NSMEQUITIES_TOTALVIEW_VERSION_AU
 #define NSMEQUITIES_TOTALVIEW_EFFECTIVE_2_0 UINT64_C(1041552000) /* 2003-01-03 */
 
 /* Show preferences, one per message and struct */
-#define NSMEQUITIES_TOTALVIEW_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define NSMEQUITIES_TOTALVIEW_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define NSMEQUITIES_TOTALVIEW_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define NSMEQUITIES_TOTALVIEW_SHOW_SESSION_MESSAGES_PREFERENCE_NAME "show.sessionmessages"
-#define NSMEQUITIES_TOTALVIEW_SHOW_SESSION_MESSAGES_PREFERENCE_TITLE "Show Session Messages"
-#define NSMEQUITIES_TOTALVIEW_SHOW_SESSION_MESSAGES_PREFERENCE_DESCRIPTION "Show Session Messages in the protocol tree"
 
-#define NSMEQUITIES_TOTALVIEW_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define NSMEQUITIES_TOTALVIEW_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define NSMEQUITIES_TOTALVIEW_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define NSMEQUITIES_TOTALVIEW_SHOW_MESSAGES_PREFERENCE_NAME "show.messages"
-#define NSMEQUITIES_TOTALVIEW_SHOW_MESSAGES_PREFERENCE_TITLE "Show Messages"
-#define NSMEQUITIES_TOTALVIEW_SHOW_MESSAGES_PREFERENCE_DESCRIPTION "Show Messages in the protocol tree"
 
 static bool nsmequities_totalview_show_headers = true;
 static bool nsmequities_totalview_show_session_messages = true;
@@ -421,58 +358,34 @@ static bool nsmequities_totalview_show_application_messages = true;
 static bool nsmequities_totalview_show_messages = true;
 
 /* Show padding preference */
-#define NSMEQUITIES_TOTALVIEW_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define NSMEQUITIES_TOTALVIEW_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define NSMEQUITIES_TOTALVIEW_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool nsmequities_totalview_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define NSMEQUITIES_TOTALVIEW_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define NSMEQUITIES_TOTALVIEW_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define NSMEQUITIES_TOTALVIEW_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned nsmequities_totalview_pref_decimal_places = 8;
 
 /* Ipo Quotation Release Time read as a time of day, which is the default */
-#define NSMEQUITIES_TOTALVIEW_READ_IPOQUOTATIONRELEASETIME_PREFERENCE_NAME "read.ipoquotationreleasetime"
-#define NSMEQUITIES_TOTALVIEW_READ_IPOQUOTATIONRELEASETIME_PREFERENCE_TITLE "Read Ipo Quotation Release Time as a time"
-#define NSMEQUITIES_TOTALVIEW_READ_IPOQUOTATIONRELEASETIME_PREFERENCE_DESCRIPTION "Read Ipo Quotation Release Time as a time of day, with the instant it names beneath it. Off states the seconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_totalview_pref_read_ipoquotationreleasetime = true;
 
 /* Millisecond read as a time of day, which is the default */
-#define NSMEQUITIES_TOTALVIEW_READ_MILLISECOND_PREFERENCE_NAME "read.millisecond"
-#define NSMEQUITIES_TOTALVIEW_READ_MILLISECOND_PREFERENCE_TITLE "Read Millisecond as a time"
-#define NSMEQUITIES_TOTALVIEW_READ_MILLISECOND_PREFERENCE_DESCRIPTION "Read Millisecond as a time of day, with the instant it names beneath it. Off states the milliseconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_totalview_pref_read_millisecond = true;
 
 /* Nanoseconds read as a time of day, which is the default */
-#define NSMEQUITIES_TOTALVIEW_READ_NANOSECONDS_PREFERENCE_NAME "read.nanoseconds"
-#define NSMEQUITIES_TOTALVIEW_READ_NANOSECONDS_PREFERENCE_TITLE "Read Nanoseconds as a time"
-#define NSMEQUITIES_TOTALVIEW_READ_NANOSECONDS_PREFERENCE_DESCRIPTION "Read Nanoseconds as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_totalview_pref_read_nanoseconds = true;
 
 /* Near Execution Time read as a time of day, which is the default */
-#define NSMEQUITIES_TOTALVIEW_READ_NEAREXECUTIONTIME_PREFERENCE_NAME "read.nearexecutiontime"
-#define NSMEQUITIES_TOTALVIEW_READ_NEAREXECUTIONTIME_PREFERENCE_TITLE "Read Near Execution Time as a time"
-#define NSMEQUITIES_TOTALVIEW_READ_NEAREXECUTIONTIME_PREFERENCE_DESCRIPTION "Read Near Execution Time as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_totalview_pref_read_nearexecutiontime = true;
 
 /* Second read as a time of day, which is the default */
-#define NSMEQUITIES_TOTALVIEW_READ_SECOND_PREFERENCE_NAME "read.second"
-#define NSMEQUITIES_TOTALVIEW_READ_SECOND_PREFERENCE_TITLE "Read Second as a time"
-#define NSMEQUITIES_TOTALVIEW_READ_SECOND_PREFERENCE_DESCRIPTION "Read Second as a time of day, with the instant it names beneath it. Off states the seconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_totalview_pref_read_second = true;
 
 /* Timestamp read as a time of day, which is the default */
-#define NSMEQUITIES_TOTALVIEW_READ_TIMESTAMP_PREFERENCE_NAME "read.timestamp"
-#define NSMEQUITIES_TOTALVIEW_READ_TIMESTAMP_PREFERENCE_TITLE "Read Timestamp as a time"
-#define NSMEQUITIES_TOTALVIEW_READ_TIMESTAMP_PREFERENCE_DESCRIPTION "Read Timestamp as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else"
 
 static bool nsmequities_totalview_pref_read_timestamp = true;
 
@@ -481,15 +394,6 @@ static bool nsmequities_totalview_pref_read_timestamp = true;
 #define NSMEQUITIES_TOTALVIEW_ROLE_INITIATOR 1
 #define NSMEQUITIES_TOTALVIEW_ROLE_ACCEPTOR 2
 
-#define NSMEQUITIES_TOTALVIEW_ASSUME_ROLE_PREFERENCE_NAME "role.assume"
-#define NSMEQUITIES_TOTALVIEW_ASSUME_ROLE_PREFERENCE_TITLE "Assume role"
-#define NSMEQUITIES_TOTALVIEW_ASSUME_ROLE_PREFERENCE_DESCRIPTION "Connection role assumed for every frame, for captures that start mid conversation"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTOR_PORT_PREFERENCE_NAME "role.acceptorport"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTOR_PORT_PREFERENCE_TITLE "Acceptor port"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION "Port the acceptor listens on, 0 resolves each frame's role from its conversation"
-#define NSMEQUITIES_TOTALVIEW_SWAP_SIDES_PREFERENCE_NAME "role.swapsides"
-#define NSMEQUITIES_TOTALVIEW_SWAP_SIDES_PREFERENCE_TITLE "Swap sides"
-#define NSMEQUITIES_TOTALVIEW_SWAP_SIDES_PREFERENCE_DESCRIPTION "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation"
 
 static int nsmequities_totalview_pref_assume_role = NSMEQUITIES_TOTALVIEW_ROLE_RESOLVE;
 static unsigned nsmequities_totalview_pref_acceptor_port = 0;
@@ -503,9 +407,6 @@ static const enum_val_t nsmequities_totalview_assume_role_vals[] = {
 };
 
 /* Entries of a repeating group are numbered */
-#define NSMEQUITIES_TOTALVIEW_INDEXES_PREFERENCE_NAME "show.indexes"
-#define NSMEQUITIES_TOTALVIEW_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define NSMEQUITIES_TOTALVIEW_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool nsmequities_totalview_pref_show_indexes = true;
 
@@ -898,14 +799,7 @@ nsmequities_totalview_endpoint_of(packet_info *pinfo)
  */
 
 /* Accepted Sequence Number */
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_NAME        "Accepted Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_DESCRIPTION "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces."
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_FILTER      "nsmequities.totalview.acceptedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_SIZE        20
+#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_SIZE 20
 
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -930,14 +824,7 @@ parse_nsmequities_totalview_accepted_sequence_number(tvbuff_t *tvb, packet_info 
 }
 
 /* Accepted Sequence Number V502023 */
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_NAME        "Accepted Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_DESCRIPTION "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces."
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_FILTER      "nsmequities.totalview.acceptedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_SIZE        20
+#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_SIZE 20
 
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -962,14 +849,7 @@ parse_nsmequities_totalview_accepted_sequence_number_v502023(tvbuff_t *tvb, pack
 }
 
 /* Accepted Sequence Number V32 */
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_NAME        "Accepted Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_DESCRIPTION "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces."
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_FILTER      "nsmequities.totalview.acceptedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_SIZE        20
+#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_SIZE 20
 
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -991,14 +871,7 @@ parse_nsmequities_totalview_accepted_sequence_number_v32(tvbuff_t *tvb, packet_i
 }
 
 /* Accepted Sequence Number V30 */
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_NAME        "Accepted Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_DESCRIPTION "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces."
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_FILTER      "nsmequities.totalview.acceptedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_accepted_sequence_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1020,19 +893,12 @@ parse_nsmequities_totalview_accepted_sequence_number_v30(tvbuff_t *tvb, packet_i
 }
 
 /* Accepted Session */
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_NAME        "Accepted Session"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_DESCRIPTION "The session ID of the session that is now logged into. Left padded with spaces."
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_FILTER      "nsmequities.totalview.acceptedsession"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_accepted_session(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_SIZE, NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -1043,19 +909,12 @@ parse_nsmequities_totalview_accepted_session(tvbuff_t *tvb, packet_info *pinfo, 
 }
 
 /* Accepted Session V32 */
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_NAME        "Accepted Session"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_DESCRIPTION "The session ID of the session that is now logged into. Left padded with spaces."
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_FILTER      "nsmequities.totalview.acceptedsession"
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_accepted_session_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_SIZE, NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -1066,19 +925,12 @@ parse_nsmequities_totalview_accepted_session_v32(tvbuff_t *tvb, packet_info *pin
 }
 
 /* Attribution */
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_NAME        "Attribution"
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_DESCRIPTION "Nasdaq market participant identifier associated with the entered order"
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_FILTER      "nsmequities.totalview.attribution"
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_ATTRIBUTION_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_attribution(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ATTRIBUTION_SIZE, NSMEQUITIES_TOTALVIEW_ATTRIBUTION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ATTRIBUTION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1089,50 +941,29 @@ parse_nsmequities_totalview_attribution(tvbuff_t *tvb, packet_info *pinfo, proto
 }
 
 /* Auction Collar Extension */
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_NAME        "Auction Collar Extension"
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_DESCRIPTION "Indicates the number of extensions to the Reopening Auction"
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_FILTER      "nsmequities.totalview.auctioncollarextension"
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_auction_collar_extension(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_auction_collar_extension, tvb, offset, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_auction_collar_extension, tvb, offset, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE;
 }
 
 /* Auction Collar Reference Price */
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_NAME        "Auction Collar Reference Price"
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_DESCRIPTION "Reference price used to set the auction collars"
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_FILTER      "nsmequities.totalview.auctioncollarreferenceprice"
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_auction_collar_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_auction_collar_reference_price, tvb, offset, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_auction_collar_reference_price, tvb, offset, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_SIZE;
 }
 
 /* Authenticity */
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_NAME        "Authenticity"
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_DESCRIPTION "Denotes if an issue or quoting participant record is set-up in NASDAQ systems in a live/production, test, or demo state"
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_FILTER      "nsmequities.totalview.authenticity"
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_AUTHENTICITY_SIZE 1
 
 static const value_string nsmequities_totalview_authenticity_vals[] = {
     { 'P', "Live Production" },
@@ -1143,20 +974,13 @@ static const value_string nsmequities_totalview_authenticity_vals[] = {
 static unsigned
 parse_nsmequities_totalview_authenticity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_authenticity, tvb, offset, NSMEQUITIES_TOTALVIEW_AUTHENTICITY_SIZE, NSMEQUITIES_TOTALVIEW_AUTHENTICITY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_authenticity, tvb, offset, NSMEQUITIES_TOTALVIEW_AUTHENTICITY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_AUTHENTICITY_SIZE;
 }
 
 /* Breached Level */
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_NAME        "Breached Level"
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_DESCRIPTION "Denotes the MWCB Level that was breached"
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_FILTER      "nsmequities.totalview.breachedlevel"
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_SIZE 1
 
 static const value_string nsmequities_totalview_breached_level_vals[] = {
     { '1', "Level 1" },
@@ -1168,20 +992,13 @@ static const value_string nsmequities_totalview_breached_level_vals[] = {
 static unsigned
 parse_nsmequities_totalview_breached_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_breached_level, tvb, offset, NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_SIZE, NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_breached_level, tvb, offset, NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_SIZE;
 }
 
 /* Buy Sell Indicator */
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_NAME        "Buy Sell Indicator"
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_DESCRIPTION "The type of order being added"
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_FILTER      "nsmequities.totalview.buysellindicator"
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_SIZE 1
 
 static const value_string nsmequities_totalview_buy_sell_indicator_vals[] = {
     { 'B', "Buy" },
@@ -1192,38 +1009,24 @@ static const value_string nsmequities_totalview_buy_sell_indicator_vals[] = {
 static unsigned
 parse_nsmequities_totalview_buy_sell_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_buy_sell_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_SIZE, NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_buy_sell_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_SIZE;
 }
 
 /* Canceled Shares */
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_NAME        "Canceled Shares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DESCRIPTION "The number of shares being removed from the display size of the order as the result of a cancellation."
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_FILTER      "nsmequities.totalview.canceledshares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_canceled_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_canceled_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_canceled_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_SIZE;
 }
 
 /* Canceled Shares V32 */
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_NAME        "Canceled Shares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_DESCRIPTION "The number of shares being removed from the display size of the order as the result of a cancellation."
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_FILTER      "nsmequities.totalview.canceledshares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_canceled_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1245,14 +1048,7 @@ parse_nsmequities_totalview_canceled_shares_v32(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Canceled Shares V10 */
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_NAME        "Canceled Shares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_DESCRIPTION "The number of shares canceled."
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_FILTER      "nsmequities.totalview.canceledshares"
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_canceled_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1274,19 +1070,12 @@ parse_nsmequities_totalview_canceled_shares_v10(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Cancelled Shares */
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_NAME        "Cancelled Shares"
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DESCRIPTION "The number of shares being removed from the display size of the order as the result of a cancellation"
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_FILTER      "nsmequities.totalview.cancelledshares"
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_cancelled_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_cancelled_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_cancelled_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_SIZE;
 }
@@ -1299,14 +1088,7 @@ parse_nsmequities_totalview_cancelled_shares(tvbuff_t *tvb, packet_info *pinfo _
 #define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_LOGOUT_REQUEST_PACKET   'O'
 
 /* Client Packet Type */
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_NAME        "Packet Type"
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_DESCRIPTION "Code identifying this packet type sent by the client"
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_FILTER      "nsmequities.totalview.clientpackettype"
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_SIZE 1
 
 static const value_string nsmequities_totalview_client_packet_type_vals[] = {
     { NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
@@ -1320,20 +1102,13 @@ static const value_string nsmequities_totalview_client_packet_type_vals[] = {
 static unsigned
 parse_nsmequities_totalview_client_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_client_packet_type, tvb, offset, NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_client_packet_type, tvb, offset, NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_SIZE;
 }
 
 /* Contra Broker Code */
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_NAME        "Contra Broker Code"
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_DESCRIPTION "The four-letter symbol of the firm that executed this order if the executing order was not entered directly on NASDAQ. Blank filled if an NASDAQ subscriber entered the executing order directly on NASDAQ."
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_FILTER      "nsmequities.totalview.contrabrokercode"
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_contra_broker_code(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1345,7 +1120,7 @@ parse_nsmequities_totalview_contra_broker_code(tvbuff_t *tvb, packet_info *pinfo
         return offset + NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE;
     }
 
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE, NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1356,32 +1131,18 @@ parse_nsmequities_totalview_contra_broker_code(tvbuff_t *tvb, packet_info *pinfo
 }
 
 /* Cross Price */
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_NAME        "Cross Price"
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_DESCRIPTION "The price at which the cross occurred"
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_FILTER      "nsmequities.totalview.crossprice"
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_cross_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_cross_price, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_CROSS_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_cross_price, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_CROSS_PRICE_SIZE;
 }
 
 /* Cross Price V32 */
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_NAME        "Cross Price"
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_DESCRIPTION "The price at which the cross occurred. Refer to Data Types for field processing notes."
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_FILTER      "nsmequities.totalview.crosspricev32"
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_cross_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1403,32 +1164,18 @@ parse_nsmequities_totalview_cross_price_v32(tvbuff_t *tvb, packet_info *pinfo, p
 }
 
 /* Cross Shares */
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_NAME        "Cross Shares"
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_DESCRIPTION "The number of shares matched in the Nasdaq Cross"
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_FILTER      "nsmequities.totalview.crossshares"
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_cross_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_cross_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_CROSS_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_cross_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_CROSS_SHARES_SIZE;
 }
 
 /* Cross Shares V32 */
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_NAME        "Cross Shares"
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_DESCRIPTION "The number of shares matched in the NASDAQ Cross."
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_FILTER      "nsmequities.totalview.crossshares"
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_cross_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1450,14 +1197,7 @@ parse_nsmequities_totalview_cross_shares_v32(tvbuff_t *tvb, packet_info *pinfo, 
 }
 
 /* Cross Type */
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_NAME        "Cross Type"
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_DESCRIPTION "The Nasdaq cross session for which the message is being generated"
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_FILTER      "nsmequities.totalview.crosstype"
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_CROSS_TYPE_SIZE 1
 
 static const value_string nsmequities_totalview_cross_type_vals[] = {
     { 'O', "Opening" },
@@ -1472,38 +1212,24 @@ static const value_string nsmequities_totalview_cross_type_vals[] = {
 static unsigned
 parse_nsmequities_totalview_cross_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_cross_type, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_CROSS_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_cross_type, tvb, offset, NSMEQUITIES_TOTALVIEW_CROSS_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_CROSS_TYPE_SIZE;
 }
 
 /* Current Reference Price */
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_NAME        "Current Reference Price"
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_DESCRIPTION "The price at which the NOII shares are being calculated"
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_FILTER      "nsmequities.totalview.currentreferenceprice"
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_current_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_current_reference_price, tvb, offset, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_current_reference_price, tvb, offset, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_SIZE;
 }
 
 /* Current Reference Price V32 */
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_NAME        "Current Reference Price"
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_DESCRIPTION "The price at which the NOII shares are being calculated."
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_FILTER      "nsmequities.totalview.currentreferencepricev32"
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_current_reference_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1524,24 +1250,8 @@ parse_nsmequities_totalview_current_reference_price_v32(tvbuff_t *tvb, packet_in
     return offset + NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE;
 }
 
-/* Debug Text */
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_NAME        "Debug Text"
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_DESCRIPTION "Free form human readable text"
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_FILTER      "nsmequities.totalview.debugtext"
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_ENCODING    ENC_NA
-
 /* Display */
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_NAME        "Display"
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_DESCRIPTION "Indicates the Display code for the order."
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_FILTER      "nsmequities.totalview.display"
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE 1
 
 static const value_string nsmequities_totalview_display_vals[] = {
     { 'Y', "Displayable" },
@@ -1553,20 +1263,13 @@ static const value_string nsmequities_totalview_display_vals[] = {
 static unsigned
 parse_nsmequities_totalview_display(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_display, tvb, offset, NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE, NSMEQUITIES_TOTALVIEW_DISPLAY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_display, tvb, offset, NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE;
 }
 
 /* Etp Flag */
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_NAME        "Etp Flag"
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_DESCRIPTION "Indicates whether the security is an exchange traded product"
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_FILTER      "nsmequities.totalview.etpflag"
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_ETP_FLAG_SIZE 1
 
 static const value_string nsmequities_totalview_etp_flag_vals[] = {
     { 'Y', "Etp" },
@@ -1578,38 +1281,24 @@ static const value_string nsmequities_totalview_etp_flag_vals[] = {
 static unsigned
 parse_nsmequities_totalview_etp_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_etp_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_ETP_FLAG_SIZE, NSMEQUITIES_TOTALVIEW_ETP_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_etp_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_ETP_FLAG_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_ETP_FLAG_SIZE;
 }
 
 /* Etp Leverage Factor */
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_NAME        "Etp Leverage Factor"
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_DESCRIPTION "Tracks the integral relationship of the ETP to the underlying index"
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_FILTER      "nsmequities.totalview.etpleveragefactor"
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_etp_leverage_factor(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_etp_leverage_factor, tvb, offset, NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_SIZE, NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_etp_leverage_factor, tvb, offset, NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_SIZE;
 }
 
 /* Event Code */
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_NAME        "Event Code"
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_DESCRIPTION "System Event Codes"
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_FILTER      "nsmequities.totalview.eventcode"
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_EVENT_CODE_SIZE 1
 
 static const value_string nsmequities_totalview_event_code_vals[] = {
     { 'O', "Start Of Messages" },
@@ -1627,38 +1316,24 @@ static const value_string nsmequities_totalview_event_code_vals[] = {
 static unsigned
 parse_nsmequities_totalview_event_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_event_code, tvb, offset, NSMEQUITIES_TOTALVIEW_EVENT_CODE_SIZE, NSMEQUITIES_TOTALVIEW_EVENT_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_event_code, tvb, offset, NSMEQUITIES_TOTALVIEW_EVENT_CODE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_EVENT_CODE_SIZE;
 }
 
 /* Executed Shares */
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_NAME        "Executed Shares"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_DESCRIPTION "The number of shares executed"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_FILTER      "nsmequities.totalview.executedshares"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_executed_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_executed_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_executed_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_SIZE;
 }
 
 /* Executed Shares V32 */
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_NAME        "Executed Shares"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_DESCRIPTION "The number of shares executed."
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_FILTER      "nsmequities.totalview.executedshares"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_executed_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1680,14 +1355,7 @@ parse_nsmequities_totalview_executed_shares_v32(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Executed Shares V10 */
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_NAME        "Executed Shares"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_DESCRIPTION "The number of shares executed."
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_FILTER      "nsmequities.totalview.executedshares"
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_executed_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1709,32 +1377,18 @@ parse_nsmequities_totalview_executed_shares_v10(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Execution Price */
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_NAME        "Execution Price"
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_DESCRIPTION "The price at which the order execution occurred"
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_FILTER      "nsmequities.totalview.executionprice"
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_execution_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_execution_price, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_execution_price, tvb, offset, NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_SIZE;
 }
 
 /* Execution Price V32 */
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_NAME        "Execution Price"
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_DESCRIPTION "The price at which the order execution occurred. Refer to Data Types for field processing notes."
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_FILTER      "nsmequities.totalview.executionpricev32"
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_execution_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1756,32 +1410,18 @@ parse_nsmequities_totalview_execution_price_v32(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Far Price */
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_NAME        "Far Price"
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_DESCRIPTION "A hypothetical auction-clearing price for cross orders only"
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_FILTER      "nsmequities.totalview.farprice"
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_far_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_far_price, tvb, offset, NSMEQUITIES_TOTALVIEW_FAR_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_FAR_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_far_price, tvb, offset, NSMEQUITIES_TOTALVIEW_FAR_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_FAR_PRICE_SIZE;
 }
 
 /* Far Price V32 */
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_NAME        "Far Price"
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_DESCRIPTION "A hypothetical auction-clearing price for cross orders only."
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_FILTER      "nsmequities.totalview.farpricev32"
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_far_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1803,14 +1443,7 @@ parse_nsmequities_totalview_far_price_v32(tvbuff_t *tvb, packet_info *pinfo, pro
 }
 
 /* Financial Status Indicator */
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_NAME        "Financial Status Indicator"
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_DESCRIPTION "Indicates when a firm is not in compliance with NASDAQ continued listing requirements"
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_FILTER      "nsmequities.totalview.financialstatusindicator"
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_SIZE 1
 
 static const value_string nsmequities_totalview_financial_status_indicator_vals[] = {
     { 'D', "Deficient" },
@@ -1830,20 +1463,13 @@ static const value_string nsmequities_totalview_financial_status_indicator_vals[
 static unsigned
 parse_nsmequities_totalview_financial_status_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_financial_status_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_SIZE, NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_financial_status_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_SIZE;
 }
 
 /* Imbalance Direction */
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_NAME        "Imbalance Direction"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_DESCRIPTION "The market side of the order imbalance"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_FILTER      "nsmequities.totalview.imbalancedirection"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_SIZE 1
 
 static const value_string nsmequities_totalview_imbalance_direction_vals[] = {
     { 'B', "Buy" },
@@ -1857,38 +1483,24 @@ static const value_string nsmequities_totalview_imbalance_direction_vals[] = {
 static unsigned
 parse_nsmequities_totalview_imbalance_direction(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_imbalance_direction, tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_SIZE, NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_imbalance_direction, tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_SIZE;
 }
 
 /* Imbalance Shares */
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_NAME        "Imbalance Shares"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_DESCRIPTION "The number of shares not paired at the Current Reference Price"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_FILTER      "nsmequities.totalview.imbalanceshares"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_imbalance_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_imbalance_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_imbalance_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_SIZE;
 }
 
 /* Imbalance Shares V32 */
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_NAME        "Imbalance Shares"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_DESCRIPTION "The number of shares not paired at the Current Reference Price."
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_FILTER      "nsmequities.totalview.imbalanceshares"
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_imbalance_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1910,13 +1522,7 @@ parse_nsmequities_totalview_imbalance_shares_v32(tvbuff_t *tvb, packet_info *pin
 }
 
 /* Interest Flag */
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_NAME     "Interest Flag"
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_FILTER   "nsmequities.totalview.interestflag"
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_TYPE     FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_DISPLAY  BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_MASK     0x0
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_ENCODING ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_SIZE     1
+#define NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_SIZE 1
 
 static const value_string nsmequities_totalview_interest_flag_vals[] = {
     { 'B', "Buy Side" },
@@ -1929,20 +1535,13 @@ static const value_string nsmequities_totalview_interest_flag_vals[] = {
 static unsigned
 parse_nsmequities_totalview_interest_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_interest_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_SIZE, NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_interest_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_SIZE;
 }
 
 /* Inverse Indicator */
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_NAME        "Inverse Indicator"
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_DESCRIPTION "Indicates the directional relationship between the ETP and underlying index. Example: An ETP Leverage Factor of 3 and an Inverse value of 'Y' indicates the ETP will decrease by a value of 3."
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_FILTER      "nsmequities.totalview.inverseindicator"
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_SIZE 1
 
 static const value_string nsmequities_totalview_inverse_indicator_vals[] = {
     { 'Y', "Inverse Etp" },
@@ -1953,20 +1552,13 @@ static const value_string nsmequities_totalview_inverse_indicator_vals[] = {
 static unsigned
 parse_nsmequities_totalview_inverse_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_inverse_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_SIZE, NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_inverse_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_SIZE;
 }
 
 /* Ipo Flag */
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_NAME        "Ipo Flag"
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_DESCRIPTION "Indicates if the NASDAQ security is set up for IPO release"
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_FILTER      "nsmequities.totalview.ipoflag"
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_IPO_FLAG_SIZE 1
 
 static const value_string nsmequities_totalview_ipo_flag_vals[] = {
     { 'Y', "Set Up For Ipo Release" },
@@ -1979,37 +1571,24 @@ static const value_string nsmequities_totalview_ipo_flag_vals[] = {
 static unsigned
 parse_nsmequities_totalview_ipo_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_ipo_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_IPO_FLAG_SIZE, NSMEQUITIES_TOTALVIEW_IPO_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_ipo_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_IPO_FLAG_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_IPO_FLAG_SIZE;
 }
 
 /* Ipo Price */
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_NAME        "Ipo Price"
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_DESCRIPTION "Denotes the IPO price to be used for intraday net change calculations"
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_FILTER      "nsmequities.totalview.ipoprice"
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_IPO_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_ipo_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_ipo_price, tvb, offset, NSMEQUITIES_TOTALVIEW_IPO_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_IPO_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_ipo_price, tvb, offset, NSMEQUITIES_TOTALVIEW_IPO_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_IPO_PRICE_SIZE;
 }
 
 /* Ipo Quotation Release Qualifier */
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_NAME     "Ipo Quotation Release Qualifier"
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_FILTER   "nsmequities.totalview.ipoquotationreleasequalifier"
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_TYPE     FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_DISPLAY  BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_MASK     0x0
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_ENCODING ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_SIZE     1
+#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_SIZE 1
 
 static const value_string nsmequities_totalview_ipo_quotation_release_qualifier_vals[] = {
     { 'A', "Anticipated Quotation Release Time" },
@@ -2020,20 +1599,13 @@ static const value_string nsmequities_totalview_ipo_quotation_release_qualifier_
 static unsigned
 parse_nsmequities_totalview_ipo_quotation_release_qualifier(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_ipo_quotation_release_qualifier, tvb, offset, NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_SIZE, NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_ipo_quotation_release_qualifier, tvb, offset, NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_SIZE;
 }
 
 /* Ipo Quotation Release Time */
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_NAME        "Ipo Quotation Release Time"
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_DESCRIPTION "Denotes the IPO release time, in seconds since midnight, for quotation to the nearest second"
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_FILTER      "nsmequities.totalview.ipoquotationreleasetime"
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_ENCODING    ENC_TIME_SECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_ipo_quotation_release_time(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -2075,14 +1647,7 @@ parse_nsmequities_totalview_ipo_quotation_release_time(tvbuff_t *tvb, packet_inf
 }
 
 /* Issue Classification */
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_NAME        "Issue Classification"
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_DESCRIPTION "Identifies the security class for the issue as assigned by NASDAQ"
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_FILTER      "nsmequities.totalview.issueclassification"
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_SIZE 1
 
 static const value_string nsmequities_totalview_issue_classification_vals[] = {
     { 'A', "American Depositary Share" },
@@ -2107,20 +1672,13 @@ static const value_string nsmequities_totalview_issue_classification_vals[] = {
 static unsigned
 parse_nsmequities_totalview_issue_classification(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_issue_classification, tvb, offset, NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_SIZE, NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_issue_classification, tvb, offset, NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_SIZE;
 }
 
 /* Issue Sub Type */
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_NAME        "Issue Sub Type"
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_DESCRIPTION "Identifies the security sub-type for the issue as assigned by NASDAQ"
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_FILTER      "nsmequities.totalview.issuesubtype"
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_SIZE 2
 
 static const string_string nsmequities_totalview_issue_sub_type_vals[] = {
     { "A", "Preferred Trust Securities" },
@@ -2187,7 +1745,7 @@ static const string_string nsmequities_totalview_issue_sub_type_vals[] = {
 static unsigned
 parse_nsmequities_totalview_issue_sub_type(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_ENCODING);
+    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_SIZE, ENC_ASCII);
 
     /* Left justified and filled with spaces */
     value = g_strchomp(value);
@@ -2199,122 +1757,73 @@ parse_nsmequities_totalview_issue_sub_type(tvbuff_t *tvb, packet_info *pinfo, pr
 }
 
 /* Level 1 */
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_NAME        "Level 1"
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_DESCRIPTION "Denotes the MWCB Level 1 Value."
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_FILTER      "nsmequities.totalview.level1"
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_LEVEL_1_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_LEVEL_1_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_level_1(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_level_1, tvb, offset, NSMEQUITIES_TOTALVIEW_LEVEL_1_SIZE, NSMEQUITIES_TOTALVIEW_LEVEL_1_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_level_1, tvb, offset, NSMEQUITIES_TOTALVIEW_LEVEL_1_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_LEVEL_1_SIZE;
 }
 
 /* Level 2 */
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_NAME        "Level 2"
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_DESCRIPTION "Denotes the MWCB Level 2 Value."
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_FILTER      "nsmequities.totalview.level2"
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_LEVEL_2_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_LEVEL_2_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_level_2(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_level_2, tvb, offset, NSMEQUITIES_TOTALVIEW_LEVEL_2_SIZE, NSMEQUITIES_TOTALVIEW_LEVEL_2_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_level_2, tvb, offset, NSMEQUITIES_TOTALVIEW_LEVEL_2_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_LEVEL_2_SIZE;
 }
 
 /* Level 3 */
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_NAME        "Level 3"
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_DESCRIPTION "Denotes the MWCB Level 3 Value."
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_FILTER      "nsmequities.totalview.level3"
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_LEVEL_3_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_LEVEL_3_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_level_3(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_level_3, tvb, offset, NSMEQUITIES_TOTALVIEW_LEVEL_3_SIZE, NSMEQUITIES_TOTALVIEW_LEVEL_3_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_level_3, tvb, offset, NSMEQUITIES_TOTALVIEW_LEVEL_3_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_LEVEL_3_SIZE;
 }
 
 /* Locate Code */
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_NAME        "Locate Code"
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_DESCRIPTION "Locate code identifying the security"
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_FILTER      "nsmequities.totalview.locatecode"
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_LOCATE_CODE_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_locate_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_locate_code, tvb, offset, NSMEQUITIES_TOTALVIEW_LOCATE_CODE_SIZE, NSMEQUITIES_TOTALVIEW_LOCATE_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_locate_code, tvb, offset, NSMEQUITIES_TOTALVIEW_LOCATE_CODE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_LOCATE_CODE_SIZE;
 }
 
 /* Lower Auction Collar Price */
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_NAME        "Lower Auction Collar Price"
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_DESCRIPTION "Indicates the price of the lower auction collar threshold"
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_FILTER      "nsmequities.totalview.lowerauctioncollarprice"
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_lower_auction_collar_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_lower_auction_collar_price, tvb, offset, NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_lower_auction_collar_price, tvb, offset, NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_SIZE;
 }
 
 /* Lower Price Range Collar */
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_NAME        "Lower Price Range Collar"
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_DESCRIPTION "Indicates the price of the Lower Auction Collar Threshold"
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_FILTER      "nsmequities.totalview.lowerpricerangecollar"
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_lower_price_range_collar(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_lower_price_range_collar, tvb, offset, NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_SIZE, NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_lower_price_range_collar, tvb, offset, NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_SIZE;
 }
 
 /* Luld Reference Price Tier */
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_NAME        "Luld Reference Price Tier"
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_DESCRIPTION "Indicates which Limit Up / Limit Down price band calculation parameter is to be used for the instrument"
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_FILTER      "nsmequities.totalview.luldreferencepricetier"
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_SIZE 1
 
 static const value_string nsmequities_totalview_luld_reference_price_tier_vals[] = {
     { '1', "Tier 1" },
@@ -2326,20 +1835,13 @@ static const value_string nsmequities_totalview_luld_reference_price_tier_vals[]
 static unsigned
 parse_nsmequities_totalview_luld_reference_price_tier(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_luld_reference_price_tier, tvb, offset, NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_SIZE, NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_luld_reference_price_tier, tvb, offset, NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_SIZE;
 }
 
 /* Market Category */
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_NAME        "Market Category"
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_DESCRIPTION "Indicates listing market or listing market tier for the issue"
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_FILTER      "nsmequities.totalview.marketcategory"
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_SIZE 1
 
 static const value_string nsmequities_totalview_market_category_vals[] = {
     { 'Q', "Nasdaq Global Select Market" },
@@ -2360,19 +1862,13 @@ static const value_string nsmequities_totalview_market_category_vals[] = {
 static unsigned
 parse_nsmequities_totalview_market_category(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_market_category, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_SIZE, NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_market_category, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_SIZE;
 }
 
 /* Market Code */
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_NAME     "Market Code"
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_FILTER   "nsmequities.totalview.marketcode"
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_TYPE     FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_DISPLAY  BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_MASK     0x0
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_ENCODING ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_SIZE     1
+#define NSMEQUITIES_TOTALVIEW_MARKET_CODE_SIZE 1
 
 static const value_string nsmequities_totalview_market_code_vals[] = {
     { 'Q', "Nasdaq" },
@@ -2384,20 +1880,13 @@ static const value_string nsmequities_totalview_market_code_vals[] = {
 static unsigned
 parse_nsmequities_totalview_market_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_market_code, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_CODE_SIZE, NSMEQUITIES_TOTALVIEW_MARKET_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_market_code, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_CODE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_MARKET_CODE_SIZE;
 }
 
 /* Market Maker Mode */
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_NAME        "Market Maker Mode"
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_DESCRIPTION "Indicates the quoting participant's registration status in relation to SEC Rules 101 and 104 of Regulation M"
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_FILTER      "nsmequities.totalview.marketmakermode"
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_SIZE 1
 
 static const value_string nsmequities_totalview_market_maker_mode_vals[] = {
     { 'N', "Normal" },
@@ -2411,20 +1900,13 @@ static const value_string nsmequities_totalview_market_maker_mode_vals[] = {
 static unsigned
 parse_nsmequities_totalview_market_maker_mode(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_market_maker_mode, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_SIZE, NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_market_maker_mode, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_SIZE;
 }
 
 /* Market Participant State */
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_NAME        "Market Participant State"
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_DESCRIPTION "Indicates the market participant's current registration status in the issue"
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_FILTER      "nsmequities.totalview.marketparticipantstate"
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE 1
 
 static const value_string nsmequities_totalview_market_participant_state_vals[] = {
     { 'A', "Active" },
@@ -2438,38 +1920,24 @@ static const value_string nsmequities_totalview_market_participant_state_vals[] 
 static unsigned
 parse_nsmequities_totalview_market_participant_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_market_participant_state, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE, NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_market_participant_state, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE;
 }
 
 /* Match Number */
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_NAME        "Match Number"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_DESCRIPTION "The Nasdaq generated day-unique Match Number of this execution"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_FILTER      "nsmequities.totalview.matchnumber"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_match_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_match_number, tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_SIZE, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_match_number, tvb, offset, NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_SIZE;
 }
 
 /* Match Number V32 */
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_NAME        "Match Number"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_DESCRIPTION "The NASDAQ generated day-unique Match Number of this execution. The match number is also referenced in the Trade Break Message."
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_FILTER      "nsmequities.totalview.matchnumber"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_SIZE        12
+#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_SIZE 12
 
 static unsigned
 parse_nsmequities_totalview_match_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -2491,14 +1959,7 @@ parse_nsmequities_totalview_match_number_v32(tvbuff_t *tvb, packet_info *pinfo, 
 }
 
 /* Match Number V30 */
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_NAME        "Match Number"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_DESCRIPTION "The NASDAQ generated day-unique Match Number of this execution. The match number is also referenced in the Trade Break Message."
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_FILTER      "nsmequities.totalview.matchnumber"
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_match_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -2520,19 +1981,12 @@ parse_nsmequities_totalview_match_number_v30(tvbuff_t *tvb, packet_info *pinfo, 
 }
 
 /* Maximum Allowable Price */
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_NAME        "Maximum Allowable Price"
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_DESCRIPTION "80% above Registration Statement Highest Price"
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_FILTER      "nsmequities.totalview.maximumallowableprice"
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_maximum_allowable_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_maximum_allowable_price, tvb, offset, NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_maximum_allowable_price, tvb, offset, NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_SIZE;
 }
@@ -2542,19 +1996,12 @@ parse_nsmequities_totalview_maximum_allowable_price(tvbuff_t *tvb, packet_info *
 #define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_END_OF_SESSION UINT16_MAX
 
 /* Message Count */
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_NAME        "Message Count"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_DESCRIPTION "Number of messages to follow this header"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_FILTER      "nsmequities.totalview.messagecount"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_message_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_message_count, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_SIZE, NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_message_count, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_SIZE;
 }
@@ -2563,37 +2010,23 @@ parse_nsmequities_totalview_message_count(tvbuff_t *tvb, packet_info *pinfo _U_,
 #define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_HEARTBEAT 0
 
 /* Message Count V30 */
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_NAME        "Message Count"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_DESCRIPTION "Number of messages to follow this header"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_FILTER      "nsmequities.totalview.messagecount"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_message_count_v30(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_message_count_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_SIZE, NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_message_count_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_SIZE;
 }
 
 /* Message Length */
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_NAME        "Message Length"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_DESCRIPTION "Length of data message not including this field"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_FILTER      "nsmequities.totalview.messagelength"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_message_length, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_SIZE, NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_message_length, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_SIZE;
 }
@@ -2602,19 +2035,12 @@ parse_nsmequities_totalview_message_length(tvbuff_t *tvb, packet_info *pinfo _U_
 #define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_END_OF_SESSION 0
 
 /* Message Length V30 */
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_NAME        "Message Length"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_DESCRIPTION "Length of data message not including this field"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_FILTER      "nsmequities.totalview.messagelength"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_message_length_v30(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_message_length_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_SIZE, NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_message_length_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_SIZE;
 }
@@ -2647,14 +2073,7 @@ parse_nsmequities_totalview_message_length_v30(tvbuff_t *tvb, packet_info *pinfo
 #define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MILLISECONDS                                       'M'
 
 /* Message Type */
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NAME        "Message Type"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DESCRIPTION "Code identifying this message type"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_FILTER      "nsmequities.totalview.messagetype"
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SIZE 1
 
 static const value_string nsmequities_totalview_message_type_vals[] = {
     { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
@@ -2688,20 +2107,13 @@ static const value_string nsmequities_totalview_message_type_vals[] = {
 static unsigned
 parse_nsmequities_totalview_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_message_type, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_message_type, tvb, offset, NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SIZE;
 }
 
 /* Millisecond */
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_NAME        "Millisecond"
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_DESCRIPTION "Number of milliseconds since last second."
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_FILTER      "nsmequities.totalview.millisecond"
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_TYPE        FT_RELATIVE_TIME
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_ENCODING    ENC_TIME_MSECS | ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MILLISECOND_SIZE        3
+#define NSMEQUITIES_TOTALVIEW_MILLISECOND_SIZE 3
 
 static unsigned
 parse_nsmequities_totalview_millisecond(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -2751,37 +2163,23 @@ parse_nsmequities_totalview_millisecond(tvbuff_t *tvb, packet_info *pinfo, proto
 }
 
 /* Minimum Allowable Price */
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_NAME        "Minimum Allowable Price"
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_DESCRIPTION "20% below Registration Statement Lower Price"
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_FILTER      "nsmequities.totalview.minimumallowableprice"
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_minimum_allowable_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_minimum_allowable_price, tvb, offset, NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_minimum_allowable_price, tvb, offset, NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_SIZE;
 }
 
 /* Mmid */
-#define NSMEQUITIES_TOTALVIEW_MMID_NAME        "Mmid"
-#define NSMEQUITIES_TOTALVIEW_MMID_DESCRIPTION "The MMID of the firm entering the Attributable order. Optional: present only if the Display field is set to \"A\"."
-#define NSMEQUITIES_TOTALVIEW_MMID_FILTER      "nsmequities.totalview.mmid"
-#define NSMEQUITIES_TOTALVIEW_MMID_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_MMID_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_MMID_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MMID_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MMID_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_MMID_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_mmid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_MMID_SIZE, NSMEQUITIES_TOTALVIEW_MMID_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_MMID_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -2792,19 +2190,12 @@ parse_nsmequities_totalview_mmid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 }
 
 /* Mpid */
-#define NSMEQUITIES_TOTALVIEW_MPID_NAME        "Mpid"
-#define NSMEQUITIES_TOTALVIEW_MPID_DESCRIPTION "Denotes the market participant identifier for which the position message is being generated"
-#define NSMEQUITIES_TOTALVIEW_MPID_FILTER      "nsmequities.totalview.mpid"
-#define NSMEQUITIES_TOTALVIEW_MPID_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_MPID_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_MPID_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_MPID_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_MPID_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_MPID_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_mpid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_MPID_SIZE, NSMEQUITIES_TOTALVIEW_MPID_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_MPID_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -2815,21 +2206,14 @@ parse_nsmequities_totalview_mpid(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 }
 
 /* Nanoseconds */
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_NAME        "Nanoseconds"
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_DESCRIPTION "Nanoseconds portion of the timestamp."
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_FILTER      "nsmequities.totalview.nanoseconds"
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_TYPE        FT_RELATIVE_TIME
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_ENCODING    ENC_TIME_NSECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_NANOSECONDS_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_nanoseconds(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     uint64_t counted = tvb_get_ntohl(tvb, offset);
 
-    proto_tree_add_item(tree, hf_nsmequities_totalview_nanoseconds, tvb, offset, NSMEQUITIES_TOTALVIEW_NANOSECONDS_SIZE, NSMEQUITIES_TOTALVIEW_NANOSECONDS_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_nanoseconds, tvb, offset, NSMEQUITIES_TOTALVIEW_NANOSECONDS_SIZE, ENC_TIME_NSECS | ENC_BIG_ENDIAN);
 
     if (nsmequities_totalview_pref_read_nanoseconds) {
         /* The second the feed established composes the time of day */
@@ -2865,32 +2249,18 @@ parse_nsmequities_totalview_nanoseconds(tvbuff_t *tvb, packet_info *pinfo, proto
 }
 
 /* Near Execution Price */
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_NAME        "Near Execution Price"
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_DESCRIPTION "The current reference price when the DLCR volatility test has successfully passed"
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_FILTER      "nsmequities.totalview.nearexecutionprice"
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_near_execution_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_near_execution_price, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_near_execution_price, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_SIZE;
 }
 
 /* Near Execution Time */
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_NAME        "Near Execution Time"
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_DESCRIPTION "The time at which the Near Execution Price was determined"
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_FILTER      "nsmequities.totalview.nearexecutiontime"
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_ENCODING    ENC_TIME_NSECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_near_execution_time(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -2929,32 +2299,18 @@ parse_nsmequities_totalview_near_execution_time(tvbuff_t *tvb, packet_info *pinf
 }
 
 /* Near Price */
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_NAME        "Near Price"
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_DESCRIPTION "A hypothetical auction-clearing price for cross orders as well as continuous orders"
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_FILTER      "nsmequities.totalview.nearprice"
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_near_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_near_price, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_NEAR_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_near_price, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_NEAR_PRICE_SIZE;
 }
 
 /* Near Price V32 */
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_NAME        "Near Price"
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_DESCRIPTION "A hypothetical auction-clearing price for cross orders as well as continuous orders."
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_FILTER      "nsmequities.totalview.nearpricev32"
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_near_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -2976,32 +2332,18 @@ parse_nsmequities_totalview_near_price_v32(tvbuff_t *tvb, packet_info *pinfo, pr
 }
 
 /* New Order Reference Number */
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_NAME        "New Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_DESCRIPTION "The new reference number for this order at time of replacement"
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_FILTER      "nsmequities.totalview.neworderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_new_order_reference_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_new_order_reference_number, tvb, offset, NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_SIZE, NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_new_order_reference_number, tvb, offset, NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_SIZE;
 }
 
 /* New Order Reference Number V32 */
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_NAME        "New Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_DESCRIPTION "The new reference number for this order. Note that new reference numbers mean new time priority, so this order belongs below other orders at the same price in priority."
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_FILTER      "nsmequities.totalview.neworderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_SIZE        12
+#define NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_SIZE 12
 
 static unsigned
 parse_nsmequities_totalview_new_order_reference_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3023,14 +2365,7 @@ parse_nsmequities_totalview_new_order_reference_number_v32(tvbuff_t *tvb, packet
 }
 
 /* Open Eligibility Status */
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_NAME        "Open Eligibility Status"
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_DESCRIPTION "Indicates if the security is eligible to be released for trading"
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_FILTER      "nsmequities.totalview.openeligibilitystatus"
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_SIZE 1
 
 static const value_string nsmequities_totalview_open_eligibility_status_vals[] = {
     { 'N', "Not Eligible" },
@@ -3041,20 +2376,13 @@ static const value_string nsmequities_totalview_open_eligibility_status_vals[] =
 static unsigned
 parse_nsmequities_totalview_open_eligibility_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_open_eligibility_status, tvb, offset, NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_SIZE, NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_open_eligibility_status, tvb, offset, NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_SIZE;
 }
 
 /* Operational Halt Action */
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_NAME        "Operational Halt Action"
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_DESCRIPTION "Indicates the operational halt action for the security"
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_FILTER      "nsmequities.totalview.operationalhaltaction"
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_SIZE 1
 
 static const value_string nsmequities_totalview_operational_halt_action_vals[] = {
     { 'H', "Halted" },
@@ -3065,38 +2393,24 @@ static const value_string nsmequities_totalview_operational_halt_action_vals[] =
 static unsigned
 parse_nsmequities_totalview_operational_halt_action(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_operational_halt_action, tvb, offset, NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_SIZE, NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_operational_halt_action, tvb, offset, NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_SIZE;
 }
 
 /* Order Reference Number */
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_NAME        "Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_DESCRIPTION "The unique reference number assigned to the new order at the time of receipt"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_FILTER      "nsmequities.totalview.orderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_order_reference_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_order_reference_number, tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_SIZE, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_order_reference_number, tvb, offset, NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_SIZE;
 }
 
 /* Order Reference Number V32 */
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_NAME        "Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_DESCRIPTION "The unique reference number assigned to the new order."
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_FILTER      "nsmequities.totalview.orderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_SIZE        12
+#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_SIZE 12
 
 static unsigned
 parse_nsmequities_totalview_order_reference_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3118,14 +2432,7 @@ parse_nsmequities_totalview_order_reference_number_v32(tvbuff_t *tvb, packet_inf
 }
 
 /* Order Reference Number V30 */
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_NAME        "Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_DESCRIPTION "The unique reference number assigned to the new order. The order reference number is increasing, but not necessarily sequential."
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_FILTER      "nsmequities.totalview.orderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_order_reference_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3147,32 +2454,18 @@ parse_nsmequities_totalview_order_reference_number_v30(tvbuff_t *tvb, packet_inf
 }
 
 /* Original Order Reference Number */
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_NAME        "Original Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_DESCRIPTION "The original reference number of the order being replaced"
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_FILTER      "nsmequities.totalview.originalorderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_original_order_reference_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_original_order_reference_number, tvb, offset, NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_SIZE, NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_original_order_reference_number, tvb, offset, NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_SIZE;
 }
 
 /* Original Order Reference Number V32 */
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_NAME        "Original Order Reference Number"
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_DESCRIPTION "The original reference number of the order being replaced."
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_FILTER      "nsmequities.totalview.originalorderreferencenumber"
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_SIZE        12
+#define NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_SIZE 12
 
 static unsigned
 parse_nsmequities_totalview_original_order_reference_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3194,50 +2487,29 @@ parse_nsmequities_totalview_original_order_reference_number_v32(tvbuff_t *tvb, p
 }
 
 /* Packet Length */
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_NAME        "Packet Length"
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_DESCRIPTION "Length of data message not including this field"
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_FILTER      "nsmequities.totalview.packetlength"
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_packet_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_packet_length, tvb, offset, NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_SIZE, NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_packet_length, tvb, offset, NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_SIZE;
 }
 
 /* Paired Shares */
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_NAME        "Paired Shares"
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_DESCRIPTION "The total number of shares that are eligible to be matched at the Current Reference Price"
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_FILTER      "nsmequities.totalview.pairedshares"
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_paired_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_paired_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_paired_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_SIZE;
 }
 
 /* Paired Shares V32 */
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_NAME        "Paired Shares"
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_DESCRIPTION "The total number of shares that are eligible to be matched at the Current Reference Price."
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_FILTER      "nsmequities.totalview.pairedshares"
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_paired_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3259,19 +2531,12 @@ parse_nsmequities_totalview_paired_shares_v32(tvbuff_t *tvb, packet_info *pinfo,
 }
 
 /* Password */
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_NAME        "Password"
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_DESCRIPTION "Login password"
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_FILTER      "nsmequities.totalview.password"
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_PASSWORD_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_password(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_PASSWORD_SIZE, NSMEQUITIES_TOTALVIEW_PASSWORD_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_PASSWORD_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3282,19 +2547,12 @@ parse_nsmequities_totalview_password(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 }
 
 /* Password V32 */
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_NAME        "Password"
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_DESCRIPTION "Login password"
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_FILTER      "nsmequities.totalview.password"
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_PASSWORD_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_password_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_PASSWORD_V32_SIZE, NSMEQUITIES_TOTALVIEW_PASSWORD_V32_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_PASSWORD_V32_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -3305,32 +2563,18 @@ parse_nsmequities_totalview_password_v32(tvbuff_t *tvb, packet_info *pinfo, prot
 }
 
 /* Price */
-#define NSMEQUITIES_TOTALVIEW_PRICE_NAME        "Price"
-#define NSMEQUITIES_TOTALVIEW_PRICE_DESCRIPTION "The display price of the new order"
-#define NSMEQUITIES_TOTALVIEW_PRICE_FILTER      "nsmequities.totalview.price"
-#define NSMEQUITIES_TOTALVIEW_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_price, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_price, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_PRICE_SIZE;
 }
 
 /* Price V32 */
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_NAME        "Price"
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_DESCRIPTION "The display price of the new order. Refer to Data Types for field processing notes."
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_FILTER      "nsmequities.totalview.pricev32"
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PRICE_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_PRICE_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3352,14 +2596,7 @@ parse_nsmequities_totalview_price_v32(tvbuff_t *tvb, packet_info *pinfo, proto_t
 }
 
 /* Price V10 */
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_NAME        "Price"
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_DESCRIPTION "The limit price of the order. 9 whole number places, a decimal point, and 10 decimal digits."
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_FILTER      "nsmequities.totalview.pricev10"
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_TYPE        FT_DOUBLE
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PRICE_V10_SIZE        20
+#define NSMEQUITIES_TOTALVIEW_PRICE_V10_SIZE 20
 
 static unsigned
 parse_nsmequities_totalview_price_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3375,14 +2612,7 @@ parse_nsmequities_totalview_price_v10(tvbuff_t *tvb, packet_info *pinfo, proto_t
 }
 
 /* Price Variation Indicator */
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_NAME        "Price Variation Indicator"
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_DESCRIPTION "Indicates the absolute value of the percentage of deviation of the Near Indicative Clearing Price to the nearest Current Reference Price"
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_FILTER      "nsmequities.totalview.pricevariationindicator"
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_SIZE 1
 
 static const value_string nsmequities_totalview_price_variation_indicator_vals[] = {
     { 'L', "Less Than 1 Percent" },
@@ -3405,20 +2635,13 @@ static const value_string nsmequities_totalview_price_variation_indicator_vals[]
 static unsigned
 parse_nsmequities_totalview_price_variation_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_price_variation_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_SIZE, NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_price_variation_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_SIZE;
 }
 
 /* Primary Market Maker */
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_NAME        "Primary Market Maker"
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_DESCRIPTION "Indicates if the market participant firm qualifies as a Primary Market Maker in accordance with NASDAQ marketplace rules"
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_FILTER      "nsmequities.totalview.primarymarketmaker"
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_SIZE 1
 
 static const value_string nsmequities_totalview_primary_market_maker_vals[] = {
     { 'Y', "Primary" },
@@ -3429,20 +2652,13 @@ static const value_string nsmequities_totalview_primary_market_maker_vals[] = {
 static unsigned
 parse_nsmequities_totalview_primary_market_maker(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_primary_market_maker, tvb, offset, NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_SIZE, NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_primary_market_maker, tvb, offset, NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_SIZE;
 }
 
 /* Printable */
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_NAME        "Printable"
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_DESCRIPTION "Indicates if the execution should be reflected on time and sale displays and volume calculations"
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_FILTER      "nsmequities.totalview.printable"
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_PRINTABLE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_PRINTABLE_SIZE 1
 
 static const value_string nsmequities_totalview_printable_vals[] = {
     { 'N', "No" },
@@ -3453,20 +2669,13 @@ static const value_string nsmequities_totalview_printable_vals[] = {
 static unsigned
 parse_nsmequities_totalview_printable(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_printable, tvb, offset, NSMEQUITIES_TOTALVIEW_PRINTABLE_SIZE, NSMEQUITIES_TOTALVIEW_PRINTABLE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_printable, tvb, offset, NSMEQUITIES_TOTALVIEW_PRINTABLE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_PRINTABLE_SIZE;
 }
 
 /* Reason */
-#define NSMEQUITIES_TOTALVIEW_REASON_NAME        "Reason"
-#define NSMEQUITIES_TOTALVIEW_REASON_DESCRIPTION "Trading Action reason."
-#define NSMEQUITIES_TOTALVIEW_REASON_FILTER      "nsmequities.totalview.reason"
-#define NSMEQUITIES_TOTALVIEW_REASON_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_REASON_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_REASON_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REASON_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REASON_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_REASON_SIZE 4
 
 static const string_string nsmequities_totalview_reason_vals[] = {
     { "T1", "Halt News Pending" },
@@ -3509,7 +2718,7 @@ static const string_string nsmequities_totalview_reason_vals[] = {
 static unsigned
 parse_nsmequities_totalview_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REASON_SIZE, NSMEQUITIES_TOTALVIEW_REASON_ENCODING);
+    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REASON_SIZE, ENC_ASCII);
 
     /* Left justified and filled with spaces */
     value = g_strchomp(value);
@@ -3521,14 +2730,7 @@ parse_nsmequities_totalview_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 }
 
 /* Reason Code */
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_NAME        "Reason Code"
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_DESCRIPTION "Trading Action reason"
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_FILTER      "nsmequities.totalview.reasoncode"
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REASON_CODE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_REASON_CODE_SIZE 4
 
 static const string_string nsmequities_totalview_reason_code_vals[] = {
     { "T1", "Halt News Pending" },
@@ -3572,7 +2774,7 @@ static const string_string nsmequities_totalview_reason_code_vals[] = {
 static unsigned
 parse_nsmequities_totalview_reason_code(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REASON_CODE_SIZE, NSMEQUITIES_TOTALVIEW_REASON_CODE_ENCODING);
+    char *value = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REASON_CODE_SIZE, ENC_ASCII);
 
     /* Left justified and filled with spaces */
     value = g_strchomp(value);
@@ -3584,14 +2786,7 @@ parse_nsmequities_totalview_reason_code(tvbuff_t *tvb, packet_info *pinfo, proto
 }
 
 /* Reg Sho Action */
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_NAME        "Reg Sho Action"
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_DESCRIPTION "Denotes the Reg SHO Short Sale Price Test Restriction status for the issue at the time of the message dissemination"
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_FILTER      "nsmequities.totalview.regshoaction"
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_SIZE 1
 
 static const value_string nsmequities_totalview_reg_sho_action_vals[] = {
     { '0', "No Price Test" },
@@ -3603,20 +2798,13 @@ static const value_string nsmequities_totalview_reg_sho_action_vals[] = {
 static unsigned
 parse_nsmequities_totalview_reg_sho_action(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_reg_sho_action, tvb, offset, NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_SIZE, NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_reg_sho_action, tvb, offset, NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_SIZE;
 }
 
 /* Reject Reason Code */
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_NAME        "Reject Reason Code"
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_DESCRIPTION "Login Reject Codes"
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_FILTER      "nsmequities.totalview.rejectreasoncode"
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_SIZE 1
 
 static const value_string nsmequities_totalview_reject_reason_code_vals[] = {
     { 'A', "Not Authorized" },
@@ -3627,20 +2815,13 @@ static const value_string nsmequities_totalview_reject_reason_code_vals[] = {
 static unsigned
 parse_nsmequities_totalview_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_reject_reason_code, tvb, offset, NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_SIZE, NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_reject_reason_code, tvb, offset, NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_SIZE;
 }
 
 /* Requested Sequence Number */
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_NAME        "Requested Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_DESCRIPTION "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message."
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_FILTER      "nsmequities.totalview.requestedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_SIZE        20
+#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_SIZE 20
 
 static unsigned
 parse_nsmequities_totalview_requested_sequence_number(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3662,14 +2843,7 @@ parse_nsmequities_totalview_requested_sequence_number(tvbuff_t *tvb, packet_info
 }
 
 /* Requested Sequence Number V32 */
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_NAME        "Requested Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_DESCRIPTION "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message."
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_FILTER      "nsmequities.totalview.requestedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_SIZE        20
+#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_SIZE 20
 
 static unsigned
 parse_nsmequities_totalview_requested_sequence_number_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3691,14 +2865,7 @@ parse_nsmequities_totalview_requested_sequence_number_v32(tvbuff_t *tvb, packet_
 }
 
 /* Requested Sequence Number V30 */
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_NAME        "Requested Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_DESCRIPTION "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message."
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_FILTER      "nsmequities.totalview.requestedsequencenumber"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_requested_sequence_number_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3720,19 +2887,12 @@ parse_nsmequities_totalview_requested_sequence_number_v30(tvbuff_t *tvb, packet_
 }
 
 /* Requested Session */
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_NAME        "Requested Session"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_DESCRIPTION "Specifies the session the client would like to log into, or all blanks to log into the currently active session."
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_FILTER      "nsmequities.totalview.requestedsession"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_requested_session(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_SIZE, NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -3743,19 +2903,12 @@ parse_nsmequities_totalview_requested_session(tvbuff_t *tvb, packet_info *pinfo,
 }
 
 /* Requested Session V32 */
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_NAME        "Requested Session"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_DESCRIPTION "Specifies the session the client would like to log into, or all blanks to log into the currently active session."
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_FILTER      "nsmequities.totalview.requestedsession"
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_requested_session_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_SIZE, NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchug(text);
@@ -3766,59 +2919,32 @@ parse_nsmequities_totalview_requested_session_v32(tvbuff_t *tvb, packet_info *pi
 }
 
 /* Reserved */
-#define NSMEQUITIES_TOTALVIEW_RESERVED_NAME     "Reserved"
-#define NSMEQUITIES_TOTALVIEW_RESERVED_FILTER   "nsmequities.totalview.reserved"
-#define NSMEQUITIES_TOTALVIEW_RESERVED_TYPE     FT_BYTES
-#define NSMEQUITIES_TOTALVIEW_RESERVED_DISPLAY  BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_RESERVED_MASK     0x0
-#define NSMEQUITIES_TOTALVIEW_RESERVED_ENCODING ENC_NA
-#define NSMEQUITIES_TOTALVIEW_RESERVED_SIZE     1
+#define NSMEQUITIES_TOTALVIEW_RESERVED_SIZE 1
 
 /* Reserved 1 */
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_NAME        "Reserved 1"
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_DESCRIPTION "Reserved."
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_FILTER      "nsmequities.totalview.reserved1"
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_RESERVED_1_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_RESERVED_1_SIZE 1
 
 static unsigned
 parse_nsmequities_totalview_reserved_1(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_reserved_1, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_1_SIZE, NSMEQUITIES_TOTALVIEW_RESERVED_1_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_reserved_1, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_1_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_RESERVED_1_SIZE;
 }
 
 /* Round Lot Size */
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_NAME        "Round Lot Size"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_DESCRIPTION "Denotes the number of shares that represent a round lot for the issue"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_FILTER      "nsmequities.totalview.roundlotsize"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_round_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_round_lot_size, tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_SIZE, NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_round_lot_size, tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_SIZE;
 }
 
 /* Round Lot Size V32 */
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_NAME        "Round Lot Size"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_DESCRIPTION "Indicates the number of shares that represent a round lot for the issue."
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_FILTER      "nsmequities.totalview.roundlotsize"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_round_lot_size_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3840,14 +2966,7 @@ parse_nsmequities_totalview_round_lot_size_v32(tvbuff_t *tvb, packet_info *pinfo
 }
 
 /* Round Lots Only */
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_NAME        "Round Lots Only"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_DESCRIPTION "Indicates if Nasdaq system limits order entry for issue"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_FILTER      "nsmequities.totalview.roundlotsonly"
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_SIZE 1
 
 static const value_string nsmequities_totalview_round_lots_only_vals[] = {
     { 'Y', "Yes" },
@@ -3858,20 +2977,13 @@ static const value_string nsmequities_totalview_round_lots_only_vals[] = {
 static unsigned
 parse_nsmequities_totalview_round_lots_only(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_round_lots_only, tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_SIZE, NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_round_lots_only, tvb, offset, NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_SIZE;
 }
 
 /* Second */
-#define NSMEQUITIES_TOTALVIEW_SECOND_NAME        "Second"
-#define NSMEQUITIES_TOTALVIEW_SECOND_DESCRIPTION "Number of seconds since midnight."
-#define NSMEQUITIES_TOTALVIEW_SECOND_FILTER      "nsmequities.totalview.second"
-#define NSMEQUITIES_TOTALVIEW_SECOND_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_SECOND_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_SECOND_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SECOND_ENCODING    ENC_TIME_SECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SECOND_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_SECOND_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_second(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3913,14 +3025,7 @@ parse_nsmequities_totalview_second(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 }
 
 /* Second V32 */
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_NAME        "Second"
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_DESCRIPTION "Number of seconds since midnight."
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_FILTER      "nsmequities.totalview.second"
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_ENCODING    ENC_TIME_SECS | ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SECOND_V32_SIZE        5
+#define NSMEQUITIES_TOTALVIEW_SECOND_V32_SIZE 5
 
 static unsigned
 parse_nsmequities_totalview_second_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -3964,37 +3069,23 @@ parse_nsmequities_totalview_second_v32(tvbuff_t *tvb, packet_info *pinfo, proto_
 }
 
 /* Sequence Number */
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_NAME        "Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_DESCRIPTION "Sequence number of the first message to follow this header"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_FILTER      "nsmequities.totalview.sequencenumber"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_sequence_number, tvb, offset, NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_SIZE, NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_sequence_number, tvb, offset, NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_SIZE;
 }
 
 /* Sequence Number V30 */
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_NAME        "Sequence Number"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_DESCRIPTION "Sequence Number of the first message to follow this header"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_FILTER      "nsmequities.totalview.sequencenumber"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_sequence_number_v30(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_sequence_number_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_SIZE, NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_sequence_number_v30, tvb, offset, NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_SIZE;
 }
@@ -4026,14 +3117,7 @@ parse_nsmequities_totalview_sequence_number_v30(tvbuff_t *tvb, packet_info *pinf
 #define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_TIMESTAMP                                          'T'
 
 /* Sequenced Message Type */
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NAME        "Sequenced Message Type"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DESCRIPTION "Value identifying sequenced message type"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_FILTER      "nsmequities.totalview.sequencedmessagetype"
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SIZE 1
 
 static const value_string nsmequities_totalview_sequenced_message_type_vals[] = {
     { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
@@ -4065,7 +3149,7 @@ static const value_string nsmequities_totalview_sequenced_message_type_vals[] = 
 static unsigned
 parse_nsmequities_totalview_sequenced_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_sequenced_message_type, tvb, offset, NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_sequenced_message_type, tvb, offset, NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SIZE;
 }
@@ -4079,14 +3163,7 @@ parse_nsmequities_totalview_sequenced_message_type(tvbuff_t *tvb, packet_info *p
 #define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET   'Z'
 
 /* Server Packet Type */
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_NAME        "Packet Type"
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DESCRIPTION "Code identifying this packet type sent by the server"
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_FILTER      "nsmequities.totalview.serverpackettype"
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SIZE 1
 
 static const value_string nsmequities_totalview_server_packet_type_vals[] = {
     { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
@@ -4101,43 +3178,29 @@ static const value_string nsmequities_totalview_server_packet_type_vals[] = {
 static unsigned
 parse_nsmequities_totalview_server_packet_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_server_packet_type, tvb, offset, NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_server_packet_type, tvb, offset, NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SIZE;
 }
 
 /* Session */
-#define NSMEQUITIES_TOTALVIEW_SESSION_NAME        "Session"
-#define NSMEQUITIES_TOTALVIEW_SESSION_DESCRIPTION "Identity of the multicast session"
-#define NSMEQUITIES_TOTALVIEW_SESSION_FILTER      "nsmequities.totalview.session"
-#define NSMEQUITIES_TOTALVIEW_SESSION_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_SESSION_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_SESSION_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SESSION_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SESSION_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_SESSION_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_session(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_session, tvb, offset, NSMEQUITIES_TOTALVIEW_SESSION_SIZE, NSMEQUITIES_TOTALVIEW_SESSION_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_session, tvb, offset, NSMEQUITIES_TOTALVIEW_SESSION_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_SESSION_SIZE;
 }
 
 /* Session V30 */
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_NAME        "Session"
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_DESCRIPTION "Identity of the multicast session the payload relates to"
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_FILTER      "nsmequities.totalview.session"
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SESSION_V30_SIZE        10
+#define NSMEQUITIES_TOTALVIEW_SESSION_V30_SIZE 10
 
 static unsigned
 parse_nsmequities_totalview_session_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_SESSION_V30_SIZE, NSMEQUITIES_TOTALVIEW_SESSION_V30_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_SESSION_V30_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -4148,32 +3211,18 @@ parse_nsmequities_totalview_session_v30(tvbuff_t *tvb, packet_info *pinfo, proto
 }
 
 /* Shares */
-#define NSMEQUITIES_TOTALVIEW_SHARES_NAME        "Shares"
-#define NSMEQUITIES_TOTALVIEW_SHARES_DESCRIPTION "The total number of shares associated with the order being added to the book"
-#define NSMEQUITIES_TOTALVIEW_SHARES_FILTER      "nsmequities.totalview.shares"
-#define NSMEQUITIES_TOTALVIEW_SHARES_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_SHARES_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SHARES_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SHARES_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SHARES_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_SHARES_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_shares(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_SIZE, NSMEQUITIES_TOTALVIEW_SHARES_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_shares, tvb, offset, NSMEQUITIES_TOTALVIEW_SHARES_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_SHARES_SIZE;
 }
 
 /* Shares V32 */
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_NAME        "Shares"
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_DESCRIPTION "The total number of shares associated with the order being added to the book."
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_FILTER      "nsmequities.totalview.shares"
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SHARES_V32_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_SHARES_V32_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -4195,14 +3244,7 @@ parse_nsmequities_totalview_shares_v32(tvbuff_t *tvb, packet_info *pinfo, proto_
 }
 
 /* Shares V10 */
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_NAME        "Shares"
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_DESCRIPTION "Total number of shares being added to the book (may be less than the number of shares entered)."
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_FILTER      "nsmequities.totalview.shares"
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_TYPE        FT_UINT64
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SHARES_V10_SIZE        9
+#define NSMEQUITIES_TOTALVIEW_SHARES_V10_SIZE 9
 
 static unsigned
 parse_nsmequities_totalview_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -4224,14 +3266,7 @@ parse_nsmequities_totalview_shares_v10(tvbuff_t *tvb, packet_info *pinfo, proto_
 }
 
 /* Short Sale Threshold Indicator */
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_NAME        "Short Sale Threshold Indicator"
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_DESCRIPTION "Indicates if a security is subject to mandatory close-out of short sales under SEC Rule 203(b)(3)."
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_FILTER      "nsmequities.totalview.shortsalethresholdindicator"
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_SIZE 1
 
 static const value_string nsmequities_totalview_short_sale_threshold_indicator_vals[] = {
     { 'Y', "Restricted" },
@@ -4243,20 +3278,13 @@ static const value_string nsmequities_totalview_short_sale_threshold_indicator_v
 static unsigned
 parse_nsmequities_totalview_short_sale_threshold_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_short_sale_threshold_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_SIZE, NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_short_sale_threshold_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_SIZE;
 }
 
 /* Side */
-#define NSMEQUITIES_TOTALVIEW_SIDE_NAME        "Side"
-#define NSMEQUITIES_TOTALVIEW_SIDE_DESCRIPTION "The type of order being added."
-#define NSMEQUITIES_TOTALVIEW_SIDE_FILTER      "nsmequities.totalview.side"
-#define NSMEQUITIES_TOTALVIEW_SIDE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_SIDE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_SIDE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SIDE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_SIDE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_SIDE_SIZE 1
 
 static const value_string nsmequities_totalview_side_vals[] = {
     { 'B', "Buy" },
@@ -4267,20 +3295,13 @@ static const value_string nsmequities_totalview_side_vals[] = {
 static unsigned
 parse_nsmequities_totalview_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_side, tvb, offset, NSMEQUITIES_TOTALVIEW_SIDE_SIZE, NSMEQUITIES_TOTALVIEW_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_side, tvb, offset, NSMEQUITIES_TOTALVIEW_SIDE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_SIDE_SIZE;
 }
 
 /* Soup Lf */
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_NAME        "Soup Lf"
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_DESCRIPTION "Terminating line feed character"
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_FILTER      "nsmequities.totalview.souplf"
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_TYPE        FT_UINT8
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_ENCODING    ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_SOUP_LF_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_SOUP_LF_SIZE 1
 
 static const value_string nsmequities_totalview_soup_lf_vals[] = {
     { 10, "Line Feed" },
@@ -4290,25 +3311,18 @@ static const value_string nsmequities_totalview_soup_lf_vals[] = {
 static unsigned
 parse_nsmequities_totalview_soup_lf(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_soup_lf, tvb, offset, NSMEQUITIES_TOTALVIEW_SOUP_LF_SIZE, NSMEQUITIES_TOTALVIEW_SOUP_LF_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_soup_lf, tvb, offset, NSMEQUITIES_TOTALVIEW_SOUP_LF_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_SOUP_LF_SIZE;
 }
 
 /* Stock */
-#define NSMEQUITIES_TOTALVIEW_STOCK_NAME        "Stock"
-#define NSMEQUITIES_TOTALVIEW_STOCK_DESCRIPTION "Denotes the security symbol for the issue in the NASDAQ execution system."
-#define NSMEQUITIES_TOTALVIEW_STOCK_FILTER      "nsmequities.totalview.stock"
-#define NSMEQUITIES_TOTALVIEW_STOCK_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_STOCK_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_STOCK_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_STOCK_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_STOCK_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_STOCK_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_stock(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_SIZE, NSMEQUITIES_TOTALVIEW_STOCK_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -4319,19 +3333,12 @@ parse_nsmequities_totalview_stock(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 }
 
 /* Stock V40 */
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_NAME        "Stock"
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_DESCRIPTION "Denotes the security symbol for the issue in NASDAQ Single Book. Refer to Appendix NASDAQ Single Book stock symbol convention information."
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_FILTER      "nsmequities.totalview.stock"
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_STOCK_V40_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_STOCK_V40_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_stock_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_V40_SIZE, NSMEQUITIES_TOTALVIEW_STOCK_V40_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_V40_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -4342,14 +3349,7 @@ parse_nsmequities_totalview_stock_v40(tvbuff_t *tvb, packet_info *pinfo, proto_t
 }
 
 /* Stock Halted */
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_NAME        "Stock Halted"
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_DESCRIPTION "Indicates if the stock symbol is halted on NASDAQ system."
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_FILTER      "nsmequities.totalview.stockhalted"
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_STOCK_HALTED_SIZE 1
 
 static const value_string nsmequities_totalview_stock_halted_vals[] = {
     { 'T', "Halted" },
@@ -4360,38 +3360,24 @@ static const value_string nsmequities_totalview_stock_halted_vals[] = {
 static unsigned
 parse_nsmequities_totalview_stock_halted(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_stock_halted, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_HALTED_SIZE, NSMEQUITIES_TOTALVIEW_STOCK_HALTED_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_stock_halted, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_HALTED_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_STOCK_HALTED_SIZE;
 }
 
 /* Stock Locate */
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_NAME        "Stock Locate"
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_DESCRIPTION "Locate Code uniquely assigned to the security symbol for the day"
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_FILTER      "nsmequities.totalview.stocklocate"
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_stock_locate(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_stock_locate, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_SIZE, NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_stock_locate, tvb, offset, NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_SIZE;
 }
 
 /* Timestamp */
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_NAME        "Timestamp"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_DESCRIPTION "Nanoseconds since midnight"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_FILTER      "nsmequities.totalview.timestamp"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_timestamp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -4430,14 +3416,7 @@ parse_nsmequities_totalview_timestamp(tvbuff_t *tvb, packet_info *pinfo, proto_t
 }
 
 /* Timestamp V20a */
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_NAME        "Timestamp"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_DESCRIPTION "Milliseconds past midnight Eastern the message was generated"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_FILTER      "nsmequities.totalview.timestamp"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_ENCODING    ENC_TIME_MSECS | ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_SIZE        8
+#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_SIZE 8
 
 static unsigned
 parse_nsmequities_totalview_timestamp_v20a(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -4478,14 +3457,7 @@ parse_nsmequities_totalview_timestamp_v20a(tvbuff_t *tvb, packet_info *pinfo, pr
 }
 
 /* Timestamp V10 */
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_NAME        "Timestamp"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_DESCRIPTION "Hundredths of a second past midnight Eastern the message was generated"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_FILTER      "nsmequities.totalview.timestamp"
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_TYPE        FT_ABSOLUTE_TIME
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_DISPLAY     ABSOLUTE_TIME_UTC
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_SIZE        7
+#define NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_SIZE 7
 
 static unsigned
 parse_nsmequities_totalview_timestamp_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -4526,32 +3498,18 @@ parse_nsmequities_totalview_timestamp_v10(tvbuff_t *tvb, packet_info *pinfo, pro
 }
 
 /* Tracking Number */
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_NAME        "Tracking Number"
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_DESCRIPTION "Nasdaq internal tracking number"
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_FILTER      "nsmequities.totalview.trackingnumber"
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_TYPE        FT_UINT16
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_DISPLAY     BASE_DEC
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_SIZE        2
+#define NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_tracking_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_tracking_number, tvb, offset, NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_SIZE, NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_tracking_number, tvb, offset, NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_SIZE;
 }
 
 /* Trading State */
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_NAME        "Trading State"
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_DESCRIPTION "Indicates the current trading state for the stock"
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_FILTER      "nsmequities.totalview.tradingstate"
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE 1
 
 static const value_string nsmequities_totalview_trading_state_vals[] = {
     { 'H', "Halted" },
@@ -4566,88 +3524,51 @@ static const value_string nsmequities_totalview_trading_state_vals[] = {
 static unsigned
 parse_nsmequities_totalview_trading_state(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_trading_state, tvb, offset, NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE, NSMEQUITIES_TOTALVIEW_TRADING_STATE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_trading_state, tvb, offset, NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE;
 }
 
-/* Unsequenced Message */
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_NAME        "Unsequenced Message"
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_DESCRIPTION "The unsequenced (client to server) message carried by the packet, opaque bytes unless an application source dispatches it"
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_FILTER      "nsmequities.totalview.unsequencedmessage"
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE        FT_BYTES
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_ENCODING    ENC_NA
-
 /* Unsequenced Message Type */
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_NAME        "Unsequenced Message Type"
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_DESCRIPTION "Value identifying unsequenced message type"
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_FILTER      "nsmequities.totalview.unsequencedmessagetype"
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_TYPE        FT_CHAR
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_SIZE        1
+#define NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_SIZE 1
 
 static unsigned
 parse_nsmequities_totalview_unsequenced_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_unsequenced_message_type, tvb, offset, NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_SIZE, NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_unsequenced_message_type, tvb, offset, NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_SIZE;
 }
 
 /* Upper Auction Collar Price */
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_NAME        "Upper Auction Collar Price"
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_DESCRIPTION "Indicates the price of the upper auction collar threshold"
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_FILTER      "nsmequities.totalview.upperauctioncollarprice"
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_upper_auction_collar_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_upper_auction_collar_price, tvb, offset, NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_SIZE, NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_upper_auction_collar_price, tvb, offset, NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_SIZE;
 }
 
 /* Upper Price Range Collar */
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_NAME        "Upper Price Range Collar"
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_DESCRIPTION "Indicates the price of the Upper Auction Collar Threshold"
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_FILTER      "nsmequities.totalview.upperpricerangecollar"
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_TYPE        FT_UINT32
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_DISPLAY     BASE_CUSTOM
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_ENCODING    ENC_BIG_ENDIAN
-#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_SIZE        4
+#define NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_SIZE 4
 
 static unsigned
 parse_nsmequities_totalview_upper_price_range_collar(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_nsmequities_totalview_upper_price_range_collar, tvb, offset, NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_SIZE, NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_ENCODING);
+    proto_tree_add_item(tree, hf_nsmequities_totalview_upper_price_range_collar, tvb, offset, NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_SIZE;
 }
 
 /* Username */
-#define NSMEQUITIES_TOTALVIEW_USERNAME_NAME        "Username"
-#define NSMEQUITIES_TOTALVIEW_USERNAME_DESCRIPTION "Session username"
-#define NSMEQUITIES_TOTALVIEW_USERNAME_FILTER      "nsmequities.totalview.username"
-#define NSMEQUITIES_TOTALVIEW_USERNAME_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_USERNAME_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_USERNAME_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_USERNAME_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_USERNAME_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_USERNAME_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_username(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_USERNAME_SIZE, NSMEQUITIES_TOTALVIEW_USERNAME_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_USERNAME_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -4658,19 +3579,12 @@ parse_nsmequities_totalview_username(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 }
 
 /* Username V32 */
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_NAME        "Username"
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_DESCRIPTION "Session username"
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_FILTER      "nsmequities.totalview.username"
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_TYPE        FT_STRING
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_DISPLAY     BASE_NONE
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_MASK        0x0
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_ENCODING    ENC_ASCII
-#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_SIZE        6
+#define NSMEQUITIES_TOTALVIEW_USERNAME_V32_SIZE 6
 
 static unsigned
 parse_nsmequities_totalview_username_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_USERNAME_V32_SIZE, NSMEQUITIES_TOTALVIEW_USERNAME_V32_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, NSMEQUITIES_TOTALVIEW_USERNAME_V32_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -5079,7 +3993,7 @@ dissect_nsmequities_totalview_stock_trading_action(tvbuff_t *tvb, packet_info *p
     offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, NSMEQUITIES_TOTALVIEW_RESERVED_ENCODING); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
     offset = parse_nsmequities_totalview_reason_code(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5535,7 +4449,7 @@ dissect_nsmequities_totalview_stock_trading_action_v41(tvbuff_t *tvb, packet_inf
     offset = parse_nsmequities_totalview_nanoseconds(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, NSMEQUITIES_TOTALVIEW_RESERVED_ENCODING); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
     offset = parse_nsmequities_totalview_reason(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6272,7 +5186,7 @@ dissect_nsmequities_totalview_stock_trading_action_v40(tvbuff_t *tvb, packet_inf
     offset = parse_nsmequities_totalview_nanoseconds(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock_v40(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, NSMEQUITIES_TOTALVIEW_RESERVED_ENCODING); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
     offset = parse_nsmequities_totalview_reason(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6949,7 +5863,7 @@ dissect_nsmequities_totalview_stock_trading_action_v40f(tvbuff_t *tvb, packet_in
     offset = parse_nsmequities_totalview_nanoseconds(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock_v40(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, NSMEQUITIES_TOTALVIEW_RESERVED_ENCODING); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
     offset = parse_nsmequities_totalview_reason(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9953,7 +8867,7 @@ dissect_nsmequities_totalview_client_packet_messages(tvbuff_t *tvb, packet_info 
 static int
 dissect_nsmequities_totalview_client_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "NSMEQUITIES/TOTALVIEW");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_nsmequities_totalview, tvb, 0, -1, ENC_NA);
@@ -10061,7 +8975,7 @@ dissect_nsmequities_totalview_server_packet_messages(tvbuff_t *tvb, packet_info 
 static int
 dissect_nsmequities_totalview_server_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "NSMEQUITIES/TOTALVIEW");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_nsmequities_totalview, tvb, 0, -1, ENC_NA);
@@ -10312,7 +9226,7 @@ dissect_nsmequities_totalview_packet_messages(tvbuff_t *tvb, packet_info *pinfo,
 static int
 dissect_nsmequities_totalview_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "NSMEQUITIES/TOTALVIEW");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_nsmequities_totalview, tvb, 0, -1, ENC_NA);
@@ -10686,1354 +9600,1354 @@ proto_register_nsmequities_totalview(void)
 
         /* Fields */
         { &hf_nsmequities_totalview_accepted_sequence_number,
-            { NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_DISPLAY,
+            { "Accepted Sequence Number",
+              "nsmequities.totalview.acceptedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces.",
               HFILL } },
         { &hf_nsmequities_totalview_accepted_sequence_number_v502023,
-            { NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_NAME,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_FILTER,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_TYPE,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_DISPLAY,
+            { "Accepted Sequence Number",
+              "nsmequities.totalview.acceptedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_MASK,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V502023_DESCRIPTION,
+              0x0,
+              "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces.",
               HFILL } },
         { &hf_nsmequities_totalview_accepted_sequence_number_v32,
-            { NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_DISPLAY,
+            { "Accepted Sequence Number",
+              "nsmequities.totalview.acceptedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V32_DESCRIPTION,
+              0x0,
+              "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces.",
               HFILL } },
         { &hf_nsmequities_totalview_accepted_sequence_number_v30,
-            { NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_DISPLAY,
+            { "Accepted Sequence Number",
+              "nsmequities.totalview.acceptedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SEQUENCE_NUMBER_V30_DESCRIPTION,
+              0x0,
+              "The sequence number in ASCII of the next Sequenced Message to be sent. Left padded with spaces.",
               HFILL } },
         { &hf_nsmequities_totalview_accepted_session,
-            { NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_NAME,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_FILTER,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_TYPE,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_MASK,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_accepted_session_v32,
-            { NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_ACCEPTED_SESSION_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_attribution,
-            { NSMEQUITIES_TOTALVIEW_ATTRIBUTION_NAME,
-              NSMEQUITIES_TOTALVIEW_ATTRIBUTION_FILTER,
-              NSMEQUITIES_TOTALVIEW_ATTRIBUTION_TYPE,
-              NSMEQUITIES_TOTALVIEW_ATTRIBUTION_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ATTRIBUTION_MASK,
-              NSMEQUITIES_TOTALVIEW_ATTRIBUTION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_auction_collar_extension,
-            { NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_NAME,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_FILTER,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_TYPE,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_MASK,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_auction_collar_reference_price,
-            { NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_REFERENCE_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_authenticity,
-            { NSMEQUITIES_TOTALVIEW_AUTHENTICITY_NAME,
-              NSMEQUITIES_TOTALVIEW_AUTHENTICITY_FILTER,
-              NSMEQUITIES_TOTALVIEW_AUTHENTICITY_TYPE,
-              NSMEQUITIES_TOTALVIEW_AUTHENTICITY_DISPLAY,
-              VALS(nsmequities_totalview_authenticity_vals),
-              NSMEQUITIES_TOTALVIEW_AUTHENTICITY_MASK,
-              NSMEQUITIES_TOTALVIEW_AUTHENTICITY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_breached_level,
-            { NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_NAME,
-              NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_FILTER,
-              NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_TYPE,
-              NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_DISPLAY,
-              VALS(nsmequities_totalview_breached_level_vals),
-              NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_MASK,
-              NSMEQUITIES_TOTALVIEW_BREACHED_LEVEL_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_buy_sell_indicator,
-            { NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_NAME,
-              NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_FILTER,
-              NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_TYPE,
-              NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_DISPLAY,
-              VALS(nsmequities_totalview_buy_sell_indicator_vals),
-              NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_MASK,
-              NSMEQUITIES_TOTALVIEW_BUY_SELL_INDICATOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_canceled_shares,
-            { NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_canceled_shares_v32,
-            { NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_canceled_shares_v10,
-            { NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_NAME,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_FILTER,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_TYPE,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_MASK,
-              NSMEQUITIES_TOTALVIEW_CANCELED_SHARES_V10_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_cancelled_shares,
-            { NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_CANCELLED_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_client_packet_type,
-            { NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_DISPLAY,
-              VALS(nsmequities_totalview_client_packet_type_vals),
-              NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_contra_broker_code,
-            { NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_NAME,
-              NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_MASK,
-              NSMEQUITIES_TOTALVIEW_CONTRA_BROKER_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_cross_price,
-            { NSMEQUITIES_TOTALVIEW_CROSS_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_cross_price_v32,
-            { NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_CROSS_PRICE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_cross_shares,
-            { NSMEQUITIES_TOTALVIEW_CROSS_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_cross_shares_v32,
-            { NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_CROSS_SHARES_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_cross_type,
-            { NSMEQUITIES_TOTALVIEW_CROSS_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_CROSS_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_CROSS_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_CROSS_TYPE_DISPLAY,
-              VALS(nsmequities_totalview_cross_type_vals),
-              NSMEQUITIES_TOTALVIEW_CROSS_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_CROSS_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_current_reference_price,
-            { NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_current_reference_price_v32,
-            { NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_debug_text,
-            { NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_NAME,
-              NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_FILTER,
-              NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_TYPE,
-              NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_MASK,
-              NSMEQUITIES_TOTALVIEW_DEBUG_TEXT_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_display,
-            { NSMEQUITIES_TOTALVIEW_DISPLAY_NAME,
-              NSMEQUITIES_TOTALVIEW_DISPLAY_FILTER,
-              NSMEQUITIES_TOTALVIEW_DISPLAY_TYPE,
-              NSMEQUITIES_TOTALVIEW_DISPLAY_DISPLAY,
-              VALS(nsmequities_totalview_display_vals),
-              NSMEQUITIES_TOTALVIEW_DISPLAY_MASK,
-              NSMEQUITIES_TOTALVIEW_DISPLAY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_etp_flag,
-            { NSMEQUITIES_TOTALVIEW_ETP_FLAG_NAME,
-              NSMEQUITIES_TOTALVIEW_ETP_FLAG_FILTER,
-              NSMEQUITIES_TOTALVIEW_ETP_FLAG_TYPE,
-              NSMEQUITIES_TOTALVIEW_ETP_FLAG_DISPLAY,
-              VALS(nsmequities_totalview_etp_flag_vals),
-              NSMEQUITIES_TOTALVIEW_ETP_FLAG_MASK,
-              NSMEQUITIES_TOTALVIEW_ETP_FLAG_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_etp_leverage_factor,
-            { NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_NAME,
-              NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_FILTER,
-              NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_TYPE,
-              NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_MASK,
-              NSMEQUITIES_TOTALVIEW_ETP_LEVERAGE_FACTOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_event_code,
-            { NSMEQUITIES_TOTALVIEW_EVENT_CODE_NAME,
-              NSMEQUITIES_TOTALVIEW_EVENT_CODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_EVENT_CODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_EVENT_CODE_DISPLAY,
-              VALS(nsmequities_totalview_event_code_vals),
-              NSMEQUITIES_TOTALVIEW_EVENT_CODE_MASK,
-              NSMEQUITIES_TOTALVIEW_EVENT_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_executed_shares,
-            { NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_executed_shares_v32,
-            { NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_executed_shares_v10,
-            { NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_NAME,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_FILTER,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_TYPE,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_MASK,
-              NSMEQUITIES_TOTALVIEW_EXECUTED_SHARES_V10_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_execution_price,
-            { NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_execution_price_v32,
-            { NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_EXECUTION_PRICE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_far_price,
-            { NSMEQUITIES_TOTALVIEW_FAR_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_far_price_v32,
-            { NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_FAR_PRICE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_financial_status_indicator,
-            { NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_NAME,
-              NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_FILTER,
-              NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_TYPE,
-              NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_DISPLAY,
-              VALS(nsmequities_totalview_financial_status_indicator_vals),
-              NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_MASK,
-              NSMEQUITIES_TOTALVIEW_FINANCIAL_STATUS_INDICATOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_imbalance_direction,
-            { NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_NAME,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_FILTER,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_TYPE,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_DISPLAY,
-              VALS(nsmequities_totalview_imbalance_direction_vals),
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_MASK,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_DIRECTION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_imbalance_shares,
-            { NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_imbalance_shares_v32,
-            { NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_IMBALANCE_SHARES_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_interest_flag,
-            { NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_NAME,
-              NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_FILTER,
-              NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_TYPE,
-              NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_DISPLAY,
-              VALS(nsmequities_totalview_interest_flag_vals),
-              NSMEQUITIES_TOTALVIEW_INTEREST_FLAG_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_totalview_inverse_indicator,
-            { NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_NAME,
-              NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_FILTER,
-              NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_TYPE,
-              NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_DISPLAY,
-              VALS(nsmequities_totalview_inverse_indicator_vals),
-              NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_MASK,
-              NSMEQUITIES_TOTALVIEW_INVERSE_INDICATOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_ipo_flag,
-            { NSMEQUITIES_TOTALVIEW_IPO_FLAG_NAME,
-              NSMEQUITIES_TOTALVIEW_IPO_FLAG_FILTER,
-              NSMEQUITIES_TOTALVIEW_IPO_FLAG_TYPE,
-              NSMEQUITIES_TOTALVIEW_IPO_FLAG_DISPLAY,
-              VALS(nsmequities_totalview_ipo_flag_vals),
-              NSMEQUITIES_TOTALVIEW_IPO_FLAG_MASK,
-              NSMEQUITIES_TOTALVIEW_IPO_FLAG_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_ipo_price,
-            { NSMEQUITIES_TOTALVIEW_IPO_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_IPO_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_IPO_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_IPO_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_IPO_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_IPO_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_ipo_quotation_release_qualifier,
-            { NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_NAME,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_FILTER,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_TYPE,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_DISPLAY,
-              VALS(nsmequities_totalview_ipo_quotation_release_qualifier_vals),
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_QUALIFIER_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_totalview_ipo_quotation_release_time,
-            { NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_NAME,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_FILTER,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_TYPE,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_MASK,
-              NSMEQUITIES_TOTALVIEW_IPO_QUOTATION_RELEASE_TIME_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_issue_classification,
-            { NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_NAME,
-              NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_FILTER,
-              NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_TYPE,
-              NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_DISPLAY,
-              VALS(nsmequities_totalview_issue_classification_vals),
-              NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_MASK,
-              NSMEQUITIES_TOTALVIEW_ISSUE_CLASSIFICATION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_issue_sub_type,
-            { NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_ISSUE_SUB_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_level_1,
-            { NSMEQUITIES_TOTALVIEW_LEVEL_1_NAME,
-              NSMEQUITIES_TOTALVIEW_LEVEL_1_FILTER,
-              NSMEQUITIES_TOTALVIEW_LEVEL_1_TYPE,
-              NSMEQUITIES_TOTALVIEW_LEVEL_1_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_8_64_unsigned),
-              NSMEQUITIES_TOTALVIEW_LEVEL_1_MASK,
-              NSMEQUITIES_TOTALVIEW_LEVEL_1_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_level_2,
-            { NSMEQUITIES_TOTALVIEW_LEVEL_2_NAME,
-              NSMEQUITIES_TOTALVIEW_LEVEL_2_FILTER,
-              NSMEQUITIES_TOTALVIEW_LEVEL_2_TYPE,
-              NSMEQUITIES_TOTALVIEW_LEVEL_2_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_8_64_unsigned),
-              NSMEQUITIES_TOTALVIEW_LEVEL_2_MASK,
-              NSMEQUITIES_TOTALVIEW_LEVEL_2_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_level_3,
-            { NSMEQUITIES_TOTALVIEW_LEVEL_3_NAME,
-              NSMEQUITIES_TOTALVIEW_LEVEL_3_FILTER,
-              NSMEQUITIES_TOTALVIEW_LEVEL_3_TYPE,
-              NSMEQUITIES_TOTALVIEW_LEVEL_3_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_8_64_unsigned),
-              NSMEQUITIES_TOTALVIEW_LEVEL_3_MASK,
-              NSMEQUITIES_TOTALVIEW_LEVEL_3_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_locate_code,
-            { NSMEQUITIES_TOTALVIEW_LOCATE_CODE_NAME,
-              NSMEQUITIES_TOTALVIEW_LOCATE_CODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_LOCATE_CODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_LOCATE_CODE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_LOCATE_CODE_MASK,
-              NSMEQUITIES_TOTALVIEW_LOCATE_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_lower_auction_collar_price,
-            { NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_LOWER_AUCTION_COLLAR_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_lower_price_range_collar,
-            { NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_NAME,
-              NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_FILTER,
-              NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_TYPE,
-              NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_MASK,
-              NSMEQUITIES_TOTALVIEW_LOWER_PRICE_RANGE_COLLAR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_luld_reference_price_tier,
-            { NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_NAME,
-              NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_FILTER,
-              NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_TYPE,
-              NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_DISPLAY,
-              VALS(nsmequities_totalview_luld_reference_price_tier_vals),
-              NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_MASK,
-              NSMEQUITIES_TOTALVIEW_LULD_REFERENCE_PRICE_TIER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_market_category,
-            { NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_NAME,
-              NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_FILTER,
-              NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_TYPE,
-              NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_DISPLAY,
-              VALS(nsmequities_totalview_market_category_vals),
-              NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_MASK,
-              NSMEQUITIES_TOTALVIEW_MARKET_CATEGORY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_market_code,
-            { NSMEQUITIES_TOTALVIEW_MARKET_CODE_NAME,
-              NSMEQUITIES_TOTALVIEW_MARKET_CODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_MARKET_CODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_MARKET_CODE_DISPLAY,
-              VALS(nsmequities_totalview_market_code_vals),
-              NSMEQUITIES_TOTALVIEW_MARKET_CODE_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_totalview_market_maker_mode,
-            { NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_NAME,
-              NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_DISPLAY,
-              VALS(nsmequities_totalview_market_maker_mode_vals),
-              NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_MASK,
-              NSMEQUITIES_TOTALVIEW_MARKET_MAKER_MODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_market_participant_state,
-            { NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_NAME,
-              NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_FILTER,
-              NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_TYPE,
-              NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_DISPLAY,
-              VALS(nsmequities_totalview_market_participant_state_vals),
-              NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_MASK,
-              NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_match_number,
-            { NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_match_number_v32,
-            { NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_match_number_v30,
-            { NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_MATCH_NUMBER_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_maximum_allowable_price,
-            { NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_MAXIMUM_ALLOWABLE_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_message_count,
-            { NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_NAME,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_FILTER,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_TYPE,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_MASK,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_message_count_v30,
-            { NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_COUNT_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_message_length,
-            { NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_NAME,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_FILTER,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_TYPE,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_MASK,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_message_length_v30,
-            { NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_LENGTH_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_message_type,
-            { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DISPLAY,
-              VALS(nsmequities_totalview_message_type_vals),
-              NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_millisecond,
-            { NSMEQUITIES_TOTALVIEW_MILLISECOND_NAME,
-              NSMEQUITIES_TOTALVIEW_MILLISECOND_FILTER,
-              NSMEQUITIES_TOTALVIEW_MILLISECOND_TYPE,
-              NSMEQUITIES_TOTALVIEW_MILLISECOND_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MILLISECOND_MASK,
-              NSMEQUITIES_TOTALVIEW_MILLISECOND_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_minimum_allowable_price,
-            { NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_MINIMUM_ALLOWABLE_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_mmid,
-            { NSMEQUITIES_TOTALVIEW_MMID_NAME,
-              NSMEQUITIES_TOTALVIEW_MMID_FILTER,
-              NSMEQUITIES_TOTALVIEW_MMID_TYPE,
-              NSMEQUITIES_TOTALVIEW_MMID_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MMID_MASK,
-              NSMEQUITIES_TOTALVIEW_MMID_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_mpid,
-            { NSMEQUITIES_TOTALVIEW_MPID_NAME,
-              NSMEQUITIES_TOTALVIEW_MPID_FILTER,
-              NSMEQUITIES_TOTALVIEW_MPID_TYPE,
-              NSMEQUITIES_TOTALVIEW_MPID_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_MPID_MASK,
-              NSMEQUITIES_TOTALVIEW_MPID_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_nanoseconds,
-            { NSMEQUITIES_TOTALVIEW_NANOSECONDS_NAME,
-              NSMEQUITIES_TOTALVIEW_NANOSECONDS_FILTER,
-              NSMEQUITIES_TOTALVIEW_NANOSECONDS_TYPE,
-              NSMEQUITIES_TOTALVIEW_NANOSECONDS_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_NANOSECONDS_MASK,
-              NSMEQUITIES_TOTALVIEW_NANOSECONDS_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_near_execution_price,
-            { NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_near_execution_time,
-            { NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_NAME,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_FILTER,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_TYPE,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_MASK,
-              NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_near_price,
-            { NSMEQUITIES_TOTALVIEW_NEAR_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_near_price_v32,
-            { NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_NEAR_PRICE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_new_order_reference_number,
-            { NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_new_order_reference_number_v32,
-            { NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_NEW_ORDER_REFERENCE_NUMBER_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_open_eligibility_status,
-            { NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_NAME,
-              NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_FILTER,
-              NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_TYPE,
-              NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_DISPLAY,
-              VALS(nsmequities_totalview_open_eligibility_status_vals),
-              NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_MASK,
-              NSMEQUITIES_TOTALVIEW_OPEN_ELIGIBILITY_STATUS_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_operational_halt_action,
-            { NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_NAME,
-              NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_FILTER,
-              NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_TYPE,
-              NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_DISPLAY,
-              VALS(nsmequities_totalview_operational_halt_action_vals),
-              NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_MASK,
-              NSMEQUITIES_TOTALVIEW_OPERATIONAL_HALT_ACTION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_order_reference_number,
-            { NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_order_reference_number_v32,
-            { NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_order_reference_number_v30,
-            { NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_ORDER_REFERENCE_NUMBER_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_original_order_reference_number,
-            { NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_original_order_reference_number_v32,
-            { NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_ORIGINAL_ORDER_REFERENCE_NUMBER_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_packet_length,
-            { NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_NAME,
-              NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_FILTER,
-              NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_TYPE,
-              NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_MASK,
-              NSMEQUITIES_TOTALVIEW_PACKET_LENGTH_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_paired_shares,
-            { NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_paired_shares_v32,
-            { NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_PAIRED_SHARES_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_password,
-            { NSMEQUITIES_TOTALVIEW_PASSWORD_NAME,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_FILTER,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_TYPE,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_MASK,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_password_v32,
-            { NSMEQUITIES_TOTALVIEW_PASSWORD_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_PASSWORD_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_price,
-            { NSMEQUITIES_TOTALVIEW_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_price_v32,
-            { NSMEQUITIES_TOTALVIEW_PRICE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_PRICE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_PRICE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_PRICE_V32_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_PRICE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_PRICE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_price_v10,
-            { NSMEQUITIES_TOTALVIEW_PRICE_V10_NAME,
-              NSMEQUITIES_TOTALVIEW_PRICE_V10_FILTER,
-              NSMEQUITIES_TOTALVIEW_PRICE_V10_TYPE,
-              NSMEQUITIES_TOTALVIEW_PRICE_V10_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_PRICE_V10_MASK,
-              NSMEQUITIES_TOTALVIEW_PRICE_V10_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_price_variation_indicator,
-            { NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_NAME,
-              NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_FILTER,
-              NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_TYPE,
-              NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_DISPLAY,
-              VALS(nsmequities_totalview_price_variation_indicator_vals),
-              NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_MASK,
-              NSMEQUITIES_TOTALVIEW_PRICE_VARIATION_INDICATOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_primary_market_maker,
-            { NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_NAME,
-              NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_FILTER,
-              NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_TYPE,
-              NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_DISPLAY,
-              VALS(nsmequities_totalview_primary_market_maker_vals),
-              NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_MASK,
-              NSMEQUITIES_TOTALVIEW_PRIMARY_MARKET_MAKER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_printable,
-            { NSMEQUITIES_TOTALVIEW_PRINTABLE_NAME,
-              NSMEQUITIES_TOTALVIEW_PRINTABLE_FILTER,
-              NSMEQUITIES_TOTALVIEW_PRINTABLE_TYPE,
-              NSMEQUITIES_TOTALVIEW_PRINTABLE_DISPLAY,
-              VALS(nsmequities_totalview_printable_vals),
-              NSMEQUITIES_TOTALVIEW_PRINTABLE_MASK,
-              NSMEQUITIES_TOTALVIEW_PRINTABLE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_reason,
-            { NSMEQUITIES_TOTALVIEW_REASON_NAME,
-              NSMEQUITIES_TOTALVIEW_REASON_FILTER,
-              NSMEQUITIES_TOTALVIEW_REASON_TYPE,
-              NSMEQUITIES_TOTALVIEW_REASON_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REASON_MASK,
-              NSMEQUITIES_TOTALVIEW_REASON_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_reason_code,
-            { NSMEQUITIES_TOTALVIEW_REASON_CODE_NAME,
-              NSMEQUITIES_TOTALVIEW_REASON_CODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_REASON_CODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_REASON_CODE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REASON_CODE_MASK,
-              NSMEQUITIES_TOTALVIEW_REASON_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_reg_sho_action,
-            { NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_NAME,
-              NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_FILTER,
-              NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_TYPE,
-              NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_DISPLAY,
-              VALS(nsmequities_totalview_reg_sho_action_vals),
-              NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_MASK,
-              NSMEQUITIES_TOTALVIEW_REG_SHO_ACTION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_reject_reason_code,
-            { NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_NAME,
-              NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_FILTER,
-              NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_TYPE,
-              NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_DISPLAY,
-              VALS(nsmequities_totalview_reject_reason_code_vals),
-              NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_MASK,
-              NSMEQUITIES_TOTALVIEW_REJECT_REASON_CODE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_requested_sequence_number,
-            { NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_requested_sequence_number_v32,
-            { NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_requested_sequence_number_v30,
-            { NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SEQUENCE_NUMBER_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_requested_session,
-            { NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_NAME,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_FILTER,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_TYPE,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_MASK,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_requested_session_v32,
-            { NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_REQUESTED_SESSION_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_reserved,
-            { NSMEQUITIES_TOTALVIEW_RESERVED_NAME,
-              NSMEQUITIES_TOTALVIEW_RESERVED_FILTER,
-              NSMEQUITIES_TOTALVIEW_RESERVED_TYPE,
-              NSMEQUITIES_TOTALVIEW_RESERVED_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_RESERVED_MASK,
-              NULL,
-              HFILL } },
-        { &hf_nsmequities_totalview_reserved_1,
-            { NSMEQUITIES_TOTALVIEW_RESERVED_1_NAME,
-              NSMEQUITIES_TOTALVIEW_RESERVED_1_FILTER,
-              NSMEQUITIES_TOTALVIEW_RESERVED_1_TYPE,
-              NSMEQUITIES_TOTALVIEW_RESERVED_1_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_RESERVED_1_MASK,
-              NSMEQUITIES_TOTALVIEW_RESERVED_1_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_round_lot_size,
-            { NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_NAME,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_FILTER,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_TYPE,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_MASK,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_round_lot_size_v32,
-            { NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOT_SIZE_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_round_lots_only,
-            { NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_NAME,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_FILTER,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_TYPE,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_DISPLAY,
-              VALS(nsmequities_totalview_round_lots_only_vals),
-              NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_MASK,
-              NSMEQUITIES_TOTALVIEW_ROUND_LOTS_ONLY_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_second,
-            { NSMEQUITIES_TOTALVIEW_SECOND_NAME,
-              NSMEQUITIES_TOTALVIEW_SECOND_FILTER,
-              NSMEQUITIES_TOTALVIEW_SECOND_TYPE,
-              NSMEQUITIES_TOTALVIEW_SECOND_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SECOND_MASK,
-              NSMEQUITIES_TOTALVIEW_SECOND_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_second_v32,
-            { NSMEQUITIES_TOTALVIEW_SECOND_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_SECOND_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_SECOND_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_SECOND_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SECOND_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_SECOND_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_sequence_number,
-            { NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_sequence_number_v30,
-            { NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_SEQUENCE_NUMBER_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_sequenced_message_type,
-            { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DISPLAY,
-              VALS(nsmequities_totalview_sequenced_message_type_vals),
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_server_packet_type,
-            { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DISPLAY,
-              VALS(nsmequities_totalview_server_packet_type_vals),
-              NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_session,
-            { NSMEQUITIES_TOTALVIEW_SESSION_NAME,
-              NSMEQUITIES_TOTALVIEW_SESSION_FILTER,
-              NSMEQUITIES_TOTALVIEW_SESSION_TYPE,
-              NSMEQUITIES_TOTALVIEW_SESSION_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SESSION_MASK,
-              NSMEQUITIES_TOTALVIEW_SESSION_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_session_v30,
-            { NSMEQUITIES_TOTALVIEW_SESSION_V30_NAME,
-              NSMEQUITIES_TOTALVIEW_SESSION_V30_FILTER,
-              NSMEQUITIES_TOTALVIEW_SESSION_V30_TYPE,
-              NSMEQUITIES_TOTALVIEW_SESSION_V30_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SESSION_V30_MASK,
-              NSMEQUITIES_TOTALVIEW_SESSION_V30_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_shares,
-            { NSMEQUITIES_TOTALVIEW_SHARES_NAME,
-              NSMEQUITIES_TOTALVIEW_SHARES_FILTER,
-              NSMEQUITIES_TOTALVIEW_SHARES_TYPE,
-              NSMEQUITIES_TOTALVIEW_SHARES_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SHARES_MASK,
-              NSMEQUITIES_TOTALVIEW_SHARES_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_shares_v32,
-            { NSMEQUITIES_TOTALVIEW_SHARES_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_SHARES_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_SHARES_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_SHARES_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SHARES_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_SHARES_V32_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_shares_v10,
-            { NSMEQUITIES_TOTALVIEW_SHARES_V10_NAME,
-              NSMEQUITIES_TOTALVIEW_SHARES_V10_FILTER,
-              NSMEQUITIES_TOTALVIEW_SHARES_V10_TYPE,
-              NSMEQUITIES_TOTALVIEW_SHARES_V10_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_SHARES_V10_MASK,
-              NSMEQUITIES_TOTALVIEW_SHARES_V10_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_short_sale_threshold_indicator,
-            { NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_NAME,
-              NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_FILTER,
-              NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_TYPE,
-              NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_DISPLAY,
-              VALS(nsmequities_totalview_short_sale_threshold_indicator_vals),
-              NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_MASK,
-              NSMEQUITIES_TOTALVIEW_SHORT_SALE_THRESHOLD_INDICATOR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_side,
-            { NSMEQUITIES_TOTALVIEW_SIDE_NAME,
-              NSMEQUITIES_TOTALVIEW_SIDE_FILTER,
-              NSMEQUITIES_TOTALVIEW_SIDE_TYPE,
-              NSMEQUITIES_TOTALVIEW_SIDE_DISPLAY,
-              VALS(nsmequities_totalview_side_vals),
-              NSMEQUITIES_TOTALVIEW_SIDE_MASK,
-              NSMEQUITIES_TOTALVIEW_SIDE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_soup_lf,
-            { NSMEQUITIES_TOTALVIEW_SOUP_LF_NAME,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_FILTER,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_TYPE,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_DISPLAY,
-              VALS(nsmequities_totalview_soup_lf_vals),
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_MASK,
-              NSMEQUITIES_TOTALVIEW_SOUP_LF_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_stock,
-            { NSMEQUITIES_TOTALVIEW_STOCK_NAME,
-              NSMEQUITIES_TOTALVIEW_STOCK_FILTER,
-              NSMEQUITIES_TOTALVIEW_STOCK_TYPE,
-              NSMEQUITIES_TOTALVIEW_STOCK_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_STOCK_MASK,
-              NSMEQUITIES_TOTALVIEW_STOCK_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_stock_v40,
-            { NSMEQUITIES_TOTALVIEW_STOCK_V40_NAME,
-              NSMEQUITIES_TOTALVIEW_STOCK_V40_FILTER,
-              NSMEQUITIES_TOTALVIEW_STOCK_V40_TYPE,
-              NSMEQUITIES_TOTALVIEW_STOCK_V40_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_STOCK_V40_MASK,
-              NSMEQUITIES_TOTALVIEW_STOCK_V40_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_stock_halted,
-            { NSMEQUITIES_TOTALVIEW_STOCK_HALTED_NAME,
-              NSMEQUITIES_TOTALVIEW_STOCK_HALTED_FILTER,
-              NSMEQUITIES_TOTALVIEW_STOCK_HALTED_TYPE,
-              NSMEQUITIES_TOTALVIEW_STOCK_HALTED_DISPLAY,
-              VALS(nsmequities_totalview_stock_halted_vals),
-              NSMEQUITIES_TOTALVIEW_STOCK_HALTED_MASK,
-              NSMEQUITIES_TOTALVIEW_STOCK_HALTED_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_stock_locate,
-            { NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_NAME,
-              NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_FILTER,
-              NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_TYPE,
-              NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_MASK,
-              NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_timestamp,
-            { NSMEQUITIES_TOTALVIEW_TIMESTAMP_NAME,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_FILTER,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_TYPE,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_MASK,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_timestamp_v20a,
-            { NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_NAME,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_FILTER,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_TYPE,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_MASK,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V2_0A_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_timestamp_v10,
-            { NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_NAME,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_FILTER,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_TYPE,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_MASK,
-              NSMEQUITIES_TOTALVIEW_TIMESTAMP_V10_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_tracking_number,
-            { NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_FILTER,
-              NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_TYPE,
-              NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_MASK,
-              NSMEQUITIES_TOTALVIEW_TRACKING_NUMBER_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_trading_state,
-            { NSMEQUITIES_TOTALVIEW_TRADING_STATE_NAME,
-              NSMEQUITIES_TOTALVIEW_TRADING_STATE_FILTER,
-              NSMEQUITIES_TOTALVIEW_TRADING_STATE_TYPE,
-              NSMEQUITIES_TOTALVIEW_TRADING_STATE_DISPLAY,
-              VALS(nsmequities_totalview_trading_state_vals),
-              NSMEQUITIES_TOTALVIEW_TRADING_STATE_MASK,
-              NSMEQUITIES_TOTALVIEW_TRADING_STATE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_unsequenced_message,
-            { NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_NAME,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_FILTER,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_MASK,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_unsequenced_message_type,
-            { NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_NAME,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_FILTER,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_TYPE,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_MASK,
-              NSMEQUITIES_TOTALVIEW_UNSEQUENCED_MESSAGE_TYPE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_upper_auction_collar_price,
-            { NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_NAME,
-              NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_FILTER,
-              NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_TYPE,
-              NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_MASK,
-              NSMEQUITIES_TOTALVIEW_UPPER_AUCTION_COLLAR_PRICE_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_upper_price_range_collar,
-            { NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_NAME,
-              NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_FILTER,
-              NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_TYPE,
-              NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_DISPLAY,
-              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
-              NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_MASK,
-              NSMEQUITIES_TOTALVIEW_UPPER_PRICE_RANGE_COLLAR_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_username,
-            { NSMEQUITIES_TOTALVIEW_USERNAME_NAME,
-              NSMEQUITIES_TOTALVIEW_USERNAME_FILTER,
-              NSMEQUITIES_TOTALVIEW_USERNAME_TYPE,
-              NSMEQUITIES_TOTALVIEW_USERNAME_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_USERNAME_MASK,
-              NSMEQUITIES_TOTALVIEW_USERNAME_DESCRIPTION,
-              HFILL } },
-        { &hf_nsmequities_totalview_username_v32,
-            { NSMEQUITIES_TOTALVIEW_USERNAME_V32_NAME,
-              NSMEQUITIES_TOTALVIEW_USERNAME_V32_FILTER,
-              NSMEQUITIES_TOTALVIEW_USERNAME_V32_TYPE,
-              NSMEQUITIES_TOTALVIEW_USERNAME_V32_DISPLAY,
-              NULL,
-              NSMEQUITIES_TOTALVIEW_USERNAME_V32_MASK,
-              NSMEQUITIES_TOTALVIEW_USERNAME_V32_DESCRIPTION,
-              HFILL } },
-
-        /* Generated */
-        { &hf_nsmequities_totalview_time_of_day,
-            { NSMEQUITIES_TOTALVIEW_TIME_OF_DAY_NAME,
-              NSMEQUITIES_TOTALVIEW_TIME_OF_DAY_FILTER,
-              FT_RELATIVE_TIME,
+            { "Accepted Session",
+              "nsmequities.totalview.acceptedsession",
+              FT_STRING,
               BASE_NONE,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_TIME_OF_DAY_DESCRIPTION,
+              "The session ID of the session that is now logged into. Left padded with spaces.",
               HFILL } },
-
-        { &hf_nsmequities_totalview_utc,
-            { NSMEQUITIES_TOTALVIEW_UTC_NAME,
-              NSMEQUITIES_TOTALVIEW_UTC_FILTER,
+        { &hf_nsmequities_totalview_accepted_session_v32,
+            { "Accepted Session",
+              "nsmequities.totalview.acceptedsession",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The session ID of the session that is now logged into. Left padded with spaces.",
+              HFILL } },
+        { &hf_nsmequities_totalview_attribution,
+            { "Attribution",
+              "nsmequities.totalview.attribution",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Nasdaq market participant identifier associated with the entered order",
+              HFILL } },
+        { &hf_nsmequities_totalview_auction_collar_extension,
+            { "Auction Collar Extension",
+              "nsmequities.totalview.auctioncollarextension",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Indicates the number of extensions to the Reopening Auction",
+              HFILL } },
+        { &hf_nsmequities_totalview_auction_collar_reference_price,
+            { "Auction Collar Reference Price",
+              "nsmequities.totalview.auctioncollarreferenceprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "Reference price used to set the auction collars",
+              HFILL } },
+        { &hf_nsmequities_totalview_authenticity,
+            { "Authenticity",
+              "nsmequities.totalview.authenticity",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_authenticity_vals),
+              0x0,
+              "Denotes if an issue or quoting participant record is set-up in NASDAQ systems in a live/production, test, or demo state",
+              HFILL } },
+        { &hf_nsmequities_totalview_breached_level,
+            { "Breached Level",
+              "nsmequities.totalview.breachedlevel",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_breached_level_vals),
+              0x0,
+              "Denotes the MWCB Level that was breached",
+              HFILL } },
+        { &hf_nsmequities_totalview_buy_sell_indicator,
+            { "Buy Sell Indicator",
+              "nsmequities.totalview.buysellindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_buy_sell_indicator_vals),
+              0x0,
+              "The type of order being added",
+              HFILL } },
+        { &hf_nsmequities_totalview_canceled_shares,
+            { "Canceled Shares",
+              "nsmequities.totalview.canceledshares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares being removed from the display size of the order as the result of a cancellation.",
+              HFILL } },
+        { &hf_nsmequities_totalview_canceled_shares_v32,
+            { "Canceled Shares",
+              "nsmequities.totalview.canceledshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares being removed from the display size of the order as the result of a cancellation.",
+              HFILL } },
+        { &hf_nsmequities_totalview_canceled_shares_v10,
+            { "Canceled Shares",
+              "nsmequities.totalview.canceledshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares canceled.",
+              HFILL } },
+        { &hf_nsmequities_totalview_cancelled_shares,
+            { "Cancelled Shares",
+              "nsmequities.totalview.cancelledshares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares being removed from the display size of the order as the result of a cancellation",
+              HFILL } },
+        { &hf_nsmequities_totalview_client_packet_type,
+            { "Packet Type",
+              "nsmequities.totalview.clientpackettype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_client_packet_type_vals),
+              0x0,
+              "Code identifying this packet type sent by the client",
+              HFILL } },
+        { &hf_nsmequities_totalview_contra_broker_code,
+            { "Contra Broker Code",
+              "nsmequities.totalview.contrabrokercode",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The four-letter symbol of the firm that executed this order if the executing order was not entered directly on NASDAQ. Blank filled if an NASDAQ subscriber entered the executing order directly on NASDAQ.",
+              HFILL } },
+        { &hf_nsmequities_totalview_cross_price,
+            { "Cross Price",
+              "nsmequities.totalview.crossprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The price at which the cross occurred",
+              HFILL } },
+        { &hf_nsmequities_totalview_cross_price_v32,
+            { "Cross Price",
+              "nsmequities.totalview.crosspricev32",
+              FT_DOUBLE,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The price at which the cross occurred. Refer to Data Types for field processing notes.",
+              HFILL } },
+        { &hf_nsmequities_totalview_cross_shares,
+            { "Cross Shares",
+              "nsmequities.totalview.crossshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares matched in the Nasdaq Cross",
+              HFILL } },
+        { &hf_nsmequities_totalview_cross_shares_v32,
+            { "Cross Shares",
+              "nsmequities.totalview.crossshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares matched in the NASDAQ Cross.",
+              HFILL } },
+        { &hf_nsmequities_totalview_cross_type,
+            { "Cross Type",
+              "nsmequities.totalview.crosstype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_cross_type_vals),
+              0x0,
+              "The Nasdaq cross session for which the message is being generated",
+              HFILL } },
+        { &hf_nsmequities_totalview_current_reference_price,
+            { "Current Reference Price",
+              "nsmequities.totalview.currentreferenceprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The price at which the NOII shares are being calculated",
+              HFILL } },
+        { &hf_nsmequities_totalview_current_reference_price_v32,
+            { "Current Reference Price",
+              "nsmequities.totalview.currentreferencepricev32",
+              FT_DOUBLE,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The price at which the NOII shares are being calculated.",
+              HFILL } },
+        { &hf_nsmequities_totalview_debug_text,
+            { "Debug Text",
+              "nsmequities.totalview.debugtext",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Free form human readable text",
+              HFILL } },
+        { &hf_nsmequities_totalview_display,
+            { "Display",
+              "nsmequities.totalview.display",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_display_vals),
+              0x0,
+              "Indicates the Display code for the order.",
+              HFILL } },
+        { &hf_nsmequities_totalview_etp_flag,
+            { "Etp Flag",
+              "nsmequities.totalview.etpflag",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_etp_flag_vals),
+              0x0,
+              "Indicates whether the security is an exchange traded product",
+              HFILL } },
+        { &hf_nsmequities_totalview_etp_leverage_factor,
+            { "Etp Leverage Factor",
+              "nsmequities.totalview.etpleveragefactor",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Tracks the integral relationship of the ETP to the underlying index",
+              HFILL } },
+        { &hf_nsmequities_totalview_event_code,
+            { "Event Code",
+              "nsmequities.totalview.eventcode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_event_code_vals),
+              0x0,
+              "System Event Codes",
+              HFILL } },
+        { &hf_nsmequities_totalview_executed_shares,
+            { "Executed Shares",
+              "nsmequities.totalview.executedshares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares executed",
+              HFILL } },
+        { &hf_nsmequities_totalview_executed_shares_v32,
+            { "Executed Shares",
+              "nsmequities.totalview.executedshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares executed.",
+              HFILL } },
+        { &hf_nsmequities_totalview_executed_shares_v10,
+            { "Executed Shares",
+              "nsmequities.totalview.executedshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares executed.",
+              HFILL } },
+        { &hf_nsmequities_totalview_execution_price,
+            { "Execution Price",
+              "nsmequities.totalview.executionprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The price at which the order execution occurred",
+              HFILL } },
+        { &hf_nsmequities_totalview_execution_price_v32,
+            { "Execution Price",
+              "nsmequities.totalview.executionpricev32",
+              FT_DOUBLE,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The price at which the order execution occurred. Refer to Data Types for field processing notes.",
+              HFILL } },
+        { &hf_nsmequities_totalview_far_price,
+            { "Far Price",
+              "nsmequities.totalview.farprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "A hypothetical auction-clearing price for cross orders only",
+              HFILL } },
+        { &hf_nsmequities_totalview_far_price_v32,
+            { "Far Price",
+              "nsmequities.totalview.farpricev32",
+              FT_DOUBLE,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "A hypothetical auction-clearing price for cross orders only.",
+              HFILL } },
+        { &hf_nsmequities_totalview_financial_status_indicator,
+            { "Financial Status Indicator",
+              "nsmequities.totalview.financialstatusindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_financial_status_indicator_vals),
+              0x0,
+              "Indicates when a firm is not in compliance with NASDAQ continued listing requirements",
+              HFILL } },
+        { &hf_nsmequities_totalview_imbalance_direction,
+            { "Imbalance Direction",
+              "nsmequities.totalview.imbalancedirection",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_imbalance_direction_vals),
+              0x0,
+              "The market side of the order imbalance",
+              HFILL } },
+        { &hf_nsmequities_totalview_imbalance_shares,
+            { "Imbalance Shares",
+              "nsmequities.totalview.imbalanceshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares not paired at the Current Reference Price",
+              HFILL } },
+        { &hf_nsmequities_totalview_imbalance_shares_v32,
+            { "Imbalance Shares",
+              "nsmequities.totalview.imbalanceshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The number of shares not paired at the Current Reference Price.",
+              HFILL } },
+        { &hf_nsmequities_totalview_interest_flag,
+            { "Interest Flag",
+              "nsmequities.totalview.interestflag",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_interest_flag_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_totalview_inverse_indicator,
+            { "Inverse Indicator",
+              "nsmequities.totalview.inverseindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_inverse_indicator_vals),
+              0x0,
+              "Indicates the directional relationship between the ETP and underlying index. Example: An ETP Leverage Factor of 3 and an Inverse value of 'Y' indicates the ETP will decrease by a value of 3.",
+              HFILL } },
+        { &hf_nsmequities_totalview_ipo_flag,
+            { "Ipo Flag",
+              "nsmequities.totalview.ipoflag",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_ipo_flag_vals),
+              0x0,
+              "Indicates if the NASDAQ security is set up for IPO release",
+              HFILL } },
+        { &hf_nsmequities_totalview_ipo_price,
+            { "Ipo Price",
+              "nsmequities.totalview.ipoprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "Denotes the IPO price to be used for intraday net change calculations",
+              HFILL } },
+        { &hf_nsmequities_totalview_ipo_quotation_release_qualifier,
+            { "Ipo Quotation Release Qualifier",
+              "nsmequities.totalview.ipoquotationreleasequalifier",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_ipo_quotation_release_qualifier_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_totalview_ipo_quotation_release_time,
+            { "Ipo Quotation Release Time",
+              "nsmequities.totalview.ipoquotationreleasetime",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_UTC,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_UTC_DESCRIPTION,
+              "Denotes the IPO release time, in seconds since midnight, for quotation to the nearest second",
+              HFILL } },
+        { &hf_nsmequities_totalview_issue_classification,
+            { "Issue Classification",
+              "nsmequities.totalview.issueclassification",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_issue_classification_vals),
+              0x0,
+              "Identifies the security class for the issue as assigned by NASDAQ",
+              HFILL } },
+        { &hf_nsmequities_totalview_issue_sub_type,
+            { "Issue Sub Type",
+              "nsmequities.totalview.issuesubtype",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Identifies the security sub-type for the issue as assigned by NASDAQ",
+              HFILL } },
+        { &hf_nsmequities_totalview_level_1,
+            { "Level 1",
+              "nsmequities.totalview.level1",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_8_64_unsigned),
+              0x0,
+              "Denotes the MWCB Level 1 Value.",
+              HFILL } },
+        { &hf_nsmequities_totalview_level_2,
+            { "Level 2",
+              "nsmequities.totalview.level2",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_8_64_unsigned),
+              0x0,
+              "Denotes the MWCB Level 2 Value.",
+              HFILL } },
+        { &hf_nsmequities_totalview_level_3,
+            { "Level 3",
+              "nsmequities.totalview.level3",
+              FT_UINT64,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_8_64_unsigned),
+              0x0,
+              "Denotes the MWCB Level 3 Value.",
+              HFILL } },
+        { &hf_nsmequities_totalview_locate_code,
+            { "Locate Code",
+              "nsmequities.totalview.locatecode",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Locate code identifying the security",
+              HFILL } },
+        { &hf_nsmequities_totalview_lower_auction_collar_price,
+            { "Lower Auction Collar Price",
+              "nsmequities.totalview.lowerauctioncollarprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "Indicates the price of the lower auction collar threshold",
+              HFILL } },
+        { &hf_nsmequities_totalview_lower_price_range_collar,
+            { "Lower Price Range Collar",
+              "nsmequities.totalview.lowerpricerangecollar",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "Indicates the price of the Lower Auction Collar Threshold",
+              HFILL } },
+        { &hf_nsmequities_totalview_luld_reference_price_tier,
+            { "Luld Reference Price Tier",
+              "nsmequities.totalview.luldreferencepricetier",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_luld_reference_price_tier_vals),
+              0x0,
+              "Indicates which Limit Up / Limit Down price band calculation parameter is to be used for the instrument",
+              HFILL } },
+        { &hf_nsmequities_totalview_market_category,
+            { "Market Category",
+              "nsmequities.totalview.marketcategory",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_market_category_vals),
+              0x0,
+              "Indicates listing market or listing market tier for the issue",
+              HFILL } },
+        { &hf_nsmequities_totalview_market_code,
+            { "Market Code",
+              "nsmequities.totalview.marketcode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_market_code_vals),
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_totalview_market_maker_mode,
+            { "Market Maker Mode",
+              "nsmequities.totalview.marketmakermode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_market_maker_mode_vals),
+              0x0,
+              "Indicates the quoting participant's registration status in relation to SEC Rules 101 and 104 of Regulation M",
+              HFILL } },
+        { &hf_nsmequities_totalview_market_participant_state,
+            { "Market Participant State",
+              "nsmequities.totalview.marketparticipantstate",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_market_participant_state_vals),
+              0x0,
+              "Indicates the market participant's current registration status in the issue",
+              HFILL } },
+        { &hf_nsmequities_totalview_match_number,
+            { "Match Number",
+              "nsmequities.totalview.matchnumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The Nasdaq generated day-unique Match Number of this execution",
+              HFILL } },
+        { &hf_nsmequities_totalview_match_number_v32,
+            { "Match Number",
+              "nsmequities.totalview.matchnumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The NASDAQ generated day-unique Match Number of this execution. The match number is also referenced in the Trade Break Message.",
+              HFILL } },
+        { &hf_nsmequities_totalview_match_number_v30,
+            { "Match Number",
+              "nsmequities.totalview.matchnumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The NASDAQ generated day-unique Match Number of this execution. The match number is also referenced in the Trade Break Message.",
+              HFILL } },
+        { &hf_nsmequities_totalview_maximum_allowable_price,
+            { "Maximum Allowable Price",
+              "nsmequities.totalview.maximumallowableprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "80% above Registration Statement Highest Price",
+              HFILL } },
+        { &hf_nsmequities_totalview_message_count,
+            { "Message Count",
+              "nsmequities.totalview.messagecount",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Number of messages to follow this header",
+              HFILL } },
+        { &hf_nsmequities_totalview_message_count_v30,
+            { "Message Count",
+              "nsmequities.totalview.messagecount",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Number of messages to follow this header",
+              HFILL } },
+        { &hf_nsmequities_totalview_message_length,
+            { "Message Length",
+              "nsmequities.totalview.messagelength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Length of data message not including this field",
+              HFILL } },
+        { &hf_nsmequities_totalview_message_length_v30,
+            { "Message Length",
+              "nsmequities.totalview.messagelength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Length of data message not including this field",
+              HFILL } },
+        { &hf_nsmequities_totalview_message_type,
+            { "Message Type",
+              "nsmequities.totalview.messagetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_message_type_vals),
+              0x0,
+              "Code identifying this message type",
+              HFILL } },
+        { &hf_nsmequities_totalview_millisecond,
+            { "Millisecond",
+              "nsmequities.totalview.millisecond",
+              FT_RELATIVE_TIME,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Number of milliseconds since last second.",
+              HFILL } },
+        { &hf_nsmequities_totalview_minimum_allowable_price,
+            { "Minimum Allowable Price",
+              "nsmequities.totalview.minimumallowableprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "20% below Registration Statement Lower Price",
+              HFILL } },
+        { &hf_nsmequities_totalview_mmid,
+            { "Mmid",
+              "nsmequities.totalview.mmid",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The MMID of the firm entering the Attributable order. Optional: present only if the Display field is set to \"A\".",
+              HFILL } },
+        { &hf_nsmequities_totalview_mpid,
+            { "Mpid",
+              "nsmequities.totalview.mpid",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Denotes the market participant identifier for which the position message is being generated",
+              HFILL } },
+        { &hf_nsmequities_totalview_nanoseconds,
+            { "Nanoseconds",
+              "nsmequities.totalview.nanoseconds",
+              FT_RELATIVE_TIME,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Nanoseconds portion of the timestamp.",
+              HFILL } },
+        { &hf_nsmequities_totalview_near_execution_price,
+            { "Near Execution Price",
+              "nsmequities.totalview.nearexecutionprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The current reference price when the DLCR volatility test has successfully passed",
+              HFILL } },
+        { &hf_nsmequities_totalview_near_execution_time,
+            { "Near Execution Time",
+              "nsmequities.totalview.nearexecutiontime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "The time at which the Near Execution Price was determined",
+              HFILL } },
+        { &hf_nsmequities_totalview_near_price,
+            { "Near Price",
+              "nsmequities.totalview.nearprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "A hypothetical auction-clearing price for cross orders as well as continuous orders",
+              HFILL } },
+        { &hf_nsmequities_totalview_near_price_v32,
+            { "Near Price",
+              "nsmequities.totalview.nearpricev32",
+              FT_DOUBLE,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "A hypothetical auction-clearing price for cross orders as well as continuous orders.",
+              HFILL } },
+        { &hf_nsmequities_totalview_new_order_reference_number,
+            { "New Order Reference Number",
+              "nsmequities.totalview.neworderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The new reference number for this order at time of replacement",
+              HFILL } },
+        { &hf_nsmequities_totalview_new_order_reference_number_v32,
+            { "New Order Reference Number",
+              "nsmequities.totalview.neworderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The new reference number for this order. Note that new reference numbers mean new time priority, so this order belongs below other orders at the same price in priority.",
+              HFILL } },
+        { &hf_nsmequities_totalview_open_eligibility_status,
+            { "Open Eligibility Status",
+              "nsmequities.totalview.openeligibilitystatus",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_open_eligibility_status_vals),
+              0x0,
+              "Indicates if the security is eligible to be released for trading",
+              HFILL } },
+        { &hf_nsmequities_totalview_operational_halt_action,
+            { "Operational Halt Action",
+              "nsmequities.totalview.operationalhaltaction",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_operational_halt_action_vals),
+              0x0,
+              "Indicates the operational halt action for the security",
+              HFILL } },
+        { &hf_nsmequities_totalview_order_reference_number,
+            { "Order Reference Number",
+              "nsmequities.totalview.orderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The unique reference number assigned to the new order at the time of receipt",
+              HFILL } },
+        { &hf_nsmequities_totalview_order_reference_number_v32,
+            { "Order Reference Number",
+              "nsmequities.totalview.orderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The unique reference number assigned to the new order.",
+              HFILL } },
+        { &hf_nsmequities_totalview_order_reference_number_v30,
+            { "Order Reference Number",
+              "nsmequities.totalview.orderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The unique reference number assigned to the new order. The order reference number is increasing, but not necessarily sequential.",
+              HFILL } },
+        { &hf_nsmequities_totalview_original_order_reference_number,
+            { "Original Order Reference Number",
+              "nsmequities.totalview.originalorderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The original reference number of the order being replaced",
+              HFILL } },
+        { &hf_nsmequities_totalview_original_order_reference_number_v32,
+            { "Original Order Reference Number",
+              "nsmequities.totalview.originalorderreferencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The original reference number of the order being replaced.",
+              HFILL } },
+        { &hf_nsmequities_totalview_packet_length,
+            { "Packet Length",
+              "nsmequities.totalview.packetlength",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Length of data message not including this field",
+              HFILL } },
+        { &hf_nsmequities_totalview_paired_shares,
+            { "Paired Shares",
+              "nsmequities.totalview.pairedshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The total number of shares that are eligible to be matched at the Current Reference Price",
+              HFILL } },
+        { &hf_nsmequities_totalview_paired_shares_v32,
+            { "Paired Shares",
+              "nsmequities.totalview.pairedshares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The total number of shares that are eligible to be matched at the Current Reference Price.",
+              HFILL } },
+        { &hf_nsmequities_totalview_password,
+            { "Password",
+              "nsmequities.totalview.password",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Login password",
+              HFILL } },
+        { &hf_nsmequities_totalview_password_v32,
+            { "Password",
+              "nsmequities.totalview.password",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Login password",
+              HFILL } },
+        { &hf_nsmequities_totalview_price,
+            { "Price",
+              "nsmequities.totalview.price",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The display price of the new order",
+              HFILL } },
+        { &hf_nsmequities_totalview_price_v32,
+            { "Price",
+              "nsmequities.totalview.pricev32",
+              FT_DOUBLE,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "The display price of the new order. Refer to Data Types for field processing notes.",
+              HFILL } },
+        { &hf_nsmequities_totalview_price_v10,
+            { "Price",
+              "nsmequities.totalview.pricev10",
+              FT_DOUBLE,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The limit price of the order. 9 whole number places, a decimal point, and 10 decimal digits.",
+              HFILL } },
+        { &hf_nsmequities_totalview_price_variation_indicator,
+            { "Price Variation Indicator",
+              "nsmequities.totalview.pricevariationindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_price_variation_indicator_vals),
+              0x0,
+              "Indicates the absolute value of the percentage of deviation of the Near Indicative Clearing Price to the nearest Current Reference Price",
+              HFILL } },
+        { &hf_nsmequities_totalview_primary_market_maker,
+            { "Primary Market Maker",
+              "nsmequities.totalview.primarymarketmaker",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_primary_market_maker_vals),
+              0x0,
+              "Indicates if the market participant firm qualifies as a Primary Market Maker in accordance with NASDAQ marketplace rules",
+              HFILL } },
+        { &hf_nsmequities_totalview_printable,
+            { "Printable",
+              "nsmequities.totalview.printable",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_printable_vals),
+              0x0,
+              "Indicates if the execution should be reflected on time and sale displays and volume calculations",
+              HFILL } },
+        { &hf_nsmequities_totalview_reason,
+            { "Reason",
+              "nsmequities.totalview.reason",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Trading Action reason.",
+              HFILL } },
+        { &hf_nsmequities_totalview_reason_code,
+            { "Reason Code",
+              "nsmequities.totalview.reasoncode",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Trading Action reason",
+              HFILL } },
+        { &hf_nsmequities_totalview_reg_sho_action,
+            { "Reg Sho Action",
+              "nsmequities.totalview.regshoaction",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_reg_sho_action_vals),
+              0x0,
+              "Denotes the Reg SHO Short Sale Price Test Restriction status for the issue at the time of the message dissemination",
+              HFILL } },
+        { &hf_nsmequities_totalview_reject_reason_code,
+            { "Reject Reason Code",
+              "nsmequities.totalview.rejectreasoncode",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_reject_reason_code_vals),
+              0x0,
+              "Login Reject Codes",
+              HFILL } },
+        { &hf_nsmequities_totalview_requested_sequence_number,
+            { "Requested Sequence Number",
+              "nsmequities.totalview.requestedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message.",
+              HFILL } },
+        { &hf_nsmequities_totalview_requested_sequence_number_v32,
+            { "Requested Sequence Number",
+              "nsmequities.totalview.requestedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message.",
+              HFILL } },
+        { &hf_nsmequities_totalview_requested_sequence_number_v30,
+            { "Requested Sequence Number",
+              "nsmequities.totalview.requestedsequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Specifies the next sequence number in ASCII the client wants to receive upon connection, or 0 to start receiving the most recently generated message.",
+              HFILL } },
+        { &hf_nsmequities_totalview_requested_session,
+            { "Requested Session",
+              "nsmequities.totalview.requestedsession",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Specifies the session the client would like to log into, or all blanks to log into the currently active session.",
+              HFILL } },
+        { &hf_nsmequities_totalview_requested_session_v32,
+            { "Requested Session",
+              "nsmequities.totalview.requestedsession",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Specifies the session the client would like to log into, or all blanks to log into the currently active session.",
+              HFILL } },
+        { &hf_nsmequities_totalview_reserved,
+            { "Reserved",
+              "nsmequities.totalview.reserved",
+              FT_BYTES,
+              BASE_NONE,
+              NULL,
+              0x0,
+              NULL,
+              HFILL } },
+        { &hf_nsmequities_totalview_reserved_1,
+            { "Reserved 1",
+              "nsmequities.totalview.reserved1",
+              FT_CHAR,
+              BASE_HEX,
+              NULL,
+              0x0,
+              "Reserved.",
+              HFILL } },
+        { &hf_nsmequities_totalview_round_lot_size,
+            { "Round Lot Size",
+              "nsmequities.totalview.roundlotsize",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Denotes the number of shares that represent a round lot for the issue",
+              HFILL } },
+        { &hf_nsmequities_totalview_round_lot_size_v32,
+            { "Round Lot Size",
+              "nsmequities.totalview.roundlotsize",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Indicates the number of shares that represent a round lot for the issue.",
+              HFILL } },
+        { &hf_nsmequities_totalview_round_lots_only,
+            { "Round Lots Only",
+              "nsmequities.totalview.roundlotsonly",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_round_lots_only_vals),
+              0x0,
+              "Indicates if Nasdaq system limits order entry for issue",
+              HFILL } },
+        { &hf_nsmequities_totalview_second,
+            { "Second",
+              "nsmequities.totalview.second",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "Number of seconds since midnight.",
+              HFILL } },
+        { &hf_nsmequities_totalview_second_v32,
+            { "Second",
+              "nsmequities.totalview.second",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "Number of seconds since midnight.",
+              HFILL } },
+        { &hf_nsmequities_totalview_sequence_number,
+            { "Sequence Number",
+              "nsmequities.totalview.sequencenumber",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Sequence number of the first message to follow this header",
+              HFILL } },
+        { &hf_nsmequities_totalview_sequence_number_v30,
+            { "Sequence Number",
+              "nsmequities.totalview.sequencenumber",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Sequence Number of the first message to follow this header",
+              HFILL } },
+        { &hf_nsmequities_totalview_sequenced_message_type,
+            { "Sequenced Message Type",
+              "nsmequities.totalview.sequencedmessagetype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_sequenced_message_type_vals),
+              0x0,
+              "Value identifying sequenced message type",
+              HFILL } },
+        { &hf_nsmequities_totalview_server_packet_type,
+            { "Packet Type",
+              "nsmequities.totalview.serverpackettype",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_server_packet_type_vals),
+              0x0,
+              "Code identifying this packet type sent by the server",
+              HFILL } },
+        { &hf_nsmequities_totalview_session,
+            { "Session",
+              "nsmequities.totalview.session",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Identity of the multicast session",
+              HFILL } },
+        { &hf_nsmequities_totalview_session_v30,
+            { "Session",
+              "nsmequities.totalview.session",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Identity of the multicast session the payload relates to",
+              HFILL } },
+        { &hf_nsmequities_totalview_shares,
+            { "Shares",
+              "nsmequities.totalview.shares",
+              FT_UINT32,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The total number of shares associated with the order being added to the book",
+              HFILL } },
+        { &hf_nsmequities_totalview_shares_v32,
+            { "Shares",
+              "nsmequities.totalview.shares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The total number of shares associated with the order being added to the book.",
+              HFILL } },
+        { &hf_nsmequities_totalview_shares_v10,
+            { "Shares",
+              "nsmequities.totalview.shares",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Total number of shares being added to the book (may be less than the number of shares entered).",
+              HFILL } },
+        { &hf_nsmequities_totalview_short_sale_threshold_indicator,
+            { "Short Sale Threshold Indicator",
+              "nsmequities.totalview.shortsalethresholdindicator",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_short_sale_threshold_indicator_vals),
+              0x0,
+              "Indicates if a security is subject to mandatory close-out of short sales under SEC Rule 203(b)(3).",
+              HFILL } },
+        { &hf_nsmequities_totalview_side,
+            { "Side",
+              "nsmequities.totalview.side",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_side_vals),
+              0x0,
+              "The type of order being added.",
+              HFILL } },
+        { &hf_nsmequities_totalview_soup_lf,
+            { "Soup Lf",
+              "nsmequities.totalview.souplf",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_totalview_soup_lf_vals),
+              0x0,
+              "Terminating line feed character",
+              HFILL } },
+        { &hf_nsmequities_totalview_stock,
+            { "Stock",
+              "nsmequities.totalview.stock",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Denotes the security symbol for the issue in the NASDAQ execution system.",
+              HFILL } },
+        { &hf_nsmequities_totalview_stock_v40,
+            { "Stock",
+              "nsmequities.totalview.stock",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Denotes the security symbol for the issue in NASDAQ Single Book. Refer to Appendix NASDAQ Single Book stock symbol convention information.",
+              HFILL } },
+        { &hf_nsmequities_totalview_stock_halted,
+            { "Stock Halted",
+              "nsmequities.totalview.stockhalted",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_stock_halted_vals),
+              0x0,
+              "Indicates if the stock symbol is halted on NASDAQ system.",
+              HFILL } },
+        { &hf_nsmequities_totalview_stock_locate,
+            { "Stock Locate",
+              "nsmequities.totalview.stocklocate",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Locate Code uniquely assigned to the security symbol for the day",
+              HFILL } },
+        { &hf_nsmequities_totalview_timestamp,
+            { "Timestamp",
+              "nsmequities.totalview.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "Nanoseconds since midnight",
+              HFILL } },
+        { &hf_nsmequities_totalview_timestamp_v20a,
+            { "Timestamp",
+              "nsmequities.totalview.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "Milliseconds past midnight Eastern the message was generated",
+              HFILL } },
+        { &hf_nsmequities_totalview_timestamp_v10,
+            { "Timestamp",
+              "nsmequities.totalview.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "Hundredths of a second past midnight Eastern the message was generated",
+              HFILL } },
+        { &hf_nsmequities_totalview_tracking_number,
+            { "Tracking Number",
+              "nsmequities.totalview.trackingnumber",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Nasdaq internal tracking number",
+              HFILL } },
+        { &hf_nsmequities_totalview_trading_state,
+            { "Trading State",
+              "nsmequities.totalview.tradingstate",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_trading_state_vals),
+              0x0,
+              "Indicates the current trading state for the stock",
+              HFILL } },
+        { &hf_nsmequities_totalview_unsequenced_message,
+            { "Unsequenced Message",
+              "nsmequities.totalview.unsequencedmessage",
+              FT_BYTES,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "The unsequenced (client to server) message carried by the packet, opaque bytes unless an application source dispatches it",
+              HFILL } },
+        { &hf_nsmequities_totalview_unsequenced_message_type,
+            { "Unsequenced Message Type",
+              "nsmequities.totalview.unsequencedmessagetype",
+              FT_CHAR,
+              BASE_HEX,
+              NULL,
+              0x0,
+              "Value identifying unsequenced message type",
+              HFILL } },
+        { &hf_nsmequities_totalview_upper_auction_collar_price,
+            { "Upper Auction Collar Price",
+              "nsmequities.totalview.upperauctioncollarprice",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "Indicates the price of the upper auction collar threshold",
+              HFILL } },
+        { &hf_nsmequities_totalview_upper_price_range_collar,
+            { "Upper Price Range Collar",
+              "nsmequities.totalview.upperpricerangecollar",
+              FT_UINT32,
+              BASE_CUSTOM,
+              CF_FUNC(nsmequities_totalview_format_decimal_4_32_unsigned),
+              0x0,
+              "Indicates the price of the Upper Auction Collar Threshold",
+              HFILL } },
+        { &hf_nsmequities_totalview_username,
+            { "Username",
+              "nsmequities.totalview.username",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Session username",
+              HFILL } },
+        { &hf_nsmequities_totalview_username_v32,
+            { "Username",
+              "nsmequities.totalview.username",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Session username",
+              HFILL } },
+
+        /* Generated */
+        { &hf_nsmequities_totalview_time_of_day,
+            { "Time Of Day",
+              "nsmequities.totalview.timeofday",
+              FT_RELATIVE_TIME,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Time of day composed from the second the feed established and the count within it",
+              HFILL } },
+
+        { &hf_nsmequities_totalview_utc,
+            { "Utc",
+              "nsmequities.totalview.utc",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
+              NULL,
+              0x0,
+              "The instant the time of day names, dated by the frame that carried the message",
               HFILL } },
 
         { &hf_nsmequities_totalview_local,
-            { NSMEQUITIES_TOTALVIEW_LOCAL_NAME,
-              NSMEQUITIES_TOTALVIEW_LOCAL_FILTER,
+            { "Local",
+              "nsmequities.totalview.local",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_LOCAL,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_LOCAL_DESCRIPTION,
+              "The instant the time of day names, in the reader's own timezone",
               HFILL } },
 
         { &hf_nsmequities_totalview_elapsed_hundredths,
-            { NSMEQUITIES_TOTALVIEW_ELAPSED_HUNDREDTHS_NAME,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_HUNDREDTHS_FILTER,
+            { "Hundredths",
+              "nsmequities.totalview.elapsed.hundredths",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_HUNDREDTHS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_nsmequities_totalview_elapsed_milliseconds,
-            { NSMEQUITIES_TOTALVIEW_ELAPSED_MILLISECONDS_NAME,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_MILLISECONDS_FILTER,
+            { "Milliseconds",
+              "nsmequities.totalview.elapsed.milliseconds",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_MILLISECONDS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_nsmequities_totalview_elapsed_nanoseconds,
-            { NSMEQUITIES_TOTALVIEW_ELAPSED_NANOSECONDS_NAME,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_NANOSECONDS_FILTER,
+            { "Nanoseconds",
+              "nsmequities.totalview.elapsed.nanoseconds",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_NANOSECONDS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_nsmequities_totalview_elapsed_seconds,
-            { NSMEQUITIES_TOTALVIEW_ELAPSED_SECONDS_NAME,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_SECONDS_FILTER,
+            { "Seconds",
+              "nsmequities.totalview.elapsed.seconds",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_ELAPSED_SECONDS_DESCRIPTION,
+              "The count since midnight the message states, as the wire carries it",
               HFILL } },
 
         { &hf_nsmequities_totalview_sequenced_data_packet_sequence_number,
-            { NSMEQUITIES_TOTALVIEW_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_NAME,
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_FILTER,
+            { "Sequenced Data Packet Sequence Number",
+              "nsmequities.totalview.sequenceddatapacketsequencenumber",
               FT_UINT64,
               BASE_DEC,
               NULL,
               0x0,
-              NSMEQUITIES_TOTALVIEW_SEQUENCED_DATA_PACKET_SEQUENCE_NUMBER_DESCRIPTION,
+              "The sequenced message's number, counted on from the first the login accepted",
               HFILL } },
     };
 
@@ -12056,14 +10970,14 @@ proto_register_nsmequities_totalview(void)
 
     static ei_register_info ei[] = {
         { &ei_nsmequities_totalview_length,
-            { NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_FILTER,
-              NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_GROUP,
-              NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_SEVERITY,
-              NSMEQUITIES_TOTALVIEW_LENGTH_EXPERT_SUMMARY,
+            { "nsmequities.totalview.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_nsmequities_totalview = proto_register_protocol(NSMEQUITIES_TOTALVIEW_PROTOCOL_NAME, NSMEQUITIES_TOTALVIEW_PROTOCOL_SHORT, NSMEQUITIES_TOTALVIEW_PROTOCOL_FILTER);
+    proto_nsmequities_totalview = proto_register_protocol("Nasdaq TotalView Itch", "NSMEQUITIES/TOTALVIEW", "nsmequities.totalview");
 
     proto_register_field_array(proto_nsmequities_totalview, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -12075,130 +10989,130 @@ proto_register_nsmequities_totalview(void)
 
     prefs_register_enum_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_VERSION_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_VERSION_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &nsmequities_totalview_pref_version,
         nsmequities_totalview_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_SHOW_HEADERS_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_SHOW_HEADERS_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &nsmequities_totalview_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_SHOW_SESSION_MESSAGES_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_SHOW_SESSION_MESSAGES_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_SHOW_SESSION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.sessionmessages",
+        "Show Session Messages",
+        "Show Session Messages in the protocol tree",
         &nsmequities_totalview_show_session_messages);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &nsmequities_totalview_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_SHOW_MESSAGES_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_SHOW_MESSAGES_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_SHOW_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.messages",
+        "Show Messages",
+        "Show Messages in the protocol tree",
         &nsmequities_totalview_show_messages);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_SHOW_PADDING_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_SHOW_PADDING_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &nsmequities_totalview_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_DECIMAL_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_DECIMAL_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &nsmequities_totalview_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_READ_IPOQUOTATIONRELEASETIME_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_READ_IPOQUOTATIONRELEASETIME_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_READ_IPOQUOTATIONRELEASETIME_PREFERENCE_DESCRIPTION,
+        "read.ipoquotationreleasetime",
+        "Read Ipo Quotation Release Time as a time",
+        "Read Ipo Quotation Release Time as a time of day, with the instant it names beneath it. Off states the seconds since midnight the wire carries and nothing else",
         &nsmequities_totalview_pref_read_ipoquotationreleasetime);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_READ_MILLISECOND_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_READ_MILLISECOND_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_READ_MILLISECOND_PREFERENCE_DESCRIPTION,
+        "read.millisecond",
+        "Read Millisecond as a time",
+        "Read Millisecond as a time of day, with the instant it names beneath it. Off states the milliseconds since midnight the wire carries and nothing else",
         &nsmequities_totalview_pref_read_millisecond);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_READ_NANOSECONDS_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_READ_NANOSECONDS_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_READ_NANOSECONDS_PREFERENCE_DESCRIPTION,
+        "read.nanoseconds",
+        "Read Nanoseconds as a time",
+        "Read Nanoseconds as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else",
         &nsmequities_totalview_pref_read_nanoseconds);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_READ_NEAREXECUTIONTIME_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_READ_NEAREXECUTIONTIME_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_READ_NEAREXECUTIONTIME_PREFERENCE_DESCRIPTION,
+        "read.nearexecutiontime",
+        "Read Near Execution Time as a time",
+        "Read Near Execution Time as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else",
         &nsmequities_totalview_pref_read_nearexecutiontime);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_READ_SECOND_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_READ_SECOND_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_READ_SECOND_PREFERENCE_DESCRIPTION,
+        "read.second",
+        "Read Second as a time",
+        "Read Second as a time of day, with the instant it names beneath it. Off states the seconds since midnight the wire carries and nothing else",
         &nsmequities_totalview_pref_read_second);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_READ_TIMESTAMP_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_READ_TIMESTAMP_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_READ_TIMESTAMP_PREFERENCE_DESCRIPTION,
+        "read.timestamp",
+        "Read Timestamp as a time",
+        "Read Timestamp as a time of day, with the instant it names beneath it. Off states the nanoseconds since midnight the wire carries and nothing else",
         &nsmequities_totalview_pref_read_timestamp);
 
     prefs_register_enum_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_ASSUME_ROLE_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_ASSUME_ROLE_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_ASSUME_ROLE_PREFERENCE_DESCRIPTION,
+        "role.assume",
+        "Assume role",
+        "Connection role assumed for every frame, for captures that start mid conversation",
         &nsmequities_totalview_pref_assume_role,
         nsmequities_totalview_assume_role_vals,
         false);
 
     prefs_register_uint_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_ACCEPTOR_PORT_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_ACCEPTOR_PORT_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION,
+        "role.acceptorport",
+        "Acceptor port",
+        "Port the acceptor listens on, 0 resolves each frame's role from its conversation",
         10,
         &nsmequities_totalview_pref_acceptor_port);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_SWAP_SIDES_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_SWAP_SIDES_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_SWAP_SIDES_PREFERENCE_DESCRIPTION,
+        "role.swapsides",
+        "Swap sides",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
         &nsmequities_totalview_pref_swap_sides);
 
     prefs_register_bool_preference(
         preferences,
-        NSMEQUITIES_TOTALVIEW_INDEXES_PREFERENCE_NAME,
-        NSMEQUITIES_TOTALVIEW_INDEXES_PREFERENCE_TITLE,
-        NSMEQUITIES_TOTALVIEW_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &nsmequities_totalview_pref_show_indexes);
 
-    nsmequities_totalview_handle = register_dissector(NSMEQUITIES_TOTALVIEW_PROTOCOL_FILTER, dissect_nsmequities_totalview, proto_nsmequities_totalview);
+    nsmequities_totalview_handle = register_dissector("nsmequities.totalview", dissect_nsmequities_totalview, proto_nsmequities_totalview);
 }
 
 void

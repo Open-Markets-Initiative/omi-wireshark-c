@@ -53,14 +53,6 @@ static dissector_handle_t globex_ilink3_handle;
 static int proto_globex_ilink3;
 
 /*
- * Globex iLink3 Protocol
- */
-
-#define GLOBEX_ILINK3_PROTOCOL_NAME "Cme iLink3"
-#define GLOBEX_ILINK3_PROTOCOL_SHORT "GLOBEX/ILINK3"
-#define GLOBEX_ILINK3_PROTOCOL_FILTER "globex.ilink3"
-
-/*
  * Globex iLink3 Header
  */
 
@@ -446,21 +438,12 @@ static int ett_globex_ilink3_spread_leg_trade_events_group_v82;
  * Globex iLink3 Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define GLOBEX_ILINK3_LENGTH_EXPERT_FILTER "globex.ilink3.length.invalid"
-#define GLOBEX_ILINK3_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define GLOBEX_ILINK3_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define GLOBEX_ILINK3_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_globex_ilink3_length;
 
 /*
  * Globex iLink3 Preferences
  */
 
-#define GLOBEX_ILINK3_VERSION_PREFERENCE_NAME "version"
-#define GLOBEX_ILINK3_VERSION_PREFERENCE_TITLE "Protocol version"
-#define GLOBEX_ILINK3_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define GLOBEX_ILINK3_VERSION_AUTOMATIC 0
 #define GLOBEX_ILINK3_VERSION_8_9     1
@@ -523,33 +506,18 @@ static int globex_ilink3_pref_version = GLOBEX_ILINK3_VERSION_AUTOMATIC;
 #define GLOBEX_ILINK3_EFFECTIVE_8_3 UINT64_C(1578528000) /* 2020-01-09 */
 
 /* Show preferences, one per message and struct */
-#define GLOBEX_ILINK3_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define GLOBEX_ILINK3_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define GLOBEX_ILINK3_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define GLOBEX_ILINK3_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define GLOBEX_ILINK3_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define GLOBEX_ILINK3_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define GLOBEX_ILINK3_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define GLOBEX_ILINK3_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define GLOBEX_ILINK3_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool globex_ilink3_show_headers = true;
 static bool globex_ilink3_show_application_messages = true;
 static bool globex_ilink3_show_structs = true;
 
 /* Show padding preference */
-#define GLOBEX_ILINK3_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define GLOBEX_ILINK3_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define GLOBEX_ILINK3_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool globex_ilink3_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define GLOBEX_ILINK3_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define GLOBEX_ILINK3_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define GLOBEX_ILINK3_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned globex_ilink3_pref_decimal_places = 9;
 
@@ -558,15 +526,6 @@ static unsigned globex_ilink3_pref_decimal_places = 9;
 #define GLOBEX_ILINK3_ROLE_INITIATOR 1
 #define GLOBEX_ILINK3_ROLE_ACCEPTOR 2
 
-#define GLOBEX_ILINK3_ASSUME_ROLE_PREFERENCE_NAME "role.assume"
-#define GLOBEX_ILINK3_ASSUME_ROLE_PREFERENCE_TITLE "Assume role"
-#define GLOBEX_ILINK3_ASSUME_ROLE_PREFERENCE_DESCRIPTION "Connection role assumed for every frame, for captures that start mid conversation"
-#define GLOBEX_ILINK3_ACCEPTOR_PORT_PREFERENCE_NAME "role.acceptorport"
-#define GLOBEX_ILINK3_ACCEPTOR_PORT_PREFERENCE_TITLE "Acceptor port"
-#define GLOBEX_ILINK3_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION "Port the acceptor listens on, 0 resolves each frame's role from its conversation"
-#define GLOBEX_ILINK3_SWAP_SIDES_PREFERENCE_NAME "role.swapsides"
-#define GLOBEX_ILINK3_SWAP_SIDES_PREFERENCE_TITLE "Swap sides"
-#define GLOBEX_ILINK3_SWAP_SIDES_PREFERENCE_DESCRIPTION "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation"
 
 static int globex_ilink3_pref_assume_role = GLOBEX_ILINK3_ROLE_RESOLVE;
 static unsigned globex_ilink3_pref_acceptor_port = 0;
@@ -580,9 +539,6 @@ static const enum_val_t globex_ilink3_assume_role_vals[] = {
 };
 
 /* Entries of a repeating group are numbered */
-#define GLOBEX_ILINK3_INDEXES_PREFERENCE_NAME "show.indexes"
-#define GLOBEX_ILINK3_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define GLOBEX_ILINK3_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool globex_ilink3_pref_show_indexes = true;
 
@@ -932,53 +888,32 @@ globex_ilink3_format_exponent(char *buf, int64_t mantissa, int exponent)
  */
 
 /* Access Key Id */
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_NAME        "Access Key Id"
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_DESCRIPTION "Contains the AccessKeyID assigned to this session on this port."
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_FIX         39004
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_FILTER      "globex.ilink3.accesskeyid"
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_MASK        0x0
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ACCESS_KEY_ID_SIZE        20
+#define GLOBEX_ILINK3_ACCESS_KEY_ID_FIX  39004
+#define GLOBEX_ILINK3_ACCESS_KEY_ID_SIZE 20
 
 static unsigned
 parse_globex_ilink3_access_key_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_access_key_id, tvb, offset, GLOBEX_ILINK3_ACCESS_KEY_ID_SIZE, GLOBEX_ILINK3_ACCESS_KEY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_access_key_id, tvb, offset, GLOBEX_ILINK3_ACCESS_KEY_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ACCESS_KEY_ID_SIZE;
 }
 
 /* Affected Order Id */
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_NAME        "Affected Order Id"
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_DESCRIPTION "Order ID of an order cancelled by a mass action request."
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_FIX         535
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_FILTER      "globex.ilink3.affectedorderid"
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_MASK        0x0
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_SIZE        8
+#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_FIX  535
+#define GLOBEX_ILINK3_AFFECTED_ORDER_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_affected_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_affected_order_id, tvb, offset, GLOBEX_ILINK3_AFFECTED_ORDER_ID_SIZE, GLOBEX_ILINK3_AFFECTED_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_affected_order_id, tvb, offset, GLOBEX_ILINK3_AFFECTED_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_AFFECTED_ORDER_ID_SIZE;
 }
 
 /* Aggressor Indicator */
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_NAME        "Aggressor Indicator"
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_DESCRIPTION "Indicates if order was incoming or resting for the match event"
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_FIX         1057
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_FILTER      "globex.ilink3.aggressorindicator"
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_MASK        0x0
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_SIZE        1
+#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_FIX  1057
+#define GLOBEX_ILINK3_AGGRESSOR_INDICATOR_SIZE 1
 
 static const value_string globex_ilink3_aggressor_indicator_vals[] = {
     { 0, "False" },
@@ -989,28 +924,14 @@ static const value_string globex_ilink3_aggressor_indicator_vals[] = {
 static unsigned
 parse_globex_ilink3_aggressor_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_aggressor_indicator, tvb, offset, GLOBEX_ILINK3_AGGRESSOR_INDICATOR_SIZE, GLOBEX_ILINK3_AGGRESSOR_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_aggressor_indicator, tvb, offset, GLOBEX_ILINK3_AGGRESSOR_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_AGGRESSOR_INDICATOR_SIZE;
 }
 
-/* Aon */
-#define GLOBEX_ILINK3_AON_NAME    "Aon"
-#define GLOBEX_ILINK3_AON_FILTER  "globex.ilink3.aon"
-#define GLOBEX_ILINK3_AON_TYPE    FT_BOOLEAN
-#define GLOBEX_ILINK3_AON_DISPLAY 8
-#define GLOBEX_ILINK3_AON_MASK    0x01
-
 /* Auto Quote Request */
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_NAME        "Auto Quote Request"
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_DESCRIPTION "Boolean flag (0/1) to automatically send a quote request message following the security definition (35=d) message."
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_FIX         9776
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_FILTER      "globex.ilink3.autoquoterequest"
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_MASK        0x0
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_SIZE        1
+#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_FIX  9776
+#define GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_SIZE 1
 
 static const value_string globex_ilink3_auto_quote_request_vals[] = {
     { 0, "False" },
@@ -1021,40 +942,26 @@ static const value_string globex_ilink3_auto_quote_request_vals[] = {
 static unsigned
 parse_globex_ilink3_auto_quote_request(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_auto_quote_request, tvb, offset, GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_SIZE, GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_auto_quote_request, tvb, offset, GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_SIZE;
 }
 
 /* Avg Px Group Id */
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_NAME        "Avg Px Group Id"
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_DESCRIPTION "Used by submitting firm to group trades being allocated into an average price group. The trades in average price group will be used to calculate an average price for the group"
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_FIX         1731
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_FILTER      "globex.ilink3.avgpxgroupid"
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_MASK        0x0
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_SIZE        20
+#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_FIX  1731
+#define GLOBEX_ILINK3_AVG_PX_GROUP_ID_SIZE 20
 
 static unsigned
 parse_globex_ilink3_avg_px_group_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_avg_px_group_id, tvb, offset, GLOBEX_ILINK3_AVG_PX_GROUP_ID_SIZE, GLOBEX_ILINK3_AVG_PX_GROUP_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_avg_px_group_id, tvb, offset, GLOBEX_ILINK3_AVG_PX_GROUP_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_AVG_PX_GROUP_ID_SIZE;
 }
 
 /* Avg Px Indicator */
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_NAME        "Avg Px Indicator"
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_DESCRIPTION "Average pricing indicator"
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_FIX         819
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_FILTER      "globex.ilink3.avgpxindicator"
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_MASK        0x0
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_AVG_PX_INDICATOR_SIZE        1
+#define GLOBEX_ILINK3_AVG_PX_INDICATOR_FIX  819
+#define GLOBEX_ILINK3_AVG_PX_INDICATOR_SIZE 1
 
 static const value_string globex_ilink3_avg_px_indicator_vals[] = {
     { 0, "No Average Pricing" },
@@ -1080,95 +987,61 @@ globex_ilink3_format_avg_px_indicator(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_avg_px_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_avg_px_indicator, tvb, offset, GLOBEX_ILINK3_AVG_PX_INDICATOR_SIZE, GLOBEX_ILINK3_AVG_PX_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_avg_px_indicator, tvb, offset, GLOBEX_ILINK3_AVG_PX_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_AVG_PX_INDICATOR_SIZE;
 }
 
 /* Benchmark Price */
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_NAME        "Benchmark Price"
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_DESCRIPTION "The price assigned to an eFIX matched trade which is determined by an automated set market mid-price from a third party market data feed. The Fixing Price will be distributed as soon as practicable after the Fixing Time"
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_FIX         6262
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_FILTER      "globex.ilink3.benchmarkprice"
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_TYPE        FT_INT64
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_MASK        0x0
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BENCHMARK_PRICE_SIZE        8
+#define GLOBEX_ILINK3_BENCHMARK_PRICE_FIX  6262
+#define GLOBEX_ILINK3_BENCHMARK_PRICE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_benchmark_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_benchmark_price, tvb, offset, GLOBEX_ILINK3_BENCHMARK_PRICE_SIZE, GLOBEX_ILINK3_BENCHMARK_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_benchmark_price, tvb, offset, GLOBEX_ILINK3_BENCHMARK_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BENCHMARK_PRICE_SIZE;
 }
 
 /* Bid Px */
-#define GLOBEX_ILINK3_BID_PX_NAME        "Bid Px"
-#define GLOBEX_ILINK3_BID_PX_DESCRIPTION "Bid price/rate. This goes together with bid size (tag 134). Note that either BidPx, OfferPx or both must be specified for a new quote. Resting quote can be cancelled by not providing either of these four parameters."
-#define GLOBEX_ILINK3_BID_PX_FIX         132
-#define GLOBEX_ILINK3_BID_PX_FILTER      "globex.ilink3.bidpx"
-#define GLOBEX_ILINK3_BID_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_BID_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BID_PX_MASK        0x0
-#define GLOBEX_ILINK3_BID_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BID_PX_SIZE        8
+#define GLOBEX_ILINK3_BID_PX_FIX  132
+#define GLOBEX_ILINK3_BID_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_bid_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_bid_px, tvb, offset, GLOBEX_ILINK3_BID_PX_SIZE, GLOBEX_ILINK3_BID_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_bid_px, tvb, offset, GLOBEX_ILINK3_BID_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BID_PX_SIZE;
 }
 
 /* Bid Size */
-#define GLOBEX_ILINK3_BID_SIZE_NAME        "Bid Size"
-#define GLOBEX_ILINK3_BID_SIZE_DESCRIPTION "Quantity of bid. This goes together with bid price (tag 132)."
-#define GLOBEX_ILINK3_BID_SIZE_FIX         134
-#define GLOBEX_ILINK3_BID_SIZE_FILTER      "globex.ilink3.bidsize"
-#define GLOBEX_ILINK3_BID_SIZE_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_BID_SIZE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BID_SIZE_MASK        0x0
-#define GLOBEX_ILINK3_BID_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BID_SIZE_SIZE        4
+#define GLOBEX_ILINK3_BID_SIZE_FIX  134
+#define GLOBEX_ILINK3_BID_SIZE_SIZE 4
 
 static unsigned
 parse_globex_ilink3_bid_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_bid_size, tvb, offset, GLOBEX_ILINK3_BID_SIZE_SIZE, GLOBEX_ILINK3_BID_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_bid_size, tvb, offset, GLOBEX_ILINK3_BID_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BID_SIZE_SIZE;
 }
 
 /* Block Length */
-#define GLOBEX_ILINK3_BLOCK_LENGTH_NAME     "Block Length"
-#define GLOBEX_ILINK3_BLOCK_LENGTH_FILTER   "globex.ilink3.blocklength"
-#define GLOBEX_ILINK3_BLOCK_LENGTH_TYPE     FT_UINT16
-#define GLOBEX_ILINK3_BLOCK_LENGTH_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_BLOCK_LENGTH_MASK     0x0
-#define GLOBEX_ILINK3_BLOCK_LENGTH_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BLOCK_LENGTH_SIZE     2
+#define GLOBEX_ILINK3_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_globex_ilink3_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_block_length, tvb, offset, GLOBEX_ILINK3_BLOCK_LENGTH_SIZE, GLOBEX_ILINK3_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_block_length, tvb, offset, GLOBEX_ILINK3_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BLOCK_LENGTH_SIZE;
 }
 
 /* Broken Date End */
-#define GLOBEX_ILINK3_BROKEN_DATE_END_NAME        "Broken Date End"
-#define GLOBEX_ILINK3_BROKEN_DATE_END_DESCRIPTION "End date of a financing deal, i.e. the date the seller reimburses the buyer and takes back control of the collateral."
-#define GLOBEX_ILINK3_BROKEN_DATE_END_FIX         6741
-#define GLOBEX_ILINK3_BROKEN_DATE_END_FILTER      "globex.ilink3.brokendateend"
-#define GLOBEX_ILINK3_BROKEN_DATE_END_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_BROKEN_DATE_END_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_BROKEN_DATE_END_MASK        0x0
-#define GLOBEX_ILINK3_BROKEN_DATE_END_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BROKEN_DATE_END_SIZE        2
+#define GLOBEX_ILINK3_BROKEN_DATE_END_FIX  6741
+#define GLOBEX_ILINK3_BROKEN_DATE_END_SIZE 2
 
 static unsigned
 parse_globex_ilink3_broken_date_end(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1191,53 +1064,32 @@ parse_globex_ilink3_broken_date_end(tvbuff_t *tvb, packet_info *pinfo _U_, proto
 }
 
 /* Broken Date Guid */
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_NAME        "Broken Date Guid"
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_DESCRIPTION "External unique REPO Instrument ID. CME assigned values"
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_FIX         39031
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_FILTER      "globex.ilink3.brokendateguid"
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_MASK        0x0
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BROKEN_DATE_GUID_SIZE        8
+#define GLOBEX_ILINK3_BROKEN_DATE_GUID_FIX  39031
+#define GLOBEX_ILINK3_BROKEN_DATE_GUID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_broken_date_guid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_broken_date_guid, tvb, offset, GLOBEX_ILINK3_BROKEN_DATE_GUID_SIZE, GLOBEX_ILINK3_BROKEN_DATE_GUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_broken_date_guid, tvb, offset, GLOBEX_ILINK3_BROKEN_DATE_GUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BROKEN_DATE_GUID_SIZE;
 }
 
 /* Broken Date Security Id */
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_NAME        "Broken Date Security Id"
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_DESCRIPTION "REPO Instrument Security ID"
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_FIX         39027
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_FILTER      "globex.ilink3.brokendatesecurityid"
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_TYPE        FT_INT32
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_MASK        0x0
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_SIZE        4
+#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_FIX  39027
+#define GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_broken_date_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_broken_date_security_id, tvb, offset, GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_SIZE, GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_broken_date_security_id, tvb, offset, GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_SIZE;
 }
 
 /* Broken Date Start */
-#define GLOBEX_ILINK3_BROKEN_DATE_START_NAME        "Broken Date Start"
-#define GLOBEX_ILINK3_BROKEN_DATE_START_DESCRIPTION "Start date of a financing deal, i.e. the date the buyer pays the seller cash and takes control of the collateral"
-#define GLOBEX_ILINK3_BROKEN_DATE_START_FIX         6748
-#define GLOBEX_ILINK3_BROKEN_DATE_START_FILTER      "globex.ilink3.brokendatestart"
-#define GLOBEX_ILINK3_BROKEN_DATE_START_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_BROKEN_DATE_START_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_BROKEN_DATE_START_MASK        0x0
-#define GLOBEX_ILINK3_BROKEN_DATE_START_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BROKEN_DATE_START_SIZE        2
+#define GLOBEX_ILINK3_BROKEN_DATE_START_FIX  6748
+#define GLOBEX_ILINK3_BROKEN_DATE_START_SIZE 2
 
 static unsigned
 parse_globex_ilink3_broken_date_start(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1260,129 +1112,80 @@ parse_globex_ilink3_broken_date_start(tvbuff_t *tvb, packet_info *pinfo _U_, pro
 }
 
 /* Broken Date Term Type */
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_NAME        "Broken Date Term Type"
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_DESCRIPTION "Defines how user defined tailor made repo contract is to be broken down into different broken dates"
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_FIX         6651
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_FILTER      "globex.ilink3.brokendatetermtype"
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_SIZE        1
+#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_FIX  6651
+#define GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_broken_date_term_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_broken_date_term_type, tvb, offset, GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_SIZE, GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_broken_date_term_type, tvb, offset, GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_SIZE;
 }
 
 /* Business Reject Reason */
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_NAME        "Business Reject Reason"
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_DESCRIPTION "Code to identify reason for a Business Message Reject message"
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_FIX         380
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_FILTER      "globex.ilink3.businessrejectreason"
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_MASK        0x0
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_SIZE        2
+#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_FIX  380
+#define GLOBEX_ILINK3_BUSINESS_REJECT_REASON_SIZE 2
 
 static unsigned
 parse_globex_ilink3_business_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_business_reject_reason, tvb, offset, GLOBEX_ILINK3_BUSINESS_REJECT_REASON_SIZE, GLOBEX_ILINK3_BUSINESS_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_business_reject_reason, tvb, offset, GLOBEX_ILINK3_BUSINESS_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BUSINESS_REJECT_REASON_SIZE;
 }
 
 /* Business Reject Ref Id */
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_NAME        "Business Reject Ref Id"
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_DESCRIPTION "The value of the business-level ID field on the message being referenced. Required unless the corresponding ID field was not specified."
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_FIX         379
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_FILTER      "globex.ilink3.businessrejectrefid"
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_MASK        0x0
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_SIZE        8
+#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_FIX  379
+#define GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_business_reject_ref_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_business_reject_ref_id, tvb, offset, GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_SIZE, GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_business_reject_ref_id, tvb, offset, GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_SIZE;
 }
 
 /* Cancel Text */
-#define GLOBEX_ILINK3_CANCEL_TEXT_NAME        "Cancel Text"
-#define GLOBEX_ILINK3_CANCEL_TEXT_DESCRIPTION "Represents the sender comp which initiated the cancellation of orders or quotes for the original sender comp"
-#define GLOBEX_ILINK3_CANCEL_TEXT_FIX         2807
-#define GLOBEX_ILINK3_CANCEL_TEXT_FILTER      "globex.ilink3.canceltext"
-#define GLOBEX_ILINK3_CANCEL_TEXT_TYPE        FT_STRING
-#define GLOBEX_ILINK3_CANCEL_TEXT_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_CANCEL_TEXT_MASK        0x0
-#define GLOBEX_ILINK3_CANCEL_TEXT_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_CANCEL_TEXT_SIZE        8
+#define GLOBEX_ILINK3_CANCEL_TEXT_FIX  2807
+#define GLOBEX_ILINK3_CANCEL_TEXT_SIZE 8
 
 static unsigned
 parse_globex_ilink3_cancel_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cancel_text, tvb, offset, GLOBEX_ILINK3_CANCEL_TEXT_SIZE, GLOBEX_ILINK3_CANCEL_TEXT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cancel_text, tvb, offset, GLOBEX_ILINK3_CANCEL_TEXT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CANCEL_TEXT_SIZE;
 }
 
 /* Cancelled Symbol */
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_NAME        "Cancelled Symbol"
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_DESCRIPTION "Instrument Group cancelled for a Quote Cancel acknowledgement."
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_FIX         9774
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_FILTER      "globex.ilink3.cancelledsymbol"
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_TYPE        FT_STRING
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_MASK        0x0
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_CANCELLED_SYMBOL_SIZE        6
+#define GLOBEX_ILINK3_CANCELLED_SYMBOL_FIX  9774
+#define GLOBEX_ILINK3_CANCELLED_SYMBOL_SIZE 6
 
 static unsigned
 parse_globex_ilink3_cancelled_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cancelled_symbol, tvb, offset, GLOBEX_ILINK3_CANCELLED_SYMBOL_SIZE, GLOBEX_ILINK3_CANCELLED_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cancelled_symbol, tvb, offset, GLOBEX_ILINK3_CANCELLED_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CANCELLED_SYMBOL_SIZE;
 }
 
 /* ClOrdId */
-#define GLOBEX_ILINK3_CLORDID_NAME        "ClOrdId"
-#define GLOBEX_ILINK3_CLORDID_DESCRIPTION "Unique identifier for Order as assigned by the buy-side (institution, broker, intermediary etc.). Uniqueness must be guaranteed within a single trading day. Firms, particularly those which electronically submit multi-day orders, trade globally or throughout market close periods, should ensure uniqueness across days, for example by embedding a date within the ClOrdID field"
-#define GLOBEX_ILINK3_CLORDID_FIX         11
-#define GLOBEX_ILINK3_CLORDID_FILTER      "globex.ilink3.clordid"
-#define GLOBEX_ILINK3_CLORDID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_CLORDID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_CLORDID_MASK        0x0
-#define GLOBEX_ILINK3_CLORDID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_CLORDID_SIZE        20
+#define GLOBEX_ILINK3_CLORDID_FIX  11
+#define GLOBEX_ILINK3_CLORDID_SIZE 20
 
 static unsigned
 parse_globex_ilink3_clordid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_clordid, tvb, offset, GLOBEX_ILINK3_CLORDID_SIZE, GLOBEX_ILINK3_CLORDID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_clordid, tvb, offset, GLOBEX_ILINK3_CLORDID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CLORDID_SIZE;
 }
 
 /* Clearing Account Type */
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_NAME        "Clearing Account Type"
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_DESCRIPTION "Designates the account type to be used for the order when submitted to clearing"
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_FIX         1816
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_FILTER      "globex.ilink3.clearingaccounttype"
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_SIZE        1
+#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_FIX  1816
+#define GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_SIZE 1
 
 static const value_string globex_ilink3_clearing_account_type_vals[] = {
     { 0, "Customer" },
@@ -1407,21 +1210,14 @@ globex_ilink3_format_clearing_account_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_clearing_account_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_clearing_account_type, tvb, offset, GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_SIZE, GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_clearing_account_type, tvb, offset, GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_SIZE;
 }
 
 /* Clearing Trade Price Type */
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_NAME        "Clearing Trade Price Type"
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_DESCRIPTION "Indicates to recipient whether trade is clearing at execution prices LastPx (tag 31) or alternate clearing price (prior day settlement price)"
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_FIX         1598
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_FILTER      "globex.ilink3.clearingtradepricetype"
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_SIZE        1
+#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_FIX  1598
+#define GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_SIZE 1
 
 static const value_string globex_ilink3_clearing_trade_price_type_vals[] = {
     { 0, "Trade Clearingat Execution Price" },
@@ -1446,21 +1242,14 @@ globex_ilink3_format_clearing_trade_price_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_clearing_trade_price_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_clearing_trade_price_type, tvb, offset, GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_SIZE, GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_clearing_trade_price_type, tvb, offset, GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_SIZE;
 }
 
 /* Cmta Giveup Cd */
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_NAME        "Cmta Giveup Cd"
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_DESCRIPTION "Indicates if the order is a give-up or SGX offset. Reject if greater than max length or not containing valid value."
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_FIX         9708
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_FILTER      "globex.ilink3.cmtagiveupcd"
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_MASK        0x0
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE        1
+#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_FIX  9708
+#define GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE 1
 
 static const value_string globex_ilink3_cmta_giveup_cd_vals[] = {
     { 'G', "Give Up" },
@@ -1478,86 +1267,49 @@ parse_globex_ilink3_cmta_giveup_cd(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
         return offset + GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_cmta_giveup_cd, tvb, offset, GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE, GLOBEX_ILINK3_CMTA_GIVEUP_CD_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cmta_giveup_cd, tvb, offset, GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE;
 }
 
-/* Credentials Data */
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_NAME        "Credentials Data"
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_DESCRIPTION "Variable Length Data"
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_FILTER      "globex.ilink3.credentialsdata"
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_TYPE        FT_BYTES
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_MASK        0x0
-#define GLOBEX_ILINK3_CREDENTIALS_DATA_ENCODING    ENC_NA
-
 /* Credentials Length */
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_NAME        "Credentials Length"
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_DESCRIPTION "Length Field"
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_FILTER      "globex.ilink3.credentialslength"
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_MASK        0x0
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_SIZE        2
+#define GLOBEX_ILINK3_CREDENTIALS_LENGTH_SIZE 2
 
 static unsigned
 parse_globex_ilink3_credentials_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_credentials_length, tvb, offset, GLOBEX_ILINK3_CREDENTIALS_LENGTH_SIZE, GLOBEX_ILINK3_CREDENTIALS_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_credentials_length, tvb, offset, GLOBEX_ILINK3_CREDENTIALS_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CREDENTIALS_LENGTH_SIZE;
 }
 
 /* Cross Id */
-#define GLOBEX_ILINK3_CROSS_ID_NAME        "Cross Id"
-#define GLOBEX_ILINK3_CROSS_ID_DESCRIPTION "Identifier for a cross order. Must be unique during a given trading day"
-#define GLOBEX_ILINK3_CROSS_ID_FIX         548
-#define GLOBEX_ILINK3_CROSS_ID_FILTER      "globex.ilink3.crossid"
-#define GLOBEX_ILINK3_CROSS_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_CROSS_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_CROSS_ID_MASK        0x0
-#define GLOBEX_ILINK3_CROSS_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CROSS_ID_SIZE        8
+#define GLOBEX_ILINK3_CROSS_ID_FIX  548
+#define GLOBEX_ILINK3_CROSS_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_cross_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cross_id, tvb, offset, GLOBEX_ILINK3_CROSS_ID_SIZE, GLOBEX_ILINK3_CROSS_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cross_id, tvb, offset, GLOBEX_ILINK3_CROSS_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CROSS_ID_SIZE;
 }
 
 /* Cross Id Optional */
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_NAME        "Cross Id Optional"
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_DESCRIPTION "Identifier for a cross order. Will be present if execution report is in response to a cross order"
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_FIX         548
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_FILTER      "globex.ilink3.crossidoptional"
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_FIX  548
+#define GLOBEX_ILINK3_CROSS_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_cross_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cross_id_optional, tvb, offset, GLOBEX_ILINK3_CROSS_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_CROSS_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cross_id_optional, tvb, offset, GLOBEX_ILINK3_CROSS_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CROSS_ID_OPTIONAL_SIZE;
 }
 
 /* Cross Type */
-#define GLOBEX_ILINK3_CROSS_TYPE_NAME        "Cross Type"
-#define GLOBEX_ILINK3_CROSS_TYPE_DESCRIPTION "Constant. Type of cross being submitted to a market"
-#define GLOBEX_ILINK3_CROSS_TYPE_FIX         549
-#define GLOBEX_ILINK3_CROSS_TYPE_FILTER      "globex.ilink3.crosstype"
-#define GLOBEX_ILINK3_CROSS_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CROSS_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_CROSS_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_CROSS_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CROSS_TYPE_SIZE        1
+#define GLOBEX_ILINK3_CROSS_TYPE_FIX  549
+#define GLOBEX_ILINK3_CROSS_TYPE_SIZE 1
 
 static const value_string globex_ilink3_cross_type_vals[] = {
     { 3, "Cross" },
@@ -1569,97 +1321,62 @@ static const value_string globex_ilink3_cross_type_vals[] = {
 static unsigned
 parse_globex_ilink3_cross_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cross_type, tvb, offset, GLOBEX_ILINK3_CROSS_TYPE_SIZE, GLOBEX_ILINK3_CROSS_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cross_type, tvb, offset, GLOBEX_ILINK3_CROSS_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CROSS_TYPE_SIZE;
 }
 
 /* Cross Type V88 */
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_NAME        "Cross Type"
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_DESCRIPTION "ype of cross being submitted to a market. (if in response to a cross order)"
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_FIX         549
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_FILTER      "globex.ilink3.crosstype"
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_MASK        0x0
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CROSS_TYPE_V88_SIZE        1
+#define GLOBEX_ILINK3_CROSS_TYPE_V88_FIX  549
+#define GLOBEX_ILINK3_CROSS_TYPE_V88_SIZE 1
 
 static unsigned
 parse_globex_ilink3_cross_type_v88(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cross_type_v88, tvb, offset, GLOBEX_ILINK3_CROSS_TYPE_V88_SIZE, GLOBEX_ILINK3_CROSS_TYPE_V88_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cross_type_v88, tvb, offset, GLOBEX_ILINK3_CROSS_TYPE_V88_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CROSS_TYPE_V88_SIZE;
 }
 
 /* Cross Type Optional */
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_NAME        "Cross Type Optional"
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_DESCRIPTION "ype of cross being submitted to a market. (if in response to a cross order)"
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_FIX         549
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_FILTER      "globex.ilink3.crosstypeoptional"
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_SIZE        1
+#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_FIX  549
+#define GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_ilink3_cross_type_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cross_type_optional, tvb, offset, GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_SIZE, GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cross_type_optional, tvb, offset, GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_SIZE;
 }
 
 /* Cum Qty */
-#define GLOBEX_ILINK3_CUM_QTY_NAME        "Cum Qty"
-#define GLOBEX_ILINK3_CUM_QTY_DESCRIPTION "Total quantity filled"
-#define GLOBEX_ILINK3_CUM_QTY_FIX         14
-#define GLOBEX_ILINK3_CUM_QTY_FILTER      "globex.ilink3.cumqty"
-#define GLOBEX_ILINK3_CUM_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_CUM_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_CUM_QTY_MASK        0x0
-#define GLOBEX_ILINK3_CUM_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CUM_QTY_SIZE        4
+#define GLOBEX_ILINK3_CUM_QTY_FIX  14
+#define GLOBEX_ILINK3_CUM_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_cum_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cum_qty, tvb, offset, GLOBEX_ILINK3_CUM_QTY_SIZE, GLOBEX_ILINK3_CUM_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cum_qty, tvb, offset, GLOBEX_ILINK3_CUM_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CUM_QTY_SIZE;
 }
 
 /* Currency */
-#define GLOBEX_ILINK3_CURRENCY_NAME        "Currency"
-#define GLOBEX_ILINK3_CURRENCY_DESCRIPTION "Identifies the currency for the price"
-#define GLOBEX_ILINK3_CURRENCY_FIX         15
-#define GLOBEX_ILINK3_CURRENCY_FILTER      "globex.ilink3.currency"
-#define GLOBEX_ILINK3_CURRENCY_TYPE        FT_STRING
-#define GLOBEX_ILINK3_CURRENCY_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_CURRENCY_MASK        0x0
-#define GLOBEX_ILINK3_CURRENCY_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_CURRENCY_SIZE        3
+#define GLOBEX_ILINK3_CURRENCY_FIX  15
+#define GLOBEX_ILINK3_CURRENCY_SIZE 3
 
 static unsigned
 parse_globex_ilink3_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_currency, tvb, offset, GLOBEX_ILINK3_CURRENCY_SIZE, GLOBEX_ILINK3_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_currency, tvb, offset, GLOBEX_ILINK3_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CURRENCY_SIZE;
 }
 
 /* Cust Order Capacity */
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_NAME        "Cust Order Capacity"
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_DESCRIPTION "Capacity of customer placing the order. Used by futures exchanges to indicate the CTICode (customer type indicator) as required by the US CFTC (Commodity Futures Trading Commission)"
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_FIX         582
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_FILTER      "globex.ilink3.custordercapacity"
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_MASK        0x0
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_SIZE        1
+#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_FIX  582
+#define GLOBEX_ILINK3_CUST_ORDER_CAPACITY_SIZE 1
 
 static const value_string globex_ilink3_cust_order_capacity_vals[] = {
     { 1, "Membertradingfortheirownaccount" },
@@ -1686,21 +1403,14 @@ globex_ilink3_format_cust_order_capacity(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_cust_order_capacity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cust_order_capacity, tvb, offset, GLOBEX_ILINK3_CUST_ORDER_CAPACITY_SIZE, GLOBEX_ILINK3_CUST_ORDER_CAPACITY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cust_order_capacity, tvb, offset, GLOBEX_ILINK3_CUST_ORDER_CAPACITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CUST_ORDER_CAPACITY_SIZE;
 }
 
 /* Cust Order Handling Inst */
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_NAME        "Cust Order Handling Inst"
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_DESCRIPTION "Codes that apply special information that the Broker / Dealer needs to report, as specified by the customer. Defines source of the order"
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_FIX         1031
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_FILTER      "globex.ilink3.custorderhandlinginst"
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_MASK        0x0
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE        1
+#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_FIX  1031
+#define GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE 1
 
 static const value_string globex_ilink3_cust_order_handling_inst_vals[] = {
     { 'C', "Fc Mprovidedscreen" },
@@ -1722,21 +1432,14 @@ parse_globex_ilink3_cust_order_handling_inst(tvbuff_t *tvb, packet_info *pinfo _
         return offset + GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_cust_order_handling_inst, tvb, offset, GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE, GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cust_order_handling_inst, tvb, offset, GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_SIZE;
 }
 
 /* Cxl Linked Sessions */
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_NAME        "Cxl Linked Sessions"
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_DESCRIPTION "Value is echoed back from inbound customer request"
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_FIX         39033
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_FILTER      "globex.ilink3.cxllinkedsessions"
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_MASK        0x0
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_SIZE        1
+#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_FIX  39033
+#define GLOBEX_ILINK3_CXL_LINKED_SESSIONS_SIZE 1
 
 static const value_string globex_ilink3_cxl_linked_sessions_vals[] = {
     { 0, "False" },
@@ -1761,172 +1464,109 @@ globex_ilink3_format_cxl_linked_sessions(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_cxl_linked_sessions(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cxl_linked_sessions, tvb, offset, GLOBEX_ILINK3_CXL_LINKED_SESSIONS_SIZE, GLOBEX_ILINK3_CXL_LINKED_SESSIONS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cxl_linked_sessions, tvb, offset, GLOBEX_ILINK3_CXL_LINKED_SESSIONS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CXL_LINKED_SESSIONS_SIZE;
 }
 
 /* Cxl Quantity */
-#define GLOBEX_ILINK3_CXL_QUANTITY_NAME        "Cxl Quantity"
-#define GLOBEX_ILINK3_CXL_QUANTITY_DESCRIPTION "Total quantity cancelled for this order."
-#define GLOBEX_ILINK3_CXL_QUANTITY_FIX         84
-#define GLOBEX_ILINK3_CXL_QUANTITY_FILTER      "globex.ilink3.cxlquantity"
-#define GLOBEX_ILINK3_CXL_QUANTITY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_CXL_QUANTITY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_CXL_QUANTITY_MASK        0x0
-#define GLOBEX_ILINK3_CXL_QUANTITY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CXL_QUANTITY_SIZE        4
+#define GLOBEX_ILINK3_CXL_QUANTITY_FIX  84
+#define GLOBEX_ILINK3_CXL_QUANTITY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_cxl_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cxl_quantity, tvb, offset, GLOBEX_ILINK3_CXL_QUANTITY_SIZE, GLOBEX_ILINK3_CXL_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cxl_quantity, tvb, offset, GLOBEX_ILINK3_CXL_QUANTITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CXL_QUANTITY_SIZE;
 }
 
 /* Cxl Rej Reason */
-#define GLOBEX_ILINK3_CXL_REJ_REASON_NAME        "Cxl Rej Reason"
-#define GLOBEX_ILINK3_CXL_REJ_REASON_DESCRIPTION "Code to identify reason for cancel rejection"
-#define GLOBEX_ILINK3_CXL_REJ_REASON_FIX         102
-#define GLOBEX_ILINK3_CXL_REJ_REASON_FILTER      "globex.ilink3.cxlrejreason"
-#define GLOBEX_ILINK3_CXL_REJ_REASON_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_CXL_REJ_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_CXL_REJ_REASON_MASK        0x0
-#define GLOBEX_ILINK3_CXL_REJ_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_CXL_REJ_REASON_SIZE        2
+#define GLOBEX_ILINK3_CXL_REJ_REASON_FIX  102
+#define GLOBEX_ILINK3_CXL_REJ_REASON_SIZE 2
 
 static unsigned
 parse_globex_ilink3_cxl_rej_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_cxl_rej_reason, tvb, offset, GLOBEX_ILINK3_CXL_REJ_REASON_SIZE, GLOBEX_ILINK3_CXL_REJ_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_cxl_rej_reason, tvb, offset, GLOBEX_ILINK3_CXL_REJ_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_CXL_REJ_REASON_SIZE;
 }
 
 /* Day */
-#define GLOBEX_ILINK3_DAY_NAME        "Day"
-#define GLOBEX_ILINK3_DAY_DESCRIPTION "DD"
-#define GLOBEX_ILINK3_DAY_FILTER      "globex.ilink3.day"
-#define GLOBEX_ILINK3_DAY_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_DAY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_DAY_MASK        0x0
-#define GLOBEX_ILINK3_DAY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_DAY_SIZE        1
+#define GLOBEX_ILINK3_DAY_SIZE 1
 
 static unsigned
 parse_globex_ilink3_day(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_day, tvb, offset, GLOBEX_ILINK3_DAY_SIZE, GLOBEX_ILINK3_DAY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_day, tvb, offset, GLOBEX_ILINK3_DAY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_DAY_SIZE;
 }
 
 /* Delay Duration */
-#define GLOBEX_ILINK3_DELAY_DURATION_NAME        "Delay Duration"
-#define GLOBEX_ILINK3_DELAY_DURATION_DESCRIPTION "Not being currently used"
-#define GLOBEX_ILINK3_DELAY_DURATION_FIX         5904
-#define GLOBEX_ILINK3_DELAY_DURATION_FILTER      "globex.ilink3.delayduration"
-#define GLOBEX_ILINK3_DELAY_DURATION_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_DELAY_DURATION_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_DELAY_DURATION_MASK        0x0
-#define GLOBEX_ILINK3_DELAY_DURATION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_DELAY_DURATION_SIZE        2
+#define GLOBEX_ILINK3_DELAY_DURATION_FIX  5904
+#define GLOBEX_ILINK3_DELAY_DURATION_SIZE 2
 
 static unsigned
 parse_globex_ilink3_delay_duration(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_delay_duration, tvb, offset, GLOBEX_ILINK3_DELAY_DURATION_SIZE, GLOBEX_ILINK3_DELAY_DURATION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_delay_duration, tvb, offset, GLOBEX_ILINK3_DELAY_DURATION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_DELAY_DURATION_SIZE;
 }
 
 /* Delay To Time */
-#define GLOBEX_ILINK3_DELAY_TO_TIME_NAME        "Delay To Time"
-#define GLOBEX_ILINK3_DELAY_TO_TIME_DESCRIPTION "Indicates the amount of time that a message was delayed as a result of being split (9553=0) or as a result of being out of order due to TCP retransmission (9553=1) or as a result of being queued behind a split message (9553=2). Represented as number of nanoseconds in unix epoch format (since Jan 1, 1970). Subtracting this number from FIFO time will represent original received time of delayed message"
-#define GLOBEX_ILINK3_DELAY_TO_TIME_FIX         7552
-#define GLOBEX_ILINK3_DELAY_TO_TIME_FILTER      "globex.ilink3.delaytotime"
-#define GLOBEX_ILINK3_DELAY_TO_TIME_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_DELAY_TO_TIME_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_DELAY_TO_TIME_MASK        0x0
-#define GLOBEX_ILINK3_DELAY_TO_TIME_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_DELAY_TO_TIME_SIZE        8
+#define GLOBEX_ILINK3_DELAY_TO_TIME_FIX  7552
+#define GLOBEX_ILINK3_DELAY_TO_TIME_SIZE 8
 
 static unsigned
 parse_globex_ilink3_delay_to_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_delay_to_time, tvb, offset, GLOBEX_ILINK3_DELAY_TO_TIME_SIZE, GLOBEX_ILINK3_DELAY_TO_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_delay_to_time, tvb, offset, GLOBEX_ILINK3_DELAY_TO_TIME_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_DELAY_TO_TIME_SIZE;
 }
 
 /* Discretion Price */
-#define GLOBEX_ILINK3_DISCRETION_PRICE_NAME        "Discretion Price"
-#define GLOBEX_ILINK3_DISCRETION_PRICE_DESCRIPTION "The presence of DiscretionPrice on an order indicates that the trader wishes to display one price but will accept trades at another price"
-#define GLOBEX_ILINK3_DISCRETION_PRICE_FIX         845
-#define GLOBEX_ILINK3_DISCRETION_PRICE_FILTER      "globex.ilink3.discretionprice"
-#define GLOBEX_ILINK3_DISCRETION_PRICE_TYPE        FT_INT64
-#define GLOBEX_ILINK3_DISCRETION_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_DISCRETION_PRICE_MASK        0x0
-#define GLOBEX_ILINK3_DISCRETION_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_DISCRETION_PRICE_SIZE        8
+#define GLOBEX_ILINK3_DISCRETION_PRICE_FIX  845
+#define GLOBEX_ILINK3_DISCRETION_PRICE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_discretion_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_discretion_price, tvb, offset, GLOBEX_ILINK3_DISCRETION_PRICE_SIZE, GLOBEX_ILINK3_DISCRETION_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_discretion_price, tvb, offset, GLOBEX_ILINK3_DISCRETION_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_DISCRETION_PRICE_SIZE;
 }
 
 /* Display Limit Price */
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_NAME        "Display Limit Price"
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_DESCRIPTION "The price at which opposite side orders are listed on the market. Sent only in fill messages for reservation price orders"
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_FIX         9264
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_FILTER      "globex.ilink3.displaylimitprice"
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_TYPE        FT_INT64
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_MASK        0x0
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_SIZE        8
+#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_FIX  9264
+#define GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_display_limit_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_display_limit_price, tvb, offset, GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_SIZE, GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_display_limit_price, tvb, offset, GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_SIZE;
 }
 
 /* Display Qty */
-#define GLOBEX_ILINK3_DISPLAY_QTY_NAME        "Display Qty"
-#define GLOBEX_ILINK3_DISPLAY_QTY_DESCRIPTION "The quantity to be displayed . Required for iceberg orders. On orders specifies the qty to be displayed, on execution reports the currently displayed quantity"
-#define GLOBEX_ILINK3_DISPLAY_QTY_FIX         1138
-#define GLOBEX_ILINK3_DISPLAY_QTY_FILTER      "globex.ilink3.displayqty"
-#define GLOBEX_ILINK3_DISPLAY_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_DISPLAY_QTY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_DISPLAY_QTY_MASK        0x0
-#define GLOBEX_ILINK3_DISPLAY_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_DISPLAY_QTY_SIZE        4
+#define GLOBEX_ILINK3_DISPLAY_QTY_FIX  1138
+#define GLOBEX_ILINK3_DISPLAY_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_display_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_display_qty, tvb, offset, GLOBEX_ILINK3_DISPLAY_QTY_SIZE, GLOBEX_ILINK3_DISPLAY_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_display_qty, tvb, offset, GLOBEX_ILINK3_DISPLAY_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_DISPLAY_QTY_SIZE;
 }
 
 /* Dk Reason */
-#define GLOBEX_ILINK3_DK_REASON_NAME        "Dk Reason"
-#define GLOBEX_ILINK3_DK_REASON_DESCRIPTION "Reason for execution rejection"
-#define GLOBEX_ILINK3_DK_REASON_FIX         127
-#define GLOBEX_ILINK3_DK_REASON_FILTER      "globex.ilink3.dkreason"
-#define GLOBEX_ILINK3_DK_REASON_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_DK_REASON_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_DK_REASON_MASK        0x0
-#define GLOBEX_ILINK3_DK_REASON_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_DK_REASON_SIZE        1
+#define GLOBEX_ILINK3_DK_REASON_FIX  127
+#define GLOBEX_ILINK3_DK_REASON_SIZE 1
 
 static const value_string globex_ilink3_dk_reason_vals[] = {
     { 'A', "Unknown Security" },
@@ -1950,19 +1590,13 @@ parse_globex_ilink3_dk_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
         return offset + GLOBEX_ILINK3_DK_REASON_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_dk_reason, tvb, offset, GLOBEX_ILINK3_DK_REASON_SIZE, GLOBEX_ILINK3_DK_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_dk_reason, tvb, offset, GLOBEX_ILINK3_DK_REASON_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_DK_REASON_SIZE;
 }
 
 /* Encoding Type */
-#define GLOBEX_ILINK3_ENCODING_TYPE_NAME     "Encoding Type"
-#define GLOBEX_ILINK3_ENCODING_TYPE_FILTER   "globex.ilink3.encodingtype"
-#define GLOBEX_ILINK3_ENCODING_TYPE_TYPE     FT_UINT16
-#define GLOBEX_ILINK3_ENCODING_TYPE_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_ENCODING_TYPE_MASK     0x0
-#define GLOBEX_ILINK3_ENCODING_TYPE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ENCODING_TYPE_SIZE     2
+#define GLOBEX_ILINK3_ENCODING_TYPE_SIZE 2
 
 static const value_string globex_ilink3_encoding_type_vals[] = {
     { 51966, "Cme Sbe Message" },
@@ -1972,21 +1606,14 @@ static const value_string globex_ilink3_encoding_type_vals[] = {
 static unsigned
 parse_globex_ilink3_encoding_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_encoding_type, tvb, offset, GLOBEX_ILINK3_ENCODING_TYPE_SIZE, GLOBEX_ILINK3_ENCODING_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_encoding_type, tvb, offset, GLOBEX_ILINK3_ENCODING_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ENCODING_TYPE_SIZE;
 }
 
 /* End Date */
-#define GLOBEX_ILINK3_END_DATE_NAME        "End Date"
-#define GLOBEX_ILINK3_END_DATE_DESCRIPTION "End date of a financing deal, i.e. the date the seller reimburses the buyer and takes back control of the collateral"
-#define GLOBEX_ILINK3_END_DATE_FIX         917
-#define GLOBEX_ILINK3_END_DATE_FILTER      "globex.ilink3.enddate"
-#define GLOBEX_ILINK3_END_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_END_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_END_DATE_MASK        0x0
-#define GLOBEX_ILINK3_END_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_END_DATE_SIZE        2
+#define GLOBEX_ILINK3_END_DATE_FIX  917
+#define GLOBEX_ILINK3_END_DATE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_end_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -2009,72 +1636,44 @@ parse_globex_ilink3_end_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 }
 
 /* Environment Indicator */
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_NAME        "Environment Indicator"
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_DESCRIPTION "Provides customers with the information of the type of environment they are connecting to"
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_FIX         39032
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_FILTER      "globex.ilink3.environmentindicator"
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_MASK        0x0
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_SIZE        1
+#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_FIX  39032
+#define GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_SIZE 1
 
 static unsigned
 parse_globex_ilink3_environment_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_environment_indicator, tvb, offset, GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_SIZE, GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_environment_indicator, tvb, offset, GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_SIZE;
 }
 
 /* Error Codes */
-#define GLOBEX_ILINK3_ERROR_CODES_NAME        "Error Codes"
-#define GLOBEX_ILINK3_ERROR_CODES_DESCRIPTION "Error code for reject reason"
-#define GLOBEX_ILINK3_ERROR_CODES_FIX         39012
-#define GLOBEX_ILINK3_ERROR_CODES_FILTER      "globex.ilink3.errorcodes"
-#define GLOBEX_ILINK3_ERROR_CODES_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_ERROR_CODES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ERROR_CODES_MASK        0x0
-#define GLOBEX_ILINK3_ERROR_CODES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ERROR_CODES_SIZE        2
+#define GLOBEX_ILINK3_ERROR_CODES_FIX  39012
+#define GLOBEX_ILINK3_ERROR_CODES_SIZE 2
 
 static unsigned
 parse_globex_ilink3_error_codes(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_error_codes, tvb, offset, GLOBEX_ILINK3_ERROR_CODES_SIZE, GLOBEX_ILINK3_ERROR_CODES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_error_codes, tvb, offset, GLOBEX_ILINK3_ERROR_CODES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ERROR_CODES_SIZE;
 }
 
 /* Exchange Quote Req Id */
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_NAME        "Exchange Quote Req Id"
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_DESCRIPTION "CME Globex generated QuoteID"
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_FIX         9770
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_FILTER      "globex.ilink3.exchangequotereqid"
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_MASK        0x0
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_SIZE        17
+#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_FIX  9770
+#define GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_SIZE 17
 
 static unsigned
 parse_globex_ilink3_exchange_quote_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exchange_quote_req_id, tvb, offset, GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_SIZE, GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exchange_quote_req_id, tvb, offset, GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_SIZE;
 }
 
 /* Exec Ack Status */
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_NAME        "Exec Ack Status"
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_DESCRIPTION "Indicates the status of the execution acknowledgement"
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_FIX         1036
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_FILTER      "globex.ilink3.execackstatus"
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_MASK        0x0
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXEC_ACK_STATUS_SIZE        1
+#define GLOBEX_ILINK3_EXEC_ACK_STATUS_FIX  1036
+#define GLOBEX_ILINK3_EXEC_ACK_STATUS_SIZE 1
 
 static const value_string globex_ilink3_exec_ack_status_vals[] = {
     { 1, "Accepted" },
@@ -2085,59 +1684,38 @@ static const value_string globex_ilink3_exec_ack_status_vals[] = {
 static unsigned
 parse_globex_ilink3_exec_ack_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exec_ack_status, tvb, offset, GLOBEX_ILINK3_EXEC_ACK_STATUS_SIZE, GLOBEX_ILINK3_EXEC_ACK_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exec_ack_status, tvb, offset, GLOBEX_ILINK3_EXEC_ACK_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_EXEC_ACK_STATUS_SIZE;
 }
 
 /* Exec Id */
-#define GLOBEX_ILINK3_EXEC_ID_NAME        "Exec Id"
-#define GLOBEX_ILINK3_EXEC_ID_DESCRIPTION "Unique identifier of execution message as assigned by the exchange and is unique per day across all instruments and across all good till orders."
-#define GLOBEX_ILINK3_EXEC_ID_FIX         17
-#define GLOBEX_ILINK3_EXEC_ID_FILTER      "globex.ilink3.execid"
-#define GLOBEX_ILINK3_EXEC_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_EXEC_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_EXEC_ID_MASK        0x0
-#define GLOBEX_ILINK3_EXEC_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_EXEC_ID_SIZE        40
+#define GLOBEX_ILINK3_EXEC_ID_FIX  17
+#define GLOBEX_ILINK3_EXEC_ID_SIZE 40
 
 static unsigned
 parse_globex_ilink3_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exec_id, tvb, offset, GLOBEX_ILINK3_EXEC_ID_SIZE, GLOBEX_ILINK3_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exec_id, tvb, offset, GLOBEX_ILINK3_EXEC_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_EXEC_ID_SIZE;
 }
 
 /* Exec Ref Id */
-#define GLOBEX_ILINK3_EXEC_REF_ID_NAME        "Exec Ref Id"
-#define GLOBEX_ILINK3_EXEC_REF_ID_DESCRIPTION "References original Tag 17 ExecID value of the modified or canceled fill."
-#define GLOBEX_ILINK3_EXEC_REF_ID_FIX         19
-#define GLOBEX_ILINK3_EXEC_REF_ID_FILTER      "globex.ilink3.execrefid"
-#define GLOBEX_ILINK3_EXEC_REF_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_EXEC_REF_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_EXEC_REF_ID_MASK        0x0
-#define GLOBEX_ILINK3_EXEC_REF_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_EXEC_REF_ID_SIZE        40
+#define GLOBEX_ILINK3_EXEC_REF_ID_FIX  19
+#define GLOBEX_ILINK3_EXEC_REF_ID_SIZE 40
 
 static unsigned
 parse_globex_ilink3_exec_ref_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exec_ref_id, tvb, offset, GLOBEX_ILINK3_EXEC_REF_ID_SIZE, GLOBEX_ILINK3_EXEC_REF_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exec_ref_id, tvb, offset, GLOBEX_ILINK3_EXEC_REF_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_EXEC_REF_ID_SIZE;
 }
 
 /* Exec Restatement Reason */
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_NAME        "Exec Restatement Reason"
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_DESCRIPTION "Will be present when trade at fixing is assigned fixing price"
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_FIX         378
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_FILTER      "globex.ilink3.execrestatementreason"
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_MASK        0x0
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_SIZE        1
+#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_FIX  378
+#define GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_SIZE 1
 
 static const value_string globex_ilink3_exec_restatement_reason_vals[] = {
     { 8, "Market Exchange Option" },
@@ -2172,21 +1750,14 @@ globex_ilink3_format_exec_restatement_reason(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_exec_restatement_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exec_restatement_reason, tvb, offset, GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_SIZE, GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exec_restatement_reason, tvb, offset, GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_SIZE;
 }
 
 /* Exec Type */
-#define GLOBEX_ILINK3_EXEC_TYPE_NAME        "Exec Type"
-#define GLOBEX_ILINK3_EXEC_TYPE_DESCRIPTION "Describes the specific ExecutionRpt as trade cancellation or correction"
-#define GLOBEX_ILINK3_EXEC_TYPE_FIX         150
-#define GLOBEX_ILINK3_EXEC_TYPE_FILTER      "globex.ilink3.exectype"
-#define GLOBEX_ILINK3_EXEC_TYPE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_EXEC_TYPE_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_EXEC_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_EXEC_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_EXEC_TYPE_SIZE        1
+#define GLOBEX_ILINK3_EXEC_TYPE_FIX  150
+#define GLOBEX_ILINK3_EXEC_TYPE_SIZE 1
 
 static const value_string globex_ilink3_exec_type_vals[] = {
     { 'G', "Trade Correction" },
@@ -2197,21 +1768,14 @@ static const value_string globex_ilink3_exec_type_vals[] = {
 static unsigned
 parse_globex_ilink3_exec_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exec_type, tvb, offset, GLOBEX_ILINK3_EXEC_TYPE_SIZE, GLOBEX_ILINK3_EXEC_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exec_type, tvb, offset, GLOBEX_ILINK3_EXEC_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_EXEC_TYPE_SIZE;
 }
 
 /* Execution Mode */
-#define GLOBEX_ILINK3_EXECUTION_MODE_NAME        "Execution Mode"
-#define GLOBEX_ILINK3_EXECUTION_MODE_DESCRIPTION "Identifies whether the order should be treated as passive (will not match when entered) or aggressive (could match when entered); default behavior when absent is aggressive"
-#define GLOBEX_ILINK3_EXECUTION_MODE_FIX         5906
-#define GLOBEX_ILINK3_EXECUTION_MODE_FILTER      "globex.ilink3.executionmode"
-#define GLOBEX_ILINK3_EXECUTION_MODE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_EXECUTION_MODE_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_EXECUTION_MODE_MASK        0x0
-#define GLOBEX_ILINK3_EXECUTION_MODE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_EXECUTION_MODE_SIZE        1
+#define GLOBEX_ILINK3_EXECUTION_MODE_FIX  5906
+#define GLOBEX_ILINK3_EXECUTION_MODE_SIZE 1
 
 static const value_string globex_ilink3_execution_mode_vals[] = {
     { 'A', "Aggressive" },
@@ -2229,40 +1793,26 @@ parse_globex_ilink3_execution_mode(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
         return offset + GLOBEX_ILINK3_EXECUTION_MODE_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_execution_mode, tvb, offset, GLOBEX_ILINK3_EXECUTION_MODE_SIZE, GLOBEX_ILINK3_EXECUTION_MODE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_execution_mode, tvb, offset, GLOBEX_ILINK3_EXECUTION_MODE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_EXECUTION_MODE_SIZE;
 }
 
 /* Executor */
-#define GLOBEX_ILINK3_EXECUTOR_NAME        "Executor"
-#define GLOBEX_ILINK3_EXECUTOR_DESCRIPTION "Will be populated with a short code for the person or algo identified in FIX tag 5392 which will be mapped to National ID or Algo at reporting time. Applicable for EU fixed income markets only"
-#define GLOBEX_ILINK3_EXECUTOR_FIX         5290
-#define GLOBEX_ILINK3_EXECUTOR_FILTER      "globex.ilink3.executor"
-#define GLOBEX_ILINK3_EXECUTOR_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_EXECUTOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_EXECUTOR_MASK        0x0
-#define GLOBEX_ILINK3_EXECUTOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXECUTOR_SIZE        8
+#define GLOBEX_ILINK3_EXECUTOR_FIX  5290
+#define GLOBEX_ILINK3_EXECUTOR_SIZE 8
 
 static unsigned
 parse_globex_ilink3_executor(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_executor, tvb, offset, GLOBEX_ILINK3_EXECUTOR_SIZE, GLOBEX_ILINK3_EXECUTOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_executor, tvb, offset, GLOBEX_ILINK3_EXECUTOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_EXECUTOR_SIZE;
 }
 
 /* Expiration Cycle */
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_NAME        "Expiration Cycle"
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_DESCRIPTION "For tag 827-ExpirationCycle=2, instrument expires as indicated in market data Security Definition (tag 35-MsgType=d) repeating block: Tag 865-EventType=7 (Last Eligible Trade Date) Tag 1145-EventTime"
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_FIX         827
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_FILTER      "globex.ilink3.expirationcycle"
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_MASK        0x0
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXPIRATION_CYCLE_SIZE        1
+#define GLOBEX_ILINK3_EXPIRATION_CYCLE_FIX  827
+#define GLOBEX_ILINK3_EXPIRATION_CYCLE_SIZE 1
 
 static const value_string globex_ilink3_expiration_cycle_vals[] = {
     { 0, "Expire On Trading Session Close" },
@@ -2287,21 +1837,14 @@ globex_ilink3_format_expiration_cycle(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_expiration_cycle(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_expiration_cycle, tvb, offset, GLOBEX_ILINK3_EXPIRATION_CYCLE_SIZE, GLOBEX_ILINK3_EXPIRATION_CYCLE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_expiration_cycle, tvb, offset, GLOBEX_ILINK3_EXPIRATION_CYCLE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_EXPIRATION_CYCLE_SIZE;
 }
 
 /* Expire Date */
-#define GLOBEX_ILINK3_EXPIRE_DATE_NAME        "Expire Date"
-#define GLOBEX_ILINK3_EXPIRE_DATE_DESCRIPTION "Date of order expiration (last day the order can trade), always expressed in terms of the local market date. Applicable only to GTD orders which expire at the end of the trading session specified. This has to be a future or current session date and cannot be in the past."
-#define GLOBEX_ILINK3_EXPIRE_DATE_FIX         432
-#define GLOBEX_ILINK3_EXPIRE_DATE_FILTER      "globex.ilink3.expiredate"
-#define GLOBEX_ILINK3_EXPIRE_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_EXPIRE_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_EXPIRE_DATE_MASK        0x0
-#define GLOBEX_ILINK3_EXPIRE_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXPIRE_DATE_SIZE        2
+#define GLOBEX_ILINK3_EXPIRE_DATE_FIX  432
+#define GLOBEX_ILINK3_EXPIRE_DATE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_expire_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -2324,32 +1867,19 @@ parse_globex_ilink3_expire_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tre
 }
 
 /* Exponent */
-#define GLOBEX_ILINK3_EXPONENT_NAME     "Exponent"
-#define GLOBEX_ILINK3_EXPONENT_FILTER   "globex.ilink3.exponent"
-#define GLOBEX_ILINK3_EXPONENT_TYPE     FT_INT8
-#define GLOBEX_ILINK3_EXPONENT_DISPLAY  BASE_CUSTOM
-#define GLOBEX_ILINK3_EXPONENT_MASK     0x0
-#define GLOBEX_ILINK3_EXPONENT_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXPONENT_SIZE     1
+#define GLOBEX_ILINK3_EXPONENT_SIZE 1
 
 static unsigned
 parse_globex_ilink3_exponent(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_exponent, tvb, offset, GLOBEX_ILINK3_EXPONENT_SIZE, GLOBEX_ILINK3_EXPONENT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_exponent, tvb, offset, GLOBEX_ILINK3_EXPONENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_EXPONENT_SIZE;
 }
 
 /* Fault Tolerance Indicator */
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_NAME        "Fault Tolerance Indicator"
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_DESCRIPTION "Indicates whether the connection is primary or backup"
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_FIX         39010
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_FILTER      "globex.ilink3.faulttoleranceindicator"
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_MASK        0x0
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_SIZE        1
+#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_FIX  39010
+#define GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_SIZE 1
 
 static const value_string globex_ilink3_fault_tolerance_indicator_vals[] = {
     { 0, "Backup" },
@@ -2374,248 +1904,158 @@ globex_ilink3_format_fault_tolerance_indicator(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_fault_tolerance_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_fault_tolerance_indicator, tvb, offset, GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_SIZE, GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_fault_tolerance_indicator, tvb, offset, GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_SIZE;
 }
 
 /* Fill Exec Id */
-#define GLOBEX_ILINK3_FILL_EXEC_ID_NAME        "Fill Exec Id"
-#define GLOBEX_ILINK3_FILL_EXEC_ID_DESCRIPTION "Used as an identifier for each fill reason or allocation reported in single Execution Report. Required if NoFills (1362) is greater than 0. Append FillExecID with ExecID to derive unique identifier for each fill reason or allocation"
-#define GLOBEX_ILINK3_FILL_EXEC_ID_FIX         1363
-#define GLOBEX_ILINK3_FILL_EXEC_ID_FILTER      "globex.ilink3.fillexecid"
-#define GLOBEX_ILINK3_FILL_EXEC_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_FILL_EXEC_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_FILL_EXEC_ID_MASK        0x0
-#define GLOBEX_ILINK3_FILL_EXEC_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_FILL_EXEC_ID_SIZE        2
+#define GLOBEX_ILINK3_FILL_EXEC_ID_FIX  1363
+#define GLOBEX_ILINK3_FILL_EXEC_ID_SIZE 2
 
 static unsigned
 parse_globex_ilink3_fill_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_fill_exec_id, tvb, offset, GLOBEX_ILINK3_FILL_EXEC_ID_SIZE, GLOBEX_ILINK3_FILL_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_fill_exec_id, tvb, offset, GLOBEX_ILINK3_FILL_EXEC_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_FILL_EXEC_ID_SIZE;
 }
 
 /* Fill Px */
-#define GLOBEX_ILINK3_FILL_PX_NAME        "Fill Px"
-#define GLOBEX_ILINK3_FILL_PX_DESCRIPTION "Price of this fill reason or allocation. Required if NoFills (1362) is not 0. Same as LastPx (31)"
-#define GLOBEX_ILINK3_FILL_PX_FIX         1364
-#define GLOBEX_ILINK3_FILL_PX_FILTER      "globex.ilink3.fillpx"
-#define GLOBEX_ILINK3_FILL_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_FILL_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_FILL_PX_MASK        0x0
-#define GLOBEX_ILINK3_FILL_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_FILL_PX_SIZE        8
+#define GLOBEX_ILINK3_FILL_PX_FIX  1364
+#define GLOBEX_ILINK3_FILL_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_fill_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_fill_px, tvb, offset, GLOBEX_ILINK3_FILL_PX_SIZE, GLOBEX_ILINK3_FILL_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_fill_px, tvb, offset, GLOBEX_ILINK3_FILL_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_FILL_PX_SIZE;
 }
 
 /* Fill Qty */
-#define GLOBEX_ILINK3_FILL_QTY_NAME        "Fill Qty"
-#define GLOBEX_ILINK3_FILL_QTY_DESCRIPTION "Quantity bought or sold for this fill reason"
-#define GLOBEX_ILINK3_FILL_QTY_FIX         1365
-#define GLOBEX_ILINK3_FILL_QTY_FILTER      "globex.ilink3.fillqty"
-#define GLOBEX_ILINK3_FILL_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_FILL_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_FILL_QTY_MASK        0x0
-#define GLOBEX_ILINK3_FILL_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_FILL_QTY_SIZE        4
+#define GLOBEX_ILINK3_FILL_QTY_FIX  1365
+#define GLOBEX_ILINK3_FILL_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_fill_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_fill_qty, tvb, offset, GLOBEX_ILINK3_FILL_QTY_SIZE, GLOBEX_ILINK3_FILL_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_fill_qty, tvb, offset, GLOBEX_ILINK3_FILL_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_FILL_QTY_SIZE;
 }
 
 /* Fill Yield Type */
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_NAME        "Fill Yield Type"
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_DESCRIPTION "Enumeration of the Fill Reason field using Integer. This identifies the type of match algorithm"
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_FIX         1622
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_FILTER      "globex.ilink3.fillyieldtype"
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_FILL_YIELD_TYPE_SIZE        1
+#define GLOBEX_ILINK3_FILL_YIELD_TYPE_FIX  1622
+#define GLOBEX_ILINK3_FILL_YIELD_TYPE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_fill_yield_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_fill_yield_type, tvb, offset, GLOBEX_ILINK3_FILL_YIELD_TYPE_SIZE, GLOBEX_ILINK3_FILL_YIELD_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_fill_yield_type, tvb, offset, GLOBEX_ILINK3_FILL_YIELD_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_FILL_YIELD_TYPE_SIZE;
 }
 
 /* Financial Instrument Full Name */
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_NAME        "Financial Instrument Full Name"
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_DESCRIPTION "Long name of the instrument for TM Repo"
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_FIX         2714
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_FILTER      "globex.ilink3.financialinstrumentfullname"
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_TYPE        FT_STRING
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_MASK        0x0
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE        35
+#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_FIX  2714
+#define GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE 35
 
 static unsigned
 parse_globex_ilink3_financial_instrument_full_name(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_financial_instrument_full_name, tvb, offset, GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE, GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_financial_instrument_full_name, tvb, offset, GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_SIZE;
 }
 
 /* Firm */
-#define GLOBEX_ILINK3_FIRM_NAME        "Firm"
-#define GLOBEX_ILINK3_FIRM_DESCRIPTION "Firm ID"
-#define GLOBEX_ILINK3_FIRM_FIX         39007
-#define GLOBEX_ILINK3_FIRM_FILTER      "globex.ilink3.firm"
-#define GLOBEX_ILINK3_FIRM_TYPE        FT_STRING
-#define GLOBEX_ILINK3_FIRM_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_FIRM_MASK        0x0
-#define GLOBEX_ILINK3_FIRM_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_FIRM_SIZE        5
+#define GLOBEX_ILINK3_FIRM_FIX  39007
+#define GLOBEX_ILINK3_FIRM_SIZE 5
 
 static unsigned
 parse_globex_ilink3_firm(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_firm, tvb, offset, GLOBEX_ILINK3_FIRM_SIZE, GLOBEX_ILINK3_FIRM_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_firm, tvb, offset, GLOBEX_ILINK3_FIRM_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_FIRM_SIZE;
 }
 
 /* From Seq No */
-#define GLOBEX_ILINK3_FROM_SEQ_NO_NAME        "From Seq No"
-#define GLOBEX_ILINK3_FROM_SEQ_NO_DESCRIPTION "Sequence number of the first business message requested. This should not be greater than the latest sequence number from CME"
-#define GLOBEX_ILINK3_FROM_SEQ_NO_FIX         39018
-#define GLOBEX_ILINK3_FROM_SEQ_NO_FILTER      "globex.ilink3.fromseqno"
-#define GLOBEX_ILINK3_FROM_SEQ_NO_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_FROM_SEQ_NO_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_FROM_SEQ_NO_MASK        0x0
-#define GLOBEX_ILINK3_FROM_SEQ_NO_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_FROM_SEQ_NO_SIZE        4
+#define GLOBEX_ILINK3_FROM_SEQ_NO_FIX  39018
+#define GLOBEX_ILINK3_FROM_SEQ_NO_SIZE 4
 
 static unsigned
 parse_globex_ilink3_from_seq_no(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_from_seq_no, tvb, offset, GLOBEX_ILINK3_FROM_SEQ_NO_SIZE, GLOBEX_ILINK3_FROM_SEQ_NO_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_from_seq_no, tvb, offset, GLOBEX_ILINK3_FROM_SEQ_NO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_FROM_SEQ_NO_SIZE;
 }
 
 /* Future 30 */
-#define GLOBEX_ILINK3_FUTURE_30_NAME        "Future 30"
-#define GLOBEX_ILINK3_FUTURE_30_DESCRIPTION "Reserved for future use"
-#define GLOBEX_ILINK3_FUTURE_30_FIX         5239
-#define GLOBEX_ILINK3_FUTURE_30_FILTER      "globex.ilink3.future30"
-#define GLOBEX_ILINK3_FUTURE_30_TYPE        FT_STRING
-#define GLOBEX_ILINK3_FUTURE_30_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_FUTURE_30_MASK        0x0
-#define GLOBEX_ILINK3_FUTURE_30_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_FUTURE_30_SIZE        30
+#define GLOBEX_ILINK3_FUTURE_30_FIX  5239
+#define GLOBEX_ILINK3_FUTURE_30_SIZE 30
 
 static unsigned
 parse_globex_ilink3_future_30(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_future_30, tvb, offset, GLOBEX_ILINK3_FUTURE_30_SIZE, GLOBEX_ILINK3_FUTURE_30_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_future_30, tvb, offset, GLOBEX_ILINK3_FUTURE_30_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_FUTURE_30_SIZE;
 }
 
 /* Hmac Signature */
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_NAME     "Hmac Signature"
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_FIX      39005
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_FILTER   "globex.ilink3.hmacsignature"
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_TYPE     FT_BYTES
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_DISPLAY  BASE_NONE
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_MASK     0x0
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_ENCODING ENC_NA
-#define GLOBEX_ILINK3_HMAC_SIGNATURE_SIZE     32
+#define GLOBEX_ILINK3_HMAC_SIGNATURE_FIX  39005
+#define GLOBEX_ILINK3_HMAC_SIGNATURE_SIZE 32
 
 static unsigned
 parse_globex_ilink3_hmac_signature(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_hmac_signature, tvb, offset, GLOBEX_ILINK3_HMAC_SIGNATURE_SIZE, GLOBEX_ILINK3_HMAC_SIGNATURE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_hmac_signature, tvb, offset, GLOBEX_ILINK3_HMAC_SIGNATURE_SIZE, ENC_NA);
 
     return offset + GLOBEX_ILINK3_HMAC_SIGNATURE_SIZE;
 }
 
 /* Host Cross Id */
-#define GLOBEX_ILINK3_HOST_CROSS_ID_NAME        "Host Cross Id"
-#define GLOBEX_ILINK3_HOST_CROSS_ID_DESCRIPTION "Host assigned entity ID that can be used to reference all components of a cross; sides + strategy + legs. The HostCrossID will also be used to link together components of the cross order. For example, each individual execution report associated with the order will carry HostCrossID in order to tie them back together to the original cross order."
-#define GLOBEX_ILINK3_HOST_CROSS_ID_FIX         961
-#define GLOBEX_ILINK3_HOST_CROSS_ID_FILTER      "globex.ilink3.hostcrossid"
-#define GLOBEX_ILINK3_HOST_CROSS_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_HOST_CROSS_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_HOST_CROSS_ID_MASK        0x0
-#define GLOBEX_ILINK3_HOST_CROSS_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_HOST_CROSS_ID_SIZE        8
+#define GLOBEX_ILINK3_HOST_CROSS_ID_FIX  961
+#define GLOBEX_ILINK3_HOST_CROSS_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_host_cross_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_host_cross_id, tvb, offset, GLOBEX_ILINK3_HOST_CROSS_ID_SIZE, GLOBEX_ILINK3_HOST_CROSS_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_host_cross_id, tvb, offset, GLOBEX_ILINK3_HOST_CROSS_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_HOST_CROSS_ID_SIZE;
 }
 
 /* Idm Short Code */
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_NAME        "Idm Short Code"
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_DESCRIPTION "Represents the Investment Decision Maker Short Code. Applicable for EU fixed income markets only"
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_FIX         36023
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_FILTER      "globex.ilink3.idmshortcode"
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_MASK        0x0
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_IDM_SHORT_CODE_SIZE        8
+#define GLOBEX_ILINK3_IDM_SHORT_CODE_FIX  36023
+#define GLOBEX_ILINK3_IDM_SHORT_CODE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_idm_short_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_idm_short_code, tvb, offset, GLOBEX_ILINK3_IDM_SHORT_CODE_SIZE, GLOBEX_ILINK3_IDM_SHORT_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_idm_short_code, tvb, offset, GLOBEX_ILINK3_IDM_SHORT_CODE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_IDM_SHORT_CODE_SIZE;
 }
 
 /* Keep Alive Interval */
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_NAME        "Keep Alive Interval"
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_DESCRIPTION "The longest time in milliseconds the customer or CME could remain silent before sending a keep alive message"
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_FIX         39014
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_FILTER      "globex.ilink3.keepaliveinterval"
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_MASK        0x0
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_SIZE        2
+#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_FIX  39014
+#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_SIZE 2
 
 static unsigned
 parse_globex_ilink3_keep_alive_interval(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_keep_alive_interval, tvb, offset, GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_SIZE, GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_keep_alive_interval, tvb, offset, GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_SIZE;
 }
 
 /* Keep Alive Interval Lapsed */
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_NAME        "Keep Alive Interval Lapsed"
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_DESCRIPTION "This indicates if the Sequence message being sent by CME is to warn that one keep alive interval has lapsed without any message received from customer (this can also be sent from customer to CME)"
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_FIX         39016
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_FILTER      "globex.ilink3.keepaliveintervallapsed"
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_MASK        0x0
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_SIZE        1
+#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_FIX  39016
+#define GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_SIZE 1
 
 static const value_string globex_ilink3_keep_alive_interval_lapsed_vals[] = {
     { 0, "Not Lapsed" },
@@ -2626,21 +2066,14 @@ static const value_string globex_ilink3_keep_alive_interval_lapsed_vals[] = {
 static unsigned
 parse_globex_ilink3_keep_alive_interval_lapsed(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_keep_alive_interval_lapsed, tvb, offset, GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_SIZE, GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_keep_alive_interval_lapsed, tvb, offset, GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_SIZE;
 }
 
 /* Last Fragment */
-#define GLOBEX_ILINK3_LAST_FRAGMENT_NAME        "Last Fragment"
-#define GLOBEX_ILINK3_LAST_FRAGMENT_DESCRIPTION "Indicates whether the message is the last message in a sequence of messages to support fragmentation"
-#define GLOBEX_ILINK3_LAST_FRAGMENT_FIX         893
-#define GLOBEX_ILINK3_LAST_FRAGMENT_FILTER      "globex.ilink3.lastfragment"
-#define GLOBEX_ILINK3_LAST_FRAGMENT_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_LAST_FRAGMENT_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LAST_FRAGMENT_MASK        0x0
-#define GLOBEX_ILINK3_LAST_FRAGMENT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LAST_FRAGMENT_SIZE        1
+#define GLOBEX_ILINK3_LAST_FRAGMENT_FIX  893
+#define GLOBEX_ILINK3_LAST_FRAGMENT_SIZE 1
 
 static const value_string globex_ilink3_last_fragment_vals[] = {
     { 0, "False" },
@@ -2651,59 +2084,38 @@ static const value_string globex_ilink3_last_fragment_vals[] = {
 static unsigned
 parse_globex_ilink3_last_fragment(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_last_fragment, tvb, offset, GLOBEX_ILINK3_LAST_FRAGMENT_SIZE, GLOBEX_ILINK3_LAST_FRAGMENT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_last_fragment, tvb, offset, GLOBEX_ILINK3_LAST_FRAGMENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LAST_FRAGMENT_SIZE;
 }
 
 /* Last Px */
-#define GLOBEX_ILINK3_LAST_PX_NAME        "Last Px"
-#define GLOBEX_ILINK3_LAST_PX_DESCRIPTION "Price of this (last) fill"
-#define GLOBEX_ILINK3_LAST_PX_FIX         31
-#define GLOBEX_ILINK3_LAST_PX_FILTER      "globex.ilink3.lastpx"
-#define GLOBEX_ILINK3_LAST_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_LAST_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LAST_PX_MASK        0x0
-#define GLOBEX_ILINK3_LAST_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LAST_PX_SIZE        8
+#define GLOBEX_ILINK3_LAST_PX_FIX  31
+#define GLOBEX_ILINK3_LAST_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_last_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_last_px, tvb, offset, GLOBEX_ILINK3_LAST_PX_SIZE, GLOBEX_ILINK3_LAST_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_last_px, tvb, offset, GLOBEX_ILINK3_LAST_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LAST_PX_SIZE;
 }
 
 /* Last Qty */
-#define GLOBEX_ILINK3_LAST_QTY_NAME        "Last Qty"
-#define GLOBEX_ILINK3_LAST_QTY_DESCRIPTION "Quantity of shares bought/sold on this (last) fill"
-#define GLOBEX_ILINK3_LAST_QTY_FIX         32
-#define GLOBEX_ILINK3_LAST_QTY_FILTER      "globex.ilink3.lastqty"
-#define GLOBEX_ILINK3_LAST_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_LAST_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LAST_QTY_MASK        0x0
-#define GLOBEX_ILINK3_LAST_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LAST_QTY_SIZE        4
+#define GLOBEX_ILINK3_LAST_QTY_FIX  32
+#define GLOBEX_ILINK3_LAST_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_last_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_last_qty, tvb, offset, GLOBEX_ILINK3_LAST_QTY_SIZE, GLOBEX_ILINK3_LAST_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_last_qty, tvb, offset, GLOBEX_ILINK3_LAST_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LAST_QTY_SIZE;
 }
 
 /* Last Rpt Requested */
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_NAME        "Last Rpt Requested"
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_DESCRIPTION "Indicates whether this message is the last report message in response to an Order Mass Status Request. Required if responding to a Order Mass Status Request."
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_FIX         912
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_FILTER      "globex.ilink3.lastrptrequested"
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_MASK        0x0
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_SIZE        1
+#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_FIX  912
+#define GLOBEX_ILINK3_LAST_RPT_REQUESTED_SIZE 1
 
 static const value_string globex_ilink3_last_rpt_requested_vals[] = {
     { 0, "False" },
@@ -2728,211 +2140,134 @@ globex_ilink3_format_last_rpt_requested(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_last_rpt_requested(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_last_rpt_requested, tvb, offset, GLOBEX_ILINK3_LAST_RPT_REQUESTED_SIZE, GLOBEX_ILINK3_LAST_RPT_REQUESTED_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_last_rpt_requested, tvb, offset, GLOBEX_ILINK3_LAST_RPT_REQUESTED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LAST_RPT_REQUESTED_SIZE;
 }
 
 /* Last Uuid */
-#define GLOBEX_ILINK3_LAST_UUID_NAME        "Last Uuid"
-#define GLOBEX_ILINK3_LAST_UUID_DESCRIPTION "If RetransmitRequest is for a previous UUID then put that here otherwise put default null value"
-#define GLOBEX_ILINK3_LAST_UUID_FIX         39017
-#define GLOBEX_ILINK3_LAST_UUID_FILTER      "globex.ilink3.lastuuid"
-#define GLOBEX_ILINK3_LAST_UUID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_LAST_UUID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LAST_UUID_MASK        0x0
-#define GLOBEX_ILINK3_LAST_UUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LAST_UUID_SIZE        8
+#define GLOBEX_ILINK3_LAST_UUID_FIX  39017
+#define GLOBEX_ILINK3_LAST_UUID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_last_uuid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_last_uuid, tvb, offset, GLOBEX_ILINK3_LAST_UUID_SIZE, GLOBEX_ILINK3_LAST_UUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_last_uuid, tvb, offset, GLOBEX_ILINK3_LAST_UUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LAST_UUID_SIZE;
 }
 
 /* Leaves */
-#define GLOBEX_ILINK3_LEAVES_NAME        "Leaves"
-#define GLOBEX_ILINK3_LEAVES_DESCRIPTION "Quantity open for further execution; LeavesQty = OrderQty (38) - CumQty (14); Only present for outrights and spreads and not spread legs"
-#define GLOBEX_ILINK3_LEAVES_FIX         151
-#define GLOBEX_ILINK3_LEAVES_FILTER      "globex.ilink3.leaves"
-#define GLOBEX_ILINK3_LEAVES_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_LEAVES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEAVES_MASK        0x0
-#define GLOBEX_ILINK3_LEAVES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEAVES_SIZE        4
+#define GLOBEX_ILINK3_LEAVES_FIX  151
+#define GLOBEX_ILINK3_LEAVES_SIZE 4
 
 static unsigned
 parse_globex_ilink3_leaves(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leaves, tvb, offset, GLOBEX_ILINK3_LEAVES_SIZE, GLOBEX_ILINK3_LEAVES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leaves, tvb, offset, GLOBEX_ILINK3_LEAVES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEAVES_SIZE;
 }
 
 /* Leaves Qty */
-#define GLOBEX_ILINK3_LEAVES_QTY_NAME        "Leaves Qty"
-#define GLOBEX_ILINK3_LEAVES_QTY_DESCRIPTION "Quantity open for further execution; LeavesQty = OrderQty (38) - CumQty (14); Only present for outrights and spreads and not spread legs"
-#define GLOBEX_ILINK3_LEAVES_QTY_FIX         151
-#define GLOBEX_ILINK3_LEAVES_QTY_FILTER      "globex.ilink3.leavesqty"
-#define GLOBEX_ILINK3_LEAVES_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_LEAVES_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEAVES_QTY_MASK        0x0
-#define GLOBEX_ILINK3_LEAVES_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEAVES_QTY_SIZE        4
+#define GLOBEX_ILINK3_LEAVES_QTY_FIX  151
+#define GLOBEX_ILINK3_LEAVES_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_leaves_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leaves_qty, tvb, offset, GLOBEX_ILINK3_LEAVES_QTY_SIZE, GLOBEX_ILINK3_LEAVES_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leaves_qty, tvb, offset, GLOBEX_ILINK3_LEAVES_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEAVES_QTY_SIZE;
 }
 
 /* Leg Exec Id */
-#define GLOBEX_ILINK3_LEG_EXEC_ID_NAME        "Leg Exec Id"
-#define GLOBEX_ILINK3_LEG_EXEC_ID_DESCRIPTION "The ExecID (17) value corresponding to a trade leg."
-#define GLOBEX_ILINK3_LEG_EXEC_ID_FIX         1893
-#define GLOBEX_ILINK3_LEG_EXEC_ID_FILTER      "globex.ilink3.legexecid"
-#define GLOBEX_ILINK3_LEG_EXEC_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_LEG_EXEC_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEG_EXEC_ID_MASK        0x0
-#define GLOBEX_ILINK3_LEG_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_EXEC_ID_SIZE        8
+#define GLOBEX_ILINK3_LEG_EXEC_ID_FIX  1893
+#define GLOBEX_ILINK3_LEG_EXEC_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_leg_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_exec_id, tvb, offset, GLOBEX_ILINK3_LEG_EXEC_ID_SIZE, GLOBEX_ILINK3_LEG_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_exec_id, tvb, offset, GLOBEX_ILINK3_LEG_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_EXEC_ID_SIZE;
 }
 
 /* Leg Exec Ref Id */
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_NAME        "Leg Exec Ref Id"
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_DESCRIPTION "The original ExecID(17) value corresponding to trade leg which is being corrected"
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_FIX         1901
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_FILTER      "globex.ilink3.legexecrefid"
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_MASK        0x0
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_SIZE        8
+#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_FIX  1901
+#define GLOBEX_ILINK3_LEG_EXEC_REF_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_leg_exec_ref_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_exec_ref_id, tvb, offset, GLOBEX_ILINK3_LEG_EXEC_REF_ID_SIZE, GLOBEX_ILINK3_LEG_EXEC_REF_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_exec_ref_id, tvb, offset, GLOBEX_ILINK3_LEG_EXEC_REF_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_EXEC_REF_ID_SIZE;
 }
 
 /* Leg Last Px */
-#define GLOBEX_ILINK3_LEG_LAST_PX_NAME        "Leg Last Px"
-#define GLOBEX_ILINK3_LEG_LAST_PX_DESCRIPTION "Execution price assigned to a leg of a multileg instrument"
-#define GLOBEX_ILINK3_LEG_LAST_PX_FIX         637
-#define GLOBEX_ILINK3_LEG_LAST_PX_FILTER      "globex.ilink3.leglastpx"
-#define GLOBEX_ILINK3_LEG_LAST_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_LEG_LAST_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LEG_LAST_PX_MASK        0x0
-#define GLOBEX_ILINK3_LEG_LAST_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_LAST_PX_SIZE        8
+#define GLOBEX_ILINK3_LEG_LAST_PX_FIX  637
+#define GLOBEX_ILINK3_LEG_LAST_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_leg_last_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_last_px, tvb, offset, GLOBEX_ILINK3_LEG_LAST_PX_SIZE, GLOBEX_ILINK3_LEG_LAST_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_last_px, tvb, offset, GLOBEX_ILINK3_LEG_LAST_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_LAST_PX_SIZE;
 }
 
 /* Leg Last Qty */
-#define GLOBEX_ILINK3_LEG_LAST_QTY_NAME        "Leg Last Qty"
-#define GLOBEX_ILINK3_LEG_LAST_QTY_DESCRIPTION "Fill quantity for the leg instrument"
-#define GLOBEX_ILINK3_LEG_LAST_QTY_FIX         1418
-#define GLOBEX_ILINK3_LEG_LAST_QTY_FILTER      "globex.ilink3.leglastqty"
-#define GLOBEX_ILINK3_LEG_LAST_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_LEG_LAST_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEG_LAST_QTY_MASK        0x0
-#define GLOBEX_ILINK3_LEG_LAST_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_LAST_QTY_SIZE        4
+#define GLOBEX_ILINK3_LEG_LAST_QTY_FIX  1418
+#define GLOBEX_ILINK3_LEG_LAST_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_leg_last_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_last_qty, tvb, offset, GLOBEX_ILINK3_LEG_LAST_QTY_SIZE, GLOBEX_ILINK3_LEG_LAST_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_last_qty, tvb, offset, GLOBEX_ILINK3_LEG_LAST_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_LAST_QTY_SIZE;
 }
 
 /* Leg Price */
-#define GLOBEX_ILINK3_LEG_PRICE_NAME        "Leg Price"
-#define GLOBEX_ILINK3_LEG_PRICE_DESCRIPTION "Price of the futures contract as part of UDS Covered"
-#define GLOBEX_ILINK3_LEG_PRICE_FIX         566
-#define GLOBEX_ILINK3_LEG_PRICE_FILTER      "globex.ilink3.legprice"
-#define GLOBEX_ILINK3_LEG_PRICE_TYPE        FT_INT64
-#define GLOBEX_ILINK3_LEG_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LEG_PRICE_MASK        0x0
-#define GLOBEX_ILINK3_LEG_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_PRICE_SIZE        8
+#define GLOBEX_ILINK3_LEG_PRICE_FIX  566
+#define GLOBEX_ILINK3_LEG_PRICE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_leg_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_price, tvb, offset, GLOBEX_ILINK3_LEG_PRICE_SIZE, GLOBEX_ILINK3_LEG_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_price, tvb, offset, GLOBEX_ILINK3_LEG_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_PRICE_SIZE;
 }
 
 /* Leg Ratio Qty */
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_NAME        "Leg Ratio Qty"
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_DESCRIPTION "Specifies ratio for the instrument defined in this repeating group. Required for any UDS options leg. Optional for Covereds leg"
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_FIX         623
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_FILTER      "globex.ilink3.legratioqty"
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_MASK        0x0
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_RATIO_QTY_SIZE        1
+#define GLOBEX_ILINK3_LEG_RATIO_QTY_FIX  623
+#define GLOBEX_ILINK3_LEG_RATIO_QTY_SIZE 1
 
 static unsigned
 parse_globex_ilink3_leg_ratio_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_ratio_qty, tvb, offset, GLOBEX_ILINK3_LEG_RATIO_QTY_SIZE, GLOBEX_ILINK3_LEG_RATIO_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_ratio_qty, tvb, offset, GLOBEX_ILINK3_LEG_RATIO_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_RATIO_QTY_SIZE;
 }
 
 /* Leg Security Id */
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_NAME        "Leg Security Id"
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_DESCRIPTION "Multileg instrument's individual security's SecurityID"
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_FIX         602
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_FILTER      "globex.ilink3.legsecurityid"
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_TYPE        FT_INT32
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_MASK        0x0
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_SECURITY_ID_SIZE        4
+#define GLOBEX_ILINK3_LEG_SECURITY_ID_FIX  602
+#define GLOBEX_ILINK3_LEG_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_leg_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_security_id, tvb, offset, GLOBEX_ILINK3_LEG_SECURITY_ID_SIZE, GLOBEX_ILINK3_LEG_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_security_id, tvb, offset, GLOBEX_ILINK3_LEG_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_SECURITY_ID_SIZE;
 }
 
 /* Leg Side */
-#define GLOBEX_ILINK3_LEG_SIDE_NAME        "Leg Side"
-#define GLOBEX_ILINK3_LEG_SIDE_DESCRIPTION "The side of this individual leg of a multileg security"
-#define GLOBEX_ILINK3_LEG_SIDE_FIX         624
-#define GLOBEX_ILINK3_LEG_SIDE_FILTER      "globex.ilink3.legside"
-#define GLOBEX_ILINK3_LEG_SIDE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_LEG_SIDE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEG_SIDE_MASK        0x0
-#define GLOBEX_ILINK3_LEG_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_SIDE_SIZE        1
+#define GLOBEX_ILINK3_LEG_SIDE_FIX  624
+#define GLOBEX_ILINK3_LEG_SIDE_SIZE 1
 
 static const value_string globex_ilink3_leg_side_vals[] = {
     { 1, "Buy" },
@@ -2944,59 +2279,38 @@ static const value_string globex_ilink3_leg_side_vals[] = {
 static unsigned
 parse_globex_ilink3_leg_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_side, tvb, offset, GLOBEX_ILINK3_LEG_SIDE_SIZE, GLOBEX_ILINK3_LEG_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_side, tvb, offset, GLOBEX_ILINK3_LEG_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_SIDE_SIZE;
 }
 
 /* Leg Trade Id */
-#define GLOBEX_ILINK3_LEG_TRADE_ID_NAME        "Leg Trade Id"
-#define GLOBEX_ILINK3_LEG_TRADE_ID_DESCRIPTION "The TradeID value corresponding to a trade leg"
-#define GLOBEX_ILINK3_LEG_TRADE_ID_FIX         1894
-#define GLOBEX_ILINK3_LEG_TRADE_ID_FILTER      "globex.ilink3.legtradeid"
-#define GLOBEX_ILINK3_LEG_TRADE_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_LEG_TRADE_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_LEG_TRADE_ID_MASK        0x0
-#define GLOBEX_ILINK3_LEG_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_TRADE_ID_SIZE        4
+#define GLOBEX_ILINK3_LEG_TRADE_ID_FIX  1894
+#define GLOBEX_ILINK3_LEG_TRADE_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_leg_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_trade_id, tvb, offset, GLOBEX_ILINK3_LEG_TRADE_ID_SIZE, GLOBEX_ILINK3_LEG_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_trade_id, tvb, offset, GLOBEX_ILINK3_LEG_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_TRADE_ID_SIZE;
 }
 
 /* Leg Trade Ref Id */
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_NAME        "Leg Trade Ref Id"
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_DESCRIPTION "Refers to the original LegTradeID of the leg trade being corrected"
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_FIX         39023
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_FILTER      "globex.ilink3.legtraderefid"
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_MASK        0x0
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_SIZE        4
+#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_FIX  39023
+#define GLOBEX_ILINK3_LEG_TRADE_REF_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_leg_trade_ref_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_leg_trade_ref_id, tvb, offset, GLOBEX_ILINK3_LEG_TRADE_REF_ID_SIZE, GLOBEX_ILINK3_LEG_TRADE_REF_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_leg_trade_ref_id, tvb, offset, GLOBEX_ILINK3_LEG_TRADE_REF_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LEG_TRADE_REF_ID_SIZE;
 }
 
 /* Liquidity Flag */
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_NAME        "Liquidity Flag"
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_DESCRIPTION "Field added to capture if an order was submitted for market making obligation or not. Applicable only for EU BrokerTec and EBS MiFID regulated instruments"
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_FIX         9373
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_FILTER      "globex.ilink3.liquidityflag"
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_MASK        0x0
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_LIQUIDITY_FLAG_SIZE        1
+#define GLOBEX_ILINK3_LIQUIDITY_FLAG_FIX  9373
+#define GLOBEX_ILINK3_LIQUIDITY_FLAG_SIZE 1
 
 static const value_string globex_ilink3_liquidity_flag_vals[] = {
     { 0, "False" },
@@ -3021,21 +2335,14 @@ globex_ilink3_format_liquidity_flag(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_liquidity_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_liquidity_flag, tvb, offset, GLOBEX_ILINK3_LIQUIDITY_FLAG_SIZE, GLOBEX_ILINK3_LIQUIDITY_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_liquidity_flag, tvb, offset, GLOBEX_ILINK3_LIQUIDITY_FLAG_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_LIQUIDITY_FLAG_SIZE;
 }
 
 /* List Update Action */
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_NAME        "List Update Action"
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_DESCRIPTION "Indicates if all of the information sent in this message with a unique new PartyDetailsListRequestID is a new addition or deletion of existing information associated with an existing PartyDetailsListRequestID. For PartyDetailsListRequestID=FFFFFFFF this should always be set to A"
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_FIX         1324
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_FILTER      "globex.ilink3.listupdateaction"
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_MASK        0x0
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_SIZE        1
+#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_FIX  1324
+#define GLOBEX_ILINK3_LIST_UPDATE_ACTION_SIZE 1
 
 static const value_string globex_ilink3_list_update_action_vals[] = {
     { 'A', "Add" },
@@ -3046,59 +2353,38 @@ static const value_string globex_ilink3_list_update_action_vals[] = {
 static unsigned
 parse_globex_ilink3_list_update_action(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_list_update_action, tvb, offset, GLOBEX_ILINK3_LIST_UPDATE_ACTION_SIZE, GLOBEX_ILINK3_LIST_UPDATE_ACTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_list_update_action, tvb, offset, GLOBEX_ILINK3_LIST_UPDATE_ACTION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_LIST_UPDATE_ACTION_SIZE;
 }
 
 /* Location */
-#define GLOBEX_ILINK3_LOCATION_NAME        "Location"
-#define GLOBEX_ILINK3_LOCATION_DESCRIPTION "Text describing sender's location (i.e. geopraphic location and/or desk)"
-#define GLOBEX_ILINK3_LOCATION_FIX         9537
-#define GLOBEX_ILINK3_LOCATION_FILTER      "globex.ilink3.location"
-#define GLOBEX_ILINK3_LOCATION_TYPE        FT_STRING
-#define GLOBEX_ILINK3_LOCATION_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_LOCATION_MASK        0x0
-#define GLOBEX_ILINK3_LOCATION_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_LOCATION_SIZE        5
+#define GLOBEX_ILINK3_LOCATION_FIX  9537
+#define GLOBEX_ILINK3_LOCATION_SIZE 5
 
 static unsigned
 parse_globex_ilink3_location(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_location, tvb, offset, GLOBEX_ILINK3_LOCATION_SIZE, GLOBEX_ILINK3_LOCATION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_location, tvb, offset, GLOBEX_ILINK3_LOCATION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_LOCATION_SIZE;
 }
 
 /* Location Optional */
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_NAME        "Location Optional"
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_DESCRIPTION "Text describing sender's location (i.e. geopraphic location and/or desk)"
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_FIX         9537
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_FILTER      "globex.ilink3.locationoptional"
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_TYPE        FT_STRING
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_LOCATION_OPTIONAL_SIZE        5
+#define GLOBEX_ILINK3_LOCATION_OPTIONAL_FIX  9537
+#define GLOBEX_ILINK3_LOCATION_OPTIONAL_SIZE 5
 
 static unsigned
 parse_globex_ilink3_location_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_location_optional, tvb, offset, GLOBEX_ILINK3_LOCATION_OPTIONAL_SIZE, GLOBEX_ILINK3_LOCATION_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_location_optional, tvb, offset, GLOBEX_ILINK3_LOCATION_OPTIONAL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_LOCATION_OPTIONAL_SIZE;
 }
 
 /* Managed Order */
-#define GLOBEX_ILINK3_MANAGED_ORDER_NAME        "Managed Order"
-#define GLOBEX_ILINK3_MANAGED_ORDER_DESCRIPTION "Boolean: flags a managed order"
-#define GLOBEX_ILINK3_MANAGED_ORDER_FIX         6881
-#define GLOBEX_ILINK3_MANAGED_ORDER_FILTER      "globex.ilink3.managedorder"
-#define GLOBEX_ILINK3_MANAGED_ORDER_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MANAGED_ORDER_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MANAGED_ORDER_MASK        0x0
-#define GLOBEX_ILINK3_MANAGED_ORDER_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MANAGED_ORDER_SIZE        1
+#define GLOBEX_ILINK3_MANAGED_ORDER_FIX  6881
+#define GLOBEX_ILINK3_MANAGED_ORDER_SIZE 1
 
 static const value_string globex_ilink3_managed_order_vals[] = {
     { 0, "False" },
@@ -3123,56 +2409,36 @@ globex_ilink3_format_managed_order(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_managed_order(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_managed_order, tvb, offset, GLOBEX_ILINK3_MANAGED_ORDER_SIZE, GLOBEX_ILINK3_MANAGED_ORDER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_managed_order, tvb, offset, GLOBEX_ILINK3_MANAGED_ORDER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MANAGED_ORDER_SIZE;
 }
 
 /* Mantissa */
-#define GLOBEX_ILINK3_MANTISSA_NAME     "Mantissa"
-#define GLOBEX_ILINK3_MANTISSA_FILTER   "globex.ilink3.mantissa"
-#define GLOBEX_ILINK3_MANTISSA_TYPE     FT_INT64
-#define GLOBEX_ILINK3_MANTISSA_DISPLAY  BASE_CUSTOM
-#define GLOBEX_ILINK3_MANTISSA_MASK     0x0
-#define GLOBEX_ILINK3_MANTISSA_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MANTISSA_SIZE     8
+#define GLOBEX_ILINK3_MANTISSA_SIZE 8
 
 static unsigned
 parse_globex_ilink3_mantissa(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mantissa, tvb, offset, GLOBEX_ILINK3_MANTISSA_SIZE, GLOBEX_ILINK3_MANTISSA_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mantissa, tvb, offset, GLOBEX_ILINK3_MANTISSA_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MANTISSA_SIZE;
 }
 
 /* Mantissa 32 */
-#define GLOBEX_ILINK3_MANTISSA_32_NAME        "Mantissa 32"
-#define GLOBEX_ILINK3_MANTISSA_32_DESCRIPTION "mantissa"
-#define GLOBEX_ILINK3_MANTISSA_32_FILTER      "globex.ilink3.mantissa32"
-#define GLOBEX_ILINK3_MANTISSA_32_TYPE        FT_INT32
-#define GLOBEX_ILINK3_MANTISSA_32_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MANTISSA_32_MASK        0x0
-#define GLOBEX_ILINK3_MANTISSA_32_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MANTISSA_32_SIZE        4
+#define GLOBEX_ILINK3_MANTISSA_32_SIZE 4
 
 static unsigned
 parse_globex_ilink3_mantissa_32(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mantissa_32, tvb, offset, GLOBEX_ILINK3_MANTISSA_32_SIZE, GLOBEX_ILINK3_MANTISSA_32_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mantissa_32, tvb, offset, GLOBEX_ILINK3_MANTISSA_32_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MANTISSA_32_SIZE;
 }
 
 /* Manual Order Indicator */
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_NAME        "Manual Order Indicator"
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_DESCRIPTION "Indicates if the order was initially received manually (as opposed to electronically)"
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_FIX         1028
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_FILTER      "globex.ilink3.manualorderindicator"
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_MASK        0x0
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_SIZE        1
+#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_FIX  1028
+#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_SIZE 1
 
 static const value_string globex_ilink3_manual_order_indicator_vals[] = {
     { 0, "Automated" },
@@ -3183,21 +2449,14 @@ static const value_string globex_ilink3_manual_order_indicator_vals[] = {
 static unsigned
 parse_globex_ilink3_manual_order_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_manual_order_indicator, tvb, offset, GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_SIZE, GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_manual_order_indicator, tvb, offset, GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_SIZE;
 }
 
 /* Manual Order Indicator Optional */
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_NAME        "Manual Order Indicator Optional"
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_DESCRIPTION "Indicates if order was sent manually or generated by automated trading logic"
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_FIX         1028
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_FILTER      "globex.ilink3.manualorderindicatoroptional"
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_SIZE        1
+#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_FIX  1028
+#define GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_SIZE 1
 
 static const value_string globex_ilink3_manual_order_indicator_optional_vals[] = {
     { 0, "Automated" },
@@ -3222,40 +2481,26 @@ globex_ilink3_format_manual_order_indicator_optional(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_manual_order_indicator_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_manual_order_indicator_optional, tvb, offset, GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_SIZE, GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_manual_order_indicator_optional, tvb, offset, GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_SIZE;
 }
 
 /* Market Segment Id */
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_NAME        "Market Segment Id"
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_DESCRIPTION "Specifies the market segment (physical match engine partition) for which working orders should be cancelled. Conditionally Required if MassActionScope=\"Market Segment\" (Tag 1374=9). Will be ignored if present for any other criteria specified in MassActionScope besides Market Segment"
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_FIX         1300
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_FILTER      "globex.ilink3.marketsegmentid"
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_MASK        0x0
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_SIZE        1
+#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_FIX  1300
+#define GLOBEX_ILINK3_MARKET_SEGMENT_ID_SIZE 1
 
 static unsigned
 parse_globex_ilink3_market_segment_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_market_segment_id, tvb, offset, GLOBEX_ILINK3_MARKET_SEGMENT_ID_SIZE, GLOBEX_ILINK3_MARKET_SEGMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_market_segment_id, tvb, offset, GLOBEX_ILINK3_MARKET_SEGMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MARKET_SEGMENT_ID_SIZE;
 }
 
 /* Mass Action Ord Typ */
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_NAME        "Mass Action Ord Typ"
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_DESCRIPTION "If provided then only orders of this type will be cancelled. If absent then all order types will be cancelled"
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_FIX         40
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_FILTER      "globex.ilink3.massactionordtyp"
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_MASK        0x0
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE        1
+#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_FIX  40
+#define GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE 1
 
 static const value_string globex_ilink3_mass_action_ord_typ_vals[] = {
     { '2', "Limit" },
@@ -3273,59 +2518,38 @@ parse_globex_ilink3_mass_action_ord_typ(tvbuff_t *tvb, packet_info *pinfo _U_, p
         return offset + GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_ord_typ, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE, GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_ord_typ, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_SIZE;
 }
 
 /* Mass Action Reject Reason */
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_NAME        "Mass Action Reject Reason"
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_DESCRIPTION "Reason Order Mass Action Request was rejected. Required if Mass Action Response=0."
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_FIX         1376
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_FILTER      "globex.ilink3.massactionrejectreason"
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_MASK        0x0
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_SIZE        1
+#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_FIX  1376
+#define GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_SIZE 1
 
 static unsigned
 parse_globex_ilink3_mass_action_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_reject_reason, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_SIZE, GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_reject_reason, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_SIZE;
 }
 
 /* Mass Action Report Id */
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_NAME        "Mass Action Report Id"
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_DESCRIPTION "Unique ID of Order Mass Action Report as assigned by CME. If fragmented then all messages must have the same value."
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_FIX         1369
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_FILTER      "globex.ilink3.massactionreportid"
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_MASK        0x0
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_SIZE        8
+#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_FIX  1369
+#define GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_mass_action_report_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_report_id, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_SIZE, GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_report_id, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_SIZE;
 }
 
 /* Mass Action Response */
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_NAME        "Mass Action Response"
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_DESCRIPTION "Specifies the action taken by CME when it received the Order Mass Action Request."
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_FIX         1375
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_FILTER      "globex.ilink3.massactionresponse"
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_MASK        0x0
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_SIZE        1
+#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_FIX  1375
+#define GLOBEX_ILINK3_MASS_ACTION_RESPONSE_SIZE 1
 
 static const value_string globex_ilink3_mass_action_response_vals[] = {
     { 0, "Rejected" },
@@ -3336,21 +2560,14 @@ static const value_string globex_ilink3_mass_action_response_vals[] = {
 static unsigned
 parse_globex_ilink3_mass_action_response(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_response, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_RESPONSE_SIZE, GLOBEX_ILINK3_MASS_ACTION_RESPONSE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_response, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_RESPONSE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_ACTION_RESPONSE_SIZE;
 }
 
 /* Mass Action Scope */
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_NAME        "Mass Action Scope"
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_DESCRIPTION "Specifies the scope of the action"
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_FIX         1374
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_FILTER      "globex.ilink3.massactionscope"
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_MASK        0x0
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_SIZE        1
+#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_FIX  1374
+#define GLOBEX_ILINK3_MASS_ACTION_SCOPE_SIZE 1
 
 static const value_string globex_ilink3_mass_action_scope_vals[] = {
     { 1, "Instrument" },
@@ -3364,21 +2581,14 @@ static const value_string globex_ilink3_mass_action_scope_vals[] = {
 static unsigned
 parse_globex_ilink3_mass_action_scope(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_scope, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_SCOPE_SIZE, GLOBEX_ILINK3_MASS_ACTION_SCOPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_action_scope, tvb, offset, GLOBEX_ILINK3_MASS_ACTION_SCOPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_ACTION_SCOPE_SIZE;
 }
 
 /* Mass Cancel Request Type */
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_NAME        "Mass Cancel Request Type"
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_DESCRIPTION "If present — specifies the scope of the OrderMassActionRequest within the context of Session and Firm. If absent then all orders belonging to Session and Firm combination will be cancelled for specified MassActionScope"
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_FIX         6115
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_FILTER      "globex.ilink3.masscancelrequesttype"
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_SIZE        1
+#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_FIX  6115
+#define GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_SIZE 1
 
 static const value_string globex_ilink3_mass_cancel_request_type_vals[] = {
     { 100, "Sender Sub Id" },
@@ -3403,21 +2613,14 @@ globex_ilink3_format_mass_cancel_request_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_mass_cancel_request_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_cancel_request_type, tvb, offset, GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_SIZE, GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_cancel_request_type, tvb, offset, GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_SIZE;
 }
 
 /* Mass Cancel Tif */
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_NAME        "Mass Cancel Tif"
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_DESCRIPTION "If provided then only orders with this qualifier will be cancelled. If absent then all Day and GT orders will be cancelled"
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_FIX         59
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_FILTER      "globex.ilink3.masscanceltif"
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_MASK        0x0
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_CANCEL_TIF_SIZE        1
+#define GLOBEX_ILINK3_MASS_CANCEL_TIF_FIX  59
+#define GLOBEX_ILINK3_MASS_CANCEL_TIF_SIZE 1
 
 static const value_string globex_ilink3_mass_cancel_tif_vals[] = {
     { 0, "Day" },
@@ -3443,59 +2646,38 @@ globex_ilink3_format_mass_cancel_tif(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_mass_cancel_tif(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_cancel_tif, tvb, offset, GLOBEX_ILINK3_MASS_CANCEL_TIF_SIZE, GLOBEX_ILINK3_MASS_CANCEL_TIF_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_cancel_tif, tvb, offset, GLOBEX_ILINK3_MASS_CANCEL_TIF_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_CANCEL_TIF_SIZE;
 }
 
 /* Mass Status Req Id */
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_NAME        "Mass Status Req Id"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_DESCRIPTION "Unique ID of OrderMassStatusRequest as assigned by the customer and present in Execution Report as well"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_FIX         584
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_FILTER      "globex.ilink3.massstatusreqid"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_MASK        0x0
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_SIZE        8
+#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_FIX  584
+#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_mass_status_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_req_id, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_REQ_ID_SIZE, GLOBEX_ILINK3_MASS_STATUS_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_req_id, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_REQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_STATUS_REQ_ID_SIZE;
 }
 
 /* Mass Status Req Id Optional */
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_NAME        "Mass Status Req Id Optional"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_DESCRIPTION "Unique ID of Order Mass Status Request as assigned by the client system"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_FIX         584
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_FILTER      "globex.ilink3.massstatusreqidoptional"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_FIX  584
+#define GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_mass_status_req_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_req_id_optional, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_req_id_optional, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_SIZE;
 }
 
 /* Mass Status Req Type */
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_NAME        "Mass Status Req Type"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_DESCRIPTION "Specifies the scope of the OrderMassStatusRequest within the context of working orders only. Status will be returned for all orders matching the criteria specified here for Session and Firm"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_FIX         585
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_FILTER      "globex.ilink3.massstatusreqtype"
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_SIZE        1
+#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_FIX  585
+#define GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_SIZE 1
 
 static const value_string globex_ilink3_mass_status_req_type_vals[] = {
     { 1, "Instrument" },
@@ -3508,21 +2690,14 @@ static const value_string globex_ilink3_mass_status_req_type_vals[] = {
 static unsigned
 parse_globex_ilink3_mass_status_req_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_req_type, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_SIZE, GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_req_type, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_SIZE;
 }
 
 /* Mass Status Tif */
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_NAME        "Mass Status Tif"
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_DESCRIPTION "Specifies the scope of the OrderMassStatusRequest within the context of MassStatusRequestType (585) if present. Absence of this field is interpreted as Day, GTC and GTD. FAK is excluded since scope is limited to working orders only"
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_FIX         59
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_FILTER      "globex.ilink3.massstatustif"
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_MASK        0x0
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MASS_STATUS_TIF_SIZE        1
+#define GLOBEX_ILINK3_MASS_STATUS_TIF_FIX  59
+#define GLOBEX_ILINK3_MASS_STATUS_TIF_SIZE 1
 
 static const value_string globex_ilink3_mass_status_tif_vals[] = {
     { 0, "Day" },
@@ -3549,21 +2724,14 @@ globex_ilink3_format_mass_status_tif(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_mass_status_tif(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_tif, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_TIF_SIZE, GLOBEX_ILINK3_MASS_STATUS_TIF_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mass_status_tif, tvb, offset, GLOBEX_ILINK3_MASS_STATUS_TIF_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MASS_STATUS_TIF_SIZE;
 }
 
 /* Maturity Date */
-#define GLOBEX_ILINK3_MATURITY_DATE_NAME        "Maturity Date"
-#define GLOBEX_ILINK3_MATURITY_DATE_DESCRIPTION "Date of maturity"
-#define GLOBEX_ILINK3_MATURITY_DATE_FIX         541
-#define GLOBEX_ILINK3_MATURITY_DATE_FILTER      "globex.ilink3.maturitydate"
-#define GLOBEX_ILINK3_MATURITY_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_MATURITY_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_MATURITY_DATE_MASK        0x0
-#define GLOBEX_ILINK3_MATURITY_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MATURITY_DATE_SIZE        2
+#define GLOBEX_ILINK3_MATURITY_DATE_FIX  541
+#define GLOBEX_ILINK3_MATURITY_DATE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -3586,108 +2754,67 @@ parse_globex_ilink3_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_t
 }
 
 /* Max No Of Substitutions */
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_NAME        "Max No Of Substitutions"
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_DESCRIPTION "Max number of substitutions allowed. The value of 0 indicates that substitutions are not allowed."
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_FIX         37715
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_FILTER      "globex.ilink3.maxnoofsubstitutions"
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_MASK        0x0
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_SIZE        1
+#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_FIX  37715
+#define GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_SIZE 1
 
 static unsigned
 parse_globex_ilink3_max_no_of_substitutions(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_max_no_of_substitutions, tvb, offset, GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_SIZE, GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_max_no_of_substitutions, tvb, offset, GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_SIZE;
 }
 
 /* Md Trade Entry Id */
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_NAME        "Md Trade Entry Id"
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_DESCRIPTION "Market Data Trade Entry ID. This identifier is assigned to all trades that take place for an instrument at a particular price level"
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_FIX         37711
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_FILTER      "globex.ilink3.mdtradeentryid"
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_MASK        0x0
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_SIZE        4
+#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_FIX  37711
+#define GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_md_trade_entry_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_md_trade_entry_id, tvb, offset, GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_SIZE, GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_md_trade_entry_id, tvb, offset, GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_SIZE;
 }
 
 /* Memo */
-#define GLOBEX_ILINK3_MEMO_NAME        "Memo"
-#define GLOBEX_ILINK3_MEMO_DESCRIPTION "This general purpose text field could be mapped from iLink to Clearing STP for trades. Not available for use with the short format where PartyDetailsListRequestID not equal to FFFFFFFF. Available for use only with the long format where PartyDetailsListRequestID=FFFFFFFF"
-#define GLOBEX_ILINK3_MEMO_FIX         5149
-#define GLOBEX_ILINK3_MEMO_FILTER      "globex.ilink3.memo"
-#define GLOBEX_ILINK3_MEMO_TYPE        FT_STRING
-#define GLOBEX_ILINK3_MEMO_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_MEMO_MASK        0x0
-#define GLOBEX_ILINK3_MEMO_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_MEMO_SIZE        75
+#define GLOBEX_ILINK3_MEMO_FIX  5149
+#define GLOBEX_ILINK3_MEMO_SIZE 75
 
 static unsigned
 parse_globex_ilink3_memo(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_memo, tvb, offset, GLOBEX_ILINK3_MEMO_SIZE, GLOBEX_ILINK3_MEMO_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_memo, tvb, offset, GLOBEX_ILINK3_MEMO_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_MEMO_SIZE;
 }
 
 /* Message Length */
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_NAME     "Message Length"
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_FILTER   "globex.ilink3.messagelength"
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_TYPE     FT_UINT16
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_MASK     0x0
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MESSAGE_LENGTH_SIZE     2
+#define GLOBEX_ILINK3_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_globex_ilink3_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_message_length, tvb, offset, GLOBEX_ILINK3_MESSAGE_LENGTH_SIZE, GLOBEX_ILINK3_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_message_length, tvb, offset, GLOBEX_ILINK3_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MESSAGE_LENGTH_SIZE;
 }
 
 /* Min Qty */
-#define GLOBEX_ILINK3_MIN_QTY_NAME        "Min Qty"
-#define GLOBEX_ILINK3_MIN_QTY_DESCRIPTION "Minimum quantity of an order to be executed"
-#define GLOBEX_ILINK3_MIN_QTY_FIX         110
-#define GLOBEX_ILINK3_MIN_QTY_FILTER      "globex.ilink3.minqty"
-#define GLOBEX_ILINK3_MIN_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_MIN_QTY_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MIN_QTY_MASK        0x0
-#define GLOBEX_ILINK3_MIN_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MIN_QTY_SIZE        4
+#define GLOBEX_ILINK3_MIN_QTY_FIX  110
+#define GLOBEX_ILINK3_MIN_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_min_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_min_qty, tvb, offset, GLOBEX_ILINK3_MIN_QTY_SIZE, GLOBEX_ILINK3_MIN_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_min_qty, tvb, offset, GLOBEX_ILINK3_MIN_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MIN_QTY_SIZE;
 }
 
 /* Mm Protection Reset */
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_NAME        "Mm Protection Reset"
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_DESCRIPTION "When market maker protection is triggered CME will not accept any new quotes from the market maker for that product group until it receives a mass quote message with the MMProtectionReset flag set to true"
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_FIX         9773
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_FILTER      "globex.ilink3.mmprotectionreset"
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_MASK        0x0
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MM_PROTECTION_RESET_SIZE        1
+#define GLOBEX_ILINK3_MM_PROTECTION_RESET_FIX  9773
+#define GLOBEX_ILINK3_MM_PROTECTION_RESET_SIZE 1
 
 static const value_string globex_ilink3_mm_protection_reset_vals[] = {
     { 0, "False" },
@@ -3698,241 +2825,144 @@ static const value_string globex_ilink3_mm_protection_reset_vals[] = {
 static unsigned
 parse_globex_ilink3_mm_protection_reset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_mm_protection_reset, tvb, offset, GLOBEX_ILINK3_MM_PROTECTION_RESET_SIZE, GLOBEX_ILINK3_MM_PROTECTION_RESET_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_mm_protection_reset, tvb, offset, GLOBEX_ILINK3_MM_PROTECTION_RESET_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MM_PROTECTION_RESET_SIZE;
 }
 
 /* Month */
-#define GLOBEX_ILINK3_MONTH_NAME        "Month"
-#define GLOBEX_ILINK3_MONTH_DESCRIPTION "MM"
-#define GLOBEX_ILINK3_MONTH_FILTER      "globex.ilink3.month"
-#define GLOBEX_ILINK3_MONTH_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_MONTH_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_MONTH_MASK        0x0
-#define GLOBEX_ILINK3_MONTH_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MONTH_SIZE        1
+#define GLOBEX_ILINK3_MONTH_SIZE 1
 
 static unsigned
 parse_globex_ilink3_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_month, tvb, offset, GLOBEX_ILINK3_MONTH_SIZE, GLOBEX_ILINK3_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_month, tvb, offset, GLOBEX_ILINK3_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MONTH_SIZE;
 }
 
 /* Msg Count */
-#define GLOBEX_ILINK3_MSG_COUNT_NAME        "Msg Count"
-#define GLOBEX_ILINK3_MSG_COUNT_DESCRIPTION "Count of how many messages have not been applied"
-#define GLOBEX_ILINK3_MSG_COUNT_FIX         39019
-#define GLOBEX_ILINK3_MSG_COUNT_FILTER      "globex.ilink3.msgcount"
-#define GLOBEX_ILINK3_MSG_COUNT_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_MSG_COUNT_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MSG_COUNT_MASK        0x0
-#define GLOBEX_ILINK3_MSG_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MSG_COUNT_SIZE        4
+#define GLOBEX_ILINK3_MSG_COUNT_FIX  39019
+#define GLOBEX_ILINK3_MSG_COUNT_SIZE 4
 
 static unsigned
 parse_globex_ilink3_msg_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_msg_count, tvb, offset, GLOBEX_ILINK3_MSG_COUNT_SIZE, GLOBEX_ILINK3_MSG_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_msg_count, tvb, offset, GLOBEX_ILINK3_MSG_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MSG_COUNT_SIZE;
 }
 
 /* Msg Count 16 */
-#define GLOBEX_ILINK3_MSG_COUNT_16_NAME        "Msg Count 16"
-#define GLOBEX_ILINK3_MSG_COUNT_16_DESCRIPTION "Count of business messages requested"
-#define GLOBEX_ILINK3_MSG_COUNT_16_FIX         39019
-#define GLOBEX_ILINK3_MSG_COUNT_16_FILTER      "globex.ilink3.msgcount16"
-#define GLOBEX_ILINK3_MSG_COUNT_16_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_MSG_COUNT_16_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_MSG_COUNT_16_MASK        0x0
-#define GLOBEX_ILINK3_MSG_COUNT_16_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_MSG_COUNT_16_SIZE        2
+#define GLOBEX_ILINK3_MSG_COUNT_16_FIX  39019
+#define GLOBEX_ILINK3_MSG_COUNT_16_SIZE 2
 
 static unsigned
 parse_globex_ilink3_msg_count_16(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_msg_count_16, tvb, offset, GLOBEX_ILINK3_MSG_COUNT_16_SIZE, GLOBEX_ILINK3_MSG_COUNT_16_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_msg_count_16, tvb, offset, GLOBEX_ILINK3_MSG_COUNT_16_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_MSG_COUNT_16_SIZE;
 }
 
 /* Next Seq No */
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_NAME        "Next Seq No"
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_DESCRIPTION "Next expected message sequence number"
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_FIX         39013
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_FILTER      "globex.ilink3.nextseqno"
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_MASK        0x0
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_NEXT_SEQ_NO_SIZE        4
+#define GLOBEX_ILINK3_NEXT_SEQ_NO_FIX  39013
+#define GLOBEX_ILINK3_NEXT_SEQ_NO_SIZE 4
 
 static unsigned
 parse_globex_ilink3_next_seq_no(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_next_seq_no, tvb, offset, GLOBEX_ILINK3_NEXT_SEQ_NO_SIZE, GLOBEX_ILINK3_NEXT_SEQ_NO_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_next_seq_no, tvb, offset, GLOBEX_ILINK3_NEXT_SEQ_NO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_NEXT_SEQ_NO_SIZE;
 }
 
-/* Nh */
-#define GLOBEX_ILINK3_NH_NAME    "Nh"
-#define GLOBEX_ILINK3_NH_FILTER  "globex.ilink3.nh"
-#define GLOBEX_ILINK3_NH_TYPE    FT_BOOLEAN
-#define GLOBEX_ILINK3_NH_DISPLAY 8
-#define GLOBEX_ILINK3_NH_MASK    0x04
-
 /* No Processed Entries */
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_NAME        "No Processed Entries"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_DESCRIPTION "Number of quotes that have been accepted from the corresponding inbound message"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_FIX         9772
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_FILTER      "globex.ilink3.noprocessedentries"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_MASK        0x0
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_SIZE        1
+#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_FIX  9772
+#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_SIZE 1
 
 static unsigned
 parse_globex_ilink3_no_processed_entries(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_entries, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_SIZE, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_entries, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_SIZE;
 }
 
 /* No Processed Entries V85 */
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_NAME        "No Processed Entries"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_DESCRIPTION "Number of quotes successfully cancelled (if in response to a Quote Cancel message)"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_FIX         9772
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_FILTER      "globex.ilink3.noprocessedentries"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_MASK        0x0
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_SIZE        4
+#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_FIX  9772
+#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_SIZE 4
 
 static unsigned
 parse_globex_ilink3_no_processed_entries_v85(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_entries_v85, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_SIZE, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_entries_v85, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_SIZE;
 }
 
 /* No Processed Entries 32 */
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_NAME        "No Processed Entries 32"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_DESCRIPTION "Number of quotes successfully cancelled (if in response to a Quote Cancel message)"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_FIX         9772
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_FILTER      "globex.ilink3.noprocessedentries32"
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_MASK        0x0
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_SIZE        4
+#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_FIX  9772
+#define GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_SIZE 4
 
 static unsigned
 parse_globex_ilink3_no_processed_entries_32(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_entries_32, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_SIZE, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_entries_32, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_SIZE;
 }
 
 /* No Processed Quotes */
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_NAME        "No Processed Quotes"
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_DESCRIPTION "Number of quotes that have been accepted from the corresponding inbound message"
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_FIX         9772
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_FILTER      "globex.ilink3.noprocessedquotes"
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_MASK        0x0
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_SIZE        1
+#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_FIX  9772
+#define GLOBEX_ILINK3_NO_PROCESSED_QUOTES_SIZE 1
 
 static unsigned
 parse_globex_ilink3_no_processed_quotes(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_quotes, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_QUOTES_SIZE, GLOBEX_ILINK3_NO_PROCESSED_QUOTES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_no_processed_quotes, tvb, offset, GLOBEX_ILINK3_NO_PROCESSED_QUOTES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_NO_PROCESSED_QUOTES_SIZE;
 }
 
 /* Num In Group */
-#define GLOBEX_ILINK3_NUM_IN_GROUP_NAME     "Num In Group"
-#define GLOBEX_ILINK3_NUM_IN_GROUP_FILTER   "globex.ilink3.numingroup"
-#define GLOBEX_ILINK3_NUM_IN_GROUP_TYPE     FT_UINT8
-#define GLOBEX_ILINK3_NUM_IN_GROUP_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_NUM_IN_GROUP_MASK     0x0
-#define GLOBEX_ILINK3_NUM_IN_GROUP_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_NUM_IN_GROUP_SIZE     1
+#define GLOBEX_ILINK3_NUM_IN_GROUP_SIZE 1
 
 static unsigned
 parse_globex_ilink3_num_in_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_num_in_group, tvb, offset, GLOBEX_ILINK3_NUM_IN_GROUP_SIZE, GLOBEX_ILINK3_NUM_IN_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_num_in_group, tvb, offset, GLOBEX_ILINK3_NUM_IN_GROUP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_NUM_IN_GROUP_SIZE;
 }
 
-/* Ob */
-#define GLOBEX_ILINK3_OB_NAME    "Ob"
-#define GLOBEX_ILINK3_OB_FILTER  "globex.ilink3.ob"
-#define GLOBEX_ILINK3_OB_TYPE    FT_BOOLEAN
-#define GLOBEX_ILINK3_OB_DISPLAY 8
-#define GLOBEX_ILINK3_OB_MASK    0x02
-
 /* Offer Px */
-#define GLOBEX_ILINK3_OFFER_PX_NAME        "Offer Px"
-#define GLOBEX_ILINK3_OFFER_PX_DESCRIPTION "Offer price/rate. This goes together with offer size (tag 135). Note that either BidPx, OfferPx or both must be specified for a new quote. Resting quote can be cancelled by not providing either of these four parameters."
-#define GLOBEX_ILINK3_OFFER_PX_FIX         133
-#define GLOBEX_ILINK3_OFFER_PX_FILTER      "globex.ilink3.offerpx"
-#define GLOBEX_ILINK3_OFFER_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_OFFER_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_OFFER_PX_MASK        0x0
-#define GLOBEX_ILINK3_OFFER_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_OFFER_PX_SIZE        8
+#define GLOBEX_ILINK3_OFFER_PX_FIX  133
+#define GLOBEX_ILINK3_OFFER_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_offer_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_offer_px, tvb, offset, GLOBEX_ILINK3_OFFER_PX_SIZE, GLOBEX_ILINK3_OFFER_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_offer_px, tvb, offset, GLOBEX_ILINK3_OFFER_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_OFFER_PX_SIZE;
 }
 
 /* Offer Size */
-#define GLOBEX_ILINK3_OFFER_SIZE_NAME        "Offer Size"
-#define GLOBEX_ILINK3_OFFER_SIZE_DESCRIPTION "Quantity of offer. This goes together with offer price (tag 133)."
-#define GLOBEX_ILINK3_OFFER_SIZE_FIX         135
-#define GLOBEX_ILINK3_OFFER_SIZE_FILTER      "globex.ilink3.offersize"
-#define GLOBEX_ILINK3_OFFER_SIZE_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_OFFER_SIZE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_OFFER_SIZE_MASK        0x0
-#define GLOBEX_ILINK3_OFFER_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_OFFER_SIZE_SIZE        4
+#define GLOBEX_ILINK3_OFFER_SIZE_FIX  135
+#define GLOBEX_ILINK3_OFFER_SIZE_SIZE 4
 
 static unsigned
 parse_globex_ilink3_offer_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_offer_size, tvb, offset, GLOBEX_ILINK3_OFFER_SIZE_SIZE, GLOBEX_ILINK3_OFFER_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_offer_size, tvb, offset, GLOBEX_ILINK3_OFFER_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_OFFER_SIZE_SIZE;
 }
 
 /* Ofm Override */
-#define GLOBEX_ILINK3_OFM_OVERRIDE_NAME        "Ofm Override"
-#define GLOBEX_ILINK3_OFM_OVERRIDE_DESCRIPTION "Flag indicating whether the order quantity stipulated on replace request should be entered into the market as stated without reduction for any fills that have occurred. Also once enabled in the order chain it cannot be disabled"
-#define GLOBEX_ILINK3_OFM_OVERRIDE_FIX         9768
-#define GLOBEX_ILINK3_OFM_OVERRIDE_FILTER      "globex.ilink3.ofmoverride"
-#define GLOBEX_ILINK3_OFM_OVERRIDE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_OFM_OVERRIDE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_OFM_OVERRIDE_MASK        0x0
-#define GLOBEX_ILINK3_OFM_OVERRIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_OFM_OVERRIDE_SIZE        1
+#define GLOBEX_ILINK3_OFM_OVERRIDE_FIX  9768
+#define GLOBEX_ILINK3_OFM_OVERRIDE_SIZE 1
 
 static const value_string globex_ilink3_ofm_override_vals[] = {
     { 0, "Disabled" },
@@ -3943,40 +2973,26 @@ static const value_string globex_ilink3_ofm_override_vals[] = {
 static unsigned
 parse_globex_ilink3_ofm_override(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ofm_override, tvb, offset, GLOBEX_ILINK3_OFM_OVERRIDE_SIZE, GLOBEX_ILINK3_OFM_OVERRIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ofm_override, tvb, offset, GLOBEX_ILINK3_OFM_OVERRIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_OFM_OVERRIDE_SIZE;
 }
 
 /* Ord Rej Reason */
-#define GLOBEX_ILINK3_ORD_REJ_REASON_NAME        "Ord Rej Reason"
-#define GLOBEX_ILINK3_ORD_REJ_REASON_DESCRIPTION "Code to identify reason for order rejection"
-#define GLOBEX_ILINK3_ORD_REJ_REASON_FIX         103
-#define GLOBEX_ILINK3_ORD_REJ_REASON_FILTER      "globex.ilink3.ordrejreason"
-#define GLOBEX_ILINK3_ORD_REJ_REASON_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_ORD_REJ_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORD_REJ_REASON_MASK        0x0
-#define GLOBEX_ILINK3_ORD_REJ_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORD_REJ_REASON_SIZE        2
+#define GLOBEX_ILINK3_ORD_REJ_REASON_FIX  103
+#define GLOBEX_ILINK3_ORD_REJ_REASON_SIZE 2
 
 static unsigned
 parse_globex_ilink3_ord_rej_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_rej_reason, tvb, offset, GLOBEX_ILINK3_ORD_REJ_REASON_SIZE, GLOBEX_ILINK3_ORD_REJ_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_rej_reason, tvb, offset, GLOBEX_ILINK3_ORD_REJ_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORD_REJ_REASON_SIZE;
 }
 
 /* Ord Status */
-#define GLOBEX_ILINK3_ORD_STATUS_NAME        "Ord Status"
-#define GLOBEX_ILINK3_ORD_STATUS_DESCRIPTION "Identifies status of order"
-#define GLOBEX_ILINK3_ORD_STATUS_FIX         39
-#define GLOBEX_ILINK3_ORD_STATUS_FILTER      "globex.ilink3.ordstatus"
-#define GLOBEX_ILINK3_ORD_STATUS_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_ORD_STATUS_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_ORD_STATUS_MASK        0x0
-#define GLOBEX_ILINK3_ORD_STATUS_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORD_STATUS_SIZE        1
+#define GLOBEX_ILINK3_ORD_STATUS_FIX  39
+#define GLOBEX_ILINK3_ORD_STATUS_SIZE 1
 
 static const value_string globex_ilink3_ord_status_vals[] = {
     { '0', "New" },
@@ -3995,59 +3011,38 @@ static const value_string globex_ilink3_ord_status_vals[] = {
 static unsigned
 parse_globex_ilink3_ord_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_status, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_SIZE, GLOBEX_ILINK3_ORD_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_status, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORD_STATUS_SIZE;
 }
 
 /* Ord Status Req Id */
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_NAME        "Ord Status Req Id"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_DESCRIPTION "Used to uniquely identify a specific Order Status Request message. Echoed back on Execution Report as well"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_FIX         790
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_FILTER      "globex.ilink3.ordstatusreqid"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_SIZE        8
+#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_FIX  790
+#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_ord_status_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_req_id, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_REQ_ID_SIZE, GLOBEX_ILINK3_ORD_STATUS_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_req_id, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_REQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORD_STATUS_REQ_ID_SIZE;
 }
 
 /* Ord Status Req Id Optional */
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_NAME        "Ord Status Req Id Optional"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_DESCRIPTION "Used to uniquely identify a specific Order Status Request message"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_FIX         790
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_FILTER      "globex.ilink3.ordstatusreqidoptional"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_FIX  790
+#define GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_ord_status_req_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_req_id_optional, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_req_id_optional, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_SIZE;
 }
 
 /* Ord Status Req Type */
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_NAME        "Ord Status Req Type"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_DESCRIPTION "If present — specifies the scope of the OrderMassStatusRequest within the context of MassStatusRequestType (585) and Session and Firm for working orders only. Status will be returned for all orders matching the criteria specified here for Session and Firm combination"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_FIX         5000
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_FILTER      "globex.ilink3.ordstatusreqtype"
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_SIZE        1
+#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_FIX  5000
+#define GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_SIZE 1
 
 static const value_string globex_ilink3_ord_status_req_type_vals[] = {
     { 100, "Sender Sub Id" },
@@ -4072,21 +3067,14 @@ globex_ilink3_format_ord_status_req_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_ord_status_req_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_req_type, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_SIZE, GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_req_type, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_SIZE;
 }
 
 /* Ord Status Trd */
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_NAME        "Ord Status Trd"
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_DESCRIPTION "Identifies status of order as partially filled or completely filled"
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_FIX         39
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_FILTER      "globex.ilink3.ordstatustrd"
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_MASK        0x0
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_SIZE        1
+#define GLOBEX_ILINK3_ORD_STATUS_TRD_FIX  39
+#define GLOBEX_ILINK3_ORD_STATUS_TRD_SIZE 1
 
 static const value_string globex_ilink3_ord_status_trd_vals[] = {
     { 1, "Partially Filled" },
@@ -4097,21 +3085,14 @@ static const value_string globex_ilink3_ord_status_trd_vals[] = {
 static unsigned
 parse_globex_ilink3_ord_status_trd(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_trd, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_TRD_SIZE, GLOBEX_ILINK3_ORD_STATUS_TRD_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_trd, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_TRD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORD_STATUS_TRD_SIZE;
 }
 
 /* Ord Status Trd Cxl */
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_NAME        "Ord Status Trd Cxl"
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_DESCRIPTION "Identifies status of order as trade cancellation or correction"
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_FIX         39
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_FILTER      "globex.ilink3.ordstatustrdcxl"
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_MASK        0x0
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_SIZE        1
+#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_FIX  39
+#define GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_SIZE 1
 
 static const value_string globex_ilink3_ord_status_trd_cxl_vals[] = {
     { 'G', "Trade Correction" },
@@ -4122,21 +3103,14 @@ static const value_string globex_ilink3_ord_status_trd_cxl_vals[] = {
 static unsigned
 parse_globex_ilink3_ord_status_trd_cxl(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_trd_cxl, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_SIZE, GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_status_trd_cxl, tvb, offset, GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_SIZE;
 }
 
 /* Ord Type */
-#define GLOBEX_ILINK3_ORD_TYPE_NAME        "Ord Type"
-#define GLOBEX_ILINK3_ORD_TYPE_DESCRIPTION "Order type"
-#define GLOBEX_ILINK3_ORD_TYPE_FIX         40
-#define GLOBEX_ILINK3_ORD_TYPE_FILTER      "globex.ilink3.ordtype"
-#define GLOBEX_ILINK3_ORD_TYPE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_ORD_TYPE_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_ORD_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_ORD_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORD_TYPE_SIZE        1
+#define GLOBEX_ILINK3_ORD_TYPE_FIX  40
+#define GLOBEX_ILINK3_ORD_TYPE_SIZE 1
 
 static const value_string globex_ilink3_ord_type_vals[] = {
     { '1', "Marketwith Protection" },
@@ -4150,21 +3124,14 @@ static const value_string globex_ilink3_ord_type_vals[] = {
 static unsigned
 parse_globex_ilink3_ord_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_type, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_SIZE, GLOBEX_ILINK3_ORD_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_type, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORD_TYPE_SIZE;
 }
 
 /* Ord Type Optional */
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_NAME        "Ord Type Optional"
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_DESCRIPTION "Order type."
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_FIX         40
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_FILTER      "globex.ilink3.ordtypeoptional"
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE        1
+#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_FIX  40
+#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE 1
 
 static const value_string globex_ilink3_ord_type_optional_vals[] = {
     { '1', "Market With Protection" },
@@ -4185,21 +3152,14 @@ parse_globex_ilink3_ord_type_optional(tvbuff_t *tvb, packet_info *pinfo _U_, pro
         return offset + GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_type_optional, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_type_optional, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_SIZE;
 }
 
 /* Ord Type Optional V86 */
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_NAME        "Ord Type Optional"
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_DESCRIPTION "Order type."
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_FIX         40
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_FILTER      "globex.ilink3.ordtypeoptional"
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_MASK        0x0
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_SIZE        1
+#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_FIX  40
+#define GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_SIZE 1
 
 static const value_string globex_ilink3_ord_type_optional_v86_vals[] = {
     { '1', "Market With Protection" },
@@ -4213,116 +3173,74 @@ static const value_string globex_ilink3_ord_type_optional_v86_vals[] = {
 static unsigned
 parse_globex_ilink3_ord_type_optional_v86(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ord_type_optional_v86, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_SIZE, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ord_type_optional_v86, tvb, offset, GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_SIZE;
 }
 
 /* Order Event Exec Id */
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_NAME        "Order Event Exec Id"
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_DESCRIPTION "This is a unique ID which ties together a specific fill between two orders; It will be unique per instrument per day"
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_FIX         1797
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_FILTER      "globex.ilink3.ordereventexecid"
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_SIZE        4
+#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_FIX  1797
+#define GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_order_event_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_event_exec_id, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_SIZE, GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_event_exec_id, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_SIZE;
 }
 
 /* Order Event Px */
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_NAME        "Order Event Px"
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_DESCRIPTION "Refers to the fill price; same as LastPx (Tag 31)"
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_FIX         1799
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_FILTER      "globex.ilink3.ordereventpx"
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_EVENT_PX_SIZE        8
+#define GLOBEX_ILINK3_ORDER_EVENT_PX_FIX  1799
+#define GLOBEX_ILINK3_ORDER_EVENT_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_order_event_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_event_px, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_PX_SIZE, GLOBEX_ILINK3_ORDER_EVENT_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_event_px, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_EVENT_PX_SIZE;
 }
 
 /* Order Event Qty */
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_NAME        "Order Event Qty"
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_DESCRIPTION "Refers to the specific fill quantity between this order and the opposite order"
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_FIX         1800
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_FILTER      "globex.ilink3.ordereventqty"
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_EVENT_QTY_SIZE        4
+#define GLOBEX_ILINK3_ORDER_EVENT_QTY_FIX  1800
+#define GLOBEX_ILINK3_ORDER_EVENT_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_order_event_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_event_qty, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_QTY_SIZE, GLOBEX_ILINK3_ORDER_EVENT_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_event_qty, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_EVENT_QTY_SIZE;
 }
 
 /* Order Event Reason */
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_NAME        "Order Event Reason"
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_DESCRIPTION "Action that caused the event to ocurr. 100=Binary Trade Reporting"
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_FIX         1798
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_FILTER      "globex.ilink3.ordereventreason"
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_EVENT_REASON_SIZE        1
+#define GLOBEX_ILINK3_ORDER_EVENT_REASON_FIX  1798
+#define GLOBEX_ILINK3_ORDER_EVENT_REASON_SIZE 1
 
 static unsigned
 parse_globex_ilink3_order_event_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_event_reason, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_REASON_SIZE, GLOBEX_ILINK3_ORDER_EVENT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_event_reason, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_EVENT_REASON_SIZE;
 }
 
 /* Order Event Text */
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_NAME        "Order Event Text"
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_DESCRIPTION "Will not be present for BrokerTec US; Will be populated with the firm ID of the opposite order for BrokerTec EU bilateral trades"
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_FIX         1802
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_FILTER      "globex.ilink3.ordereventtext"
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_TYPE        FT_STRING
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_SIZE        5
+#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_FIX  1802
+#define GLOBEX_ILINK3_ORDER_EVENT_TEXT_SIZE 5
 
 static unsigned
 parse_globex_ilink3_order_event_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_event_text, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_TEXT_SIZE, GLOBEX_ILINK3_ORDER_EVENT_TEXT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_event_text, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_TEXT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORDER_EVENT_TEXT_SIZE;
 }
 
 /* Order Event Type */
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_NAME        "Order Event Type"
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_DESCRIPTION "The type of event affecting an order"
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_FIX         1796
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_FILTER      "globex.ilink3.ordereventtype"
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_SIZE        1
+#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_FIX  1796
+#define GLOBEX_ILINK3_ORDER_EVENT_TYPE_SIZE 1
 
 static const value_string globex_ilink3_order_event_type_vals[] = {
     { 4, "Partially Filled" },
@@ -4347,297 +3265,185 @@ globex_ilink3_format_order_event_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_order_event_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_event_type, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_TYPE_SIZE, GLOBEX_ILINK3_ORDER_EVENT_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_event_type, tvb, offset, GLOBEX_ILINK3_ORDER_EVENT_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_EVENT_TYPE_SIZE;
 }
 
 /* Order Id */
-#define GLOBEX_ILINK3_ORDER_ID_NAME        "Order Id"
-#define GLOBEX_ILINK3_ORDER_ID_DESCRIPTION "Unique identifier for order as assigned by the exchange. Uniqueness is guaranteed within a single trading day across all instruments."
-#define GLOBEX_ILINK3_ORDER_ID_FIX         37
-#define GLOBEX_ILINK3_ORDER_ID_FILTER      "globex.ilink3.orderid"
-#define GLOBEX_ILINK3_ORDER_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_ORDER_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORDER_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_ID_SIZE        8
+#define GLOBEX_ILINK3_ORDER_ID_FIX  37
+#define GLOBEX_ILINK3_ORDER_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_id, tvb, offset, GLOBEX_ILINK3_ORDER_ID_SIZE, GLOBEX_ILINK3_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_id, tvb, offset, GLOBEX_ILINK3_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_ID_SIZE;
 }
 
 /* Order Id Optional */
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_NAME        "Order Id Optional"
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_DESCRIPTION "Unique identifier for order as assigned by the exchange. Uniqueness is guaranteed within a single trading day across all instruments."
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_FIX         37
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_FILTER      "globex.ilink3.orderidoptional"
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_FIX  37
+#define GLOBEX_ILINK3_ORDER_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_order_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_id_optional, tvb, offset, GLOBEX_ILINK3_ORDER_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_ORDER_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_id_optional, tvb, offset, GLOBEX_ILINK3_ORDER_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_ID_OPTIONAL_SIZE;
 }
 
 /* Order Qty */
-#define GLOBEX_ILINK3_ORDER_QTY_NAME        "Order Qty"
-#define GLOBEX_ILINK3_ORDER_QTY_DESCRIPTION "Number of shares or contracts ordered"
-#define GLOBEX_ILINK3_ORDER_QTY_FIX         38
-#define GLOBEX_ILINK3_ORDER_QTY_FILTER      "globex.ilink3.orderqty"
-#define GLOBEX_ILINK3_ORDER_QTY_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_ORDER_QTY_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORDER_QTY_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_QTY_SIZE        4
+#define GLOBEX_ILINK3_ORDER_QTY_FIX  38
+#define GLOBEX_ILINK3_ORDER_QTY_SIZE 4
 
 static unsigned
 parse_globex_ilink3_order_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_qty, tvb, offset, GLOBEX_ILINK3_ORDER_QTY_SIZE, GLOBEX_ILINK3_ORDER_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_qty, tvb, offset, GLOBEX_ILINK3_ORDER_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_QTY_SIZE;
 }
 
 /* Order Qty Optional */
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_NAME        "Order Qty Optional"
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_DESCRIPTION "RFQ quantity"
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_FIX         38
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_FILTER      "globex.ilink3.orderqtyoptional"
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_SIZE        4
+#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_FIX  38
+#define GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_ilink3_order_qty_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_qty_optional, tvb, offset, GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_SIZE, GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_qty_optional, tvb, offset, GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_SIZE;
 }
 
 /* Order Request Id */
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_NAME        "Order Request Id"
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_DESCRIPTION "Use OrderRequestID to identify a request to enter, modify or delete an order and echo the value on the ExecutionReport representing the response"
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_FIX         2422
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_FILTER      "globex.ilink3.orderrequestid"
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORDER_REQUEST_ID_SIZE        8
+#define GLOBEX_ILINK3_ORDER_REQUEST_ID_FIX  2422
+#define GLOBEX_ILINK3_ORDER_REQUEST_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_order_request_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_order_request_id, tvb, offset, GLOBEX_ILINK3_ORDER_REQUEST_ID_SIZE, GLOBEX_ILINK3_ORDER_REQUEST_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_order_request_id, tvb, offset, GLOBEX_ILINK3_ORDER_REQUEST_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORDER_REQUEST_ID_SIZE;
 }
 
 /* Orig Order User */
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_NAME        "Orig Order User"
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_DESCRIPTION "Represents the original sender comp for whom orders or quotes are to be cancelled"
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_FIX         9937
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_FILTER      "globex.ilink3.origorderuser"
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_TYPE        FT_STRING
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_MASK        0x0
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORIG_ORDER_USER_SIZE        8
+#define GLOBEX_ILINK3_ORIG_ORDER_USER_FIX  9937
+#define GLOBEX_ILINK3_ORIG_ORDER_USER_SIZE 8
 
 static unsigned
 parse_globex_ilink3_orig_order_user(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_orig_order_user, tvb, offset, GLOBEX_ILINK3_ORIG_ORDER_USER_SIZE, GLOBEX_ILINK3_ORIG_ORDER_USER_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_orig_order_user, tvb, offset, GLOBEX_ILINK3_ORIG_ORDER_USER_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORIG_ORDER_USER_SIZE;
 }
 
 /* Orig Secondary Execution Id */
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_NAME        "Orig Secondary Execution Id"
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_DESCRIPTION "Unique identifier of the fill which is being corrected"
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_FIX         9703
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_FILTER      "globex.ilink3.origsecondaryexecutionid"
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_SIZE        8
+#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_FIX  9703
+#define GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_orig_secondary_execution_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_orig_secondary_execution_id, tvb, offset, GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_SIZE, GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_orig_secondary_execution_id, tvb, offset, GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_SIZE;
 }
 
 /* Orig Side Trade Id */
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_NAME        "Orig Side Trade Id"
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_DESCRIPTION "Refers back to the unique ID assigned to the corrected trade"
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_FIX         1507
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_FILTER      "globex.ilink3.origsidetradeid"
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_SIZE        4
+#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_FIX  1507
+#define GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_orig_side_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_orig_side_trade_id, tvb, offset, GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_SIZE, GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_orig_side_trade_id, tvb, offset, GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_SIZE;
 }
 
 /* OrigClOrdId */
-#define GLOBEX_ILINK3_ORIGCLORDID_NAME        "OrigClOrdId"
-#define GLOBEX_ILINK3_ORIGCLORDID_DESCRIPTION "Contains the ClOrd of the cancelled order"
-#define GLOBEX_ILINK3_ORIGCLORDID_FIX         41
-#define GLOBEX_ILINK3_ORIGCLORDID_FILTER      "globex.ilink3.origclordid"
-#define GLOBEX_ILINK3_ORIGCLORDID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_ORIGCLORDID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_ORIGCLORDID_MASK        0x0
-#define GLOBEX_ILINK3_ORIGCLORDID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_ORIGCLORDID_SIZE        20
+#define GLOBEX_ILINK3_ORIGCLORDID_FIX  41
+#define GLOBEX_ILINK3_ORIGCLORDID_SIZE 20
 
 static unsigned
 parse_globex_ilink3_origclordid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_origclordid, tvb, offset, GLOBEX_ILINK3_ORIGCLORDID_SIZE, GLOBEX_ILINK3_ORIGCLORDID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_origclordid, tvb, offset, GLOBEX_ILINK3_ORIGCLORDID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_ORIGCLORDID_SIZE;
 }
 
 /* Original Order Event Exec Id */
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_NAME        "Original Order Event Exec Id"
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_DESCRIPTION "Contains the previous OrderEventExecID value (Tag 1797) of the trade being adjusted or busted"
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_FIX         6555
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_FILTER      "globex.ilink3.originalordereventexecid"
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_MASK        0x0
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_SIZE        4
+#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_FIX  6555
+#define GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_original_order_event_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_original_order_event_exec_id, tvb, offset, GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_SIZE, GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_original_order_event_exec_id, tvb, offset, GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_SIZE;
 }
 
 /* Ownership */
-#define GLOBEX_ILINK3_OWNERSHIP_NAME        "Ownership"
-#define GLOBEX_ILINK3_OWNERSHIP_DESCRIPTION "Specifies the owner of the work up private phase"
-#define GLOBEX_ILINK3_OWNERSHIP_FIX         7191
-#define GLOBEX_ILINK3_OWNERSHIP_FILTER      "globex.ilink3.ownership"
-#define GLOBEX_ILINK3_OWNERSHIP_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_OWNERSHIP_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_OWNERSHIP_MASK        0x0
-#define GLOBEX_ILINK3_OWNERSHIP_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_OWNERSHIP_SIZE        1
+#define GLOBEX_ILINK3_OWNERSHIP_FIX  7191
+#define GLOBEX_ILINK3_OWNERSHIP_SIZE 1
 
 static unsigned
 parse_globex_ilink3_ownership(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ownership, tvb, offset, GLOBEX_ILINK3_OWNERSHIP_SIZE, GLOBEX_ILINK3_OWNERSHIP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ownership, tvb, offset, GLOBEX_ILINK3_OWNERSHIP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_OWNERSHIP_SIZE;
 }
 
 /* Padding 272 */
-#define GLOBEX_ILINK3_PADDING_272_NAME        "Padding 272"
-#define GLOBEX_ILINK3_PADDING_272_DESCRIPTION "272 bytes padding"
-#define GLOBEX_ILINK3_PADDING_272_FILTER      "globex.ilink3.padding272"
-#define GLOBEX_ILINK3_PADDING_272_TYPE        FT_BYTES
-#define GLOBEX_ILINK3_PADDING_272_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_PADDING_272_MASK        0x0
-#define GLOBEX_ILINK3_PADDING_272_ENCODING    ENC_NA
-#define GLOBEX_ILINK3_PADDING_272_SIZE        272
+#define GLOBEX_ILINK3_PADDING_272_SIZE 272
 
 /* Party Detail Definition Status */
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_NAME        "Party Detail Definition Status"
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_DESCRIPTION "Status of party detail definition for one party"
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_FIX         1879
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_FILTER      "globex.ilink3.partydetaildefinitionstatus"
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_SIZE        1
+#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_FIX  1879
+#define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_SIZE 1
 
 static unsigned
 parse_globex_ilink3_party_detail_definition_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_definition_status, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_SIZE, GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_definition_status, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_SIZE;
 }
 
 /* Party Detail Id */
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_NAME        "Party Detail Id"
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_DESCRIPTION "The identification of the party. Required when NoPartyDetails, tag 1671 is not 0"
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_FIX         1691
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_FILTER      "globex.ilink3.partydetailid"
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_PARTY_DETAIL_ID_SIZE        20
+#define GLOBEX_ILINK3_PARTY_DETAIL_ID_FIX  1691
+#define GLOBEX_ILINK3_PARTY_DETAIL_ID_SIZE 20
 
 static unsigned
 parse_globex_ilink3_party_detail_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_id, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_ID_SIZE, GLOBEX_ILINK3_PARTY_DETAIL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_id, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAIL_ID_SIZE;
 }
 
 /* Party Detail Request Status */
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_NAME        "Party Detail Request Status"
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_DESCRIPTION "Status of party details definition request"
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_FIX         1878
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_FILTER      "globex.ilink3.partydetailrequeststatus"
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_SIZE        1
+#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_FIX  1878
+#define GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_SIZE 1
 
 static unsigned
 parse_globex_ilink3_party_detail_request_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_request_status, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_SIZE, GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_request_status, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_SIZE;
 }
 
 /* Party Detail Role */
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_NAME        "Party Detail Role"
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_DESCRIPTION "Identifies the type of PartyDetailID. Required when NoPartyDetails is not 0"
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_FIX         1693
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_FILTER      "globex.ilink3.partydetailrole"
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_SIZE        2
+#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_FIX  1693
+#define GLOBEX_ILINK3_PARTY_DETAIL_ROLE_SIZE 2
 
 static const value_string globex_ilink3_party_detail_role_vals[] = {
     { 1, "Executing Firm" },
@@ -4651,135 +3457,86 @@ static const value_string globex_ilink3_party_detail_role_vals[] = {
 static unsigned
 parse_globex_ilink3_party_detail_role(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_role, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_ROLE_SIZE, GLOBEX_ILINK3_PARTY_DETAIL_ROLE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_detail_role, tvb, offset, GLOBEX_ILINK3_PARTY_DETAIL_ROLE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAIL_ROLE_SIZE;
 }
 
 /* Party Details List Report Id */
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_NAME        "Party Details List Report Id"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_DESCRIPTION "Refers to the unique identifier of the PartyDetailsListRequest(35=CF) message used to request this PartyDetailsListReport"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_FIX         1510
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_FILTER      "globex.ilink3.partydetailslistreportid"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_SIZE        8
+#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_FIX  1510
+#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_party_details_list_report_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_details_list_report_id, tvb, offset, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_SIZE, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_details_list_report_id, tvb, offset, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_SIZE;
 }
 
 /* Party Details List Req Id */
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_NAME        "Party Details List Req Id"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_DESCRIPTION "Refers to the ID of the related PartyDetailsDefinitionRequest message which will logically be tied to this message"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_FIX         1505
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_FILTER      "globex.ilink3.partydetailslistreqid"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_SIZE        8
+#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_FIX  1505
+#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_party_details_list_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_details_list_req_id, tvb, offset, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_SIZE, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_details_list_req_id, tvb, offset, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_SIZE;
 }
 
 /* Party Details List Req Id Optional */
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_NAME        "Party Details List Req Id Optional"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_DESCRIPTION "Refers to the ID of the related PartyDetailsDefinitionRequest message which will logically be tied to this message"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_FIX         1505
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_FILTER      "globex.ilink3.partydetailslistreqidoptional"
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_FIX  1505
+#define GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_party_details_list_req_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_details_list_req_id_optional, tvb, offset, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_details_list_req_id_optional, tvb, offset, GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_SIZE;
 }
 
 /* Party Id */
-#define GLOBEX_ILINK3_PARTY_ID_NAME        "Party Id"
-#define GLOBEX_ILINK3_PARTY_ID_DESCRIPTION "Required if NoPartyIDs(453) is greater than 0. Identification of the PartyDetailsListRequestID of PartyDetailsDefinitionRequestAck"
-#define GLOBEX_ILINK3_PARTY_ID_FIX         448
-#define GLOBEX_ILINK3_PARTY_ID_FILTER      "globex.ilink3.partyid"
-#define GLOBEX_ILINK3_PARTY_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_PARTY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_ID_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_ID_SIZE        8
+#define GLOBEX_ILINK3_PARTY_ID_FIX  448
+#define GLOBEX_ILINK3_PARTY_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_party_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_id, tvb, offset, GLOBEX_ILINK3_PARTY_ID_SIZE, GLOBEX_ILINK3_PARTY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_id, tvb, offset, GLOBEX_ILINK3_PARTY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_ID_SIZE;
 }
 
 /* Party Id Source */
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_NAME        "Party Id Source"
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_DESCRIPTION "Required if NoPartyIDs(453) is greater than 0. Used to identify classification source. Constant value"
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_FIX         447
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_FILTER      "globex.ilink3.partyidsource"
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_PARTY_ID_SOURCE_SIZE        1
+#define GLOBEX_ILINK3_PARTY_ID_SOURCE_FIX  447
+#define GLOBEX_ILINK3_PARTY_ID_SOURCE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_party_id_source(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_id_source, tvb, offset, GLOBEX_ILINK3_PARTY_ID_SOURCE_SIZE, GLOBEX_ILINK3_PARTY_ID_SOURCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_id_source, tvb, offset, GLOBEX_ILINK3_PARTY_ID_SOURCE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_PARTY_ID_SOURCE_SIZE;
 }
 
 /* Party Role */
-#define GLOBEX_ILINK3_PARTY_ROLE_NAME        "Party Role"
-#define GLOBEX_ILINK3_PARTY_ROLE_DESCRIPTION "Required if NoPartyIDs(453) is greater than 0. Identifies the type of PartyID(448)"
-#define GLOBEX_ILINK3_PARTY_ROLE_FIX         452
-#define GLOBEX_ILINK3_PARTY_ROLE_FILTER      "globex.ilink3.partyrole"
-#define GLOBEX_ILINK3_PARTY_ROLE_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_PARTY_ROLE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PARTY_ROLE_MASK        0x0
-#define GLOBEX_ILINK3_PARTY_ROLE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PARTY_ROLE_SIZE        2
+#define GLOBEX_ILINK3_PARTY_ROLE_FIX  452
+#define GLOBEX_ILINK3_PARTY_ROLE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_party_role(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_party_role, tvb, offset, GLOBEX_ILINK3_PARTY_ROLE_SIZE, GLOBEX_ILINK3_PARTY_ROLE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_party_role, tvb, offset, GLOBEX_ILINK3_PARTY_ROLE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PARTY_ROLE_SIZE;
 }
 
 /* Poss Retrans Flag */
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_NAME        "Poss Retrans Flag"
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_DESCRIPTION "Flags message as possible retransmission. This will convey whether a message is an original transmission or duplicate in response to RetransmissionRequest. This will become pertinent when original messages get interleaved with Retransmission responses"
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_FIX         9765
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_FILTER      "globex.ilink3.possretransflag"
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_MASK        0x0
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_SIZE        1
+#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_FIX  9765
+#define GLOBEX_ILINK3_POSS_RETRANS_FLAG_SIZE 1
 
 static const value_string globex_ilink3_poss_retrans_flag_vals[] = {
     { 0, "False" },
@@ -4790,116 +3547,74 @@ static const value_string globex_ilink3_poss_retrans_flag_vals[] = {
 static unsigned
 parse_globex_ilink3_poss_retrans_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_poss_retrans_flag, tvb, offset, GLOBEX_ILINK3_POSS_RETRANS_FLAG_SIZE, GLOBEX_ILINK3_POSS_RETRANS_FLAG_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_poss_retrans_flag, tvb, offset, GLOBEX_ILINK3_POSS_RETRANS_FLAG_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_POSS_RETRANS_FLAG_SIZE;
 }
 
 /* Previous Seq No */
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_NAME        "Previous Seq No"
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_DESCRIPTION "Refers to the SeqNum sent in the previous message before this one from CME"
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_FIX         39021
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_FILTER      "globex.ilink3.previousseqno"
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_MASK        0x0
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_SIZE        4
+#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_FIX  39021
+#define GLOBEX_ILINK3_PREVIOUS_SEQ_NO_SIZE 4
 
 static unsigned
 parse_globex_ilink3_previous_seq_no(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_previous_seq_no, tvb, offset, GLOBEX_ILINK3_PREVIOUS_SEQ_NO_SIZE, GLOBEX_ILINK3_PREVIOUS_SEQ_NO_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_previous_seq_no, tvb, offset, GLOBEX_ILINK3_PREVIOUS_SEQ_NO_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PREVIOUS_SEQ_NO_SIZE;
 }
 
 /* Previous Uuid */
-#define GLOBEX_ILINK3_PREVIOUS_UUID_NAME        "Previous Uuid"
-#define GLOBEX_ILINK3_PREVIOUS_UUID_DESCRIPTION "Refers to the UUID sent in the previous message before this one from CME"
-#define GLOBEX_ILINK3_PREVIOUS_UUID_FIX         39015
-#define GLOBEX_ILINK3_PREVIOUS_UUID_FILTER      "globex.ilink3.previousuuid"
-#define GLOBEX_ILINK3_PREVIOUS_UUID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_PREVIOUS_UUID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_PREVIOUS_UUID_MASK        0x0
-#define GLOBEX_ILINK3_PREVIOUS_UUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PREVIOUS_UUID_SIZE        8
+#define GLOBEX_ILINK3_PREVIOUS_UUID_FIX  39015
+#define GLOBEX_ILINK3_PREVIOUS_UUID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_previous_uuid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_previous_uuid, tvb, offset, GLOBEX_ILINK3_PREVIOUS_UUID_SIZE, GLOBEX_ILINK3_PREVIOUS_UUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_previous_uuid, tvb, offset, GLOBEX_ILINK3_PREVIOUS_UUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PREVIOUS_UUID_SIZE;
 }
 
 /* Price */
-#define GLOBEX_ILINK3_PRICE_NAME        "Price"
-#define GLOBEX_ILINK3_PRICE_DESCRIPTION "Price per share or contract"
-#define GLOBEX_ILINK3_PRICE_FIX         44
-#define GLOBEX_ILINK3_PRICE_FILTER      "globex.ilink3.price"
-#define GLOBEX_ILINK3_PRICE_TYPE        FT_INT64
-#define GLOBEX_ILINK3_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_PRICE_MASK        0x0
-#define GLOBEX_ILINK3_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PRICE_SIZE        8
+#define GLOBEX_ILINK3_PRICE_FIX  44
+#define GLOBEX_ILINK3_PRICE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_price, tvb, offset, GLOBEX_ILINK3_PRICE_SIZE, GLOBEX_ILINK3_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_price, tvb, offset, GLOBEX_ILINK3_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PRICE_SIZE;
 }
 
 /* Price Optional */
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_NAME        "Price Optional"
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_DESCRIPTION "Price per share or contract. Conditionally required if the order type requires a price (not market orders)."
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_FIX         44
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_FILTER      "globex.ilink3.priceoptional"
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_TYPE        FT_INT64
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PRICE_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_PRICE_OPTIONAL_FIX  44
+#define GLOBEX_ILINK3_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_price_optional, tvb, offset, GLOBEX_ILINK3_PRICE_OPTIONAL_SIZE, GLOBEX_ILINK3_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_price_optional, tvb, offset, GLOBEX_ILINK3_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PRICE_OPTIONAL_SIZE;
 }
 
 /* Priority Indicator */
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_NAME        "Priority Indicator"
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_DESCRIPTION "This field is being added to report whether incoming new order/cancel replace entered the book or subsequently rests on the book with either large or standard order size priority"
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_FIX         638
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_FILTER      "globex.ilink3.priorityindicator"
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_MASK        0x0
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_PRIORITY_INDICATOR_SIZE        1
+#define GLOBEX_ILINK3_PRIORITY_INDICATOR_FIX  638
+#define GLOBEX_ILINK3_PRIORITY_INDICATOR_SIZE 1
 
 static unsigned
 parse_globex_ilink3_priority_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_priority_indicator, tvb, offset, GLOBEX_ILINK3_PRIORITY_INDICATOR_SIZE, GLOBEX_ILINK3_PRIORITY_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_priority_indicator, tvb, offset, GLOBEX_ILINK3_PRIORITY_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_PRIORITY_INDICATOR_SIZE;
 }
 
 /* Quote Ack Status */
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_NAME        "Quote Ack Status"
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_DESCRIPTION "Identifies the status of the quote acknowledgement."
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_FIX         297
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_FILTER      "globex.ilink3.quoteackstatus"
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_FIX  297
+#define GLOBEX_ILINK3_QUOTE_ACK_STATUS_SIZE 1
 
 static const value_string globex_ilink3_quote_ack_status_vals[] = {
     { 0, "Accepted" },
@@ -4910,21 +3625,14 @@ static const value_string globex_ilink3_quote_ack_status_vals[] = {
 static unsigned
 parse_globex_ilink3_quote_ack_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_ack_status, tvb, offset, GLOBEX_ILINK3_QUOTE_ACK_STATUS_SIZE, GLOBEX_ILINK3_QUOTE_ACK_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_ack_status, tvb, offset, GLOBEX_ILINK3_QUOTE_ACK_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ACK_STATUS_SIZE;
 }
 
 /* Quote Cancel Type */
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_NAME        "Quote Cancel Type"
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_DESCRIPTION "Identifies the type of Quote Cancel. A working quote can be cancelled by providing either it's instrument, instrument group or by cancelling all."
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_FIX         298
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_FILTER      "globex.ilink3.quotecanceltype"
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_FIX  298
+#define GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_SIZE 1
 
 static const value_string globex_ilink3_quote_cancel_type_vals[] = {
     { 1, "Cancelper Instrument" },
@@ -4937,21 +3645,14 @@ static const value_string globex_ilink3_quote_cancel_type_vals[] = {
 static unsigned
 parse_globex_ilink3_quote_cancel_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_cancel_type, tvb, offset, GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_SIZE, GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_cancel_type, tvb, offset, GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_SIZE;
 }
 
 /* Quote Cxl Status */
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_NAME        "Quote Cxl Status"
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_DESCRIPTION "Identifies the type of Quote Cancel. A working quote can be cancelled by providing either it's instrument, quote set, product group, or by cancelling all"
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_FIX         297
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_FILTER      "globex.ilink3.quotecxlstatus"
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_FIX  297
+#define GLOBEX_ILINK3_QUOTE_CXL_STATUS_SIZE 1
 
 static const value_string globex_ilink3_quote_cxl_status_vals[] = {
     { 1, "Cancelper Instrument" },
@@ -4965,21 +3666,14 @@ static const value_string globex_ilink3_quote_cxl_status_vals[] = {
 static unsigned
 parse_globex_ilink3_quote_cxl_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_cxl_status, tvb, offset, GLOBEX_ILINK3_QUOTE_CXL_STATUS_SIZE, GLOBEX_ILINK3_QUOTE_CXL_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_cxl_status, tvb, offset, GLOBEX_ILINK3_QUOTE_CXL_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_CXL_STATUS_SIZE;
 }
 
 /* Quote Entry Control */
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_NAME        "Quote Entry Control"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_DESCRIPTION "Optional field that allows market makers to block new entries or unblock previously set block. Value is echoed back from inbound customer request"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_FIX         39034
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_FILTER      "globex.ilink3.quoteentrycontrol"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_FIX  39034
+#define GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_SIZE 1
 
 static const value_string globex_ilink3_quote_entry_control_vals[] = {
     { 0, "False" },
@@ -5004,40 +3698,26 @@ globex_ilink3_format_quote_entry_control(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_quote_entry_control(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_control, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_SIZE, GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_control, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_SIZE;
 }
 
 /* Quote Entry Id */
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_NAME        "Quote Entry Id"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_DESCRIPTION "Unique identifier for a quote. The QuoteEntryID stays with the quote as a static identifier even if the quote is updated. For fills this value is transposed into client order ID (tag 11)"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_FIX         299
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_FILTER      "globex.ilink3.quoteentryid"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_SIZE        4
+#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_FIX  299
+#define GLOBEX_ILINK3_QUOTE_ENTRY_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_quote_entry_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_id, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_ID_SIZE, GLOBEX_ILINK3_QUOTE_ENTRY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_id, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ENTRY_ID_SIZE;
 }
 
 /* Quote Entry Open */
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_NAME        "Quote Entry Open"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_DESCRIPTION "A boolean value indicating if new quotes should be rejected for the sender comp for whom quotes are being cancelled on behalf; also to be used to reset such a block on mass quotes being sent by the blocked sender comp"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_FIX         9182
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_FILTER      "globex.ilink3.quoteentryopen"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_FIX  9182
+#define GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_SIZE 1
 
 static const value_string globex_ilink3_quote_entry_open_vals[] = {
     { 0, "False" },
@@ -5062,172 +3742,110 @@ globex_ilink3_format_quote_entry_open(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_quote_entry_open(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_open, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_SIZE, GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_open, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_SIZE;
 }
 
 /* Quote Entry Reject Reason */
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_NAME        "Quote Entry Reject Reason"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_DESCRIPTION "Reason (error code) quote has been rejected"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_FIX         368
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_FILTER      "globex.ilink3.quoteentryrejectreason"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_FIX  368
+#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_SIZE 1
 
 static unsigned
 parse_globex_ilink3_quote_entry_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_reject_reason, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_SIZE, GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_reject_reason, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_SIZE;
 }
 
 /* Quote Entry Reject Reason Optional */
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_NAME        "Quote Entry Reject Reason Optional"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_DESCRIPTION "Reason provided for requested quote entries that are rejected"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_FIX         368
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_FILTER      "globex.ilink3.quoteentryrejectreasonoptional"
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_FIX  368
+#define GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_ilink3_quote_entry_reject_reason_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_reject_reason_optional, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_SIZE, GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_entry_reject_reason_optional, tvb, offset, GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_SIZE;
 }
 
 /* Quote Error Code */
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_NAME        "Quote Error Code"
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_DESCRIPTION "Reason (error code) quote set cancel has been rejected."
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_FIX         9030
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_FILTER      "globex.ilink3.quoteerrorcode"
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_SIZE        2
+#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_FIX  9030
+#define GLOBEX_ILINK3_QUOTE_ERROR_CODE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_quote_error_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_error_code, tvb, offset, GLOBEX_ILINK3_QUOTE_ERROR_CODE_SIZE, GLOBEX_ILINK3_QUOTE_ERROR_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_error_code, tvb, offset, GLOBEX_ILINK3_QUOTE_ERROR_CODE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ERROR_CODE_SIZE;
 }
 
 /* Quote Id */
-#define GLOBEX_ILINK3_QUOTE_ID_NAME        "Quote Id"
-#define GLOBEX_ILINK3_QUOTE_ID_DESCRIPTION "Unique identifier for mass quote populated by the client system"
-#define GLOBEX_ILINK3_QUOTE_ID_FIX         117
-#define GLOBEX_ILINK3_QUOTE_ID_FILTER      "globex.ilink3.quoteid"
-#define GLOBEX_ILINK3_QUOTE_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_QUOTE_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_ID_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_ID_SIZE        4
+#define GLOBEX_ILINK3_QUOTE_ID_FIX  117
+#define GLOBEX_ILINK3_QUOTE_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_quote_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_id, tvb, offset, GLOBEX_ILINK3_QUOTE_ID_SIZE, GLOBEX_ILINK3_QUOTE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_id, tvb, offset, GLOBEX_ILINK3_QUOTE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_ID_SIZE;
 }
 
 /* Quote Reject Reason */
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_NAME        "Quote Reject Reason"
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_DESCRIPTION "Contains reason (error code) the corresponding MassQuote message has been rejected. When this tag is returned, all quotes in the corresponding Mass Quote message are rejected."
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_FIX         300
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_FILTER      "globex.ilink3.quoterejectreason"
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_SIZE        2
+#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_FIX  300
+#define GLOBEX_ILINK3_QUOTE_REJECT_REASON_SIZE 2
 
 static unsigned
 parse_globex_ilink3_quote_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_reject_reason, tvb, offset, GLOBEX_ILINK3_QUOTE_REJECT_REASON_SIZE, GLOBEX_ILINK3_QUOTE_REJECT_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_reject_reason, tvb, offset, GLOBEX_ILINK3_QUOTE_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_REJECT_REASON_SIZE;
 }
 
 /* Quote Req Id */
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_NAME        "Quote Req Id"
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_DESCRIPTION "Unique identifier for quote request message"
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_FIX         131
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_FILTER      "globex.ilink3.quotereqid"
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_SIZE        8
+#define GLOBEX_ILINK3_QUOTE_REQ_ID_FIX  131
+#define GLOBEX_ILINK3_QUOTE_REQ_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_quote_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_req_id, tvb, offset, GLOBEX_ILINK3_QUOTE_REQ_ID_SIZE, GLOBEX_ILINK3_QUOTE_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_req_id, tvb, offset, GLOBEX_ILINK3_QUOTE_REQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_REQ_ID_SIZE;
 }
 
 /* Quote Req Id Optional */
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_NAME        "Quote Req Id Optional"
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_DESCRIPTION "Unique identifier for quote request being responded to"
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_FIX         131
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_FILTER      "globex.ilink3.quotereqidoptional"
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_SIZE        8
+#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_FIX  131
+#define GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_SIZE 8
 
 static unsigned
 parse_globex_ilink3_quote_req_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_req_id_optional, tvb, offset, GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_req_id_optional, tvb, offset, GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_SIZE;
 }
 
 /* Quote Set Id */
-#define GLOBEX_ILINK3_QUOTE_SET_ID_NAME        "Quote Set Id"
-#define GLOBEX_ILINK3_QUOTE_SET_ID_DESCRIPTION "Unique id for the Quote Set"
-#define GLOBEX_ILINK3_QUOTE_SET_ID_FIX         302
-#define GLOBEX_ILINK3_QUOTE_SET_ID_FILTER      "globex.ilink3.quotesetid"
-#define GLOBEX_ILINK3_QUOTE_SET_ID_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_QUOTE_SET_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_SET_ID_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_SET_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_SET_ID_SIZE        2
+#define GLOBEX_ILINK3_QUOTE_SET_ID_FIX  302
+#define GLOBEX_ILINK3_QUOTE_SET_ID_SIZE 2
 
 static unsigned
 parse_globex_ilink3_quote_set_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_set_id, tvb, offset, GLOBEX_ILINK3_QUOTE_SET_ID_SIZE, GLOBEX_ILINK3_QUOTE_SET_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_set_id, tvb, offset, GLOBEX_ILINK3_QUOTE_SET_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_SET_ID_SIZE;
 }
 
 /* Quote Side */
-#define GLOBEX_ILINK3_QUOTE_SIDE_NAME     "Quote Side"
-#define GLOBEX_ILINK3_QUOTE_SIDE_FIX      54
-#define GLOBEX_ILINK3_QUOTE_SIDE_FILTER   "globex.ilink3.quoteside"
-#define GLOBEX_ILINK3_QUOTE_SIDE_TYPE     FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_SIDE_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_QUOTE_SIDE_MASK     0x0
-#define GLOBEX_ILINK3_QUOTE_SIDE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_SIDE_SIZE     1
+#define GLOBEX_ILINK3_QUOTE_SIDE_FIX  54
+#define GLOBEX_ILINK3_QUOTE_SIDE_SIZE 1
 
 static const value_string globex_ilink3_quote_side_vals[] = {
     { 1, "Buy" },
@@ -5238,21 +3856,14 @@ static const value_string globex_ilink3_quote_side_vals[] = {
 static unsigned
 parse_globex_ilink3_quote_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_side, tvb, offset, GLOBEX_ILINK3_QUOTE_SIDE_SIZE, GLOBEX_ILINK3_QUOTE_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_side, tvb, offset, GLOBEX_ILINK3_QUOTE_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_SIDE_SIZE;
 }
 
 /* Quote Type */
-#define GLOBEX_ILINK3_QUOTE_TYPE_NAME        "Quote Type"
-#define GLOBEX_ILINK3_QUOTE_TYPE_DESCRIPTION "Type of quote requested"
-#define GLOBEX_ILINK3_QUOTE_TYPE_FIX         537
-#define GLOBEX_ILINK3_QUOTE_TYPE_FILTER      "globex.ilink3.quotetype"
-#define GLOBEX_ILINK3_QUOTE_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_QUOTE_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_QUOTE_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_QUOTE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_QUOTE_TYPE_SIZE        1
+#define GLOBEX_ILINK3_QUOTE_TYPE_FIX  537
+#define GLOBEX_ILINK3_QUOTE_TYPE_SIZE 1
 
 static const value_string globex_ilink3_quote_type_vals[] = {
     { 1, "Tradeable" },
@@ -5276,97 +3887,62 @@ globex_ilink3_format_quote_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_quote_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_quote_type, tvb, offset, GLOBEX_ILINK3_QUOTE_TYPE_SIZE, GLOBEX_ILINK3_QUOTE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_quote_type, tvb, offset, GLOBEX_ILINK3_QUOTE_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_QUOTE_TYPE_SIZE;
 }
 
 /* Reason */
-#define GLOBEX_ILINK3_REASON_NAME        "Reason"
-#define GLOBEX_ILINK3_REASON_DESCRIPTION "Reject reason details"
-#define GLOBEX_ILINK3_REASON_FIX         39011
-#define GLOBEX_ILINK3_REASON_FILTER      "globex.ilink3.reason"
-#define GLOBEX_ILINK3_REASON_TYPE        FT_STRING
-#define GLOBEX_ILINK3_REASON_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_REASON_MASK        0x0
-#define GLOBEX_ILINK3_REASON_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_REASON_SIZE        48
+#define GLOBEX_ILINK3_REASON_FIX  39011
+#define GLOBEX_ILINK3_REASON_SIZE 48
 
 static unsigned
 parse_globex_ilink3_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_reason, tvb, offset, GLOBEX_ILINK3_REASON_SIZE, GLOBEX_ILINK3_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_reason, tvb, offset, GLOBEX_ILINK3_REASON_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_REASON_SIZE;
 }
 
 /* Ref Msg Type */
-#define GLOBEX_ILINK3_REF_MSG_TYPE_NAME        "Ref Msg Type"
-#define GLOBEX_ILINK3_REF_MSG_TYPE_DESCRIPTION "The MsgType of the FIX message being referenced."
-#define GLOBEX_ILINK3_REF_MSG_TYPE_FIX         372
-#define GLOBEX_ILINK3_REF_MSG_TYPE_FILTER      "globex.ilink3.refmsgtype"
-#define GLOBEX_ILINK3_REF_MSG_TYPE_TYPE        FT_STRING
-#define GLOBEX_ILINK3_REF_MSG_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_REF_MSG_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_REF_MSG_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_REF_MSG_TYPE_SIZE        2
+#define GLOBEX_ILINK3_REF_MSG_TYPE_FIX  372
+#define GLOBEX_ILINK3_REF_MSG_TYPE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_ref_msg_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ref_msg_type, tvb, offset, GLOBEX_ILINK3_REF_MSG_TYPE_SIZE, GLOBEX_ILINK3_REF_MSG_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ref_msg_type, tvb, offset, GLOBEX_ILINK3_REF_MSG_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_REF_MSG_TYPE_SIZE;
 }
 
 /* Ref Seq Num */
-#define GLOBEX_ILINK3_REF_SEQ_NUM_NAME        "Ref Seq Num"
-#define GLOBEX_ILINK3_REF_SEQ_NUM_DESCRIPTION "Tag 9726 - SeqNum of the rejected message"
-#define GLOBEX_ILINK3_REF_SEQ_NUM_FIX         45
-#define GLOBEX_ILINK3_REF_SEQ_NUM_FILTER      "globex.ilink3.refseqnum"
-#define GLOBEX_ILINK3_REF_SEQ_NUM_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_REF_SEQ_NUM_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_REF_SEQ_NUM_MASK        0x0
-#define GLOBEX_ILINK3_REF_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_REF_SEQ_NUM_SIZE        4
+#define GLOBEX_ILINK3_REF_SEQ_NUM_FIX  45
+#define GLOBEX_ILINK3_REF_SEQ_NUM_SIZE 4
 
 static unsigned
 parse_globex_ilink3_ref_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ref_seq_num, tvb, offset, GLOBEX_ILINK3_REF_SEQ_NUM_SIZE, GLOBEX_ILINK3_REF_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ref_seq_num, tvb, offset, GLOBEX_ILINK3_REF_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_REF_SEQ_NUM_SIZE;
 }
 
 /* Ref Tag Id */
-#define GLOBEX_ILINK3_REF_TAG_ID_NAME        "Ref Tag Id"
-#define GLOBEX_ILINK3_REF_TAG_ID_DESCRIPTION "The tag number of the FIX/FIXP field being referenced which is invalid"
-#define GLOBEX_ILINK3_REF_TAG_ID_FIX         371
-#define GLOBEX_ILINK3_REF_TAG_ID_FILTER      "globex.ilink3.reftagid"
-#define GLOBEX_ILINK3_REF_TAG_ID_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_REF_TAG_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_REF_TAG_ID_MASK        0x0
-#define GLOBEX_ILINK3_REF_TAG_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_REF_TAG_ID_SIZE        2
+#define GLOBEX_ILINK3_REF_TAG_ID_FIX  371
+#define GLOBEX_ILINK3_REF_TAG_ID_SIZE 2
 
 static unsigned
 parse_globex_ilink3_ref_tag_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_ref_tag_id, tvb, offset, GLOBEX_ILINK3_REF_TAG_ID_SIZE, GLOBEX_ILINK3_REF_TAG_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_ref_tag_id, tvb, offset, GLOBEX_ILINK3_REF_TAG_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_REF_TAG_ID_SIZE;
 }
 
 /* Request Result */
-#define GLOBEX_ILINK3_REQUEST_RESULT_NAME        "Request Result"
-#define GLOBEX_ILINK3_REQUEST_RESULT_DESCRIPTION "Status of party details list request"
-#define GLOBEX_ILINK3_REQUEST_RESULT_FIX         1511
-#define GLOBEX_ILINK3_REQUEST_RESULT_FILTER      "globex.ilink3.requestresult"
-#define GLOBEX_ILINK3_REQUEST_RESULT_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_REQUEST_RESULT_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_REQUEST_RESULT_MASK        0x0
-#define GLOBEX_ILINK3_REQUEST_RESULT_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_REQUEST_RESULT_SIZE        1
+#define GLOBEX_ILINK3_REQUEST_RESULT_FIX  1511
+#define GLOBEX_ILINK3_REQUEST_RESULT_SIZE 1
 
 static const value_string globex_ilink3_request_result_vals[] = {
     { 0, "Valid Request" },
@@ -5379,180 +3955,110 @@ static const value_string globex_ilink3_request_result_vals[] = {
 static unsigned
 parse_globex_ilink3_request_result(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_request_result, tvb, offset, GLOBEX_ILINK3_REQUEST_RESULT_SIZE, GLOBEX_ILINK3_REQUEST_RESULT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_request_result, tvb, offset, GLOBEX_ILINK3_REQUEST_RESULT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_REQUEST_RESULT_SIZE;
 }
 
 /* Request Time */
-#define GLOBEX_ILINK3_REQUEST_TIME_NAME        "Request Time"
-#define GLOBEX_ILINK3_REQUEST_TIME_DESCRIPTION "Information carried on a response to convey the time (UTC) when the request was received by the MSGW application. UTC timestamps are sent in number of nanoseconds since the UNIX epoch with microsecond precision"
-#define GLOBEX_ILINK3_REQUEST_TIME_FIX         5979
-#define GLOBEX_ILINK3_REQUEST_TIME_FILTER      "globex.ilink3.requesttime"
-#define GLOBEX_ILINK3_REQUEST_TIME_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_REQUEST_TIME_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_REQUEST_TIME_MASK        0x0
-#define GLOBEX_ILINK3_REQUEST_TIME_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_REQUEST_TIME_SIZE        8
+#define GLOBEX_ILINK3_REQUEST_TIME_FIX  5979
+#define GLOBEX_ILINK3_REQUEST_TIME_SIZE 8
 
 static unsigned
 parse_globex_ilink3_request_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_request_time, tvb, offset, GLOBEX_ILINK3_REQUEST_TIME_SIZE, GLOBEX_ILINK3_REQUEST_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_request_time, tvb, offset, GLOBEX_ILINK3_REQUEST_TIME_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_REQUEST_TIME_SIZE;
 }
 
 /* Request Timestamp */
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_NAME        "Request Timestamp"
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_DESCRIPTION "Time of request; recommended to use timestamp as number of nanoseconds since epoch (Jan 1, 1970)"
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_FIX         39002
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_FILTER      "globex.ilink3.requesttimestamp"
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_MASK        0x0
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_SIZE        8
+#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_FIX  39002
+#define GLOBEX_ILINK3_REQUEST_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_globex_ilink3_request_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_request_timestamp, tvb, offset, GLOBEX_ILINK3_REQUEST_TIMESTAMP_SIZE, GLOBEX_ILINK3_REQUEST_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_request_timestamp, tvb, offset, GLOBEX_ILINK3_REQUEST_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_REQUEST_TIMESTAMP_SIZE;
 }
 
 /* Requesting Party Id */
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_NAME        "Requesting Party Id"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_DESCRIPTION "Party identifier for the requesting party. Required when NoRequestingPartyIDs(1657) is greater than 0"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_FIX         1658
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_FILTER      "globex.ilink3.requestingpartyid"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_MASK        0x0
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SIZE        5
+#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_FIX  1658
+#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SIZE 5
 
 static unsigned
 parse_globex_ilink3_requesting_party_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_requesting_party_id, tvb, offset, GLOBEX_ILINK3_REQUESTING_PARTY_ID_SIZE, GLOBEX_ILINK3_REQUESTING_PARTY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_requesting_party_id, tvb, offset, GLOBEX_ILINK3_REQUESTING_PARTY_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_REQUESTING_PARTY_ID_SIZE;
 }
 
 /* Requesting Party Id Source */
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_NAME        "Requesting Party Id Source"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_DESCRIPTION "Identifies the source of the RequestingPartyID(1658) value. Required when NoRequestingPartyIDs(1657) is greater than 0. Constant value"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_FIX         1659
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_FILTER      "globex.ilink3.requestingpartyidsource"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_MASK        0x0
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_SIZE        1
+#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_FIX  1659
+#define GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_requesting_party_id_source(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_requesting_party_id_source, tvb, offset, GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_SIZE, GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_requesting_party_id_source, tvb, offset, GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_SIZE;
 }
 
 /* Requesting Party Role */
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_NAME        "Requesting Party Role"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_DESCRIPTION "Identifies the type or role of the RequestingPartyID(1658) specified. Constant value"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_FIX         1660
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_FILTER      "globex.ilink3.requestingpartyrole"
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_MASK        0x0
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_SIZE        1
+#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_FIX  1660
+#define GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_requesting_party_role(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_requesting_party_role, tvb, offset, GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_SIZE, GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_requesting_party_role, tvb, offset, GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_SIZE;
 }
 
 /* Reservation Price */
-#define GLOBEX_ILINK3_RESERVATION_PRICE_NAME        "Reservation Price"
-#define GLOBEX_ILINK3_RESERVATION_PRICE_DESCRIPTION "This field specifies the highest (for a buy) or lowest (for a sell) price at which the order may trade. This price must be better than the limit price and should be multiple of reservation price tick"
-#define GLOBEX_ILINK3_RESERVATION_PRICE_FIX         9562
-#define GLOBEX_ILINK3_RESERVATION_PRICE_FILTER      "globex.ilink3.reservationprice"
-#define GLOBEX_ILINK3_RESERVATION_PRICE_TYPE        FT_INT64
-#define GLOBEX_ILINK3_RESERVATION_PRICE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_RESERVATION_PRICE_MASK        0x0
-#define GLOBEX_ILINK3_RESERVATION_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_RESERVATION_PRICE_SIZE        8
+#define GLOBEX_ILINK3_RESERVATION_PRICE_FIX  9562
+#define GLOBEX_ILINK3_RESERVATION_PRICE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_reservation_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_reservation_price, tvb, offset, GLOBEX_ILINK3_RESERVATION_PRICE_SIZE, GLOBEX_ILINK3_RESERVATION_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_reservation_price, tvb, offset, GLOBEX_ILINK3_RESERVATION_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_RESERVATION_PRICE_SIZE;
 }
 
 /* Reserved */
-#define GLOBEX_ILINK3_RESERVED_NAME        "Reserved"
-#define GLOBEX_ILINK3_RESERVED_DESCRIPTION "Reserved for future use"
-#define GLOBEX_ILINK3_RESERVED_FIX         5187
-#define GLOBEX_ILINK3_RESERVED_FILTER      "globex.ilink3.reserved"
-#define GLOBEX_ILINK3_RESERVED_TYPE        FT_STRING
-#define GLOBEX_ILINK3_RESERVED_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_RESERVED_MASK        0x0
-#define GLOBEX_ILINK3_RESERVED_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_RESERVED_SIZE        30
+#define GLOBEX_ILINK3_RESERVED_FIX  5187
+#define GLOBEX_ILINK3_RESERVED_SIZE 30
 
 static unsigned
 parse_globex_ilink3_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_reserved, tvb, offset, GLOBEX_ILINK3_RESERVED_SIZE, GLOBEX_ILINK3_RESERVED_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_reserved, tvb, offset, GLOBEX_ILINK3_RESERVED_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_RESERVED_SIZE;
 }
 
-/* Reserved 4 To 8 */
-#define GLOBEX_ILINK3_RESERVED_4_TO_8_NAME        "Reserved 4 To 8"
-#define GLOBEX_ILINK3_RESERVED_4_TO_8_DESCRIPTION "5 reserved bits"
-#define GLOBEX_ILINK3_RESERVED_4_TO_8_FILTER      "globex.ilink3.reserved4to8"
-#define GLOBEX_ILINK3_RESERVED_4_TO_8_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_RESERVED_4_TO_8_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_RESERVED_4_TO_8_MASK        0xF8
-
 /* Reserved 60 */
-#define GLOBEX_ILINK3_RESERVED_60_NAME        "Reserved 60"
-#define GLOBEX_ILINK3_RESERVED_60_DESCRIPTION "Reserved for future use"
-#define GLOBEX_ILINK3_RESERVED_60_FIX         5187
-#define GLOBEX_ILINK3_RESERVED_60_FILTER      "globex.ilink3.reserved60"
-#define GLOBEX_ILINK3_RESERVED_60_TYPE        FT_STRING
-#define GLOBEX_ILINK3_RESERVED_60_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_RESERVED_60_MASK        0x0
-#define GLOBEX_ILINK3_RESERVED_60_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_RESERVED_60_SIZE        60
+#define GLOBEX_ILINK3_RESERVED_60_FIX  5187
+#define GLOBEX_ILINK3_RESERVED_60_SIZE 60
 
 static unsigned
 parse_globex_ilink3_reserved_60(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_reserved_60, tvb, offset, GLOBEX_ILINK3_RESERVED_60_SIZE, GLOBEX_ILINK3_RESERVED_60_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_reserved_60, tvb, offset, GLOBEX_ILINK3_RESERVED_60_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_RESERVED_60_SIZE;
 }
 
 /* Rfq Side */
-#define GLOBEX_ILINK3_RFQ_SIDE_NAME     "Rfq Side"
-#define GLOBEX_ILINK3_RFQ_SIDE_FIX      54
-#define GLOBEX_ILINK3_RFQ_SIDE_FILTER   "globex.ilink3.rfqside"
-#define GLOBEX_ILINK3_RFQ_SIDE_TYPE     FT_UINT8
-#define GLOBEX_ILINK3_RFQ_SIDE_DISPLAY  BASE_CUSTOM
-#define GLOBEX_ILINK3_RFQ_SIDE_MASK     0x0
-#define GLOBEX_ILINK3_RFQ_SIDE_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_RFQ_SIDE_SIZE     1
+#define GLOBEX_ILINK3_RFQ_SIDE_FIX  54
+#define GLOBEX_ILINK3_RFQ_SIDE_SIZE 1
 
 static const value_string globex_ilink3_rfq_side_vals[] = {
     { 1, "Buy" },
@@ -5578,21 +4084,14 @@ globex_ilink3_format_rfq_side(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_rfq_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_rfq_side, tvb, offset, GLOBEX_ILINK3_RFQ_SIDE_SIZE, GLOBEX_ILINK3_RFQ_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_rfq_side, tvb, offset, GLOBEX_ILINK3_RFQ_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_RFQ_SIDE_SIZE;
 }
 
 /* Rfq Side V83 */
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_NAME        "Rfq Side"
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_DESCRIPTION "Order side"
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_FIX         54
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_FILTER      "globex.ilink3.rfqside"
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_MASK        0x0
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_RFQ_SIDE_V83_SIZE        1
+#define GLOBEX_ILINK3_RFQ_SIDE_V83_FIX  54
+#define GLOBEX_ILINK3_RFQ_SIDE_V83_SIZE 1
 
 static const value_string globex_ilink3_rfq_side_v83_vals[] = {
     { 1, "Buy" },
@@ -5604,19 +4103,13 @@ static const value_string globex_ilink3_rfq_side_v83_vals[] = {
 static unsigned
 parse_globex_ilink3_rfq_side_v83(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_rfq_side_v83, tvb, offset, GLOBEX_ILINK3_RFQ_SIDE_V83_SIZE, GLOBEX_ILINK3_RFQ_SIDE_V83_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_rfq_side_v83, tvb, offset, GLOBEX_ILINK3_RFQ_SIDE_V83_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_RFQ_SIDE_V83_SIZE;
 }
 
 /* Schema Id */
-#define GLOBEX_ILINK3_SCHEMA_ID_NAME     "Schema Id"
-#define GLOBEX_ILINK3_SCHEMA_ID_FILTER   "globex.ilink3.schemaid"
-#define GLOBEX_ILINK3_SCHEMA_ID_TYPE     FT_UINT16
-#define GLOBEX_ILINK3_SCHEMA_ID_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_SCHEMA_ID_MASK     0x0
-#define GLOBEX_ILINK3_SCHEMA_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SCHEMA_ID_SIZE     2
+#define GLOBEX_ILINK3_SCHEMA_ID_SIZE 2
 
 static const value_string globex_ilink3_schema_id_vals[] = {
     { 8, "iLink3" },
@@ -5626,154 +4119,98 @@ static const value_string globex_ilink3_schema_id_vals[] = {
 static unsigned
 parse_globex_ilink3_schema_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_schema_id, tvb, offset, GLOBEX_ILINK3_SCHEMA_ID_SIZE, GLOBEX_ILINK3_SCHEMA_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_schema_id, tvb, offset, GLOBEX_ILINK3_SCHEMA_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SCHEMA_ID_SIZE;
 }
 
 /* Sec Exec Id */
-#define GLOBEX_ILINK3_SEC_EXEC_ID_NAME        "Sec Exec Id"
-#define GLOBEX_ILINK3_SEC_EXEC_ID_DESCRIPTION "Unique identifier that allows linking id spread summary fill notice with leg fill notice and trade cancel messages"
-#define GLOBEX_ILINK3_SEC_EXEC_ID_FIX         527
-#define GLOBEX_ILINK3_SEC_EXEC_ID_FILTER      "globex.ilink3.secexecid"
-#define GLOBEX_ILINK3_SEC_EXEC_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_SEC_EXEC_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SEC_EXEC_ID_MASK        0x0
-#define GLOBEX_ILINK3_SEC_EXEC_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SEC_EXEC_ID_SIZE        8
+#define GLOBEX_ILINK3_SEC_EXEC_ID_FIX  527
+#define GLOBEX_ILINK3_SEC_EXEC_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_sec_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_sec_exec_id, tvb, offset, GLOBEX_ILINK3_SEC_EXEC_ID_SIZE, GLOBEX_ILINK3_SEC_EXEC_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_sec_exec_id, tvb, offset, GLOBEX_ILINK3_SEC_EXEC_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SEC_EXEC_ID_SIZE;
 }
 
 /* Secret Key Secure Id Expiration */
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_NAME        "Secret Key Secure Id Expiration"
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_DESCRIPTION "This indicates in how many days the HMAC secret key will expire"
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_FIX         39022
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_FILTER      "globex.ilink3.secretkeysecureidexpiration"
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_MASK        0x0
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE        2
+#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_FIX  39022
+#define GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE 2
 
 static unsigned
 parse_globex_ilink3_secret_key_secure_id_expiration(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_secret_key_secure_id_expiration, tvb, offset, GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE, GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_secret_key_secure_id_expiration, tvb, offset, GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_SIZE;
 }
 
 /* Security Group */
-#define GLOBEX_ILINK3_SECURITY_GROUP_NAME        "Security Group"
-#define GLOBEX_ILINK3_SECURITY_GROUP_DESCRIPTION "Specifies the Product Group for which working orders should be cancelled. Conditionally required if MassActionScope=\"Product Group\" (Tag1374=10). Will be ignored if present for any other criteria specified in MassActionScope besides Product Group"
-#define GLOBEX_ILINK3_SECURITY_GROUP_FIX         1151
-#define GLOBEX_ILINK3_SECURITY_GROUP_FILTER      "globex.ilink3.securitygroup"
-#define GLOBEX_ILINK3_SECURITY_GROUP_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SECURITY_GROUP_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SECURITY_GROUP_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_GROUP_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SECURITY_GROUP_SIZE        6
+#define GLOBEX_ILINK3_SECURITY_GROUP_FIX  1151
+#define GLOBEX_ILINK3_SECURITY_GROUP_SIZE 6
 
 static unsigned
 parse_globex_ilink3_security_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_group, tvb, offset, GLOBEX_ILINK3_SECURITY_GROUP_SIZE, GLOBEX_ILINK3_SECURITY_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_group, tvb, offset, GLOBEX_ILINK3_SECURITY_GROUP_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SECURITY_GROUP_SIZE;
 }
 
 /* Security Id */
-#define GLOBEX_ILINK3_SECURITY_ID_NAME        "Security Id"
-#define GLOBEX_ILINK3_SECURITY_ID_DESCRIPTION "Security ID as defined by CME. For the security ID list, see the security definition messages"
-#define GLOBEX_ILINK3_SECURITY_ID_FIX         48
-#define GLOBEX_ILINK3_SECURITY_ID_FILTER      "globex.ilink3.securityid"
-#define GLOBEX_ILINK3_SECURITY_ID_TYPE        FT_INT32
-#define GLOBEX_ILINK3_SECURITY_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SECURITY_ID_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SECURITY_ID_SIZE        4
+#define GLOBEX_ILINK3_SECURITY_ID_FIX  48
+#define GLOBEX_ILINK3_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_id, tvb, offset, GLOBEX_ILINK3_SECURITY_ID_SIZE, GLOBEX_ILINK3_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_id, tvb, offset, GLOBEX_ILINK3_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SECURITY_ID_SIZE;
 }
 
 /* Security Id Optional */
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_NAME        "Security Id Optional"
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_DESCRIPTION "Conditionally required if MassActionScope=\"Instrument\" (Tag 1374=1). Will be ignored if present for any other criteria specified in MassActionScope besides Instrument"
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_FIX         48
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_FILTER      "globex.ilink3.securityidoptional"
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_TYPE        FT_INT32
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_SIZE        4
+#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_FIX  48
+#define GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_SIZE 4
 
 static unsigned
 parse_globex_ilink3_security_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_id_optional, tvb, offset, GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_id_optional, tvb, offset, GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_SIZE;
 }
 
 /* Security Req Id */
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_NAME        "Security Req Id"
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_DESCRIPTION "Unique identifier for a security definition request. It is incumbent on the market participant to maintain uniqueness"
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_FIX         320
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_FILTER      "globex.ilink3.securityreqid"
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SECURITY_REQ_ID_SIZE        8
+#define GLOBEX_ILINK3_SECURITY_REQ_ID_FIX  320
+#define GLOBEX_ILINK3_SECURITY_REQ_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_security_req_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_req_id, tvb, offset, GLOBEX_ILINK3_SECURITY_REQ_ID_SIZE, GLOBEX_ILINK3_SECURITY_REQ_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_req_id, tvb, offset, GLOBEX_ILINK3_SECURITY_REQ_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SECURITY_REQ_ID_SIZE;
 }
 
 /* Security Response Id */
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_NAME        "Security Response Id"
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_DESCRIPTION "Unique ID of a SecurityDefinition message"
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_FIX         322
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_FILTER      "globex.ilink3.securityresponseid"
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_SIZE        8
+#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_FIX  322
+#define GLOBEX_ILINK3_SECURITY_RESPONSE_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_security_response_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_response_id, tvb, offset, GLOBEX_ILINK3_SECURITY_RESPONSE_ID_SIZE, GLOBEX_ILINK3_SECURITY_RESPONSE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_response_id, tvb, offset, GLOBEX_ILINK3_SECURITY_RESPONSE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SECURITY_RESPONSE_ID_SIZE;
 }
 
 /* Security Response Type */
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_NAME        "Security Response Type"
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_DESCRIPTION "Type of security definition message response."
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_FIX         323
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_FILTER      "globex.ilink3.securityresponsetype"
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_SIZE        1
+#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_FIX  323
+#define GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_SIZE 1
 
 static const value_string globex_ilink3_security_response_type_vals[] = {
     { 1, "Accept Security Proposalasis" },
@@ -5785,78 +4222,50 @@ static const value_string globex_ilink3_security_response_type_vals[] = {
 static unsigned
 parse_globex_ilink3_security_response_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_response_type, tvb, offset, GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_SIZE, GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_response_type, tvb, offset, GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_SIZE;
 }
 
 /* Security Sub Type */
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_NAME        "Security Sub Type"
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_DESCRIPTION "Identifies specific type of UDS; valid values are COMBO, COVERED and REPO"
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_FIX         762
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_FILTER      "globex.ilink3.securitysubtype"
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_SIZE        8
+#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_FIX  762
+#define GLOBEX_ILINK3_SECURITY_SUB_TYPE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_security_sub_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_sub_type, tvb, offset, GLOBEX_ILINK3_SECURITY_SUB_TYPE_SIZE, GLOBEX_ILINK3_SECURITY_SUB_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_sub_type, tvb, offset, GLOBEX_ILINK3_SECURITY_SUB_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SECURITY_SUB_TYPE_SIZE;
 }
 
 /* Security Type */
-#define GLOBEX_ILINK3_SECURITY_TYPE_NAME        "Security Type"
-#define GLOBEX_ILINK3_SECURITY_TYPE_DESCRIPTION "Indicates type of security"
-#define GLOBEX_ILINK3_SECURITY_TYPE_FIX         167
-#define GLOBEX_ILINK3_SECURITY_TYPE_FILTER      "globex.ilink3.securitytype"
-#define GLOBEX_ILINK3_SECURITY_TYPE_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SECURITY_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SECURITY_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_SECURITY_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SECURITY_TYPE_SIZE        6
+#define GLOBEX_ILINK3_SECURITY_TYPE_FIX  167
+#define GLOBEX_ILINK3_SECURITY_TYPE_SIZE 6
 
 static unsigned
 parse_globex_ilink3_security_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_security_type, tvb, offset, GLOBEX_ILINK3_SECURITY_TYPE_SIZE, GLOBEX_ILINK3_SECURITY_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_security_type, tvb, offset, GLOBEX_ILINK3_SECURITY_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SECURITY_TYPE_SIZE;
 }
 
 /* Self Match Prevention Id */
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_NAME        "Self Match Prevention Id"
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_DESCRIPTION "Identifies an order or trade that should not be matched to an opposite order or trade if both buy and sell orders for the same asset contain the same SelfMatchPreventionID (2362) and submitted by the same firm"
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_FIX         2362
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_FILTER      "globex.ilink3.selfmatchpreventionid"
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_MASK        0x0
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_SIZE        8
+#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_FIX  2362
+#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_self_match_prevention_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_self_match_prevention_id, tvb, offset, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_SIZE, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_self_match_prevention_id, tvb, offset, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_SIZE;
 }
 
 /* Self Match Prevention Instruction */
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_NAME        "Self Match Prevention Instruction"
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_DESCRIPTION "Used to act upon the outcome when a self-match is detected and an order is prevented from trading against another order with the same SelfMatchPreventionID (Tag 2362). 1=Cancel newest signifies that incoming order is cancelled. 2=Cancel Oldest signifies that the resting order is cancelled. Absence of this field (with Tag 2362) is interpreted as cancel oldest"
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_FIX         8000
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_FILTER      "globex.ilink3.selfmatchpreventioninstruction"
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_MASK        0x0
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE        1
+#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_FIX  8000
+#define GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE 1
 
 static const value_string globex_ilink3_self_match_prevention_instruction_vals[] = {
     { 'N', "Cancel Newest" },
@@ -5874,116 +4283,74 @@ parse_globex_ilink3_self_match_prevention_instruction(tvbuff_t *tvb, packet_info
         return offset + GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE;
     }
 
-    proto_tree_add_item(tree, hf_globex_ilink3_self_match_prevention_instruction, tvb, offset, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_self_match_prevention_instruction, tvb, offset, GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_SIZE;
 }
 
 /* Sender Id */
-#define GLOBEX_ILINK3_SENDER_ID_NAME        "Sender Id"
-#define GLOBEX_ILINK3_SENDER_ID_DESCRIPTION "Operator ID. Should be unique per Firm ID. Assigned value used to identify specific message originator. Represents last individual or team in charge of the system which modifies the order before submission to the Globex platform, or if not modified from initiator (party role=118), last individual or team in charge of the system, which submit the order to the Globex platform"
-#define GLOBEX_ILINK3_SENDER_ID_FIX         5392
-#define GLOBEX_ILINK3_SENDER_ID_FILTER      "globex.ilink3.senderid"
-#define GLOBEX_ILINK3_SENDER_ID_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SENDER_ID_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SENDER_ID_MASK        0x0
-#define GLOBEX_ILINK3_SENDER_ID_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SENDER_ID_SIZE        20
+#define GLOBEX_ILINK3_SENDER_ID_FIX  5392
+#define GLOBEX_ILINK3_SENDER_ID_SIZE 20
 
 static unsigned
 parse_globex_ilink3_sender_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_sender_id, tvb, offset, GLOBEX_ILINK3_SENDER_ID_SIZE, GLOBEX_ILINK3_SENDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_sender_id, tvb, offset, GLOBEX_ILINK3_SENDER_ID_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SENDER_ID_SIZE;
 }
 
 /* Sender Id Optional */
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_NAME        "Sender Id Optional"
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_DESCRIPTION "Operator ID. Should be unique per Firm ID. Assigned value used to identify specific message originator. Represents last individual or team in charge of the system which modifies the order before submission to the Globex platform, or if not modified from initiator (party role=118), last individual or team in charge of the system, which submit the order to the Globex platform"
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_FIX         5392
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_FILTER      "globex.ilink3.senderidoptional"
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_SIZE        20
+#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_FIX  5392
+#define GLOBEX_ILINK3_SENDER_ID_OPTIONAL_SIZE 20
 
 static unsigned
 parse_globex_ilink3_sender_id_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_sender_id_optional, tvb, offset, GLOBEX_ILINK3_SENDER_ID_OPTIONAL_SIZE, GLOBEX_ILINK3_SENDER_ID_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_sender_id_optional, tvb, offset, GLOBEX_ILINK3_SENDER_ID_OPTIONAL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SENDER_ID_OPTIONAL_SIZE;
 }
 
 /* Sending Time Epoch */
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_NAME        "Sending Time Epoch"
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_DESCRIPTION "Time when the message is sent. 64-bit integer expressing the number of nano seconds since midnight January 1, 1970."
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_FIX         5297
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_FILTER      "globex.ilink3.sendingtimeepoch"
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_MASK        0x0
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_SIZE        8
+#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_FIX  5297
+#define GLOBEX_ILINK3_SENDING_TIME_EPOCH_SIZE 8
 
 static unsigned
 parse_globex_ilink3_sending_time_epoch(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_sending_time_epoch, tvb, offset, GLOBEX_ILINK3_SENDING_TIME_EPOCH_SIZE, GLOBEX_ILINK3_SENDING_TIME_EPOCH_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_sending_time_epoch, tvb, offset, GLOBEX_ILINK3_SENDING_TIME_EPOCH_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SENDING_TIME_EPOCH_SIZE;
 }
 
 /* Seq Num */
-#define GLOBEX_ILINK3_SEQ_NUM_NAME        "Seq Num"
-#define GLOBEX_ILINK3_SEQ_NUM_DESCRIPTION "Sequence number as assigned to message"
-#define GLOBEX_ILINK3_SEQ_NUM_FIX         9726
-#define GLOBEX_ILINK3_SEQ_NUM_FILTER      "globex.ilink3.seqnum"
-#define GLOBEX_ILINK3_SEQ_NUM_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_SEQ_NUM_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SEQ_NUM_MASK        0x0
-#define GLOBEX_ILINK3_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SEQ_NUM_SIZE        4
+#define GLOBEX_ILINK3_SEQ_NUM_FIX  9726
+#define GLOBEX_ILINK3_SEQ_NUM_SIZE 4
 
 static unsigned
 parse_globex_ilink3_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_seq_num, tvb, offset, GLOBEX_ILINK3_SEQ_NUM_SIZE, GLOBEX_ILINK3_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_seq_num, tvb, offset, GLOBEX_ILINK3_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SEQ_NUM_SIZE;
 }
 
 /* Session */
-#define GLOBEX_ILINK3_SESSION_NAME        "Session"
-#define GLOBEX_ILINK3_SESSION_DESCRIPTION "Session ID"
-#define GLOBEX_ILINK3_SESSION_FIX         39006
-#define GLOBEX_ILINK3_SESSION_FILTER      "globex.ilink3.session"
-#define GLOBEX_ILINK3_SESSION_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SESSION_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SESSION_MASK        0x0
-#define GLOBEX_ILINK3_SESSION_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SESSION_SIZE        3
+#define GLOBEX_ILINK3_SESSION_FIX  39006
+#define GLOBEX_ILINK3_SESSION_SIZE 3
 
 static unsigned
 parse_globex_ilink3_session(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_session, tvb, offset, GLOBEX_ILINK3_SESSION_SIZE, GLOBEX_ILINK3_SESSION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_session, tvb, offset, GLOBEX_ILINK3_SESSION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SESSION_SIZE;
 }
 
 /* Settl Date */
-#define GLOBEX_ILINK3_SETTL_DATE_NAME        "Settl Date"
-#define GLOBEX_ILINK3_SETTL_DATE_DESCRIPTION "Specific date of trade settlement"
-#define GLOBEX_ILINK3_SETTL_DATE_FIX         64
-#define GLOBEX_ILINK3_SETTL_DATE_FILTER      "globex.ilink3.settldate"
-#define GLOBEX_ILINK3_SETTL_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_SETTL_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_SETTL_DATE_MASK        0x0
-#define GLOBEX_ILINK3_SETTL_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SETTL_DATE_SIZE        2
+#define GLOBEX_ILINK3_SETTL_DATE_FIX  64
+#define GLOBEX_ILINK3_SETTL_DATE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_settl_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -6006,15 +4373,8 @@ parse_globex_ilink3_settl_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 }
 
 /* Short Sale Type */
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_NAME        "Short Sale Type"
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_DESCRIPTION "Indicates the type of short sale. Will not be used for Buy orders but Sell orders should have this tag populated for MiFID"
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_FIX         5409
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_FILTER      "globex.ilink3.shortsaletype"
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SHORT_SALE_TYPE_SIZE        1
+#define GLOBEX_ILINK3_SHORT_SALE_TYPE_FIX  5409
+#define GLOBEX_ILINK3_SHORT_SALE_TYPE_SIZE 1
 
 static const value_string globex_ilink3_short_sale_type_vals[] = {
     { 0, "Long Sell" },
@@ -6041,21 +4401,14 @@ globex_ilink3_format_short_sale_type(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_short_sale_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_short_sale_type, tvb, offset, GLOBEX_ILINK3_SHORT_SALE_TYPE_SIZE, GLOBEX_ILINK3_SHORT_SALE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_short_sale_type, tvb, offset, GLOBEX_ILINK3_SHORT_SALE_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SHORT_SALE_TYPE_SIZE;
 }
 
 /* Side */
-#define GLOBEX_ILINK3_SIDE_NAME        "Side"
-#define GLOBEX_ILINK3_SIDE_DESCRIPTION "Side of order"
-#define GLOBEX_ILINK3_SIDE_FIX         54
-#define GLOBEX_ILINK3_SIDE_FILTER      "globex.ilink3.side"
-#define GLOBEX_ILINK3_SIDE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_SIDE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SIDE_MASK        0x0
-#define GLOBEX_ILINK3_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SIDE_SIZE        1
+#define GLOBEX_ILINK3_SIDE_FIX  54
+#define GLOBEX_ILINK3_SIDE_SIZE 1
 
 static const value_string globex_ilink3_side_vals[] = {
     { 1, "Buy" },
@@ -6067,21 +4420,14 @@ static const value_string globex_ilink3_side_vals[] = {
 static unsigned
 parse_globex_ilink3_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_side, tvb, offset, GLOBEX_ILINK3_SIDE_SIZE, GLOBEX_ILINK3_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_side, tvb, offset, GLOBEX_ILINK3_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SIDE_SIZE;
 }
 
 /* Side Optional */
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_NAME        "Side Optional"
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_DESCRIPTION "If provided then only orders belonging to one side will be cancelled. If absent then orders belonging to both sides will be cancelled"
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_FIX         54
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_FILTER      "globex.ilink3.sideoptional"
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SIDE_OPTIONAL_SIZE        1
+#define GLOBEX_ILINK3_SIDE_OPTIONAL_FIX  54
+#define GLOBEX_ILINK3_SIDE_OPTIONAL_SIZE 1
 
 static const value_string globex_ilink3_side_optional_vals[] = {
     { 1, "Buy" },
@@ -6106,21 +4452,14 @@ globex_ilink3_format_side_optional(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_side_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_side_optional, tvb, offset, GLOBEX_ILINK3_SIDE_OPTIONAL_SIZE, GLOBEX_ILINK3_SIDE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_side_optional, tvb, offset, GLOBEX_ILINK3_SIDE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SIDE_OPTIONAL_SIZE;
 }
 
 /* Side Time In Force */
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_NAME        "Side Time In Force"
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_DESCRIPTION "Indicates how long the order as specified in the side stays in effect. SideTimeInForce allows a two-sided cross order to specify order behavior separately for each side. Defaults to Day if absent."
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_FIX         962
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_FILTER      "globex.ilink3.sidetimeinforce"
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_MASK        0x0
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_SIZE        1
+#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_FIX  962
+#define GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_SIZE 1
 
 static const value_string globex_ilink3_side_time_in_force_vals[] = {
     { 0, "Day" },
@@ -6131,59 +4470,38 @@ static const value_string globex_ilink3_side_time_in_force_vals[] = {
 static unsigned
 parse_globex_ilink3_side_time_in_force(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_side_time_in_force, tvb, offset, GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_SIZE, GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_side_time_in_force, tvb, offset, GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_SIZE;
 }
 
 /* Side Trade Id */
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_NAME        "Side Trade Id"
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_DESCRIPTION "The unique ID assigned to the trade once it is received or matched by the exchange"
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_FIX         1506
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_FILTER      "globex.ilink3.sidetradeid"
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_MASK        0x0
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SIDE_TRADE_ID_SIZE        4
+#define GLOBEX_ILINK3_SIDE_TRADE_ID_FIX  1506
+#define GLOBEX_ILINK3_SIDE_TRADE_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_side_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_side_trade_id, tvb, offset, GLOBEX_ILINK3_SIDE_TRADE_ID_SIZE, GLOBEX_ILINK3_SIDE_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_side_trade_id, tvb, offset, GLOBEX_ILINK3_SIDE_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SIDE_TRADE_ID_SIZE;
 }
 
 /* Source Repo Id */
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_NAME        "Source Repo Id"
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_DESCRIPTION "Represents the source repo instrument on which the new tailor made repo should be modeled on"
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_FIX         5677
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_FILTER      "globex.ilink3.sourcerepoid"
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_TYPE        FT_INT32
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_MASK        0x0
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SOURCE_REPO_ID_SIZE        4
+#define GLOBEX_ILINK3_SOURCE_REPO_ID_FIX  5677
+#define GLOBEX_ILINK3_SOURCE_REPO_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_source_repo_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_source_repo_id, tvb, offset, GLOBEX_ILINK3_SOURCE_REPO_ID_SIZE, GLOBEX_ILINK3_SOURCE_REPO_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_source_repo_id, tvb, offset, GLOBEX_ILINK3_SOURCE_REPO_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SOURCE_REPO_ID_SIZE;
 }
 
 /* Split Msg */
-#define GLOBEX_ILINK3_SPLIT_MSG_NAME        "Split Msg"
-#define GLOBEX_ILINK3_SPLIT_MSG_DESCRIPTION "Indicates whether a message was delayed as a result of being split among multiple packets (0) or if a message was delayed as a result of TCP re-transmission (1) or if a complete message was delayed due to a previously submitted split or out of order message (2). If absent then the message was not delayed and was neither split nor received out of order"
-#define GLOBEX_ILINK3_SPLIT_MSG_FIX         9553
-#define GLOBEX_ILINK3_SPLIT_MSG_FILTER      "globex.ilink3.splitmsg"
-#define GLOBEX_ILINK3_SPLIT_MSG_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_SPLIT_MSG_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_SPLIT_MSG_MASK        0x0
-#define GLOBEX_ILINK3_SPLIT_MSG_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_SPLIT_MSG_SIZE        1
+#define GLOBEX_ILINK3_SPLIT_MSG_FIX  9553
+#define GLOBEX_ILINK3_SPLIT_MSG_SIZE 1
 
 static const value_string globex_ilink3_split_msg_vals[] = {
     { 0, "Split Message Delayed" },
@@ -6209,21 +4527,14 @@ globex_ilink3_format_split_msg(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_split_msg(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_split_msg, tvb, offset, GLOBEX_ILINK3_SPLIT_MSG_SIZE, GLOBEX_ILINK3_SPLIT_MSG_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_split_msg, tvb, offset, GLOBEX_ILINK3_SPLIT_MSG_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_SPLIT_MSG_SIZE;
 }
 
 /* Start Date */
-#define GLOBEX_ILINK3_START_DATE_NAME        "Start Date"
-#define GLOBEX_ILINK3_START_DATE_DESCRIPTION "Start date of a financing deal, i.e. the date the buyer pays the seller cash and takes control of the collateral"
-#define GLOBEX_ILINK3_START_DATE_FIX         916
-#define GLOBEX_ILINK3_START_DATE_FILTER      "globex.ilink3.startdate"
-#define GLOBEX_ILINK3_START_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_START_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_START_DATE_MASK        0x0
-#define GLOBEX_ILINK3_START_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_START_DATE_SIZE        2
+#define GLOBEX_ILINK3_START_DATE_FIX  916
+#define GLOBEX_ILINK3_START_DATE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_start_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -6246,39 +4557,25 @@ parse_globex_ilink3_start_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 }
 
 /* Stop Px */
-#define GLOBEX_ILINK3_STOP_PX_NAME        "Stop Px"
-#define GLOBEX_ILINK3_STOP_PX_DESCRIPTION "The stop price of a stop protect or stop limit order. (Conditionally required if OrdType = 3 or 4)."
-#define GLOBEX_ILINK3_STOP_PX_FIX         99
-#define GLOBEX_ILINK3_STOP_PX_FILTER      "globex.ilink3.stoppx"
-#define GLOBEX_ILINK3_STOP_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_STOP_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_STOP_PX_MASK        0x0
-#define GLOBEX_ILINK3_STOP_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_STOP_PX_SIZE        8
+#define GLOBEX_ILINK3_STOP_PX_FIX  99
+#define GLOBEX_ILINK3_STOP_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_stop_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_stop_px, tvb, offset, GLOBEX_ILINK3_STOP_PX_SIZE, GLOBEX_ILINK3_STOP_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_stop_px, tvb, offset, GLOBEX_ILINK3_STOP_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_STOP_PX_SIZE;
 }
 
 /* Symbol */
-#define GLOBEX_ILINK3_SYMBOL_NAME        "Symbol"
-#define GLOBEX_ILINK3_SYMBOL_DESCRIPTION "Instrument Short Name for TM Repo"
-#define GLOBEX_ILINK3_SYMBOL_FIX         55
-#define GLOBEX_ILINK3_SYMBOL_FILTER      "globex.ilink3.symbol"
-#define GLOBEX_ILINK3_SYMBOL_TYPE        FT_STRING
-#define GLOBEX_ILINK3_SYMBOL_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_SYMBOL_MASK        0x0
-#define GLOBEX_ILINK3_SYMBOL_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_SYMBOL_SIZE        20
+#define GLOBEX_ILINK3_SYMBOL_FIX  55
+#define GLOBEX_ILINK3_SYMBOL_SIZE 20
 
 static unsigned
 parse_globex_ilink3_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_symbol, tvb, offset, GLOBEX_ILINK3_SYMBOL_SIZE, GLOBEX_ILINK3_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_symbol, tvb, offset, GLOBEX_ILINK3_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_SYMBOL_SIZE;
 }
@@ -6344,13 +4641,7 @@ parse_globex_ilink3_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tr
 #define GLOBEX_ILINK3_TEMPLATE_ID_ORDER_MASS_ACTION_REPORT_558               558
 
 /* Template Id */
-#define GLOBEX_ILINK3_TEMPLATE_ID_NAME     "Template Id"
-#define GLOBEX_ILINK3_TEMPLATE_ID_FILTER   "globex.ilink3.templateid"
-#define GLOBEX_ILINK3_TEMPLATE_ID_TYPE     FT_UINT16
-#define GLOBEX_ILINK3_TEMPLATE_ID_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_TEMPLATE_ID_MASK     0x0
-#define GLOBEX_ILINK3_TEMPLATE_ID_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TEMPLATE_ID_SIZE     2
+#define GLOBEX_ILINK3_TEMPLATE_ID_SIZE 2
 
 static const value_string globex_ilink3_template_id_vals[] = {
     { GLOBEX_ILINK3_TEMPLATE_ID_NEGOTIATE, "Negotiate" },
@@ -6417,59 +4708,38 @@ static const value_string globex_ilink3_template_id_vals[] = {
 static unsigned
 parse_globex_ilink3_template_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_template_id, tvb, offset, GLOBEX_ILINK3_TEMPLATE_ID_SIZE, GLOBEX_ILINK3_TEMPLATE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_template_id, tvb, offset, GLOBEX_ILINK3_TEMPLATE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TEMPLATE_ID_SIZE;
 }
 
 /* Termination Type */
-#define GLOBEX_ILINK3_TERMINATION_TYPE_NAME        "Termination Type"
-#define GLOBEX_ILINK3_TERMINATION_TYPE_DESCRIPTION "Represents the term code"
-#define GLOBEX_ILINK3_TERMINATION_TYPE_FIX         788
-#define GLOBEX_ILINK3_TERMINATION_TYPE_FILTER      "globex.ilink3.terminationtype"
-#define GLOBEX_ILINK3_TERMINATION_TYPE_TYPE        FT_STRING
-#define GLOBEX_ILINK3_TERMINATION_TYPE_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_TERMINATION_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_TERMINATION_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_TERMINATION_TYPE_SIZE        8
+#define GLOBEX_ILINK3_TERMINATION_TYPE_FIX  788
+#define GLOBEX_ILINK3_TERMINATION_TYPE_SIZE 8
 
 static unsigned
 parse_globex_ilink3_termination_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_termination_type, tvb, offset, GLOBEX_ILINK3_TERMINATION_TYPE_SIZE, GLOBEX_ILINK3_TERMINATION_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_termination_type, tvb, offset, GLOBEX_ILINK3_TERMINATION_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_TERMINATION_TYPE_SIZE;
 }
 
 /* Text */
-#define GLOBEX_ILINK3_TEXT_NAME        "Text"
-#define GLOBEX_ILINK3_TEXT_DESCRIPTION "Reject reason details. Will be used only for descriptive rejects"
-#define GLOBEX_ILINK3_TEXT_FIX         58
-#define GLOBEX_ILINK3_TEXT_FILTER      "globex.ilink3.text"
-#define GLOBEX_ILINK3_TEXT_TYPE        FT_STRING
-#define GLOBEX_ILINK3_TEXT_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_TEXT_MASK        0x0
-#define GLOBEX_ILINK3_TEXT_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_TEXT_SIZE        256
+#define GLOBEX_ILINK3_TEXT_FIX  58
+#define GLOBEX_ILINK3_TEXT_SIZE 256
 
 static unsigned
 parse_globex_ilink3_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_text, tvb, offset, GLOBEX_ILINK3_TEXT_SIZE, GLOBEX_ILINK3_TEXT_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_text, tvb, offset, GLOBEX_ILINK3_TEXT_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_TEXT_SIZE;
 }
 
 /* Time In Force */
-#define GLOBEX_ILINK3_TIME_IN_FORCE_NAME        "Time In Force"
-#define GLOBEX_ILINK3_TIME_IN_FORCE_DESCRIPTION "Specifies how long the order remains in effect"
-#define GLOBEX_ILINK3_TIME_IN_FORCE_FIX         59
-#define GLOBEX_ILINK3_TIME_IN_FORCE_FILTER      "globex.ilink3.timeinforce"
-#define GLOBEX_ILINK3_TIME_IN_FORCE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TIME_IN_FORCE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_TIME_IN_FORCE_MASK        0x0
-#define GLOBEX_ILINK3_TIME_IN_FORCE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TIME_IN_FORCE_SIZE        1
+#define GLOBEX_ILINK3_TIME_IN_FORCE_FIX  59
+#define GLOBEX_ILINK3_TIME_IN_FORCE_SIZE 1
 
 static const value_string globex_ilink3_time_in_force_vals[] = {
     { 0, "Day" },
@@ -6498,21 +4768,14 @@ globex_ilink3_format_time_in_force(char *buf, uint32_t raw)
 static unsigned
 parse_globex_ilink3_time_in_force(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_time_in_force, tvb, offset, GLOBEX_ILINK3_TIME_IN_FORCE_SIZE, GLOBEX_ILINK3_TIME_IN_FORCE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_time_in_force, tvb, offset, GLOBEX_ILINK3_TIME_IN_FORCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TIME_IN_FORCE_SIZE;
 }
 
 /* Time In Force V86 */
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_NAME        "Time In Force"
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_DESCRIPTION "Specifies how long the order remains in effect"
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_FIX         59
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_FILTER      "globex.ilink3.timeinforce"
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_MASK        0x0
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_SIZE        1
+#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_FIX  59
+#define GLOBEX_ILINK3_TIME_IN_FORCE_V86_SIZE 1
 
 static const value_string globex_ilink3_time_in_force_v86_vals[] = {
     { 0, "Day" },
@@ -6527,135 +4790,86 @@ static const value_string globex_ilink3_time_in_force_v86_vals[] = {
 static unsigned
 parse_globex_ilink3_time_in_force_v86(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_time_in_force_v86, tvb, offset, GLOBEX_ILINK3_TIME_IN_FORCE_V86_SIZE, GLOBEX_ILINK3_TIME_IN_FORCE_V86_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_time_in_force_v86, tvb, offset, GLOBEX_ILINK3_TIME_IN_FORCE_V86_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TIME_IN_FORCE_V86_SIZE;
 }
 
 /* Tot No Quote Entries */
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_NAME        "Tot No Quote Entries"
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_DESCRIPTION "Total number of quotes for the quote set across all messages. Should be the sum of all NoQuoteEntries in each message that has repeating quotes that are part of the same quote set. Required if NoQuoteEntries is not 0. Since fragmentation is not supported in practice this will always be equal to the value of NoQuoteEntries"
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_FIX         304
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_FILTER      "globex.ilink3.totnoquoteentries"
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_MASK        0x0
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_SIZE        1
+#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_FIX  304
+#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_SIZE 1
 
 static unsigned
 parse_globex_ilink3_tot_no_quote_entries(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_tot_no_quote_entries, tvb, offset, GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_SIZE, GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_tot_no_quote_entries, tvb, offset, GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_SIZE;
 }
 
 /* Tot No Quote Entries Optional */
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_NAME        "Tot No Quote Entries Optional"
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_DESCRIPTION "Total number of quotes for the quote set across all messages. Should be the sum of all NoQuoteEntries in each message that has repeating quotes that are part of the same quote set. Required if NoQuoteEntries is greater than 0. Since fragmentation is not supported in practice this will always be equal to the value of NoQuoteEntries."
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_FIX         304
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_FILTER      "globex.ilink3.totnoquoteentriesoptional"
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_MASK        0x0
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_SIZE        1
+#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_FIX  304
+#define GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_SIZE 1
 
 static unsigned
 parse_globex_ilink3_tot_no_quote_entries_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_tot_no_quote_entries_optional, tvb, offset, GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_SIZE, GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_tot_no_quote_entries_optional, tvb, offset, GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_SIZE;
 }
 
 /* Tot Num Parties */
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_NAME        "Tot Num Parties"
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_DESCRIPTION "Indicates total number of PartyDetailsListReports being returned in response to PartyDetailsListRequest"
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_FIX         1512
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_FILTER      "globex.ilink3.totnumparties"
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_MASK        0x0
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TOT_NUM_PARTIES_SIZE        2
+#define GLOBEX_ILINK3_TOT_NUM_PARTIES_FIX  1512
+#define GLOBEX_ILINK3_TOT_NUM_PARTIES_SIZE 2
 
 static unsigned
 parse_globex_ilink3_tot_num_parties(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_tot_num_parties, tvb, offset, GLOBEX_ILINK3_TOT_NUM_PARTIES_SIZE, GLOBEX_ILINK3_TOT_NUM_PARTIES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_tot_num_parties, tvb, offset, GLOBEX_ILINK3_TOT_NUM_PARTIES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TOT_NUM_PARTIES_SIZE;
 }
 
 /* Total Affected Orders */
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_NAME        "Total Affected Orders"
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_DESCRIPTION "Total number of orders affected by the Order Mass Action Request. Will be returned as zero for rejects or if request is accepted but no orders could be cancelled. If fragmented then this is the sum of NoAffectedOrders across all messages with the same MassActionReportID. Otherwise will have same value as NoAffectedOrders when one or more orders is cancelled."
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_FIX         533
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_FILTER      "globex.ilink3.totalaffectedorders"
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_MASK        0x0
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_SIZE        4
+#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_FIX  533
+#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_SIZE 4
 
 static unsigned
 parse_globex_ilink3_total_affected_orders(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_total_affected_orders, tvb, offset, GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_SIZE, GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_total_affected_orders, tvb, offset, GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_SIZE;
 }
 
 /* Total Affected Orders V84 */
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_NAME        "Total Affected Orders"
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_DESCRIPTION "Total number of orders affected by the Order Mass Action Request. Will be returned as zero for rejects or if request is accepted but no orders could be cancelled. If fragmented then this is the sum of NoAffectedOrders across all messages with the same MassActionReportID. Otherwise will have same value as NoAffectedOrders when one or more orders is cancelled."
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_FIX         533
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_FILTER      "globex.ilink3.totalaffectedorders"
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_MASK        0x0
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_SIZE        1
+#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_FIX  533
+#define GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_SIZE 1
 
 static unsigned
 parse_globex_ilink3_total_affected_orders_v84(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_total_affected_orders_v84, tvb, offset, GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_SIZE, GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_total_affected_orders_v84, tvb, offset, GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_SIZE;
 }
 
 /* Total Num Securities */
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_NAME        "Total Num Securities"
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_DESCRIPTION "Indicates total number of leg fills for the spread; Will represent total number of ExecutionReportTradeSpreadLeg messages sent for the spread and will be set to 0 when spread leg fills are consolidated with spread fill"
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_FIX         393
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_FILTER      "globex.ilink3.totalnumsecurities"
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_MASK        0x0
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_SIZE        1
+#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_FIX  393
+#define GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_SIZE 1
 
 static unsigned
 parse_globex_ilink3_total_num_securities(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_total_num_securities, tvb, offset, GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_SIZE, GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_total_num_securities, tvb, offset, GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_SIZE;
 }
 
 /* Trade Addendum */
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_NAME        "Trade Addendum"
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_DESCRIPTION "The type of event affecting an order"
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_FIX         1796
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_FILTER      "globex.ilink3.tradeaddendum"
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_MASK        0x0
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRADE_ADDENDUM_SIZE        1
+#define GLOBEX_ILINK3_TRADE_ADDENDUM_FIX  1796
+#define GLOBEX_ILINK3_TRADE_ADDENDUM_SIZE 1
 
 static const value_string globex_ilink3_trade_addendum_vals[] = {
     { 4, "Partially Filled" },
@@ -6668,21 +4882,14 @@ static const value_string globex_ilink3_trade_addendum_vals[] = {
 static unsigned
 parse_globex_ilink3_trade_addendum(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trade_addendum, tvb, offset, GLOBEX_ILINK3_TRADE_ADDENDUM_SIZE, GLOBEX_ILINK3_TRADE_ADDENDUM_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trade_addendum, tvb, offset, GLOBEX_ILINK3_TRADE_ADDENDUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRADE_ADDENDUM_SIZE;
 }
 
 /* Trade Date */
-#define GLOBEX_ILINK3_TRADE_DATE_NAME        "Trade Date"
-#define GLOBEX_ILINK3_TRADE_DATE_DESCRIPTION "Indicates date of trading day (expressed in local time at place of trade)."
-#define GLOBEX_ILINK3_TRADE_DATE_FIX         75
-#define GLOBEX_ILINK3_TRADE_DATE_FILTER      "globex.ilink3.tradedate"
-#define GLOBEX_ILINK3_TRADE_DATE_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_TRADE_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_TRADE_DATE_MASK        0x0
-#define GLOBEX_ILINK3_TRADE_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRADE_DATE_SIZE        2
+#define GLOBEX_ILINK3_TRADE_DATE_FIX  75
+#define GLOBEX_ILINK3_TRADE_DATE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -6705,320 +4912,202 @@ parse_globex_ilink3_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 }
 
 /* Trade Link Id */
-#define GLOBEX_ILINK3_TRADE_LINK_ID_NAME        "Trade Link Id"
-#define GLOBEX_ILINK3_TRADE_LINK_ID_DESCRIPTION "Contains the workup ID; unique per instrument per day"
-#define GLOBEX_ILINK3_TRADE_LINK_ID_FIX         820
-#define GLOBEX_ILINK3_TRADE_LINK_ID_FILTER      "globex.ilink3.tradelinkid"
-#define GLOBEX_ILINK3_TRADE_LINK_ID_TYPE        FT_UINT32
-#define GLOBEX_ILINK3_TRADE_LINK_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_TRADE_LINK_ID_MASK        0x0
-#define GLOBEX_ILINK3_TRADE_LINK_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRADE_LINK_ID_SIZE        4
+#define GLOBEX_ILINK3_TRADE_LINK_ID_FIX  820
+#define GLOBEX_ILINK3_TRADE_LINK_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_trade_link_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trade_link_id, tvb, offset, GLOBEX_ILINK3_TRADE_LINK_ID_SIZE, GLOBEX_ILINK3_TRADE_LINK_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trade_link_id, tvb, offset, GLOBEX_ILINK3_TRADE_LINK_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRADE_LINK_ID_SIZE;
 }
 
 /* Trading System Name */
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_NAME        "Trading System Name"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_DESCRIPTION "Provides the name of the application system being used to generate FIX application messages."
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_FIX         1603
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_FILTER      "globex.ilink3.tradingsystemname"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_TYPE        FT_STRING
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_MASK        0x0
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_SIZE        30
+#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_FIX  1603
+#define GLOBEX_ILINK3_TRADING_SYSTEM_NAME_SIZE 30
 
 static unsigned
 parse_globex_ilink3_trading_system_name(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trading_system_name, tvb, offset, GLOBEX_ILINK3_TRADING_SYSTEM_NAME_SIZE, GLOBEX_ILINK3_TRADING_SYSTEM_NAME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trading_system_name, tvb, offset, GLOBEX_ILINK3_TRADING_SYSTEM_NAME_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_TRADING_SYSTEM_NAME_SIZE;
 }
 
 /* Trading System Vendor */
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_NAME        "Trading System Vendor"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_DESCRIPTION "Provides the vendor of the application system"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_FIX         1605
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_FILTER      "globex.ilink3.tradingsystemvendor"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_TYPE        FT_STRING
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_MASK        0x0
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_SIZE        10
+#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_FIX  1605
+#define GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_SIZE 10
 
 static unsigned
 parse_globex_ilink3_trading_system_vendor(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trading_system_vendor, tvb, offset, GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_SIZE, GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trading_system_vendor, tvb, offset, GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_SIZE;
 }
 
 /* Trading System Version */
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_NAME        "Trading System Version"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_DESCRIPTION "Provides the version of the application system being used to initiate FIX application messages."
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_FIX         1604
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_FILTER      "globex.ilink3.tradingsystemversion"
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_TYPE        FT_STRING
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_MASK        0x0
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_SIZE        10
+#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_FIX  1604
+#define GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_SIZE 10
 
 static unsigned
 parse_globex_ilink3_trading_system_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trading_system_version, tvb, offset, GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_SIZE, GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trading_system_version, tvb, offset, GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_SIZE;
 }
 
 /* Trans Bkd Time */
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_NAME        "Trans Bkd Time"
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_DESCRIPTION "For derivatives a date and time stamp to indicate when this order was booked with the agent prior to submission to the exchange. Indicates the time at which the order was finalized between the buyer and seller prior to submission. Expressed as nanoseconds since epoch time"
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_FIX         483
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_FILTER      "globex.ilink3.transbkdtime"
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_MASK        0x0
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE        8
+#define GLOBEX_ILINK3_TRANS_BKD_TIME_FIX  483
+#define GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE 8
 
 static unsigned
 parse_globex_ilink3_trans_bkd_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trans_bkd_time, tvb, offset, GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE, GLOBEX_ILINK3_TRANS_BKD_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trans_bkd_time, tvb, offset, GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE;
 }
 
 /* Transact Time */
-#define GLOBEX_ILINK3_TRANSACT_TIME_NAME        "Transact Time"
-#define GLOBEX_ILINK3_TRANSACT_TIME_DESCRIPTION "Time the transaction represented by this ExecutionReport (35=8) occurred. Expressed as nanoseconds since epoch time"
-#define GLOBEX_ILINK3_TRANSACT_TIME_FIX         60
-#define GLOBEX_ILINK3_TRANSACT_TIME_FILTER      "globex.ilink3.transacttime"
-#define GLOBEX_ILINK3_TRANSACT_TIME_TYPE        FT_ABSOLUTE_TIME
-#define GLOBEX_ILINK3_TRANSACT_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define GLOBEX_ILINK3_TRANSACT_TIME_MASK        0x0
-#define GLOBEX_ILINK3_TRANSACT_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRANSACT_TIME_SIZE        8
+#define GLOBEX_ILINK3_TRANSACT_TIME_FIX  60
+#define GLOBEX_ILINK3_TRANSACT_TIME_SIZE 8
 
 static unsigned
 parse_globex_ilink3_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_transact_time, tvb, offset, GLOBEX_ILINK3_TRANSACT_TIME_SIZE, GLOBEX_ILINK3_TRANSACT_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_transact_time, tvb, offset, GLOBEX_ILINK3_TRANSACT_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRANSACT_TIME_SIZE;
 }
 
 /* Trd Reg Publication Reason */
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_NAME        "Trd Reg Publication Reason"
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_DESCRIPTION "Additional reason for trade publication type specified in TrdRegPublicationType (2669). Reasons may be specific to regulatory trade publication rules. 12=Exempted due to European System of Central Banks (ESCB) policy transaction"
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_FIX         2670
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_FILTER      "globex.ilink3.trdregpublicationreason"
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_MASK        0x0
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_SIZE        1
+#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_FIX  2670
+#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_SIZE 1
 
 static unsigned
 parse_globex_ilink3_trd_reg_publication_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trd_reg_publication_reason, tvb, offset, GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_SIZE, GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trd_reg_publication_reason, tvb, offset, GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_SIZE;
 }
 
 /* Trd Reg Publication Type */
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_NAME        "Trd Reg Publication Type"
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_DESCRIPTION "Specifies the type of regulatory trade publication. Additional reasons for the publication type will be specified in TrdRegPublicationReason (2670). 2=Exempt from Publication. There are allowable exemptions for the post-trade publication of trade transactions"
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_FIX         2669
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_FILTER      "globex.ilink3.trdregpublicationtype"
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_SIZE        1
+#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_FIX  2669
+#define GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_trd_reg_publication_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trd_reg_publication_type, tvb, offset, GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_SIZE, GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trd_reg_publication_type, tvb, offset, GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_SIZE;
 }
 
 /* Trd Type */
-#define GLOBEX_ILINK3_TRD_TYPE_NAME        "Trd Type"
-#define GLOBEX_ILINK3_TRD_TYPE_DESCRIPTION "Represents a trade at fixing price"
-#define GLOBEX_ILINK3_TRD_TYPE_FIX         828
-#define GLOBEX_ILINK3_TRD_TYPE_FILTER      "globex.ilink3.trdtype"
-#define GLOBEX_ILINK3_TRD_TYPE_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_TRD_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_TRD_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_TRD_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_TRD_TYPE_SIZE        2
+#define GLOBEX_ILINK3_TRD_TYPE_FIX  828
+#define GLOBEX_ILINK3_TRD_TYPE_SIZE 2
 
 static unsigned
 parse_globex_ilink3_trd_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trd_type, tvb, offset, GLOBEX_ILINK3_TRD_TYPE_SIZE, GLOBEX_ILINK3_TRD_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_trd_type, tvb, offset, GLOBEX_ILINK3_TRD_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRD_TYPE_SIZE;
 }
 
 /* Underlying Px */
-#define GLOBEX_ILINK3_UNDERLYING_PX_NAME        "Underlying Px"
-#define GLOBEX_ILINK3_UNDERLYING_PX_DESCRIPTION "Underlying price associated with a derivative instrument. Price for the future used in calculating the conversion of vol. to premium for the option. Only applicable for vol quoted option trades."
-#define GLOBEX_ILINK3_UNDERLYING_PX_FIX         810
-#define GLOBEX_ILINK3_UNDERLYING_PX_FILTER      "globex.ilink3.underlyingpx"
-#define GLOBEX_ILINK3_UNDERLYING_PX_TYPE        FT_INT64
-#define GLOBEX_ILINK3_UNDERLYING_PX_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_UNDERLYING_PX_MASK        0x0
-#define GLOBEX_ILINK3_UNDERLYING_PX_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_UNDERLYING_PX_SIZE        8
+#define GLOBEX_ILINK3_UNDERLYING_PX_FIX  810
+#define GLOBEX_ILINK3_UNDERLYING_PX_SIZE 8
 
 static unsigned
 parse_globex_ilink3_underlying_px(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_underlying_px, tvb, offset, GLOBEX_ILINK3_UNDERLYING_PX_SIZE, GLOBEX_ILINK3_UNDERLYING_PX_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_underlying_px, tvb, offset, GLOBEX_ILINK3_UNDERLYING_PX_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_UNDERLYING_PX_SIZE;
 }
 
 /* Underlying Security Id */
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_NAME        "Underlying Security Id"
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_DESCRIPTION "Underlying Security ID. This value will be the same as that contained in Security Definition Tag 48-SecurityID of the underlying instrument"
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_FIX         309
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_FILTER      "globex.ilink3.underlyingsecurityid"
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_TYPE        FT_INT32
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_MASK        0x0
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_SIZE        4
+#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_FIX  309
+#define GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_SIZE 4
 
 static unsigned
 parse_globex_ilink3_underlying_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_underlying_security_id, tvb, offset, GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_SIZE, GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_underlying_security_id, tvb, offset, GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_SIZE;
 }
 
 /* Unsolicited Cancel Type */
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_NAME        "Unsolicited Cancel Type"
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_DESCRIPTION "Type of quote cancel generated by CME -- returned only for unsolicited quote cancels"
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_FIX         9775
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_FILTER      "globex.ilink3.unsolicitedcanceltype"
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_TYPE        FT_CHAR
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_MASK        0x0
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_SIZE        1
+#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_FIX  9775
+#define GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_SIZE 1
 
 static unsigned
 parse_globex_ilink3_unsolicited_cancel_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_unsolicited_cancel_type, tvb, offset, GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_SIZE, GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_unsolicited_cancel_type, tvb, offset, GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_SIZE;
 }
 
 /* Unused 30 */
-#define GLOBEX_ILINK3_UNUSED_30_NAME        "Unused 30"
-#define GLOBEX_ILINK3_UNUSED_30_DESCRIPTION "Reserved for future use"
-#define GLOBEX_ILINK3_UNUSED_30_FIX         5187
-#define GLOBEX_ILINK3_UNUSED_30_FILTER      "globex.ilink3.unused30"
-#define GLOBEX_ILINK3_UNUSED_30_TYPE        FT_STRING
-#define GLOBEX_ILINK3_UNUSED_30_DISPLAY     BASE_NONE
-#define GLOBEX_ILINK3_UNUSED_30_MASK        0x0
-#define GLOBEX_ILINK3_UNUSED_30_ENCODING    ENC_ASCII
-#define GLOBEX_ILINK3_UNUSED_30_SIZE        30
+#define GLOBEX_ILINK3_UNUSED_30_FIX  5187
+#define GLOBEX_ILINK3_UNUSED_30_SIZE 30
 
 static unsigned
 parse_globex_ilink3_unused_30(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_unused_30, tvb, offset, GLOBEX_ILINK3_UNUSED_30_SIZE, GLOBEX_ILINK3_UNUSED_30_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_unused_30, tvb, offset, GLOBEX_ILINK3_UNUSED_30_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_UNUSED_30_SIZE;
 }
 
 /* Uuid */
-#define GLOBEX_ILINK3_UUID_NAME        "Uuid"
-#define GLOBEX_ILINK3_UUID_DESCRIPTION "Session Identifier defined as type long (uInt64); recommended to use timestamp as number of microseconds since epoch (Jan 1, 1970)"
-#define GLOBEX_ILINK3_UUID_FIX         39001
-#define GLOBEX_ILINK3_UUID_FILTER      "globex.ilink3.uuid"
-#define GLOBEX_ILINK3_UUID_TYPE        FT_UINT64
-#define GLOBEX_ILINK3_UUID_DISPLAY     BASE_DEC
-#define GLOBEX_ILINK3_UUID_MASK        0x0
-#define GLOBEX_ILINK3_UUID_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_UUID_SIZE        8
+#define GLOBEX_ILINK3_UUID_FIX  39001
+#define GLOBEX_ILINK3_UUID_SIZE 8
 
 static unsigned
 parse_globex_ilink3_uuid(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_uuid, tvb, offset, GLOBEX_ILINK3_UUID_SIZE, GLOBEX_ILINK3_UUID_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_uuid, tvb, offset, GLOBEX_ILINK3_UUID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_UUID_SIZE;
 }
 
 /* Version */
-#define GLOBEX_ILINK3_VERSION_NAME     "Version"
-#define GLOBEX_ILINK3_VERSION_FILTER   "globex.ilink3.version"
-#define GLOBEX_ILINK3_VERSION_TYPE     FT_UINT16
-#define GLOBEX_ILINK3_VERSION_DISPLAY  BASE_DEC
-#define GLOBEX_ILINK3_VERSION_MASK     0x0
-#define GLOBEX_ILINK3_VERSION_ENCODING ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_VERSION_SIZE     2
+#define GLOBEX_ILINK3_VERSION_SIZE 2
 
 static unsigned
 parse_globex_ilink3_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_version, tvb, offset, GLOBEX_ILINK3_VERSION_SIZE, GLOBEX_ILINK3_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_version, tvb, offset, GLOBEX_ILINK3_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_VERSION_SIZE;
 }
 
 /* Week */
-#define GLOBEX_ILINK3_WEEK_NAME        "Week"
-#define GLOBEX_ILINK3_WEEK_DESCRIPTION "WW"
-#define GLOBEX_ILINK3_WEEK_FILTER      "globex.ilink3.week"
-#define GLOBEX_ILINK3_WEEK_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_WEEK_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_WEEK_MASK        0x0
-#define GLOBEX_ILINK3_WEEK_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_WEEK_SIZE        1
+#define GLOBEX_ILINK3_WEEK_SIZE 1
 
 static unsigned
 parse_globex_ilink3_week(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_week, tvb, offset, GLOBEX_ILINK3_WEEK_SIZE, GLOBEX_ILINK3_WEEK_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_week, tvb, offset, GLOBEX_ILINK3_WEEK_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_WEEK_SIZE;
 }
 
 /* Year */
-#define GLOBEX_ILINK3_YEAR_NAME        "Year"
-#define GLOBEX_ILINK3_YEAR_DESCRIPTION "YYYY"
-#define GLOBEX_ILINK3_YEAR_FILTER      "globex.ilink3.year"
-#define GLOBEX_ILINK3_YEAR_TYPE        FT_UINT16
-#define GLOBEX_ILINK3_YEAR_DISPLAY     BASE_CUSTOM
-#define GLOBEX_ILINK3_YEAR_MASK        0x0
-#define GLOBEX_ILINK3_YEAR_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_YEAR_SIZE        2
+#define GLOBEX_ILINK3_YEAR_SIZE 2
 
 static unsigned
 parse_globex_ilink3_year(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_year, tvb, offset, GLOBEX_ILINK3_YEAR_SIZE, GLOBEX_ILINK3_YEAR_ENCODING);
+    proto_tree_add_item(tree, hf_globex_ilink3_year, tvb, offset, GLOBEX_ILINK3_YEAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_YEAR_SIZE;
 }
@@ -7028,14 +5117,7 @@ parse_globex_ilink3_year(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
  */
 
 /* Exec Inst */
-#define GLOBEX_ILINK3_EXEC_INST_NAME        "Exec Inst"
-#define GLOBEX_ILINK3_EXEC_INST_DESCRIPTION "ExecInst bit set"
-#define GLOBEX_ILINK3_EXEC_INST_FILTER      "globex.ilink3.execinst"
-#define GLOBEX_ILINK3_EXEC_INST_TYPE        FT_UINT8
-#define GLOBEX_ILINK3_EXEC_INST_DISPLAY     BASE_HEX
-#define GLOBEX_ILINK3_EXEC_INST_MASK        0x0
-#define GLOBEX_ILINK3_EXEC_INST_ENCODING    ENC_LITTLE_ENDIAN
-#define GLOBEX_ILINK3_EXEC_INST_SIZE        1
+#define GLOBEX_ILINK3_EXEC_INST_SIZE 1
 
 static int * const globex_ilink3_exec_inst_fields[] = {
     &hf_globex_ilink3_reserved_4_to_8,
@@ -7049,7 +5131,7 @@ static unsigned
 parse_globex_ilink3_exec_inst(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_globex_ilink3_exec_inst,
-        ett_globex_ilink3_exec_inst, globex_ilink3_exec_inst_fields, GLOBEX_ILINK3_EXEC_INST_ENCODING);
+        ett_globex_ilink3_exec_inst, globex_ilink3_exec_inst_fields, ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_EXEC_INST_SIZE;
 }
@@ -16592,7 +14674,7 @@ dissect_globex_ilink3_party_details_definition_request_v82(tvbuff_t *tvb, packet
     offset = parse_globex_ilink3_cust_order_handling_inst(tvb, pinfo, tree, offset);
     offset = parse_globex_ilink3_executor(tvb, pinfo, tree, offset);
     offset = parse_globex_ilink3_idm_short_code(tvb, pinfo, tree, offset);
-    if (globex_ilink3_show_padding) { proto_tree_add_item(tree, hf_globex_ilink3_padding_272, tvb, offset, GLOBEX_ILINK3_PADDING_272_SIZE, GLOBEX_ILINK3_PADDING_272_ENCODING); } offset += GLOBEX_ILINK3_PADDING_272_SIZE;
+    if (globex_ilink3_show_padding) { proto_tree_add_item(tree, hf_globex_ilink3_padding_272, tvb, offset, GLOBEX_ILINK3_PADDING_272_SIZE, ENC_NA); } offset += GLOBEX_ILINK3_PADDING_272_SIZE;
     offset = dissect_globex_ilink3_party_details_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_ilink3_trd_reg_publications_groups(tvb, pinfo, tree, offset);
 
@@ -19406,7 +17488,7 @@ dissect_globex_ilink3_client_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
 static int
 dissect_globex_ilink3_client_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, GLOBEX_ILINK3_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "GLOBEX/ILINK3");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_globex_ilink3, tvb, 0, -1, ENC_NA);
@@ -19507,7 +17589,7 @@ dissect_globex_ilink3_server_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
 static int
 dissect_globex_ilink3_server_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, GLOBEX_ILINK3_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "GLOBEX/ILINK3");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_globex_ilink3, tvb, 0, -1, ENC_NA);
@@ -19768,2429 +17850,2429 @@ proto_register_globex_ilink3(void)
 
         /* Fields */
         { &hf_globex_ilink3_access_key_id,
-            { GLOBEX_ILINK3_ACCESS_KEY_ID_NAME,
-              GLOBEX_ILINK3_ACCESS_KEY_ID_FILTER,
-              GLOBEX_ILINK3_ACCESS_KEY_ID_TYPE,
-              GLOBEX_ILINK3_ACCESS_KEY_ID_DISPLAY,
+            { "Access Key Id",
+              "globex.ilink3.accesskeyid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_ACCESS_KEY_ID_MASK,
-              GLOBEX_ILINK3_ACCESS_KEY_ID_DESCRIPTION,
+              0x0,
+              "Contains the AccessKeyID assigned to this session on this port.",
               HFILL } },
         { &hf_globex_ilink3_affected_order_id,
-            { GLOBEX_ILINK3_AFFECTED_ORDER_ID_NAME,
-              GLOBEX_ILINK3_AFFECTED_ORDER_ID_FILTER,
-              GLOBEX_ILINK3_AFFECTED_ORDER_ID_TYPE,
-              GLOBEX_ILINK3_AFFECTED_ORDER_ID_DISPLAY,
+            { "Affected Order Id",
+              "globex.ilink3.affectedorderid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_AFFECTED_ORDER_ID_MASK,
-              GLOBEX_ILINK3_AFFECTED_ORDER_ID_DESCRIPTION,
+              0x0,
+              "Order ID of an order cancelled by a mass action request.",
               HFILL } },
         { &hf_globex_ilink3_aggressor_indicator,
-            { GLOBEX_ILINK3_AGGRESSOR_INDICATOR_NAME,
-              GLOBEX_ILINK3_AGGRESSOR_INDICATOR_FILTER,
-              GLOBEX_ILINK3_AGGRESSOR_INDICATOR_TYPE,
-              GLOBEX_ILINK3_AGGRESSOR_INDICATOR_DISPLAY,
+            { "Aggressor Indicator",
+              "globex.ilink3.aggressorindicator",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_aggressor_indicator_vals),
-              GLOBEX_ILINK3_AGGRESSOR_INDICATOR_MASK,
-              GLOBEX_ILINK3_AGGRESSOR_INDICATOR_DESCRIPTION,
+              0x0,
+              "Indicates if order was incoming or resting for the match event",
               HFILL } },
         { &hf_globex_ilink3_auto_quote_request,
-            { GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_NAME,
-              GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_FILTER,
-              GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_TYPE,
-              GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_DISPLAY,
+            { "Auto Quote Request",
+              "globex.ilink3.autoquoterequest",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_auto_quote_request_vals),
-              GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_MASK,
-              GLOBEX_ILINK3_AUTO_QUOTE_REQUEST_DESCRIPTION,
+              0x0,
+              "Boolean flag (0/1) to automatically send a quote request message following the security definition (35=d) message.",
               HFILL } },
         { &hf_globex_ilink3_avg_px_group_id,
-            { GLOBEX_ILINK3_AVG_PX_GROUP_ID_NAME,
-              GLOBEX_ILINK3_AVG_PX_GROUP_ID_FILTER,
-              GLOBEX_ILINK3_AVG_PX_GROUP_ID_TYPE,
-              GLOBEX_ILINK3_AVG_PX_GROUP_ID_DISPLAY,
+            { "Avg Px Group Id",
+              "globex.ilink3.avgpxgroupid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_AVG_PX_GROUP_ID_MASK,
-              GLOBEX_ILINK3_AVG_PX_GROUP_ID_DESCRIPTION,
+              0x0,
+              "Used by submitting firm to group trades being allocated into an average price group. The trades in average price group will be used to calculate an average price for the group",
               HFILL } },
         { &hf_globex_ilink3_avg_px_indicator,
-            { GLOBEX_ILINK3_AVG_PX_INDICATOR_NAME,
-              GLOBEX_ILINK3_AVG_PX_INDICATOR_FILTER,
-              GLOBEX_ILINK3_AVG_PX_INDICATOR_TYPE,
-              GLOBEX_ILINK3_AVG_PX_INDICATOR_DISPLAY,
+            { "Avg Px Indicator",
+              "globex.ilink3.avgpxindicator",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_avg_px_indicator),
-              GLOBEX_ILINK3_AVG_PX_INDICATOR_MASK,
-              GLOBEX_ILINK3_AVG_PX_INDICATOR_DESCRIPTION,
+              0x0,
+              "Average pricing indicator",
               HFILL } },
         { &hf_globex_ilink3_benchmark_price,
-            { GLOBEX_ILINK3_BENCHMARK_PRICE_NAME,
-              GLOBEX_ILINK3_BENCHMARK_PRICE_FILTER,
-              GLOBEX_ILINK3_BENCHMARK_PRICE_TYPE,
-              GLOBEX_ILINK3_BENCHMARK_PRICE_DISPLAY,
+            { "Benchmark Price",
+              "globex.ilink3.benchmarkprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_BENCHMARK_PRICE_MASK,
-              GLOBEX_ILINK3_BENCHMARK_PRICE_DESCRIPTION,
+              0x0,
+              "The price assigned to an eFIX matched trade which is determined by an automated set market mid-price from a third party market data feed. The Fixing Price will be distributed as soon as practicable after the Fixing Time",
               HFILL } },
         { &hf_globex_ilink3_bid_px,
-            { GLOBEX_ILINK3_BID_PX_NAME,
-              GLOBEX_ILINK3_BID_PX_FILTER,
-              GLOBEX_ILINK3_BID_PX_TYPE,
-              GLOBEX_ILINK3_BID_PX_DISPLAY,
+            { "Bid Px",
+              "globex.ilink3.bidpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_BID_PX_MASK,
-              GLOBEX_ILINK3_BID_PX_DESCRIPTION,
+              0x0,
+              "Bid price/rate. This goes together with bid size (tag 134). Note that either BidPx, OfferPx or both must be specified for a new quote. Resting quote can be cancelled by not providing either of these four parameters.",
               HFILL } },
         { &hf_globex_ilink3_bid_size,
-            { GLOBEX_ILINK3_BID_SIZE_NAME,
-              GLOBEX_ILINK3_BID_SIZE_FILTER,
-              GLOBEX_ILINK3_BID_SIZE_TYPE,
-              GLOBEX_ILINK3_BID_SIZE_DISPLAY,
+            { "Bid Size",
+              "globex.ilink3.bidsize",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_BID_SIZE_MASK,
-              GLOBEX_ILINK3_BID_SIZE_DESCRIPTION,
+              0x0,
+              "Quantity of bid. This goes together with bid price (tag 132).",
               HFILL } },
         { &hf_globex_ilink3_block_length,
-            { GLOBEX_ILINK3_BLOCK_LENGTH_NAME,
-              GLOBEX_ILINK3_BLOCK_LENGTH_FILTER,
-              GLOBEX_ILINK3_BLOCK_LENGTH_TYPE,
-              GLOBEX_ILINK3_BLOCK_LENGTH_DISPLAY,
+            { "Block Length",
+              "globex.ilink3.blocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_BLOCK_LENGTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_broken_date_end,
-            { GLOBEX_ILINK3_BROKEN_DATE_END_NAME,
-              GLOBEX_ILINK3_BROKEN_DATE_END_FILTER,
-              GLOBEX_ILINK3_BROKEN_DATE_END_TYPE,
-              GLOBEX_ILINK3_BROKEN_DATE_END_DISPLAY,
+            { "Broken Date End",
+              "globex.ilink3.brokendateend",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_BROKEN_DATE_END_MASK,
-              GLOBEX_ILINK3_BROKEN_DATE_END_DESCRIPTION,
+              0x0,
+              "End date of a financing deal, i.e. the date the seller reimburses the buyer and takes back control of the collateral.",
               HFILL } },
         { &hf_globex_ilink3_broken_date_guid,
-            { GLOBEX_ILINK3_BROKEN_DATE_GUID_NAME,
-              GLOBEX_ILINK3_BROKEN_DATE_GUID_FILTER,
-              GLOBEX_ILINK3_BROKEN_DATE_GUID_TYPE,
-              GLOBEX_ILINK3_BROKEN_DATE_GUID_DISPLAY,
+            { "Broken Date Guid",
+              "globex.ilink3.brokendateguid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_BROKEN_DATE_GUID_MASK,
-              GLOBEX_ILINK3_BROKEN_DATE_GUID_DESCRIPTION,
+              0x0,
+              "External unique REPO Instrument ID. CME assigned values",
               HFILL } },
         { &hf_globex_ilink3_broken_date_security_id,
-            { GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_NAME,
-              GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_FILTER,
-              GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_TYPE,
-              GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_DISPLAY,
+            { "Broken Date Security Id",
+              "globex.ilink3.brokendatesecurityid",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int32_2147483647),
-              GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_MASK,
-              GLOBEX_ILINK3_BROKEN_DATE_SECURITY_ID_DESCRIPTION,
+              0x0,
+              "REPO Instrument Security ID",
               HFILL } },
         { &hf_globex_ilink3_broken_date_start,
-            { GLOBEX_ILINK3_BROKEN_DATE_START_NAME,
-              GLOBEX_ILINK3_BROKEN_DATE_START_FILTER,
-              GLOBEX_ILINK3_BROKEN_DATE_START_TYPE,
-              GLOBEX_ILINK3_BROKEN_DATE_START_DISPLAY,
+            { "Broken Date Start",
+              "globex.ilink3.brokendatestart",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_BROKEN_DATE_START_MASK,
-              GLOBEX_ILINK3_BROKEN_DATE_START_DESCRIPTION,
+              0x0,
+              "Start date of a financing deal, i.e. the date the buyer pays the seller cash and takes control of the collateral",
               HFILL } },
         { &hf_globex_ilink3_broken_date_term_type,
-            { GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_NAME,
-              GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_FILTER,
-              GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_TYPE,
-              GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_DISPLAY,
+            { "Broken Date Term Type",
+              "globex.ilink3.brokendatetermtype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_MASK,
-              GLOBEX_ILINK3_BROKEN_DATE_TERM_TYPE_DESCRIPTION,
+              0x0,
+              "Defines how user defined tailor made repo contract is to be broken down into different broken dates",
               HFILL } },
         { &hf_globex_ilink3_business_reject_reason,
-            { GLOBEX_ILINK3_BUSINESS_REJECT_REASON_NAME,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REASON_FILTER,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REASON_TYPE,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REASON_DISPLAY,
+            { "Business Reject Reason",
+              "globex.ilink3.businessrejectreason",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REASON_MASK,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "Code to identify reason for a Business Message Reject message",
               HFILL } },
         { &hf_globex_ilink3_business_reject_ref_id,
-            { GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_NAME,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_FILTER,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_TYPE,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_DISPLAY,
+            { "Business Reject Ref Id",
+              "globex.ilink3.businessrejectrefid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_MASK,
-              GLOBEX_ILINK3_BUSINESS_REJECT_REF_ID_DESCRIPTION,
+              0x0,
+              "The value of the business-level ID field on the message being referenced. Required unless the corresponding ID field was not specified.",
               HFILL } },
         { &hf_globex_ilink3_cancel_text,
-            { GLOBEX_ILINK3_CANCEL_TEXT_NAME,
-              GLOBEX_ILINK3_CANCEL_TEXT_FILTER,
-              GLOBEX_ILINK3_CANCEL_TEXT_TYPE,
-              GLOBEX_ILINK3_CANCEL_TEXT_DISPLAY,
+            { "Cancel Text",
+              "globex.ilink3.canceltext",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_CANCEL_TEXT_MASK,
-              GLOBEX_ILINK3_CANCEL_TEXT_DESCRIPTION,
+              0x0,
+              "Represents the sender comp which initiated the cancellation of orders or quotes for the original sender comp",
               HFILL } },
         { &hf_globex_ilink3_cancelled_symbol,
-            { GLOBEX_ILINK3_CANCELLED_SYMBOL_NAME,
-              GLOBEX_ILINK3_CANCELLED_SYMBOL_FILTER,
-              GLOBEX_ILINK3_CANCELLED_SYMBOL_TYPE,
-              GLOBEX_ILINK3_CANCELLED_SYMBOL_DISPLAY,
+            { "Cancelled Symbol",
+              "globex.ilink3.cancelledsymbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_CANCELLED_SYMBOL_MASK,
-              GLOBEX_ILINK3_CANCELLED_SYMBOL_DESCRIPTION,
+              0x0,
+              "Instrument Group cancelled for a Quote Cancel acknowledgement.",
               HFILL } },
         { &hf_globex_ilink3_clordid,
-            { GLOBEX_ILINK3_CLORDID_NAME,
-              GLOBEX_ILINK3_CLORDID_FILTER,
-              GLOBEX_ILINK3_CLORDID_TYPE,
-              GLOBEX_ILINK3_CLORDID_DISPLAY,
+            { "ClOrdId",
+              "globex.ilink3.clordid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_CLORDID_MASK,
-              GLOBEX_ILINK3_CLORDID_DESCRIPTION,
+              0x0,
+              "Unique identifier for Order as assigned by the buy-side (institution, broker, intermediary etc.). Uniqueness must be guaranteed within a single trading day. Firms, particularly those which electronically submit multi-day orders, trade globally or throughout market close periods, should ensure uniqueness across days, for example by embedding a date within the ClOrdID field",
               HFILL } },
         { &hf_globex_ilink3_clearing_account_type,
-            { GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_NAME,
-              GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_FILTER,
-              GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_TYPE,
-              GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_DISPLAY,
+            { "Clearing Account Type",
+              "globex.ilink3.clearingaccounttype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_clearing_account_type),
-              GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_MASK,
-              GLOBEX_ILINK3_CLEARING_ACCOUNT_TYPE_DESCRIPTION,
+              0x0,
+              "Designates the account type to be used for the order when submitted to clearing",
               HFILL } },
         { &hf_globex_ilink3_clearing_trade_price_type,
-            { GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_NAME,
-              GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_FILTER,
-              GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_TYPE,
-              GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_DISPLAY,
+            { "Clearing Trade Price Type",
+              "globex.ilink3.clearingtradepricetype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_clearing_trade_price_type),
-              GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_MASK,
-              GLOBEX_ILINK3_CLEARING_TRADE_PRICE_TYPE_DESCRIPTION,
+              0x0,
+              "Indicates to recipient whether trade is clearing at execution prices LastPx (tag 31) or alternate clearing price (prior day settlement price)",
               HFILL } },
         { &hf_globex_ilink3_cmta_giveup_cd,
-            { GLOBEX_ILINK3_CMTA_GIVEUP_CD_NAME,
-              GLOBEX_ILINK3_CMTA_GIVEUP_CD_FILTER,
-              GLOBEX_ILINK3_CMTA_GIVEUP_CD_TYPE,
-              GLOBEX_ILINK3_CMTA_GIVEUP_CD_DISPLAY,
+            { "Cmta Giveup Cd",
+              "globex.ilink3.cmtagiveupcd",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_cmta_giveup_cd_vals),
-              GLOBEX_ILINK3_CMTA_GIVEUP_CD_MASK,
-              GLOBEX_ILINK3_CMTA_GIVEUP_CD_DESCRIPTION,
+              0x0,
+              "Indicates if the order is a give-up or SGX offset. Reject if greater than max length or not containing valid value.",
               HFILL } },
         { &hf_globex_ilink3_credentials_data,
-            { GLOBEX_ILINK3_CREDENTIALS_DATA_NAME,
-              GLOBEX_ILINK3_CREDENTIALS_DATA_FILTER,
-              GLOBEX_ILINK3_CREDENTIALS_DATA_TYPE,
-              GLOBEX_ILINK3_CREDENTIALS_DATA_DISPLAY,
+            { "Credentials Data",
+              "globex.ilink3.credentialsdata",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_CREDENTIALS_DATA_MASK,
-              GLOBEX_ILINK3_CREDENTIALS_DATA_DESCRIPTION,
+              0x0,
+              "Variable Length Data",
               HFILL } },
         { &hf_globex_ilink3_credentials_length,
-            { GLOBEX_ILINK3_CREDENTIALS_LENGTH_NAME,
-              GLOBEX_ILINK3_CREDENTIALS_LENGTH_FILTER,
-              GLOBEX_ILINK3_CREDENTIALS_LENGTH_TYPE,
-              GLOBEX_ILINK3_CREDENTIALS_LENGTH_DISPLAY,
+            { "Credentials Length",
+              "globex.ilink3.credentialslength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_CREDENTIALS_LENGTH_MASK,
-              GLOBEX_ILINK3_CREDENTIALS_LENGTH_DESCRIPTION,
+              0x0,
+              "Length Field",
               HFILL } },
         { &hf_globex_ilink3_cross_id,
-            { GLOBEX_ILINK3_CROSS_ID_NAME,
-              GLOBEX_ILINK3_CROSS_ID_FILTER,
-              GLOBEX_ILINK3_CROSS_ID_TYPE,
-              GLOBEX_ILINK3_CROSS_ID_DISPLAY,
+            { "Cross Id",
+              "globex.ilink3.crossid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_CROSS_ID_MASK,
-              GLOBEX_ILINK3_CROSS_ID_DESCRIPTION,
+              0x0,
+              "Identifier for a cross order. Must be unique during a given trading day",
               HFILL } },
         { &hf_globex_ilink3_cross_id_optional,
-            { GLOBEX_ILINK3_CROSS_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_CROSS_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_CROSS_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_CROSS_ID_OPTIONAL_DISPLAY,
+            { "Cross Id Optional",
+              "globex.ilink3.crossidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_CROSS_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_CROSS_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Identifier for a cross order. Will be present if execution report is in response to a cross order",
               HFILL } },
         { &hf_globex_ilink3_cross_type,
-            { GLOBEX_ILINK3_CROSS_TYPE_NAME,
-              GLOBEX_ILINK3_CROSS_TYPE_FILTER,
-              GLOBEX_ILINK3_CROSS_TYPE_TYPE,
-              GLOBEX_ILINK3_CROSS_TYPE_DISPLAY,
+            { "Cross Type",
+              "globex.ilink3.crosstype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_cross_type_vals),
-              GLOBEX_ILINK3_CROSS_TYPE_MASK,
-              GLOBEX_ILINK3_CROSS_TYPE_DESCRIPTION,
+              0x0,
+              "Constant. Type of cross being submitted to a market",
               HFILL } },
         { &hf_globex_ilink3_cross_type_v88,
-            { GLOBEX_ILINK3_CROSS_TYPE_V88_NAME,
-              GLOBEX_ILINK3_CROSS_TYPE_V88_FILTER,
-              GLOBEX_ILINK3_CROSS_TYPE_V88_TYPE,
-              GLOBEX_ILINK3_CROSS_TYPE_V88_DISPLAY,
+            { "Cross Type",
+              "globex.ilink3.crosstype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_CROSS_TYPE_V88_MASK,
-              GLOBEX_ILINK3_CROSS_TYPE_V88_DESCRIPTION,
+              0x0,
+              "ype of cross being submitted to a market. (if in response to a cross order)",
               HFILL } },
         { &hf_globex_ilink3_cross_type_optional,
-            { GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_NAME,
-              GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_DISPLAY,
+            { "Cross Type Optional",
+              "globex.ilink3.crosstypeoptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_MASK,
-              GLOBEX_ILINK3_CROSS_TYPE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "ype of cross being submitted to a market. (if in response to a cross order)",
               HFILL } },
         { &hf_globex_ilink3_cum_qty,
-            { GLOBEX_ILINK3_CUM_QTY_NAME,
-              GLOBEX_ILINK3_CUM_QTY_FILTER,
-              GLOBEX_ILINK3_CUM_QTY_TYPE,
-              GLOBEX_ILINK3_CUM_QTY_DISPLAY,
+            { "Cum Qty",
+              "globex.ilink3.cumqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_CUM_QTY_MASK,
-              GLOBEX_ILINK3_CUM_QTY_DESCRIPTION,
+              0x0,
+              "Total quantity filled",
               HFILL } },
         { &hf_globex_ilink3_currency,
-            { GLOBEX_ILINK3_CURRENCY_NAME,
-              GLOBEX_ILINK3_CURRENCY_FILTER,
-              GLOBEX_ILINK3_CURRENCY_TYPE,
-              GLOBEX_ILINK3_CURRENCY_DISPLAY,
+            { "Currency",
+              "globex.ilink3.currency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_CURRENCY_MASK,
-              GLOBEX_ILINK3_CURRENCY_DESCRIPTION,
+              0x0,
+              "Identifies the currency for the price",
               HFILL } },
         { &hf_globex_ilink3_cust_order_capacity,
-            { GLOBEX_ILINK3_CUST_ORDER_CAPACITY_NAME,
-              GLOBEX_ILINK3_CUST_ORDER_CAPACITY_FILTER,
-              GLOBEX_ILINK3_CUST_ORDER_CAPACITY_TYPE,
-              GLOBEX_ILINK3_CUST_ORDER_CAPACITY_DISPLAY,
+            { "Cust Order Capacity",
+              "globex.ilink3.custordercapacity",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_cust_order_capacity),
-              GLOBEX_ILINK3_CUST_ORDER_CAPACITY_MASK,
-              GLOBEX_ILINK3_CUST_ORDER_CAPACITY_DESCRIPTION,
+              0x0,
+              "Capacity of customer placing the order. Used by futures exchanges to indicate the CTICode (customer type indicator) as required by the US CFTC (Commodity Futures Trading Commission)",
               HFILL } },
         { &hf_globex_ilink3_cust_order_handling_inst,
-            { GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_NAME,
-              GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_FILTER,
-              GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_TYPE,
-              GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_DISPLAY,
+            { "Cust Order Handling Inst",
+              "globex.ilink3.custorderhandlinginst",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_cust_order_handling_inst_vals),
-              GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_MASK,
-              GLOBEX_ILINK3_CUST_ORDER_HANDLING_INST_DESCRIPTION,
+              0x0,
+              "Codes that apply special information that the Broker / Dealer needs to report, as specified by the customer. Defines source of the order",
               HFILL } },
         { &hf_globex_ilink3_cxl_linked_sessions,
-            { GLOBEX_ILINK3_CXL_LINKED_SESSIONS_NAME,
-              GLOBEX_ILINK3_CXL_LINKED_SESSIONS_FILTER,
-              GLOBEX_ILINK3_CXL_LINKED_SESSIONS_TYPE,
-              GLOBEX_ILINK3_CXL_LINKED_SESSIONS_DISPLAY,
+            { "Cxl Linked Sessions",
+              "globex.ilink3.cxllinkedsessions",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_cxl_linked_sessions),
-              GLOBEX_ILINK3_CXL_LINKED_SESSIONS_MASK,
-              GLOBEX_ILINK3_CXL_LINKED_SESSIONS_DESCRIPTION,
+              0x0,
+              "Value is echoed back from inbound customer request",
               HFILL } },
         { &hf_globex_ilink3_cxl_quantity,
-            { GLOBEX_ILINK3_CXL_QUANTITY_NAME,
-              GLOBEX_ILINK3_CXL_QUANTITY_FILTER,
-              GLOBEX_ILINK3_CXL_QUANTITY_TYPE,
-              GLOBEX_ILINK3_CXL_QUANTITY_DISPLAY,
+            { "Cxl Quantity",
+              "globex.ilink3.cxlquantity",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_CXL_QUANTITY_MASK,
-              GLOBEX_ILINK3_CXL_QUANTITY_DESCRIPTION,
+              0x0,
+              "Total quantity cancelled for this order.",
               HFILL } },
         { &hf_globex_ilink3_cxl_rej_reason,
-            { GLOBEX_ILINK3_CXL_REJ_REASON_NAME,
-              GLOBEX_ILINK3_CXL_REJ_REASON_FILTER,
-              GLOBEX_ILINK3_CXL_REJ_REASON_TYPE,
-              GLOBEX_ILINK3_CXL_REJ_REASON_DISPLAY,
+            { "Cxl Rej Reason",
+              "globex.ilink3.cxlrejreason",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_CXL_REJ_REASON_MASK,
-              GLOBEX_ILINK3_CXL_REJ_REASON_DESCRIPTION,
+              0x0,
+              "Code to identify reason for cancel rejection",
               HFILL } },
         { &hf_globex_ilink3_day,
-            { GLOBEX_ILINK3_DAY_NAME,
-              GLOBEX_ILINK3_DAY_FILTER,
-              GLOBEX_ILINK3_DAY_TYPE,
-              GLOBEX_ILINK3_DAY_DISPLAY,
+            { "Day",
+              "globex.ilink3.day",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_DAY_MASK,
-              GLOBEX_ILINK3_DAY_DESCRIPTION,
+              0x0,
+              "DD",
               HFILL } },
         { &hf_globex_ilink3_delay_duration,
-            { GLOBEX_ILINK3_DELAY_DURATION_NAME,
-              GLOBEX_ILINK3_DELAY_DURATION_FILTER,
-              GLOBEX_ILINK3_DELAY_DURATION_TYPE,
-              GLOBEX_ILINK3_DELAY_DURATION_DISPLAY,
+            { "Delay Duration",
+              "globex.ilink3.delayduration",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_65535),
-              GLOBEX_ILINK3_DELAY_DURATION_MASK,
-              GLOBEX_ILINK3_DELAY_DURATION_DESCRIPTION,
+              0x0,
+              "Not being currently used",
               HFILL } },
         { &hf_globex_ilink3_delay_to_time,
-            { GLOBEX_ILINK3_DELAY_TO_TIME_NAME,
-              GLOBEX_ILINK3_DELAY_TO_TIME_FILTER,
-              GLOBEX_ILINK3_DELAY_TO_TIME_TYPE,
-              GLOBEX_ILINK3_DELAY_TO_TIME_DISPLAY,
+            { "Delay To Time",
+              "globex.ilink3.delaytotime",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_DELAY_TO_TIME_MASK,
-              GLOBEX_ILINK3_DELAY_TO_TIME_DESCRIPTION,
+              0x0,
+              "Indicates the amount of time that a message was delayed as a result of being split (9553=0) or as a result of being out of order due to TCP retransmission (9553=1) or as a result of being queued behind a split message (9553=2). Represented as number of nanoseconds in unix epoch format (since Jan 1, 1970). Subtracting this number from FIFO time will represent original received time of delayed message",
               HFILL } },
         { &hf_globex_ilink3_discretion_price,
-            { GLOBEX_ILINK3_DISCRETION_PRICE_NAME,
-              GLOBEX_ILINK3_DISCRETION_PRICE_FILTER,
-              GLOBEX_ILINK3_DISCRETION_PRICE_TYPE,
-              GLOBEX_ILINK3_DISCRETION_PRICE_DISPLAY,
+            { "Discretion Price",
+              "globex.ilink3.discretionprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_DISCRETION_PRICE_MASK,
-              GLOBEX_ILINK3_DISCRETION_PRICE_DESCRIPTION,
+              0x0,
+              "The presence of DiscretionPrice on an order indicates that the trader wishes to display one price but will accept trades at another price",
               HFILL } },
         { &hf_globex_ilink3_display_limit_price,
-            { GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_NAME,
-              GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_FILTER,
-              GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_TYPE,
-              GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_DISPLAY,
+            { "Display Limit Price",
+              "globex.ilink3.displaylimitprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_MASK,
-              GLOBEX_ILINK3_DISPLAY_LIMIT_PRICE_DESCRIPTION,
+              0x0,
+              "The price at which opposite side orders are listed on the market. Sent only in fill messages for reservation price orders",
               HFILL } },
         { &hf_globex_ilink3_display_qty,
-            { GLOBEX_ILINK3_DISPLAY_QTY_NAME,
-              GLOBEX_ILINK3_DISPLAY_QTY_FILTER,
-              GLOBEX_ILINK3_DISPLAY_QTY_TYPE,
-              GLOBEX_ILINK3_DISPLAY_QTY_DISPLAY,
+            { "Display Qty",
+              "globex.ilink3.displayqty",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_DISPLAY_QTY_MASK,
-              GLOBEX_ILINK3_DISPLAY_QTY_DESCRIPTION,
+              0x0,
+              "The quantity to be displayed . Required for iceberg orders. On orders specifies the qty to be displayed, on execution reports the currently displayed quantity",
               HFILL } },
         { &hf_globex_ilink3_dk_reason,
-            { GLOBEX_ILINK3_DK_REASON_NAME,
-              GLOBEX_ILINK3_DK_REASON_FILTER,
-              GLOBEX_ILINK3_DK_REASON_TYPE,
-              GLOBEX_ILINK3_DK_REASON_DISPLAY,
+            { "Dk Reason",
+              "globex.ilink3.dkreason",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_dk_reason_vals),
-              GLOBEX_ILINK3_DK_REASON_MASK,
-              GLOBEX_ILINK3_DK_REASON_DESCRIPTION,
+              0x0,
+              "Reason for execution rejection",
               HFILL } },
         { &hf_globex_ilink3_encoding_type,
-            { GLOBEX_ILINK3_ENCODING_TYPE_NAME,
-              GLOBEX_ILINK3_ENCODING_TYPE_FILTER,
-              GLOBEX_ILINK3_ENCODING_TYPE_TYPE,
-              GLOBEX_ILINK3_ENCODING_TYPE_DISPLAY,
+            { "Encoding Type",
+              "globex.ilink3.encodingtype",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_ilink3_encoding_type_vals),
-              GLOBEX_ILINK3_ENCODING_TYPE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_end_date,
-            { GLOBEX_ILINK3_END_DATE_NAME,
-              GLOBEX_ILINK3_END_DATE_FILTER,
-              GLOBEX_ILINK3_END_DATE_TYPE,
-              GLOBEX_ILINK3_END_DATE_DISPLAY,
+            { "End Date",
+              "globex.ilink3.enddate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_END_DATE_MASK,
-              GLOBEX_ILINK3_END_DATE_DESCRIPTION,
+              0x0,
+              "End date of a financing deal, i.e. the date the seller reimburses the buyer and takes back control of the collateral",
               HFILL } },
         { &hf_globex_ilink3_environment_indicator,
-            { GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_NAME,
-              GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_FILTER,
-              GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_TYPE,
-              GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_DISPLAY,
+            { "Environment Indicator",
+              "globex.ilink3.environmentindicator",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_MASK,
-              GLOBEX_ILINK3_ENVIRONMENT_INDICATOR_DESCRIPTION,
+              0x0,
+              "Provides customers with the information of the type of environment they are connecting to",
               HFILL } },
         { &hf_globex_ilink3_error_codes,
-            { GLOBEX_ILINK3_ERROR_CODES_NAME,
-              GLOBEX_ILINK3_ERROR_CODES_FILTER,
-              GLOBEX_ILINK3_ERROR_CODES_TYPE,
-              GLOBEX_ILINK3_ERROR_CODES_DISPLAY,
+            { "Error Codes",
+              "globex.ilink3.errorcodes",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ERROR_CODES_MASK,
-              GLOBEX_ILINK3_ERROR_CODES_DESCRIPTION,
+              0x0,
+              "Error code for reject reason",
               HFILL } },
         { &hf_globex_ilink3_exchange_quote_req_id,
-            { GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_NAME,
-              GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_FILTER,
-              GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_TYPE,
-              GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_DISPLAY,
+            { "Exchange Quote Req Id",
+              "globex.ilink3.exchangequotereqid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_MASK,
-              GLOBEX_ILINK3_EXCHANGE_QUOTE_REQ_ID_DESCRIPTION,
+              0x0,
+              "CME Globex generated QuoteID",
               HFILL } },
         { &hf_globex_ilink3_exec_ack_status,
-            { GLOBEX_ILINK3_EXEC_ACK_STATUS_NAME,
-              GLOBEX_ILINK3_EXEC_ACK_STATUS_FILTER,
-              GLOBEX_ILINK3_EXEC_ACK_STATUS_TYPE,
-              GLOBEX_ILINK3_EXEC_ACK_STATUS_DISPLAY,
+            { "Exec Ack Status",
+              "globex.ilink3.execackstatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_exec_ack_status_vals),
-              GLOBEX_ILINK3_EXEC_ACK_STATUS_MASK,
-              GLOBEX_ILINK3_EXEC_ACK_STATUS_DESCRIPTION,
+              0x0,
+              "Indicates the status of the execution acknowledgement",
               HFILL } },
         { &hf_globex_ilink3_exec_id,
-            { GLOBEX_ILINK3_EXEC_ID_NAME,
-              GLOBEX_ILINK3_EXEC_ID_FILTER,
-              GLOBEX_ILINK3_EXEC_ID_TYPE,
-              GLOBEX_ILINK3_EXEC_ID_DISPLAY,
+            { "Exec Id",
+              "globex.ilink3.execid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_EXEC_ID_MASK,
-              GLOBEX_ILINK3_EXEC_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier of execution message as assigned by the exchange and is unique per day across all instruments and across all good till orders.",
               HFILL } },
         { &hf_globex_ilink3_exec_ref_id,
-            { GLOBEX_ILINK3_EXEC_REF_ID_NAME,
-              GLOBEX_ILINK3_EXEC_REF_ID_FILTER,
-              GLOBEX_ILINK3_EXEC_REF_ID_TYPE,
-              GLOBEX_ILINK3_EXEC_REF_ID_DISPLAY,
+            { "Exec Ref Id",
+              "globex.ilink3.execrefid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_EXEC_REF_ID_MASK,
-              GLOBEX_ILINK3_EXEC_REF_ID_DESCRIPTION,
+              0x0,
+              "References original Tag 17 ExecID value of the modified or canceled fill.",
               HFILL } },
         { &hf_globex_ilink3_exec_restatement_reason,
-            { GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_NAME,
-              GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_FILTER,
-              GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_TYPE,
-              GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_DISPLAY,
+            { "Exec Restatement Reason",
+              "globex.ilink3.execrestatementreason",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_exec_restatement_reason),
-              GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_MASK,
-              GLOBEX_ILINK3_EXEC_RESTATEMENT_REASON_DESCRIPTION,
+              0x0,
+              "Will be present when trade at fixing is assigned fixing price",
               HFILL } },
         { &hf_globex_ilink3_exec_type,
-            { GLOBEX_ILINK3_EXEC_TYPE_NAME,
-              GLOBEX_ILINK3_EXEC_TYPE_FILTER,
-              GLOBEX_ILINK3_EXEC_TYPE_TYPE,
-              GLOBEX_ILINK3_EXEC_TYPE_DISPLAY,
+            { "Exec Type",
+              "globex.ilink3.exectype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_exec_type_vals),
-              GLOBEX_ILINK3_EXEC_TYPE_MASK,
-              GLOBEX_ILINK3_EXEC_TYPE_DESCRIPTION,
+              0x0,
+              "Describes the specific ExecutionRpt as trade cancellation or correction",
               HFILL } },
         { &hf_globex_ilink3_execution_mode,
-            { GLOBEX_ILINK3_EXECUTION_MODE_NAME,
-              GLOBEX_ILINK3_EXECUTION_MODE_FILTER,
-              GLOBEX_ILINK3_EXECUTION_MODE_TYPE,
-              GLOBEX_ILINK3_EXECUTION_MODE_DISPLAY,
+            { "Execution Mode",
+              "globex.ilink3.executionmode",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_execution_mode_vals),
-              GLOBEX_ILINK3_EXECUTION_MODE_MASK,
-              GLOBEX_ILINK3_EXECUTION_MODE_DESCRIPTION,
+              0x0,
+              "Identifies whether the order should be treated as passive (will not match when entered) or aggressive (could match when entered); default behavior when absent is aggressive",
               HFILL } },
         { &hf_globex_ilink3_executor,
-            { GLOBEX_ILINK3_EXECUTOR_NAME,
-              GLOBEX_ILINK3_EXECUTOR_FILTER,
-              GLOBEX_ILINK3_EXECUTOR_TYPE,
-              GLOBEX_ILINK3_EXECUTOR_DISPLAY,
+            { "Executor",
+              "globex.ilink3.executor",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_EXECUTOR_MASK,
-              GLOBEX_ILINK3_EXECUTOR_DESCRIPTION,
+              0x0,
+              "Will be populated with a short code for the person or algo identified in FIX tag 5392 which will be mapped to National ID or Algo at reporting time. Applicable for EU fixed income markets only",
               HFILL } },
         { &hf_globex_ilink3_expiration_cycle,
-            { GLOBEX_ILINK3_EXPIRATION_CYCLE_NAME,
-              GLOBEX_ILINK3_EXPIRATION_CYCLE_FILTER,
-              GLOBEX_ILINK3_EXPIRATION_CYCLE_TYPE,
-              GLOBEX_ILINK3_EXPIRATION_CYCLE_DISPLAY,
+            { "Expiration Cycle",
+              "globex.ilink3.expirationcycle",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_expiration_cycle),
-              GLOBEX_ILINK3_EXPIRATION_CYCLE_MASK,
-              GLOBEX_ILINK3_EXPIRATION_CYCLE_DESCRIPTION,
+              0x0,
+              "For tag 827-ExpirationCycle=2, instrument expires as indicated in market data Security Definition (tag 35-MsgType=d) repeating block: Tag 865-EventType=7 (Last Eligible Trade Date) Tag 1145-EventTime",
               HFILL } },
         { &hf_globex_ilink3_expire_date,
-            { GLOBEX_ILINK3_EXPIRE_DATE_NAME,
-              GLOBEX_ILINK3_EXPIRE_DATE_FILTER,
-              GLOBEX_ILINK3_EXPIRE_DATE_TYPE,
-              GLOBEX_ILINK3_EXPIRE_DATE_DISPLAY,
+            { "Expire Date",
+              "globex.ilink3.expiredate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_EXPIRE_DATE_MASK,
-              GLOBEX_ILINK3_EXPIRE_DATE_DESCRIPTION,
+              0x0,
+              "Date of order expiration (last day the order can trade), always expressed in terms of the local market date. Applicable only to GTD orders which expire at the end of the trading session specified. This has to be a future or current session date and cannot be in the past.",
               HFILL } },
         { &hf_globex_ilink3_exponent,
-            { GLOBEX_ILINK3_EXPONENT_NAME,
-              GLOBEX_ILINK3_EXPONENT_FILTER,
-              GLOBEX_ILINK3_EXPONENT_TYPE,
-              GLOBEX_ILINK3_EXPONENT_DISPLAY,
+            { "Exponent",
+              "globex.ilink3.exponent",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int32_127),
-              GLOBEX_ILINK3_EXPONENT_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_fault_tolerance_indicator,
-            { GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_NAME,
-              GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_FILTER,
-              GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_TYPE,
-              GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_DISPLAY,
+            { "Fault Tolerance Indicator",
+              "globex.ilink3.faulttoleranceindicator",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_fault_tolerance_indicator),
-              GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_MASK,
-              GLOBEX_ILINK3_FAULT_TOLERANCE_INDICATOR_DESCRIPTION,
+              0x0,
+              "Indicates whether the connection is primary or backup",
               HFILL } },
         { &hf_globex_ilink3_fill_exec_id,
-            { GLOBEX_ILINK3_FILL_EXEC_ID_NAME,
-              GLOBEX_ILINK3_FILL_EXEC_ID_FILTER,
-              GLOBEX_ILINK3_FILL_EXEC_ID_TYPE,
-              GLOBEX_ILINK3_FILL_EXEC_ID_DISPLAY,
+            { "Fill Exec Id",
+              "globex.ilink3.fillexecid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_FILL_EXEC_ID_MASK,
-              GLOBEX_ILINK3_FILL_EXEC_ID_DESCRIPTION,
+              0x0,
+              "Used as an identifier for each fill reason or allocation reported in single Execution Report. Required if NoFills (1362) is greater than 0. Append FillExecID with ExecID to derive unique identifier for each fill reason or allocation",
               HFILL } },
         { &hf_globex_ilink3_fill_px,
-            { GLOBEX_ILINK3_FILL_PX_NAME,
-              GLOBEX_ILINK3_FILL_PX_FILTER,
-              GLOBEX_ILINK3_FILL_PX_TYPE,
-              GLOBEX_ILINK3_FILL_PX_DISPLAY,
+            { "Fill Px",
+              "globex.ilink3.fillpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64),
-              GLOBEX_ILINK3_FILL_PX_MASK,
-              GLOBEX_ILINK3_FILL_PX_DESCRIPTION,
+              0x0,
+              "Price of this fill reason or allocation. Required if NoFills (1362) is not 0. Same as LastPx (31)",
               HFILL } },
         { &hf_globex_ilink3_fill_qty,
-            { GLOBEX_ILINK3_FILL_QTY_NAME,
-              GLOBEX_ILINK3_FILL_QTY_FILTER,
-              GLOBEX_ILINK3_FILL_QTY_TYPE,
-              GLOBEX_ILINK3_FILL_QTY_DISPLAY,
+            { "Fill Qty",
+              "globex.ilink3.fillqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_FILL_QTY_MASK,
-              GLOBEX_ILINK3_FILL_QTY_DESCRIPTION,
+              0x0,
+              "Quantity bought or sold for this fill reason",
               HFILL } },
         { &hf_globex_ilink3_fill_yield_type,
-            { GLOBEX_ILINK3_FILL_YIELD_TYPE_NAME,
-              GLOBEX_ILINK3_FILL_YIELD_TYPE_FILTER,
-              GLOBEX_ILINK3_FILL_YIELD_TYPE_TYPE,
-              GLOBEX_ILINK3_FILL_YIELD_TYPE_DISPLAY,
+            { "Fill Yield Type",
+              "globex.ilink3.fillyieldtype",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_FILL_YIELD_TYPE_MASK,
-              GLOBEX_ILINK3_FILL_YIELD_TYPE_DESCRIPTION,
+              0x0,
+              "Enumeration of the Fill Reason field using Integer. This identifies the type of match algorithm",
               HFILL } },
         { &hf_globex_ilink3_financial_instrument_full_name,
-            { GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_NAME,
-              GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_FILTER,
-              GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_TYPE,
-              GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_DISPLAY,
+            { "Financial Instrument Full Name",
+              "globex.ilink3.financialinstrumentfullname",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_MASK,
-              GLOBEX_ILINK3_FINANCIAL_INSTRUMENT_FULL_NAME_DESCRIPTION,
+              0x0,
+              "Long name of the instrument for TM Repo",
               HFILL } },
         { &hf_globex_ilink3_firm,
-            { GLOBEX_ILINK3_FIRM_NAME,
-              GLOBEX_ILINK3_FIRM_FILTER,
-              GLOBEX_ILINK3_FIRM_TYPE,
-              GLOBEX_ILINK3_FIRM_DISPLAY,
+            { "Firm",
+              "globex.ilink3.firm",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_FIRM_MASK,
-              GLOBEX_ILINK3_FIRM_DESCRIPTION,
+              0x0,
+              "Firm ID",
               HFILL } },
         { &hf_globex_ilink3_from_seq_no,
-            { GLOBEX_ILINK3_FROM_SEQ_NO_NAME,
-              GLOBEX_ILINK3_FROM_SEQ_NO_FILTER,
-              GLOBEX_ILINK3_FROM_SEQ_NO_TYPE,
-              GLOBEX_ILINK3_FROM_SEQ_NO_DISPLAY,
+            { "From Seq No",
+              "globex.ilink3.fromseqno",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_FROM_SEQ_NO_MASK,
-              GLOBEX_ILINK3_FROM_SEQ_NO_DESCRIPTION,
+              0x0,
+              "Sequence number of the first business message requested. This should not be greater than the latest sequence number from CME",
               HFILL } },
         { &hf_globex_ilink3_future_30,
-            { GLOBEX_ILINK3_FUTURE_30_NAME,
-              GLOBEX_ILINK3_FUTURE_30_FILTER,
-              GLOBEX_ILINK3_FUTURE_30_TYPE,
-              GLOBEX_ILINK3_FUTURE_30_DISPLAY,
+            { "Future 30",
+              "globex.ilink3.future30",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_FUTURE_30_MASK,
-              GLOBEX_ILINK3_FUTURE_30_DESCRIPTION,
+              0x0,
+              "Reserved for future use",
               HFILL } },
         { &hf_globex_ilink3_hmac_signature,
-            { GLOBEX_ILINK3_HMAC_SIGNATURE_NAME,
-              GLOBEX_ILINK3_HMAC_SIGNATURE_FILTER,
-              GLOBEX_ILINK3_HMAC_SIGNATURE_TYPE,
-              GLOBEX_ILINK3_HMAC_SIGNATURE_DISPLAY,
+            { "Hmac Signature",
+              "globex.ilink3.hmacsignature",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_HMAC_SIGNATURE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_host_cross_id,
-            { GLOBEX_ILINK3_HOST_CROSS_ID_NAME,
-              GLOBEX_ILINK3_HOST_CROSS_ID_FILTER,
-              GLOBEX_ILINK3_HOST_CROSS_ID_TYPE,
-              GLOBEX_ILINK3_HOST_CROSS_ID_DISPLAY,
+            { "Host Cross Id",
+              "globex.ilink3.hostcrossid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_HOST_CROSS_ID_MASK,
-              GLOBEX_ILINK3_HOST_CROSS_ID_DESCRIPTION,
+              0x0,
+              "Host assigned entity ID that can be used to reference all components of a cross; sides + strategy + legs. The HostCrossID will also be used to link together components of the cross order. For example, each individual execution report associated with the order will carry HostCrossID in order to tie them back together to the original cross order.",
               HFILL } },
         { &hf_globex_ilink3_idm_short_code,
-            { GLOBEX_ILINK3_IDM_SHORT_CODE_NAME,
-              GLOBEX_ILINK3_IDM_SHORT_CODE_FILTER,
-              GLOBEX_ILINK3_IDM_SHORT_CODE_TYPE,
-              GLOBEX_ILINK3_IDM_SHORT_CODE_DISPLAY,
+            { "Idm Short Code",
+              "globex.ilink3.idmshortcode",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_IDM_SHORT_CODE_MASK,
-              GLOBEX_ILINK3_IDM_SHORT_CODE_DESCRIPTION,
+              0x0,
+              "Represents the Investment Decision Maker Short Code. Applicable for EU fixed income markets only",
               HFILL } },
         { &hf_globex_ilink3_keep_alive_interval,
-            { GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_NAME,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_FILTER,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_TYPE,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_DISPLAY,
+            { "Keep Alive Interval",
+              "globex.ilink3.keepaliveinterval",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_MASK,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_DESCRIPTION,
+              0x0,
+              "The longest time in milliseconds the customer or CME could remain silent before sending a keep alive message",
               HFILL } },
         { &hf_globex_ilink3_keep_alive_interval_lapsed,
-            { GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_NAME,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_FILTER,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_TYPE,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_DISPLAY,
+            { "Keep Alive Interval Lapsed",
+              "globex.ilink3.keepaliveintervallapsed",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_keep_alive_interval_lapsed_vals),
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_MASK,
-              GLOBEX_ILINK3_KEEP_ALIVE_INTERVAL_LAPSED_DESCRIPTION,
+              0x0,
+              "This indicates if the Sequence message being sent by CME is to warn that one keep alive interval has lapsed without any message received from customer (this can also be sent from customer to CME)",
               HFILL } },
         { &hf_globex_ilink3_last_fragment,
-            { GLOBEX_ILINK3_LAST_FRAGMENT_NAME,
-              GLOBEX_ILINK3_LAST_FRAGMENT_FILTER,
-              GLOBEX_ILINK3_LAST_FRAGMENT_TYPE,
-              GLOBEX_ILINK3_LAST_FRAGMENT_DISPLAY,
+            { "Last Fragment",
+              "globex.ilink3.lastfragment",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_last_fragment_vals),
-              GLOBEX_ILINK3_LAST_FRAGMENT_MASK,
-              GLOBEX_ILINK3_LAST_FRAGMENT_DESCRIPTION,
+              0x0,
+              "Indicates whether the message is the last message in a sequence of messages to support fragmentation",
               HFILL } },
         { &hf_globex_ilink3_last_px,
-            { GLOBEX_ILINK3_LAST_PX_NAME,
-              GLOBEX_ILINK3_LAST_PX_FILTER,
-              GLOBEX_ILINK3_LAST_PX_TYPE,
-              GLOBEX_ILINK3_LAST_PX_DISPLAY,
+            { "Last Px",
+              "globex.ilink3.lastpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64),
-              GLOBEX_ILINK3_LAST_PX_MASK,
-              GLOBEX_ILINK3_LAST_PX_DESCRIPTION,
+              0x0,
+              "Price of this (last) fill",
               HFILL } },
         { &hf_globex_ilink3_last_qty,
-            { GLOBEX_ILINK3_LAST_QTY_NAME,
-              GLOBEX_ILINK3_LAST_QTY_FILTER,
-              GLOBEX_ILINK3_LAST_QTY_TYPE,
-              GLOBEX_ILINK3_LAST_QTY_DISPLAY,
+            { "Last Qty",
+              "globex.ilink3.lastqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LAST_QTY_MASK,
-              GLOBEX_ILINK3_LAST_QTY_DESCRIPTION,
+              0x0,
+              "Quantity of shares bought/sold on this (last) fill",
               HFILL } },
         { &hf_globex_ilink3_last_rpt_requested,
-            { GLOBEX_ILINK3_LAST_RPT_REQUESTED_NAME,
-              GLOBEX_ILINK3_LAST_RPT_REQUESTED_FILTER,
-              GLOBEX_ILINK3_LAST_RPT_REQUESTED_TYPE,
-              GLOBEX_ILINK3_LAST_RPT_REQUESTED_DISPLAY,
+            { "Last Rpt Requested",
+              "globex.ilink3.lastrptrequested",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_last_rpt_requested),
-              GLOBEX_ILINK3_LAST_RPT_REQUESTED_MASK,
-              GLOBEX_ILINK3_LAST_RPT_REQUESTED_DESCRIPTION,
+              0x0,
+              "Indicates whether this message is the last report message in response to an Order Mass Status Request. Required if responding to a Order Mass Status Request.",
               HFILL } },
         { &hf_globex_ilink3_last_uuid,
-            { GLOBEX_ILINK3_LAST_UUID_NAME,
-              GLOBEX_ILINK3_LAST_UUID_FILTER,
-              GLOBEX_ILINK3_LAST_UUID_TYPE,
-              GLOBEX_ILINK3_LAST_UUID_DISPLAY,
+            { "Last Uuid",
+              "globex.ilink3.lastuuid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_LAST_UUID_MASK,
-              GLOBEX_ILINK3_LAST_UUID_DESCRIPTION,
+              0x0,
+              "If RetransmitRequest is for a previous UUID then put that here otherwise put default null value",
               HFILL } },
         { &hf_globex_ilink3_leaves,
-            { GLOBEX_ILINK3_LEAVES_NAME,
-              GLOBEX_ILINK3_LEAVES_FILTER,
-              GLOBEX_ILINK3_LEAVES_TYPE,
-              GLOBEX_ILINK3_LEAVES_DISPLAY,
+            { "Leaves",
+              "globex.ilink3.leaves",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LEAVES_MASK,
-              GLOBEX_ILINK3_LEAVES_DESCRIPTION,
+              0x0,
+              "Quantity open for further execution; LeavesQty = OrderQty (38) - CumQty (14); Only present for outrights and spreads and not spread legs",
               HFILL } },
         { &hf_globex_ilink3_leaves_qty,
-            { GLOBEX_ILINK3_LEAVES_QTY_NAME,
-              GLOBEX_ILINK3_LEAVES_QTY_FILTER,
-              GLOBEX_ILINK3_LEAVES_QTY_TYPE,
-              GLOBEX_ILINK3_LEAVES_QTY_DISPLAY,
+            { "Leaves Qty",
+              "globex.ilink3.leavesqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LEAVES_QTY_MASK,
-              GLOBEX_ILINK3_LEAVES_QTY_DESCRIPTION,
+              0x0,
+              "Quantity open for further execution; LeavesQty = OrderQty (38) - CumQty (14); Only present for outrights and spreads and not spread legs",
               HFILL } },
         { &hf_globex_ilink3_leg_exec_id,
-            { GLOBEX_ILINK3_LEG_EXEC_ID_NAME,
-              GLOBEX_ILINK3_LEG_EXEC_ID_FILTER,
-              GLOBEX_ILINK3_LEG_EXEC_ID_TYPE,
-              GLOBEX_ILINK3_LEG_EXEC_ID_DISPLAY,
+            { "Leg Exec Id",
+              "globex.ilink3.legexecid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LEG_EXEC_ID_MASK,
-              GLOBEX_ILINK3_LEG_EXEC_ID_DESCRIPTION,
+              0x0,
+              "The ExecID (17) value corresponding to a trade leg.",
               HFILL } },
         { &hf_globex_ilink3_leg_exec_ref_id,
-            { GLOBEX_ILINK3_LEG_EXEC_REF_ID_NAME,
-              GLOBEX_ILINK3_LEG_EXEC_REF_ID_FILTER,
-              GLOBEX_ILINK3_LEG_EXEC_REF_ID_TYPE,
-              GLOBEX_ILINK3_LEG_EXEC_REF_ID_DISPLAY,
+            { "Leg Exec Ref Id",
+              "globex.ilink3.legexecrefid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_LEG_EXEC_REF_ID_MASK,
-              GLOBEX_ILINK3_LEG_EXEC_REF_ID_DESCRIPTION,
+              0x0,
+              "The original ExecID(17) value corresponding to trade leg which is being corrected",
               HFILL } },
         { &hf_globex_ilink3_leg_last_px,
-            { GLOBEX_ILINK3_LEG_LAST_PX_NAME,
-              GLOBEX_ILINK3_LEG_LAST_PX_FILTER,
-              GLOBEX_ILINK3_LEG_LAST_PX_TYPE,
-              GLOBEX_ILINK3_LEG_LAST_PX_DISPLAY,
+            { "Leg Last Px",
+              "globex.ilink3.leglastpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64),
-              GLOBEX_ILINK3_LEG_LAST_PX_MASK,
-              GLOBEX_ILINK3_LEG_LAST_PX_DESCRIPTION,
+              0x0,
+              "Execution price assigned to a leg of a multileg instrument",
               HFILL } },
         { &hf_globex_ilink3_leg_last_qty,
-            { GLOBEX_ILINK3_LEG_LAST_QTY_NAME,
-              GLOBEX_ILINK3_LEG_LAST_QTY_FILTER,
-              GLOBEX_ILINK3_LEG_LAST_QTY_TYPE,
-              GLOBEX_ILINK3_LEG_LAST_QTY_DISPLAY,
+            { "Leg Last Qty",
+              "globex.ilink3.leglastqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LEG_LAST_QTY_MASK,
-              GLOBEX_ILINK3_LEG_LAST_QTY_DESCRIPTION,
+              0x0,
+              "Fill quantity for the leg instrument",
               HFILL } },
         { &hf_globex_ilink3_leg_price,
-            { GLOBEX_ILINK3_LEG_PRICE_NAME,
-              GLOBEX_ILINK3_LEG_PRICE_FILTER,
-              GLOBEX_ILINK3_LEG_PRICE_TYPE,
-              GLOBEX_ILINK3_LEG_PRICE_DISPLAY,
+            { "Leg Price",
+              "globex.ilink3.legprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_LEG_PRICE_MASK,
-              GLOBEX_ILINK3_LEG_PRICE_DESCRIPTION,
+              0x0,
+              "Price of the futures contract as part of UDS Covered",
               HFILL } },
         { &hf_globex_ilink3_leg_ratio_qty,
-            { GLOBEX_ILINK3_LEG_RATIO_QTY_NAME,
-              GLOBEX_ILINK3_LEG_RATIO_QTY_FILTER,
-              GLOBEX_ILINK3_LEG_RATIO_QTY_TYPE,
-              GLOBEX_ILINK3_LEG_RATIO_QTY_DISPLAY,
+            { "Leg Ratio Qty",
+              "globex.ilink3.legratioqty",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_LEG_RATIO_QTY_MASK,
-              GLOBEX_ILINK3_LEG_RATIO_QTY_DESCRIPTION,
+              0x0,
+              "Specifies ratio for the instrument defined in this repeating group. Required for any UDS options leg. Optional for Covereds leg",
               HFILL } },
         { &hf_globex_ilink3_leg_security_id,
-            { GLOBEX_ILINK3_LEG_SECURITY_ID_NAME,
-              GLOBEX_ILINK3_LEG_SECURITY_ID_FILTER,
-              GLOBEX_ILINK3_LEG_SECURITY_ID_TYPE,
-              GLOBEX_ILINK3_LEG_SECURITY_ID_DISPLAY,
+            { "Leg Security Id",
+              "globex.ilink3.legsecurityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LEG_SECURITY_ID_MASK,
-              GLOBEX_ILINK3_LEG_SECURITY_ID_DESCRIPTION,
+              0x0,
+              "Multileg instrument's individual security's SecurityID",
               HFILL } },
         { &hf_globex_ilink3_leg_side,
-            { GLOBEX_ILINK3_LEG_SIDE_NAME,
-              GLOBEX_ILINK3_LEG_SIDE_FILTER,
-              GLOBEX_ILINK3_LEG_SIDE_TYPE,
-              GLOBEX_ILINK3_LEG_SIDE_DISPLAY,
+            { "Leg Side",
+              "globex.ilink3.legside",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_leg_side_vals),
-              GLOBEX_ILINK3_LEG_SIDE_MASK,
-              GLOBEX_ILINK3_LEG_SIDE_DESCRIPTION,
+              0x0,
+              "The side of this individual leg of a multileg security",
               HFILL } },
         { &hf_globex_ilink3_leg_trade_id,
-            { GLOBEX_ILINK3_LEG_TRADE_ID_NAME,
-              GLOBEX_ILINK3_LEG_TRADE_ID_FILTER,
-              GLOBEX_ILINK3_LEG_TRADE_ID_TYPE,
-              GLOBEX_ILINK3_LEG_TRADE_ID_DISPLAY,
+            { "Leg Trade Id",
+              "globex.ilink3.legtradeid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_LEG_TRADE_ID_MASK,
-              GLOBEX_ILINK3_LEG_TRADE_ID_DESCRIPTION,
+              0x0,
+              "The TradeID value corresponding to a trade leg",
               HFILL } },
         { &hf_globex_ilink3_leg_trade_ref_id,
-            { GLOBEX_ILINK3_LEG_TRADE_REF_ID_NAME,
-              GLOBEX_ILINK3_LEG_TRADE_REF_ID_FILTER,
-              GLOBEX_ILINK3_LEG_TRADE_REF_ID_TYPE,
-              GLOBEX_ILINK3_LEG_TRADE_REF_ID_DISPLAY,
+            { "Leg Trade Ref Id",
+              "globex.ilink3.legtraderefid",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_LEG_TRADE_REF_ID_MASK,
-              GLOBEX_ILINK3_LEG_TRADE_REF_ID_DESCRIPTION,
+              0x0,
+              "Refers to the original LegTradeID of the leg trade being corrected",
               HFILL } },
         { &hf_globex_ilink3_liquidity_flag,
-            { GLOBEX_ILINK3_LIQUIDITY_FLAG_NAME,
-              GLOBEX_ILINK3_LIQUIDITY_FLAG_FILTER,
-              GLOBEX_ILINK3_LIQUIDITY_FLAG_TYPE,
-              GLOBEX_ILINK3_LIQUIDITY_FLAG_DISPLAY,
+            { "Liquidity Flag",
+              "globex.ilink3.liquidityflag",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_liquidity_flag),
-              GLOBEX_ILINK3_LIQUIDITY_FLAG_MASK,
-              GLOBEX_ILINK3_LIQUIDITY_FLAG_DESCRIPTION,
+              0x0,
+              "Field added to capture if an order was submitted for market making obligation or not. Applicable only for EU BrokerTec and EBS MiFID regulated instruments",
               HFILL } },
         { &hf_globex_ilink3_list_update_action,
-            { GLOBEX_ILINK3_LIST_UPDATE_ACTION_NAME,
-              GLOBEX_ILINK3_LIST_UPDATE_ACTION_FILTER,
-              GLOBEX_ILINK3_LIST_UPDATE_ACTION_TYPE,
-              GLOBEX_ILINK3_LIST_UPDATE_ACTION_DISPLAY,
+            { "List Update Action",
+              "globex.ilink3.listupdateaction",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_list_update_action_vals),
-              GLOBEX_ILINK3_LIST_UPDATE_ACTION_MASK,
-              GLOBEX_ILINK3_LIST_UPDATE_ACTION_DESCRIPTION,
+              0x0,
+              "Indicates if all of the information sent in this message with a unique new PartyDetailsListRequestID is a new addition or deletion of existing information associated with an existing PartyDetailsListRequestID. For PartyDetailsListRequestID=FFFFFFFF this should always be set to A",
               HFILL } },
         { &hf_globex_ilink3_location,
-            { GLOBEX_ILINK3_LOCATION_NAME,
-              GLOBEX_ILINK3_LOCATION_FILTER,
-              GLOBEX_ILINK3_LOCATION_TYPE,
-              GLOBEX_ILINK3_LOCATION_DISPLAY,
+            { "Location",
+              "globex.ilink3.location",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_LOCATION_MASK,
-              GLOBEX_ILINK3_LOCATION_DESCRIPTION,
+              0x0,
+              "Text describing sender's location (i.e. geopraphic location and/or desk)",
               HFILL } },
         { &hf_globex_ilink3_location_optional,
-            { GLOBEX_ILINK3_LOCATION_OPTIONAL_NAME,
-              GLOBEX_ILINK3_LOCATION_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_LOCATION_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_LOCATION_OPTIONAL_DISPLAY,
+            { "Location Optional",
+              "globex.ilink3.locationoptional",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_LOCATION_OPTIONAL_MASK,
-              GLOBEX_ILINK3_LOCATION_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Text describing sender's location (i.e. geopraphic location and/or desk)",
               HFILL } },
         { &hf_globex_ilink3_managed_order,
-            { GLOBEX_ILINK3_MANAGED_ORDER_NAME,
-              GLOBEX_ILINK3_MANAGED_ORDER_FILTER,
-              GLOBEX_ILINK3_MANAGED_ORDER_TYPE,
-              GLOBEX_ILINK3_MANAGED_ORDER_DISPLAY,
+            { "Managed Order",
+              "globex.ilink3.managedorder",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_managed_order),
-              GLOBEX_ILINK3_MANAGED_ORDER_MASK,
-              GLOBEX_ILINK3_MANAGED_ORDER_DESCRIPTION,
+              0x0,
+              "Boolean: flags a managed order",
               HFILL } },
         { &hf_globex_ilink3_mantissa,
-            { GLOBEX_ILINK3_MANTISSA_NAME,
-              GLOBEX_ILINK3_MANTISSA_FILTER,
-              GLOBEX_ILINK3_MANTISSA_TYPE,
-              GLOBEX_ILINK3_MANTISSA_DISPLAY,
+            { "Mantissa",
+              "globex.ilink3.mantissa",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int64_9223372036854775807),
-              GLOBEX_ILINK3_MANTISSA_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_mantissa_32,
-            { GLOBEX_ILINK3_MANTISSA_32_NAME,
-              GLOBEX_ILINK3_MANTISSA_32_FILTER,
-              GLOBEX_ILINK3_MANTISSA_32_TYPE,
-              GLOBEX_ILINK3_MANTISSA_32_DISPLAY,
+            { "Mantissa 32",
+              "globex.ilink3.mantissa32",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int32_2147483647),
-              GLOBEX_ILINK3_MANTISSA_32_MASK,
-              GLOBEX_ILINK3_MANTISSA_32_DESCRIPTION,
+              0x0,
+              "mantissa",
               HFILL } },
         { &hf_globex_ilink3_manual_order_indicator,
-            { GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_NAME,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_FILTER,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_TYPE,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_DISPLAY,
+            { "Manual Order Indicator",
+              "globex.ilink3.manualorderindicator",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_manual_order_indicator_vals),
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_MASK,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_DESCRIPTION,
+              0x0,
+              "Indicates if the order was initially received manually (as opposed to electronically)",
               HFILL } },
         { &hf_globex_ilink3_manual_order_indicator_optional,
-            { GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_NAME,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_DISPLAY,
+            { "Manual Order Indicator Optional",
+              "globex.ilink3.manualorderindicatoroptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_manual_order_indicator_optional),
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_MASK,
-              GLOBEX_ILINK3_MANUAL_ORDER_INDICATOR_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Indicates if order was sent manually or generated by automated trading logic",
               HFILL } },
         { &hf_globex_ilink3_market_segment_id,
-            { GLOBEX_ILINK3_MARKET_SEGMENT_ID_NAME,
-              GLOBEX_ILINK3_MARKET_SEGMENT_ID_FILTER,
-              GLOBEX_ILINK3_MARKET_SEGMENT_ID_TYPE,
-              GLOBEX_ILINK3_MARKET_SEGMENT_ID_DISPLAY,
+            { "Market Segment Id",
+              "globex.ilink3.marketsegmentid",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_MARKET_SEGMENT_ID_MASK,
-              GLOBEX_ILINK3_MARKET_SEGMENT_ID_DESCRIPTION,
+              0x0,
+              "Specifies the market segment (physical match engine partition) for which working orders should be cancelled. Conditionally Required if MassActionScope=\"Market Segment\" (Tag 1374=9). Will be ignored if present for any other criteria specified in MassActionScope besides Market Segment",
               HFILL } },
         { &hf_globex_ilink3_mass_action_ord_typ,
-            { GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_NAME,
-              GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_FILTER,
-              GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_TYPE,
-              GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_DISPLAY,
+            { "Mass Action Ord Typ",
+              "globex.ilink3.massactionordtyp",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_mass_action_ord_typ_vals),
-              GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_MASK,
-              GLOBEX_ILINK3_MASS_ACTION_ORD_TYP_DESCRIPTION,
+              0x0,
+              "If provided then only orders of this type will be cancelled. If absent then all order types will be cancelled",
               HFILL } },
         { &hf_globex_ilink3_mass_action_reject_reason,
-            { GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_NAME,
-              GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_FILTER,
-              GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_TYPE,
-              GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_DISPLAY,
+            { "Mass Action Reject Reason",
+              "globex.ilink3.massactionrejectreason",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_MASK,
-              GLOBEX_ILINK3_MASS_ACTION_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "Reason Order Mass Action Request was rejected. Required if Mass Action Response=0.",
               HFILL } },
         { &hf_globex_ilink3_mass_action_report_id,
-            { GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_NAME,
-              GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_FILTER,
-              GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_TYPE,
-              GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_DISPLAY,
+            { "Mass Action Report Id",
+              "globex.ilink3.massactionreportid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_MASK,
-              GLOBEX_ILINK3_MASS_ACTION_REPORT_ID_DESCRIPTION,
+              0x0,
+              "Unique ID of Order Mass Action Report as assigned by CME. If fragmented then all messages must have the same value.",
               HFILL } },
         { &hf_globex_ilink3_mass_action_response,
-            { GLOBEX_ILINK3_MASS_ACTION_RESPONSE_NAME,
-              GLOBEX_ILINK3_MASS_ACTION_RESPONSE_FILTER,
-              GLOBEX_ILINK3_MASS_ACTION_RESPONSE_TYPE,
-              GLOBEX_ILINK3_MASS_ACTION_RESPONSE_DISPLAY,
+            { "Mass Action Response",
+              "globex.ilink3.massactionresponse",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_mass_action_response_vals),
-              GLOBEX_ILINK3_MASS_ACTION_RESPONSE_MASK,
-              GLOBEX_ILINK3_MASS_ACTION_RESPONSE_DESCRIPTION,
+              0x0,
+              "Specifies the action taken by CME when it received the Order Mass Action Request.",
               HFILL } },
         { &hf_globex_ilink3_mass_action_scope,
-            { GLOBEX_ILINK3_MASS_ACTION_SCOPE_NAME,
-              GLOBEX_ILINK3_MASS_ACTION_SCOPE_FILTER,
-              GLOBEX_ILINK3_MASS_ACTION_SCOPE_TYPE,
-              GLOBEX_ILINK3_MASS_ACTION_SCOPE_DISPLAY,
+            { "Mass Action Scope",
+              "globex.ilink3.massactionscope",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_mass_action_scope_vals),
-              GLOBEX_ILINK3_MASS_ACTION_SCOPE_MASK,
-              GLOBEX_ILINK3_MASS_ACTION_SCOPE_DESCRIPTION,
+              0x0,
+              "Specifies the scope of the action",
               HFILL } },
         { &hf_globex_ilink3_mass_cancel_request_type,
-            { GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_NAME,
-              GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_FILTER,
-              GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_TYPE,
-              GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_DISPLAY,
+            { "Mass Cancel Request Type",
+              "globex.ilink3.masscancelrequesttype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_mass_cancel_request_type),
-              GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_MASK,
-              GLOBEX_ILINK3_MASS_CANCEL_REQUEST_TYPE_DESCRIPTION,
+              0x0,
+              "If present — specifies the scope of the OrderMassActionRequest within the context of Session and Firm. If absent then all orders belonging to Session and Firm combination will be cancelled for specified MassActionScope",
               HFILL } },
         { &hf_globex_ilink3_mass_cancel_tif,
-            { GLOBEX_ILINK3_MASS_CANCEL_TIF_NAME,
-              GLOBEX_ILINK3_MASS_CANCEL_TIF_FILTER,
-              GLOBEX_ILINK3_MASS_CANCEL_TIF_TYPE,
-              GLOBEX_ILINK3_MASS_CANCEL_TIF_DISPLAY,
+            { "Mass Cancel Tif",
+              "globex.ilink3.masscanceltif",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_mass_cancel_tif),
-              GLOBEX_ILINK3_MASS_CANCEL_TIF_MASK,
-              GLOBEX_ILINK3_MASS_CANCEL_TIF_DESCRIPTION,
+              0x0,
+              "If provided then only orders with this qualifier will be cancelled. If absent then all Day and GT orders will be cancelled",
               HFILL } },
         { &hf_globex_ilink3_mass_status_req_id,
-            { GLOBEX_ILINK3_MASS_STATUS_REQ_ID_NAME,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_FILTER,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_TYPE,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_DISPLAY,
+            { "Mass Status Req Id",
+              "globex.ilink3.massstatusreqid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_MASK,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_DESCRIPTION,
+              0x0,
+              "Unique ID of OrderMassStatusRequest as assigned by the customer and present in Execution Report as well",
               HFILL } },
         { &hf_globex_ilink3_mass_status_req_id_optional,
-            { GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_DISPLAY,
+            { "Mass Status Req Id Optional",
+              "globex.ilink3.massstatusreqidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Unique ID of Order Mass Status Request as assigned by the client system",
               HFILL } },
         { &hf_globex_ilink3_mass_status_req_type,
-            { GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_NAME,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_FILTER,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_TYPE,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_DISPLAY,
+            { "Mass Status Req Type",
+              "globex.ilink3.massstatusreqtype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_mass_status_req_type_vals),
-              GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_MASK,
-              GLOBEX_ILINK3_MASS_STATUS_REQ_TYPE_DESCRIPTION,
+              0x0,
+              "Specifies the scope of the OrderMassStatusRequest within the context of working orders only. Status will be returned for all orders matching the criteria specified here for Session and Firm",
               HFILL } },
         { &hf_globex_ilink3_mass_status_tif,
-            { GLOBEX_ILINK3_MASS_STATUS_TIF_NAME,
-              GLOBEX_ILINK3_MASS_STATUS_TIF_FILTER,
-              GLOBEX_ILINK3_MASS_STATUS_TIF_TYPE,
-              GLOBEX_ILINK3_MASS_STATUS_TIF_DISPLAY,
+            { "Mass Status Tif",
+              "globex.ilink3.massstatustif",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_mass_status_tif),
-              GLOBEX_ILINK3_MASS_STATUS_TIF_MASK,
-              GLOBEX_ILINK3_MASS_STATUS_TIF_DESCRIPTION,
+              0x0,
+              "Specifies the scope of the OrderMassStatusRequest within the context of MassStatusRequestType (585) if present. Absence of this field is interpreted as Day, GTC and GTD. FAK is excluded since scope is limited to working orders only",
               HFILL } },
         { &hf_globex_ilink3_maturity_date,
-            { GLOBEX_ILINK3_MATURITY_DATE_NAME,
-              GLOBEX_ILINK3_MATURITY_DATE_FILTER,
-              GLOBEX_ILINK3_MATURITY_DATE_TYPE,
-              GLOBEX_ILINK3_MATURITY_DATE_DISPLAY,
+            { "Maturity Date",
+              "globex.ilink3.maturitydate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_MATURITY_DATE_MASK,
-              GLOBEX_ILINK3_MATURITY_DATE_DESCRIPTION,
+              0x0,
+              "Date of maturity",
               HFILL } },
         { &hf_globex_ilink3_max_no_of_substitutions,
-            { GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_NAME,
-              GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_FILTER,
-              GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_TYPE,
-              GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_DISPLAY,
+            { "Max No Of Substitutions",
+              "globex.ilink3.maxnoofsubstitutions",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_MASK,
-              GLOBEX_ILINK3_MAX_NO_OF_SUBSTITUTIONS_DESCRIPTION,
+              0x0,
+              "Max number of substitutions allowed. The value of 0 indicates that substitutions are not allowed.",
               HFILL } },
         { &hf_globex_ilink3_md_trade_entry_id,
-            { GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_NAME,
-              GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_FILTER,
-              GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_TYPE,
-              GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_DISPLAY,
+            { "Md Trade Entry Id",
+              "globex.ilink3.mdtradeentryid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_MASK,
-              GLOBEX_ILINK3_MD_TRADE_ENTRY_ID_DESCRIPTION,
+              0x0,
+              "Market Data Trade Entry ID. This identifier is assigned to all trades that take place for an instrument at a particular price level",
               HFILL } },
         { &hf_globex_ilink3_memo,
-            { GLOBEX_ILINK3_MEMO_NAME,
-              GLOBEX_ILINK3_MEMO_FILTER,
-              GLOBEX_ILINK3_MEMO_TYPE,
-              GLOBEX_ILINK3_MEMO_DISPLAY,
+            { "Memo",
+              "globex.ilink3.memo",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_MEMO_MASK,
-              GLOBEX_ILINK3_MEMO_DESCRIPTION,
+              0x0,
+              "This general purpose text field could be mapped from iLink to Clearing STP for trades. Not available for use with the short format where PartyDetailsListRequestID not equal to FFFFFFFF. Available for use only with the long format where PartyDetailsListRequestID=FFFFFFFF",
               HFILL } },
         { &hf_globex_ilink3_message_length,
-            { GLOBEX_ILINK3_MESSAGE_LENGTH_NAME,
-              GLOBEX_ILINK3_MESSAGE_LENGTH_FILTER,
-              GLOBEX_ILINK3_MESSAGE_LENGTH_TYPE,
-              GLOBEX_ILINK3_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "globex.ilink3.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_MESSAGE_LENGTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_min_qty,
-            { GLOBEX_ILINK3_MIN_QTY_NAME,
-              GLOBEX_ILINK3_MIN_QTY_FILTER,
-              GLOBEX_ILINK3_MIN_QTY_TYPE,
-              GLOBEX_ILINK3_MIN_QTY_DISPLAY,
+            { "Min Qty",
+              "globex.ilink3.minqty",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_MIN_QTY_MASK,
-              GLOBEX_ILINK3_MIN_QTY_DESCRIPTION,
+              0x0,
+              "Minimum quantity of an order to be executed",
               HFILL } },
         { &hf_globex_ilink3_mm_protection_reset,
-            { GLOBEX_ILINK3_MM_PROTECTION_RESET_NAME,
-              GLOBEX_ILINK3_MM_PROTECTION_RESET_FILTER,
-              GLOBEX_ILINK3_MM_PROTECTION_RESET_TYPE,
-              GLOBEX_ILINK3_MM_PROTECTION_RESET_DISPLAY,
+            { "Mm Protection Reset",
+              "globex.ilink3.mmprotectionreset",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_mm_protection_reset_vals),
-              GLOBEX_ILINK3_MM_PROTECTION_RESET_MASK,
-              GLOBEX_ILINK3_MM_PROTECTION_RESET_DESCRIPTION,
+              0x0,
+              "When market maker protection is triggered CME will not accept any new quotes from the market maker for that product group until it receives a mass quote message with the MMProtectionReset flag set to true",
               HFILL } },
         { &hf_globex_ilink3_month,
-            { GLOBEX_ILINK3_MONTH_NAME,
-              GLOBEX_ILINK3_MONTH_FILTER,
-              GLOBEX_ILINK3_MONTH_TYPE,
-              GLOBEX_ILINK3_MONTH_DISPLAY,
+            { "Month",
+              "globex.ilink3.month",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_MONTH_MASK,
-              GLOBEX_ILINK3_MONTH_DESCRIPTION,
+              0x0,
+              "MM",
               HFILL } },
         { &hf_globex_ilink3_msg_count,
-            { GLOBEX_ILINK3_MSG_COUNT_NAME,
-              GLOBEX_ILINK3_MSG_COUNT_FILTER,
-              GLOBEX_ILINK3_MSG_COUNT_TYPE,
-              GLOBEX_ILINK3_MSG_COUNT_DISPLAY,
+            { "Msg Count",
+              "globex.ilink3.msgcount",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_MSG_COUNT_MASK,
-              GLOBEX_ILINK3_MSG_COUNT_DESCRIPTION,
+              0x0,
+              "Count of how many messages have not been applied",
               HFILL } },
         { &hf_globex_ilink3_msg_count_16,
-            { GLOBEX_ILINK3_MSG_COUNT_16_NAME,
-              GLOBEX_ILINK3_MSG_COUNT_16_FILTER,
-              GLOBEX_ILINK3_MSG_COUNT_16_TYPE,
-              GLOBEX_ILINK3_MSG_COUNT_16_DISPLAY,
+            { "Msg Count 16",
+              "globex.ilink3.msgcount16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_MSG_COUNT_16_MASK,
-              GLOBEX_ILINK3_MSG_COUNT_16_DESCRIPTION,
+              0x0,
+              "Count of business messages requested",
               HFILL } },
         { &hf_globex_ilink3_next_seq_no,
-            { GLOBEX_ILINK3_NEXT_SEQ_NO_NAME,
-              GLOBEX_ILINK3_NEXT_SEQ_NO_FILTER,
-              GLOBEX_ILINK3_NEXT_SEQ_NO_TYPE,
-              GLOBEX_ILINK3_NEXT_SEQ_NO_DISPLAY,
+            { "Next Seq No",
+              "globex.ilink3.nextseqno",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_NEXT_SEQ_NO_MASK,
-              GLOBEX_ILINK3_NEXT_SEQ_NO_DESCRIPTION,
+              0x0,
+              "Next expected message sequence number",
               HFILL } },
         { &hf_globex_ilink3_no_processed_entries,
-            { GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_NAME,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_FILTER,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_TYPE,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_DISPLAY,
+            { "No Processed Entries",
+              "globex.ilink3.noprocessedentries",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_MASK,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_DESCRIPTION,
+              0x0,
+              "Number of quotes that have been accepted from the corresponding inbound message",
               HFILL } },
         { &hf_globex_ilink3_no_processed_entries_v85,
-            { GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_NAME,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_FILTER,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_TYPE,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_DISPLAY,
+            { "No Processed Entries",
+              "globex.ilink3.noprocessedentries",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_MASK,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_V85_DESCRIPTION,
+              0x0,
+              "Number of quotes successfully cancelled (if in response to a Quote Cancel message)",
               HFILL } },
         { &hf_globex_ilink3_no_processed_entries_32,
-            { GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_NAME,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_FILTER,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_TYPE,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_DISPLAY,
+            { "No Processed Entries 32",
+              "globex.ilink3.noprocessedentries32",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_MASK,
-              GLOBEX_ILINK3_NO_PROCESSED_ENTRIES_32_DESCRIPTION,
+              0x0,
+              "Number of quotes successfully cancelled (if in response to a Quote Cancel message)",
               HFILL } },
         { &hf_globex_ilink3_no_processed_quotes,
-            { GLOBEX_ILINK3_NO_PROCESSED_QUOTES_NAME,
-              GLOBEX_ILINK3_NO_PROCESSED_QUOTES_FILTER,
-              GLOBEX_ILINK3_NO_PROCESSED_QUOTES_TYPE,
-              GLOBEX_ILINK3_NO_PROCESSED_QUOTES_DISPLAY,
+            { "No Processed Quotes",
+              "globex.ilink3.noprocessedquotes",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_NO_PROCESSED_QUOTES_MASK,
-              GLOBEX_ILINK3_NO_PROCESSED_QUOTES_DESCRIPTION,
+              0x0,
+              "Number of quotes that have been accepted from the corresponding inbound message",
               HFILL } },
         { &hf_globex_ilink3_num_in_group,
-            { GLOBEX_ILINK3_NUM_IN_GROUP_NAME,
-              GLOBEX_ILINK3_NUM_IN_GROUP_FILTER,
-              GLOBEX_ILINK3_NUM_IN_GROUP_TYPE,
-              GLOBEX_ILINK3_NUM_IN_GROUP_DISPLAY,
+            { "Num In Group",
+              "globex.ilink3.numingroup",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_NUM_IN_GROUP_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_offer_px,
-            { GLOBEX_ILINK3_OFFER_PX_NAME,
-              GLOBEX_ILINK3_OFFER_PX_FILTER,
-              GLOBEX_ILINK3_OFFER_PX_TYPE,
-              GLOBEX_ILINK3_OFFER_PX_DISPLAY,
+            { "Offer Px",
+              "globex.ilink3.offerpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_OFFER_PX_MASK,
-              GLOBEX_ILINK3_OFFER_PX_DESCRIPTION,
+              0x0,
+              "Offer price/rate. This goes together with offer size (tag 135). Note that either BidPx, OfferPx or both must be specified for a new quote. Resting quote can be cancelled by not providing either of these four parameters.",
               HFILL } },
         { &hf_globex_ilink3_offer_size,
-            { GLOBEX_ILINK3_OFFER_SIZE_NAME,
-              GLOBEX_ILINK3_OFFER_SIZE_FILTER,
-              GLOBEX_ILINK3_OFFER_SIZE_TYPE,
-              GLOBEX_ILINK3_OFFER_SIZE_DISPLAY,
+            { "Offer Size",
+              "globex.ilink3.offersize",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_OFFER_SIZE_MASK,
-              GLOBEX_ILINK3_OFFER_SIZE_DESCRIPTION,
+              0x0,
+              "Quantity of offer. This goes together with offer price (tag 133).",
               HFILL } },
         { &hf_globex_ilink3_ofm_override,
-            { GLOBEX_ILINK3_OFM_OVERRIDE_NAME,
-              GLOBEX_ILINK3_OFM_OVERRIDE_FILTER,
-              GLOBEX_ILINK3_OFM_OVERRIDE_TYPE,
-              GLOBEX_ILINK3_OFM_OVERRIDE_DISPLAY,
+            { "Ofm Override",
+              "globex.ilink3.ofmoverride",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_ofm_override_vals),
-              GLOBEX_ILINK3_OFM_OVERRIDE_MASK,
-              GLOBEX_ILINK3_OFM_OVERRIDE_DESCRIPTION,
+              0x0,
+              "Flag indicating whether the order quantity stipulated on replace request should be entered into the market as stated without reduction for any fills that have occurred. Also once enabled in the order chain it cannot be disabled",
               HFILL } },
         { &hf_globex_ilink3_ord_rej_reason,
-            { GLOBEX_ILINK3_ORD_REJ_REASON_NAME,
-              GLOBEX_ILINK3_ORD_REJ_REASON_FILTER,
-              GLOBEX_ILINK3_ORD_REJ_REASON_TYPE,
-              GLOBEX_ILINK3_ORD_REJ_REASON_DISPLAY,
+            { "Ord Rej Reason",
+              "globex.ilink3.ordrejreason",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORD_REJ_REASON_MASK,
-              GLOBEX_ILINK3_ORD_REJ_REASON_DESCRIPTION,
+              0x0,
+              "Code to identify reason for order rejection",
               HFILL } },
         { &hf_globex_ilink3_ord_status,
-            { GLOBEX_ILINK3_ORD_STATUS_NAME,
-              GLOBEX_ILINK3_ORD_STATUS_FILTER,
-              GLOBEX_ILINK3_ORD_STATUS_TYPE,
-              GLOBEX_ILINK3_ORD_STATUS_DISPLAY,
+            { "Ord Status",
+              "globex.ilink3.ordstatus",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_ord_status_vals),
-              GLOBEX_ILINK3_ORD_STATUS_MASK,
-              GLOBEX_ILINK3_ORD_STATUS_DESCRIPTION,
+              0x0,
+              "Identifies status of order",
               HFILL } },
         { &hf_globex_ilink3_ord_status_req_id,
-            { GLOBEX_ILINK3_ORD_STATUS_REQ_ID_NAME,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_FILTER,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_TYPE,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_DISPLAY,
+            { "Ord Status Req Id",
+              "globex.ilink3.ordstatusreqid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_MASK,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_DESCRIPTION,
+              0x0,
+              "Used to uniquely identify a specific Order Status Request message. Echoed back on Execution Report as well",
               HFILL } },
         { &hf_globex_ilink3_ord_status_req_id_optional,
-            { GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_DISPLAY,
+            { "Ord Status Req Id Optional",
+              "globex.ilink3.ordstatusreqidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Used to uniquely identify a specific Order Status Request message",
               HFILL } },
         { &hf_globex_ilink3_ord_status_req_type,
-            { GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_NAME,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_FILTER,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_TYPE,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_DISPLAY,
+            { "Ord Status Req Type",
+              "globex.ilink3.ordstatusreqtype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_ord_status_req_type),
-              GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_MASK,
-              GLOBEX_ILINK3_ORD_STATUS_REQ_TYPE_DESCRIPTION,
+              0x0,
+              "If present — specifies the scope of the OrderMassStatusRequest within the context of MassStatusRequestType (585) and Session and Firm for working orders only. Status will be returned for all orders matching the criteria specified here for Session and Firm combination",
               HFILL } },
         { &hf_globex_ilink3_ord_status_trd,
-            { GLOBEX_ILINK3_ORD_STATUS_TRD_NAME,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_FILTER,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_TYPE,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_DISPLAY,
+            { "Ord Status Trd",
+              "globex.ilink3.ordstatustrd",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_ord_status_trd_vals),
-              GLOBEX_ILINK3_ORD_STATUS_TRD_MASK,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_DESCRIPTION,
+              0x0,
+              "Identifies status of order as partially filled or completely filled",
               HFILL } },
         { &hf_globex_ilink3_ord_status_trd_cxl,
-            { GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_NAME,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_FILTER,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_TYPE,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_DISPLAY,
+            { "Ord Status Trd Cxl",
+              "globex.ilink3.ordstatustrdcxl",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_ord_status_trd_cxl_vals),
-              GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_MASK,
-              GLOBEX_ILINK3_ORD_STATUS_TRD_CXL_DESCRIPTION,
+              0x0,
+              "Identifies status of order as trade cancellation or correction",
               HFILL } },
         { &hf_globex_ilink3_ord_type,
-            { GLOBEX_ILINK3_ORD_TYPE_NAME,
-              GLOBEX_ILINK3_ORD_TYPE_FILTER,
-              GLOBEX_ILINK3_ORD_TYPE_TYPE,
-              GLOBEX_ILINK3_ORD_TYPE_DISPLAY,
+            { "Ord Type",
+              "globex.ilink3.ordtype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_ord_type_vals),
-              GLOBEX_ILINK3_ORD_TYPE_MASK,
-              GLOBEX_ILINK3_ORD_TYPE_DESCRIPTION,
+              0x0,
+              "Order type",
               HFILL } },
         { &hf_globex_ilink3_ord_type_optional,
-            { GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_NAME,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_DISPLAY,
+            { "Ord Type Optional",
+              "globex.ilink3.ordtypeoptional",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_ord_type_optional_vals),
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_MASK,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Order type.",
               HFILL } },
         { &hf_globex_ilink3_ord_type_optional_v86,
-            { GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_NAME,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_FILTER,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_TYPE,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_DISPLAY,
+            { "Ord Type Optional",
+              "globex.ilink3.ordtypeoptional",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_ord_type_optional_v86_vals),
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_MASK,
-              GLOBEX_ILINK3_ORD_TYPE_OPTIONAL_V86_DESCRIPTION,
+              0x0,
+              "Order type.",
               HFILL } },
         { &hf_globex_ilink3_order_event_exec_id,
-            { GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_NAME,
-              GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_FILTER,
-              GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_TYPE,
-              GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_DISPLAY,
+            { "Order Event Exec Id",
+              "globex.ilink3.ordereventexecid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_MASK,
-              GLOBEX_ILINK3_ORDER_EVENT_EXEC_ID_DESCRIPTION,
+              0x0,
+              "This is a unique ID which ties together a specific fill between two orders; It will be unique per instrument per day",
               HFILL } },
         { &hf_globex_ilink3_order_event_px,
-            { GLOBEX_ILINK3_ORDER_EVENT_PX_NAME,
-              GLOBEX_ILINK3_ORDER_EVENT_PX_FILTER,
-              GLOBEX_ILINK3_ORDER_EVENT_PX_TYPE,
-              GLOBEX_ILINK3_ORDER_EVENT_PX_DISPLAY,
+            { "Order Event Px",
+              "globex.ilink3.ordereventpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64),
-              GLOBEX_ILINK3_ORDER_EVENT_PX_MASK,
-              GLOBEX_ILINK3_ORDER_EVENT_PX_DESCRIPTION,
+              0x0,
+              "Refers to the fill price; same as LastPx (Tag 31)",
               HFILL } },
         { &hf_globex_ilink3_order_event_qty,
-            { GLOBEX_ILINK3_ORDER_EVENT_QTY_NAME,
-              GLOBEX_ILINK3_ORDER_EVENT_QTY_FILTER,
-              GLOBEX_ILINK3_ORDER_EVENT_QTY_TYPE,
-              GLOBEX_ILINK3_ORDER_EVENT_QTY_DISPLAY,
+            { "Order Event Qty",
+              "globex.ilink3.ordereventqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORDER_EVENT_QTY_MASK,
-              GLOBEX_ILINK3_ORDER_EVENT_QTY_DESCRIPTION,
+              0x0,
+              "Refers to the specific fill quantity between this order and the opposite order",
               HFILL } },
         { &hf_globex_ilink3_order_event_reason,
-            { GLOBEX_ILINK3_ORDER_EVENT_REASON_NAME,
-              GLOBEX_ILINK3_ORDER_EVENT_REASON_FILTER,
-              GLOBEX_ILINK3_ORDER_EVENT_REASON_TYPE,
-              GLOBEX_ILINK3_ORDER_EVENT_REASON_DISPLAY,
+            { "Order Event Reason",
+              "globex.ilink3.ordereventreason",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORDER_EVENT_REASON_MASK,
-              GLOBEX_ILINK3_ORDER_EVENT_REASON_DESCRIPTION,
+              0x0,
+              "Action that caused the event to ocurr. 100=Binary Trade Reporting",
               HFILL } },
         { &hf_globex_ilink3_order_event_text,
-            { GLOBEX_ILINK3_ORDER_EVENT_TEXT_NAME,
-              GLOBEX_ILINK3_ORDER_EVENT_TEXT_FILTER,
-              GLOBEX_ILINK3_ORDER_EVENT_TEXT_TYPE,
-              GLOBEX_ILINK3_ORDER_EVENT_TEXT_DISPLAY,
+            { "Order Event Text",
+              "globex.ilink3.ordereventtext",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_ORDER_EVENT_TEXT_MASK,
-              GLOBEX_ILINK3_ORDER_EVENT_TEXT_DESCRIPTION,
+              0x0,
+              "Will not be present for BrokerTec US; Will be populated with the firm ID of the opposite order for BrokerTec EU bilateral trades",
               HFILL } },
         { &hf_globex_ilink3_order_event_type,
-            { GLOBEX_ILINK3_ORDER_EVENT_TYPE_NAME,
-              GLOBEX_ILINK3_ORDER_EVENT_TYPE_FILTER,
-              GLOBEX_ILINK3_ORDER_EVENT_TYPE_TYPE,
-              GLOBEX_ILINK3_ORDER_EVENT_TYPE_DISPLAY,
+            { "Order Event Type",
+              "globex.ilink3.ordereventtype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_order_event_type),
-              GLOBEX_ILINK3_ORDER_EVENT_TYPE_MASK,
-              GLOBEX_ILINK3_ORDER_EVENT_TYPE_DESCRIPTION,
+              0x0,
+              "The type of event affecting an order",
               HFILL } },
         { &hf_globex_ilink3_order_id,
-            { GLOBEX_ILINK3_ORDER_ID_NAME,
-              GLOBEX_ILINK3_ORDER_ID_FILTER,
-              GLOBEX_ILINK3_ORDER_ID_TYPE,
-              GLOBEX_ILINK3_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "globex.ilink3.orderid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORDER_ID_MASK,
-              GLOBEX_ILINK3_ORDER_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier for order as assigned by the exchange. Uniqueness is guaranteed within a single trading day across all instruments.",
               HFILL } },
         { &hf_globex_ilink3_order_id_optional,
-            { GLOBEX_ILINK3_ORDER_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_ORDER_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_ORDER_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_ORDER_ID_OPTIONAL_DISPLAY,
+            { "Order Id Optional",
+              "globex.ilink3.orderidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_ORDER_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_ORDER_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Unique identifier for order as assigned by the exchange. Uniqueness is guaranteed within a single trading day across all instruments.",
               HFILL } },
         { &hf_globex_ilink3_order_qty,
-            { GLOBEX_ILINK3_ORDER_QTY_NAME,
-              GLOBEX_ILINK3_ORDER_QTY_FILTER,
-              GLOBEX_ILINK3_ORDER_QTY_TYPE,
-              GLOBEX_ILINK3_ORDER_QTY_DISPLAY,
+            { "Order Qty",
+              "globex.ilink3.orderqty",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORDER_QTY_MASK,
-              GLOBEX_ILINK3_ORDER_QTY_DESCRIPTION,
+              0x0,
+              "Number of shares or contracts ordered",
               HFILL } },
         { &hf_globex_ilink3_order_qty_optional,
-            { GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_NAME,
-              GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_DISPLAY,
+            { "Order Qty Optional",
+              "globex.ilink3.orderqtyoptional",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_MASK,
-              GLOBEX_ILINK3_ORDER_QTY_OPTIONAL_DESCRIPTION,
+              0x0,
+              "RFQ quantity",
               HFILL } },
         { &hf_globex_ilink3_order_request_id,
-            { GLOBEX_ILINK3_ORDER_REQUEST_ID_NAME,
-              GLOBEX_ILINK3_ORDER_REQUEST_ID_FILTER,
-              GLOBEX_ILINK3_ORDER_REQUEST_ID_TYPE,
-              GLOBEX_ILINK3_ORDER_REQUEST_ID_DISPLAY,
+            { "Order Request Id",
+              "globex.ilink3.orderrequestid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_ORDER_REQUEST_ID_MASK,
-              GLOBEX_ILINK3_ORDER_REQUEST_ID_DESCRIPTION,
+              0x0,
+              "Use OrderRequestID to identify a request to enter, modify or delete an order and echo the value on the ExecutionReport representing the response",
               HFILL } },
         { &hf_globex_ilink3_orig_order_user,
-            { GLOBEX_ILINK3_ORIG_ORDER_USER_NAME,
-              GLOBEX_ILINK3_ORIG_ORDER_USER_FILTER,
-              GLOBEX_ILINK3_ORIG_ORDER_USER_TYPE,
-              GLOBEX_ILINK3_ORIG_ORDER_USER_DISPLAY,
+            { "Orig Order User",
+              "globex.ilink3.origorderuser",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_ORIG_ORDER_USER_MASK,
-              GLOBEX_ILINK3_ORIG_ORDER_USER_DESCRIPTION,
+              0x0,
+              "Represents the original sender comp for whom orders or quotes are to be cancelled",
               HFILL } },
         { &hf_globex_ilink3_orig_secondary_execution_id,
-            { GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_NAME,
-              GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_FILTER,
-              GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_TYPE,
-              GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_DISPLAY,
+            { "Orig Secondary Execution Id",
+              "globex.ilink3.origsecondaryexecutionid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_MASK,
-              GLOBEX_ILINK3_ORIG_SECONDARY_EXECUTION_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier of the fill which is being corrected",
               HFILL } },
         { &hf_globex_ilink3_orig_side_trade_id,
-            { GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_NAME,
-              GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_FILTER,
-              GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_TYPE,
-              GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_DISPLAY,
+            { "Orig Side Trade Id",
+              "globex.ilink3.origsidetradeid",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_MASK,
-              GLOBEX_ILINK3_ORIG_SIDE_TRADE_ID_DESCRIPTION,
+              0x0,
+              "Refers back to the unique ID assigned to the corrected trade",
               HFILL } },
         { &hf_globex_ilink3_origclordid,
-            { GLOBEX_ILINK3_ORIGCLORDID_NAME,
-              GLOBEX_ILINK3_ORIGCLORDID_FILTER,
-              GLOBEX_ILINK3_ORIGCLORDID_TYPE,
-              GLOBEX_ILINK3_ORIGCLORDID_DISPLAY,
+            { "OrigClOrdId",
+              "globex.ilink3.origclordid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_ORIGCLORDID_MASK,
-              GLOBEX_ILINK3_ORIGCLORDID_DESCRIPTION,
+              0x0,
+              "Contains the ClOrd of the cancelled order",
               HFILL } },
         { &hf_globex_ilink3_original_order_event_exec_id,
-            { GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_NAME,
-              GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_FILTER,
-              GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_TYPE,
-              GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_DISPLAY,
+            { "Original Order Event Exec Id",
+              "globex.ilink3.originalordereventexecid",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_MASK,
-              GLOBEX_ILINK3_ORIGINAL_ORDER_EVENT_EXEC_ID_DESCRIPTION,
+              0x0,
+              "Contains the previous OrderEventExecID value (Tag 1797) of the trade being adjusted or busted",
               HFILL } },
         { &hf_globex_ilink3_ownership,
-            { GLOBEX_ILINK3_OWNERSHIP_NAME,
-              GLOBEX_ILINK3_OWNERSHIP_FILTER,
-              GLOBEX_ILINK3_OWNERSHIP_TYPE,
-              GLOBEX_ILINK3_OWNERSHIP_DISPLAY,
+            { "Ownership",
+              "globex.ilink3.ownership",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_OWNERSHIP_MASK,
-              GLOBEX_ILINK3_OWNERSHIP_DESCRIPTION,
+              0x0,
+              "Specifies the owner of the work up private phase",
               HFILL } },
         { &hf_globex_ilink3_padding_272,
-            { GLOBEX_ILINK3_PADDING_272_NAME,
-              GLOBEX_ILINK3_PADDING_272_FILTER,
-              GLOBEX_ILINK3_PADDING_272_TYPE,
-              GLOBEX_ILINK3_PADDING_272_DISPLAY,
+            { "Padding 272",
+              "globex.ilink3.padding272",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_PADDING_272_MASK,
-              GLOBEX_ILINK3_PADDING_272_DESCRIPTION,
+              0x0,
+              "272 bytes padding",
               HFILL } },
         { &hf_globex_ilink3_party_detail_definition_status,
-            { GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_NAME,
-              GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_DISPLAY,
+            { "Party Detail Definition Status",
+              "globex.ilink3.partydetaildefinitionstatus",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_MASK,
-              GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_DESCRIPTION,
+              0x0,
+              "Status of party detail definition for one party",
               HFILL } },
         { &hf_globex_ilink3_party_detail_id,
-            { GLOBEX_ILINK3_PARTY_DETAIL_ID_NAME,
-              GLOBEX_ILINK3_PARTY_DETAIL_ID_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAIL_ID_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAIL_ID_DISPLAY,
+            { "Party Detail Id",
+              "globex.ilink3.partydetailid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_PARTY_DETAIL_ID_MASK,
-              GLOBEX_ILINK3_PARTY_DETAIL_ID_DESCRIPTION,
+              0x0,
+              "The identification of the party. Required when NoPartyDetails, tag 1671 is not 0",
               HFILL } },
         { &hf_globex_ilink3_party_detail_request_status,
-            { GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_NAME,
-              GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_DISPLAY,
+            { "Party Detail Request Status",
+              "globex.ilink3.partydetailrequeststatus",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_MASK,
-              GLOBEX_ILINK3_PARTY_DETAIL_REQUEST_STATUS_DESCRIPTION,
+              0x0,
+              "Status of party details definition request",
               HFILL } },
         { &hf_globex_ilink3_party_detail_role,
-            { GLOBEX_ILINK3_PARTY_DETAIL_ROLE_NAME,
-              GLOBEX_ILINK3_PARTY_DETAIL_ROLE_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAIL_ROLE_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAIL_ROLE_DISPLAY,
+            { "Party Detail Role",
+              "globex.ilink3.partydetailrole",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_ilink3_party_detail_role_vals),
-              GLOBEX_ILINK3_PARTY_DETAIL_ROLE_MASK,
-              GLOBEX_ILINK3_PARTY_DETAIL_ROLE_DESCRIPTION,
+              0x0,
+              "Identifies the type of PartyDetailID. Required when NoPartyDetails is not 0",
               HFILL } },
         { &hf_globex_ilink3_party_details_list_report_id,
-            { GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_NAME,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_DISPLAY,
+            { "Party Details List Report Id",
+              "globex.ilink3.partydetailslistreportid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_MASK,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REPORT_ID_DESCRIPTION,
+              0x0,
+              "Refers to the unique identifier of the PartyDetailsListRequest(35=CF) message used to request this PartyDetailsListReport",
               HFILL } },
         { &hf_globex_ilink3_party_details_list_req_id,
-            { GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_NAME,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_DISPLAY,
+            { "Party Details List Req Id",
+              "globex.ilink3.partydetailslistreqid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_MASK,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_DESCRIPTION,
+              0x0,
+              "Refers to the ID of the related PartyDetailsDefinitionRequest message which will logically be tied to this message",
               HFILL } },
         { &hf_globex_ilink3_party_details_list_req_id_optional,
-            { GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_DISPLAY,
+            { "Party Details List Req Id Optional",
+              "globex.ilink3.partydetailslistreqidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_PARTY_DETAILS_LIST_REQ_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Refers to the ID of the related PartyDetailsDefinitionRequest message which will logically be tied to this message",
               HFILL } },
         { &hf_globex_ilink3_party_id,
-            { GLOBEX_ILINK3_PARTY_ID_NAME,
-              GLOBEX_ILINK3_PARTY_ID_FILTER,
-              GLOBEX_ILINK3_PARTY_ID_TYPE,
-              GLOBEX_ILINK3_PARTY_ID_DISPLAY,
+            { "Party Id",
+              "globex.ilink3.partyid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PARTY_ID_MASK,
-              GLOBEX_ILINK3_PARTY_ID_DESCRIPTION,
+              0x0,
+              "Required if NoPartyIDs(453) is greater than 0. Identification of the PartyDetailsListRequestID of PartyDetailsDefinitionRequestAck",
               HFILL } },
         { &hf_globex_ilink3_party_id_source,
-            { GLOBEX_ILINK3_PARTY_ID_SOURCE_NAME,
-              GLOBEX_ILINK3_PARTY_ID_SOURCE_FILTER,
-              GLOBEX_ILINK3_PARTY_ID_SOURCE_TYPE,
-              GLOBEX_ILINK3_PARTY_ID_SOURCE_DISPLAY,
+            { "Party Id Source",
+              "globex.ilink3.partyidsource",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              GLOBEX_ILINK3_PARTY_ID_SOURCE_MASK,
-              GLOBEX_ILINK3_PARTY_ID_SOURCE_DESCRIPTION,
+              0x0,
+              "Required if NoPartyIDs(453) is greater than 0. Used to identify classification source. Constant value",
               HFILL } },
         { &hf_globex_ilink3_party_role,
-            { GLOBEX_ILINK3_PARTY_ROLE_NAME,
-              GLOBEX_ILINK3_PARTY_ROLE_FILTER,
-              GLOBEX_ILINK3_PARTY_ROLE_TYPE,
-              GLOBEX_ILINK3_PARTY_ROLE_DISPLAY,
+            { "Party Role",
+              "globex.ilink3.partyrole",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PARTY_ROLE_MASK,
-              GLOBEX_ILINK3_PARTY_ROLE_DESCRIPTION,
+              0x0,
+              "Required if NoPartyIDs(453) is greater than 0. Identifies the type of PartyID(448)",
               HFILL } },
         { &hf_globex_ilink3_poss_retrans_flag,
-            { GLOBEX_ILINK3_POSS_RETRANS_FLAG_NAME,
-              GLOBEX_ILINK3_POSS_RETRANS_FLAG_FILTER,
-              GLOBEX_ILINK3_POSS_RETRANS_FLAG_TYPE,
-              GLOBEX_ILINK3_POSS_RETRANS_FLAG_DISPLAY,
+            { "Poss Retrans Flag",
+              "globex.ilink3.possretransflag",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_poss_retrans_flag_vals),
-              GLOBEX_ILINK3_POSS_RETRANS_FLAG_MASK,
-              GLOBEX_ILINK3_POSS_RETRANS_FLAG_DESCRIPTION,
+              0x0,
+              "Flags message as possible retransmission. This will convey whether a message is an original transmission or duplicate in response to RetransmissionRequest. This will become pertinent when original messages get interleaved with Retransmission responses",
               HFILL } },
         { &hf_globex_ilink3_previous_seq_no,
-            { GLOBEX_ILINK3_PREVIOUS_SEQ_NO_NAME,
-              GLOBEX_ILINK3_PREVIOUS_SEQ_NO_FILTER,
-              GLOBEX_ILINK3_PREVIOUS_SEQ_NO_TYPE,
-              GLOBEX_ILINK3_PREVIOUS_SEQ_NO_DISPLAY,
+            { "Previous Seq No",
+              "globex.ilink3.previousseqno",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PREVIOUS_SEQ_NO_MASK,
-              GLOBEX_ILINK3_PREVIOUS_SEQ_NO_DESCRIPTION,
+              0x0,
+              "Refers to the SeqNum sent in the previous message before this one from CME",
               HFILL } },
         { &hf_globex_ilink3_previous_uuid,
-            { GLOBEX_ILINK3_PREVIOUS_UUID_NAME,
-              GLOBEX_ILINK3_PREVIOUS_UUID_FILTER,
-              GLOBEX_ILINK3_PREVIOUS_UUID_TYPE,
-              GLOBEX_ILINK3_PREVIOUS_UUID_DISPLAY,
+            { "Previous Uuid",
+              "globex.ilink3.previousuuid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_PREVIOUS_UUID_MASK,
-              GLOBEX_ILINK3_PREVIOUS_UUID_DESCRIPTION,
+              0x0,
+              "Refers to the UUID sent in the previous message before this one from CME",
               HFILL } },
         { &hf_globex_ilink3_price,
-            { GLOBEX_ILINK3_PRICE_NAME,
-              GLOBEX_ILINK3_PRICE_FILTER,
-              GLOBEX_ILINK3_PRICE_TYPE,
-              GLOBEX_ILINK3_PRICE_DISPLAY,
+            { "Price",
+              "globex.ilink3.price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64),
-              GLOBEX_ILINK3_PRICE_MASK,
-              GLOBEX_ILINK3_PRICE_DESCRIPTION,
+              0x0,
+              "Price per share or contract",
               HFILL } },
         { &hf_globex_ilink3_price_optional,
-            { GLOBEX_ILINK3_PRICE_OPTIONAL_NAME,
-              GLOBEX_ILINK3_PRICE_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_PRICE_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_PRICE_OPTIONAL_DISPLAY,
+            { "Price Optional",
+              "globex.ilink3.priceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_PRICE_OPTIONAL_MASK,
-              GLOBEX_ILINK3_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Price per share or contract. Conditionally required if the order type requires a price (not market orders).",
               HFILL } },
         { &hf_globex_ilink3_priority_indicator,
-            { GLOBEX_ILINK3_PRIORITY_INDICATOR_NAME,
-              GLOBEX_ILINK3_PRIORITY_INDICATOR_FILTER,
-              GLOBEX_ILINK3_PRIORITY_INDICATOR_TYPE,
-              GLOBEX_ILINK3_PRIORITY_INDICATOR_DISPLAY,
+            { "Priority Indicator",
+              "globex.ilink3.priorityindicator",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_PRIORITY_INDICATOR_MASK,
-              GLOBEX_ILINK3_PRIORITY_INDICATOR_DESCRIPTION,
+              0x0,
+              "This field is being added to report whether incoming new order/cancel replace entered the book or subsequently rests on the book with either large or standard order size priority",
               HFILL } },
         { &hf_globex_ilink3_quote_ack_status,
-            { GLOBEX_ILINK3_QUOTE_ACK_STATUS_NAME,
-              GLOBEX_ILINK3_QUOTE_ACK_STATUS_FILTER,
-              GLOBEX_ILINK3_QUOTE_ACK_STATUS_TYPE,
-              GLOBEX_ILINK3_QUOTE_ACK_STATUS_DISPLAY,
+            { "Quote Ack Status",
+              "globex.ilink3.quoteackstatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_quote_ack_status_vals),
-              GLOBEX_ILINK3_QUOTE_ACK_STATUS_MASK,
-              GLOBEX_ILINK3_QUOTE_ACK_STATUS_DESCRIPTION,
+              0x0,
+              "Identifies the status of the quote acknowledgement.",
               HFILL } },
         { &hf_globex_ilink3_quote_cancel_type,
-            { GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_NAME,
-              GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_FILTER,
-              GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_TYPE,
-              GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_DISPLAY,
+            { "Quote Cancel Type",
+              "globex.ilink3.quotecanceltype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_quote_cancel_type_vals),
-              GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_MASK,
-              GLOBEX_ILINK3_QUOTE_CANCEL_TYPE_DESCRIPTION,
+              0x0,
+              "Identifies the type of Quote Cancel. A working quote can be cancelled by providing either it's instrument, instrument group or by cancelling all.",
               HFILL } },
         { &hf_globex_ilink3_quote_cxl_status,
-            { GLOBEX_ILINK3_QUOTE_CXL_STATUS_NAME,
-              GLOBEX_ILINK3_QUOTE_CXL_STATUS_FILTER,
-              GLOBEX_ILINK3_QUOTE_CXL_STATUS_TYPE,
-              GLOBEX_ILINK3_QUOTE_CXL_STATUS_DISPLAY,
+            { "Quote Cxl Status",
+              "globex.ilink3.quotecxlstatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_quote_cxl_status_vals),
-              GLOBEX_ILINK3_QUOTE_CXL_STATUS_MASK,
-              GLOBEX_ILINK3_QUOTE_CXL_STATUS_DESCRIPTION,
+              0x0,
+              "Identifies the type of Quote Cancel. A working quote can be cancelled by providing either it's instrument, quote set, product group, or by cancelling all",
               HFILL } },
         { &hf_globex_ilink3_quote_entry_control,
-            { GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_NAME,
-              GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_FILTER,
-              GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_TYPE,
-              GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_DISPLAY,
+            { "Quote Entry Control",
+              "globex.ilink3.quoteentrycontrol",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_quote_entry_control),
-              GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_MASK,
-              GLOBEX_ILINK3_QUOTE_ENTRY_CONTROL_DESCRIPTION,
+              0x0,
+              "Optional field that allows market makers to block new entries or unblock previously set block. Value is echoed back from inbound customer request",
               HFILL } },
         { &hf_globex_ilink3_quote_entry_id,
-            { GLOBEX_ILINK3_QUOTE_ENTRY_ID_NAME,
-              GLOBEX_ILINK3_QUOTE_ENTRY_ID_FILTER,
-              GLOBEX_ILINK3_QUOTE_ENTRY_ID_TYPE,
-              GLOBEX_ILINK3_QUOTE_ENTRY_ID_DISPLAY,
+            { "Quote Entry Id",
+              "globex.ilink3.quoteentryid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_QUOTE_ENTRY_ID_MASK,
-              GLOBEX_ILINK3_QUOTE_ENTRY_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier for a quote. The QuoteEntryID stays with the quote as a static identifier even if the quote is updated. For fills this value is transposed into client order ID (tag 11)",
               HFILL } },
         { &hf_globex_ilink3_quote_entry_open,
-            { GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_NAME,
-              GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_FILTER,
-              GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_TYPE,
-              GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_DISPLAY,
+            { "Quote Entry Open",
+              "globex.ilink3.quoteentryopen",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_quote_entry_open),
-              GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_MASK,
-              GLOBEX_ILINK3_QUOTE_ENTRY_OPEN_DESCRIPTION,
+              0x0,
+              "A boolean value indicating if new quotes should be rejected for the sender comp for whom quotes are being cancelled on behalf; also to be used to reset such a block on mass quotes being sent by the blocked sender comp",
               HFILL } },
         { &hf_globex_ilink3_quote_entry_reject_reason,
-            { GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_NAME,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_FILTER,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_TYPE,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_DISPLAY,
+            { "Quote Entry Reject Reason",
+              "globex.ilink3.quoteentryrejectreason",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_MASK,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "Reason (error code) quote has been rejected",
               HFILL } },
         { &hf_globex_ilink3_quote_entry_reject_reason_optional,
-            { GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_NAME,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_DISPLAY,
+            { "Quote Entry Reject Reason Optional",
+              "globex.ilink3.quoteentryrejectreasonoptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_MASK,
-              GLOBEX_ILINK3_QUOTE_ENTRY_REJECT_REASON_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Reason provided for requested quote entries that are rejected",
               HFILL } },
         { &hf_globex_ilink3_quote_error_code,
-            { GLOBEX_ILINK3_QUOTE_ERROR_CODE_NAME,
-              GLOBEX_ILINK3_QUOTE_ERROR_CODE_FILTER,
-              GLOBEX_ILINK3_QUOTE_ERROR_CODE_TYPE,
-              GLOBEX_ILINK3_QUOTE_ERROR_CODE_DISPLAY,
+            { "Quote Error Code",
+              "globex.ilink3.quoteerrorcode",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_QUOTE_ERROR_CODE_MASK,
-              GLOBEX_ILINK3_QUOTE_ERROR_CODE_DESCRIPTION,
+              0x0,
+              "Reason (error code) quote set cancel has been rejected.",
               HFILL } },
         { &hf_globex_ilink3_quote_id,
-            { GLOBEX_ILINK3_QUOTE_ID_NAME,
-              GLOBEX_ILINK3_QUOTE_ID_FILTER,
-              GLOBEX_ILINK3_QUOTE_ID_TYPE,
-              GLOBEX_ILINK3_QUOTE_ID_DISPLAY,
+            { "Quote Id",
+              "globex.ilink3.quoteid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_QUOTE_ID_MASK,
-              GLOBEX_ILINK3_QUOTE_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier for mass quote populated by the client system",
               HFILL } },
         { &hf_globex_ilink3_quote_reject_reason,
-            { GLOBEX_ILINK3_QUOTE_REJECT_REASON_NAME,
-              GLOBEX_ILINK3_QUOTE_REJECT_REASON_FILTER,
-              GLOBEX_ILINK3_QUOTE_REJECT_REASON_TYPE,
-              GLOBEX_ILINK3_QUOTE_REJECT_REASON_DISPLAY,
+            { "Quote Reject Reason",
+              "globex.ilink3.quoterejectreason",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_65535),
-              GLOBEX_ILINK3_QUOTE_REJECT_REASON_MASK,
-              GLOBEX_ILINK3_QUOTE_REJECT_REASON_DESCRIPTION,
+              0x0,
+              "Contains reason (error code) the corresponding MassQuote message has been rejected. When this tag is returned, all quotes in the corresponding Mass Quote message are rejected.",
               HFILL } },
         { &hf_globex_ilink3_quote_req_id,
-            { GLOBEX_ILINK3_QUOTE_REQ_ID_NAME,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_FILTER,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_TYPE,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_DISPLAY,
+            { "Quote Req Id",
+              "globex.ilink3.quotereqid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_MASK,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier for quote request message",
               HFILL } },
         { &hf_globex_ilink3_quote_req_id_optional,
-            { GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_DISPLAY,
+            { "Quote Req Id Optional",
+              "globex.ilink3.quotereqidoptional",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_QUOTE_REQ_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Unique identifier for quote request being responded to",
               HFILL } },
         { &hf_globex_ilink3_quote_set_id,
-            { GLOBEX_ILINK3_QUOTE_SET_ID_NAME,
-              GLOBEX_ILINK3_QUOTE_SET_ID_FILTER,
-              GLOBEX_ILINK3_QUOTE_SET_ID_TYPE,
-              GLOBEX_ILINK3_QUOTE_SET_ID_DISPLAY,
+            { "Quote Set Id",
+              "globex.ilink3.quotesetid",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_QUOTE_SET_ID_MASK,
-              GLOBEX_ILINK3_QUOTE_SET_ID_DESCRIPTION,
+              0x0,
+              "Unique id for the Quote Set",
               HFILL } },
         { &hf_globex_ilink3_quote_side,
-            { GLOBEX_ILINK3_QUOTE_SIDE_NAME,
-              GLOBEX_ILINK3_QUOTE_SIDE_FILTER,
-              GLOBEX_ILINK3_QUOTE_SIDE_TYPE,
-              GLOBEX_ILINK3_QUOTE_SIDE_DISPLAY,
+            { "Quote Side",
+              "globex.ilink3.quoteside",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_quote_side_vals),
-              GLOBEX_ILINK3_QUOTE_SIDE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_quote_type,
-            { GLOBEX_ILINK3_QUOTE_TYPE_NAME,
-              GLOBEX_ILINK3_QUOTE_TYPE_FILTER,
-              GLOBEX_ILINK3_QUOTE_TYPE_TYPE,
-              GLOBEX_ILINK3_QUOTE_TYPE_DISPLAY,
+            { "Quote Type",
+              "globex.ilink3.quotetype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_quote_type),
-              GLOBEX_ILINK3_QUOTE_TYPE_MASK,
-              GLOBEX_ILINK3_QUOTE_TYPE_DESCRIPTION,
+              0x0,
+              "Type of quote requested",
               HFILL } },
         { &hf_globex_ilink3_reason,
-            { GLOBEX_ILINK3_REASON_NAME,
-              GLOBEX_ILINK3_REASON_FILTER,
-              GLOBEX_ILINK3_REASON_TYPE,
-              GLOBEX_ILINK3_REASON_DISPLAY,
+            { "Reason",
+              "globex.ilink3.reason",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_REASON_MASK,
-              GLOBEX_ILINK3_REASON_DESCRIPTION,
+              0x0,
+              "Reject reason details",
               HFILL } },
         { &hf_globex_ilink3_ref_msg_type,
-            { GLOBEX_ILINK3_REF_MSG_TYPE_NAME,
-              GLOBEX_ILINK3_REF_MSG_TYPE_FILTER,
-              GLOBEX_ILINK3_REF_MSG_TYPE_TYPE,
-              GLOBEX_ILINK3_REF_MSG_TYPE_DISPLAY,
+            { "Ref Msg Type",
+              "globex.ilink3.refmsgtype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_REF_MSG_TYPE_MASK,
-              GLOBEX_ILINK3_REF_MSG_TYPE_DESCRIPTION,
+              0x0,
+              "The MsgType of the FIX message being referenced.",
               HFILL } },
         { &hf_globex_ilink3_ref_seq_num,
-            { GLOBEX_ILINK3_REF_SEQ_NUM_NAME,
-              GLOBEX_ILINK3_REF_SEQ_NUM_FILTER,
-              GLOBEX_ILINK3_REF_SEQ_NUM_TYPE,
-              GLOBEX_ILINK3_REF_SEQ_NUM_DISPLAY,
+            { "Ref Seq Num",
+              "globex.ilink3.refseqnum",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_REF_SEQ_NUM_MASK,
-              GLOBEX_ILINK3_REF_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "Tag 9726 - SeqNum of the rejected message",
               HFILL } },
         { &hf_globex_ilink3_ref_tag_id,
-            { GLOBEX_ILINK3_REF_TAG_ID_NAME,
-              GLOBEX_ILINK3_REF_TAG_ID_FILTER,
-              GLOBEX_ILINK3_REF_TAG_ID_TYPE,
-              GLOBEX_ILINK3_REF_TAG_ID_DISPLAY,
+            { "Ref Tag Id",
+              "globex.ilink3.reftagid",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_65535),
-              GLOBEX_ILINK3_REF_TAG_ID_MASK,
-              GLOBEX_ILINK3_REF_TAG_ID_DESCRIPTION,
+              0x0,
+              "The tag number of the FIX/FIXP field being referenced which is invalid",
               HFILL } },
         { &hf_globex_ilink3_request_result,
-            { GLOBEX_ILINK3_REQUEST_RESULT_NAME,
-              GLOBEX_ILINK3_REQUEST_RESULT_FILTER,
-              GLOBEX_ILINK3_REQUEST_RESULT_TYPE,
-              GLOBEX_ILINK3_REQUEST_RESULT_DISPLAY,
+            { "Request Result",
+              "globex.ilink3.requestresult",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_request_result_vals),
-              GLOBEX_ILINK3_REQUEST_RESULT_MASK,
-              GLOBEX_ILINK3_REQUEST_RESULT_DESCRIPTION,
+              0x0,
+              "Status of party details list request",
               HFILL } },
         { &hf_globex_ilink3_request_time,
-            { GLOBEX_ILINK3_REQUEST_TIME_NAME,
-              GLOBEX_ILINK3_REQUEST_TIME_FILTER,
-              GLOBEX_ILINK3_REQUEST_TIME_TYPE,
-              GLOBEX_ILINK3_REQUEST_TIME_DISPLAY,
+            { "Request Time",
+              "globex.ilink3.requesttime",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_REQUEST_TIME_MASK,
-              GLOBEX_ILINK3_REQUEST_TIME_DESCRIPTION,
+              0x0,
+              "Information carried on a response to convey the time (UTC) when the request was received by the MSGW application. UTC timestamps are sent in number of nanoseconds since the UNIX epoch with microsecond precision",
               HFILL } },
         { &hf_globex_ilink3_request_timestamp,
-            { GLOBEX_ILINK3_REQUEST_TIMESTAMP_NAME,
-              GLOBEX_ILINK3_REQUEST_TIMESTAMP_FILTER,
-              GLOBEX_ILINK3_REQUEST_TIMESTAMP_TYPE,
-              GLOBEX_ILINK3_REQUEST_TIMESTAMP_DISPLAY,
+            { "Request Timestamp",
+              "globex.ilink3.requesttimestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_REQUEST_TIMESTAMP_MASK,
-              GLOBEX_ILINK3_REQUEST_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "Time of request; recommended to use timestamp as number of nanoseconds since epoch (Jan 1, 1970)",
               HFILL } },
         { &hf_globex_ilink3_requesting_party_id,
-            { GLOBEX_ILINK3_REQUESTING_PARTY_ID_NAME,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_FILTER,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_TYPE,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_DISPLAY,
+            { "Requesting Party Id",
+              "globex.ilink3.requestingpartyid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_MASK,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_DESCRIPTION,
+              0x0,
+              "Party identifier for the requesting party. Required when NoRequestingPartyIDs(1657) is greater than 0",
               HFILL } },
         { &hf_globex_ilink3_requesting_party_id_source,
-            { GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_NAME,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_FILTER,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_TYPE,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_DISPLAY,
+            { "Requesting Party Id Source",
+              "globex.ilink3.requestingpartyidsource",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_MASK,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ID_SOURCE_DESCRIPTION,
+              0x0,
+              "Identifies the source of the RequestingPartyID(1658) value. Required when NoRequestingPartyIDs(1657) is greater than 0. Constant value",
               HFILL } },
         { &hf_globex_ilink3_requesting_party_role,
-            { GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_NAME,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_FILTER,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_TYPE,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_DISPLAY,
+            { "Requesting Party Role",
+              "globex.ilink3.requestingpartyrole",
+              FT_CHAR,
+              BASE_HEX,
               NULL,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_MASK,
-              GLOBEX_ILINK3_REQUESTING_PARTY_ROLE_DESCRIPTION,
+              0x0,
+              "Identifies the type or role of the RequestingPartyID(1658) specified. Constant value",
               HFILL } },
         { &hf_globex_ilink3_reservation_price,
-            { GLOBEX_ILINK3_RESERVATION_PRICE_NAME,
-              GLOBEX_ILINK3_RESERVATION_PRICE_FILTER,
-              GLOBEX_ILINK3_RESERVATION_PRICE_TYPE,
-              GLOBEX_ILINK3_RESERVATION_PRICE_DISPLAY,
+            { "Reservation Price",
+              "globex.ilink3.reservationprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_RESERVATION_PRICE_MASK,
-              GLOBEX_ILINK3_RESERVATION_PRICE_DESCRIPTION,
+              0x0,
+              "This field specifies the highest (for a buy) or lowest (for a sell) price at which the order may trade. This price must be better than the limit price and should be multiple of reservation price tick",
               HFILL } },
         { &hf_globex_ilink3_reserved,
-            { GLOBEX_ILINK3_RESERVED_NAME,
-              GLOBEX_ILINK3_RESERVED_FILTER,
-              GLOBEX_ILINK3_RESERVED_TYPE,
-              GLOBEX_ILINK3_RESERVED_DISPLAY,
+            { "Reserved",
+              "globex.ilink3.reserved",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_RESERVED_MASK,
-              GLOBEX_ILINK3_RESERVED_DESCRIPTION,
+              0x0,
+              "Reserved for future use",
               HFILL } },
         { &hf_globex_ilink3_reserved_60,
-            { GLOBEX_ILINK3_RESERVED_60_NAME,
-              GLOBEX_ILINK3_RESERVED_60_FILTER,
-              GLOBEX_ILINK3_RESERVED_60_TYPE,
-              GLOBEX_ILINK3_RESERVED_60_DISPLAY,
+            { "Reserved 60",
+              "globex.ilink3.reserved60",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_RESERVED_60_MASK,
-              GLOBEX_ILINK3_RESERVED_60_DESCRIPTION,
+              0x0,
+              "Reserved for future use",
               HFILL } },
         { &hf_globex_ilink3_rfq_side,
-            { GLOBEX_ILINK3_RFQ_SIDE_NAME,
-              GLOBEX_ILINK3_RFQ_SIDE_FILTER,
-              GLOBEX_ILINK3_RFQ_SIDE_TYPE,
-              GLOBEX_ILINK3_RFQ_SIDE_DISPLAY,
+            { "Rfq Side",
+              "globex.ilink3.rfqside",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_rfq_side),
-              GLOBEX_ILINK3_RFQ_SIDE_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_rfq_side_v83,
-            { GLOBEX_ILINK3_RFQ_SIDE_V83_NAME,
-              GLOBEX_ILINK3_RFQ_SIDE_V83_FILTER,
-              GLOBEX_ILINK3_RFQ_SIDE_V83_TYPE,
-              GLOBEX_ILINK3_RFQ_SIDE_V83_DISPLAY,
+            { "Rfq Side",
+              "globex.ilink3.rfqside",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_rfq_side_v83_vals),
-              GLOBEX_ILINK3_RFQ_SIDE_V83_MASK,
-              GLOBEX_ILINK3_RFQ_SIDE_V83_DESCRIPTION,
+              0x0,
+              "Order side",
               HFILL } },
         { &hf_globex_ilink3_schema_id,
-            { GLOBEX_ILINK3_SCHEMA_ID_NAME,
-              GLOBEX_ILINK3_SCHEMA_ID_FILTER,
-              GLOBEX_ILINK3_SCHEMA_ID_TYPE,
-              GLOBEX_ILINK3_SCHEMA_ID_DISPLAY,
+            { "Schema Id",
+              "globex.ilink3.schemaid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_ilink3_schema_id_vals),
-              GLOBEX_ILINK3_SCHEMA_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_sec_exec_id,
-            { GLOBEX_ILINK3_SEC_EXEC_ID_NAME,
-              GLOBEX_ILINK3_SEC_EXEC_ID_FILTER,
-              GLOBEX_ILINK3_SEC_EXEC_ID_TYPE,
-              GLOBEX_ILINK3_SEC_EXEC_ID_DISPLAY,
+            { "Sec Exec Id",
+              "globex.ilink3.secexecid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_SEC_EXEC_ID_MASK,
-              GLOBEX_ILINK3_SEC_EXEC_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier that allows linking id spread summary fill notice with leg fill notice and trade cancel messages",
               HFILL } },
         { &hf_globex_ilink3_secret_key_secure_id_expiration,
-            { GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_NAME,
-              GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_FILTER,
-              GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_TYPE,
-              GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_DISPLAY,
+            { "Secret Key Secure Id Expiration",
+              "globex.ilink3.secretkeysecureidexpiration",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_65535),
-              GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_MASK,
-              GLOBEX_ILINK3_SECRET_KEY_SECURE_ID_EXPIRATION_DESCRIPTION,
+              0x0,
+              "This indicates in how many days the HMAC secret key will expire",
               HFILL } },
         { &hf_globex_ilink3_security_group,
-            { GLOBEX_ILINK3_SECURITY_GROUP_NAME,
-              GLOBEX_ILINK3_SECURITY_GROUP_FILTER,
-              GLOBEX_ILINK3_SECURITY_GROUP_TYPE,
-              GLOBEX_ILINK3_SECURITY_GROUP_DISPLAY,
+            { "Security Group",
+              "globex.ilink3.securitygroup",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SECURITY_GROUP_MASK,
-              GLOBEX_ILINK3_SECURITY_GROUP_DESCRIPTION,
+              0x0,
+              "Specifies the Product Group for which working orders should be cancelled. Conditionally required if MassActionScope=\"Product Group\" (Tag1374=10). Will be ignored if present for any other criteria specified in MassActionScope besides Product Group",
               HFILL } },
         { &hf_globex_ilink3_security_id,
-            { GLOBEX_ILINK3_SECURITY_ID_NAME,
-              GLOBEX_ILINK3_SECURITY_ID_FILTER,
-              GLOBEX_ILINK3_SECURITY_ID_TYPE,
-              GLOBEX_ILINK3_SECURITY_ID_DISPLAY,
+            { "Security Id",
+              "globex.ilink3.securityid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_SECURITY_ID_MASK,
-              GLOBEX_ILINK3_SECURITY_ID_DESCRIPTION,
+              0x0,
+              "Security ID as defined by CME. For the security ID list, see the security definition messages",
               HFILL } },
         { &hf_globex_ilink3_security_id_optional,
-            { GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_DISPLAY,
+            { "Security Id Optional",
+              "globex.ilink3.securityidoptional",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int32_2147483647),
-              GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_SECURITY_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Conditionally required if MassActionScope=\"Instrument\" (Tag 1374=1). Will be ignored if present for any other criteria specified in MassActionScope besides Instrument",
               HFILL } },
         { &hf_globex_ilink3_security_req_id,
-            { GLOBEX_ILINK3_SECURITY_REQ_ID_NAME,
-              GLOBEX_ILINK3_SECURITY_REQ_ID_FILTER,
-              GLOBEX_ILINK3_SECURITY_REQ_ID_TYPE,
-              GLOBEX_ILINK3_SECURITY_REQ_ID_DISPLAY,
+            { "Security Req Id",
+              "globex.ilink3.securityreqid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_SECURITY_REQ_ID_MASK,
-              GLOBEX_ILINK3_SECURITY_REQ_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier for a security definition request. It is incumbent on the market participant to maintain uniqueness",
               HFILL } },
         { &hf_globex_ilink3_security_response_id,
-            { GLOBEX_ILINK3_SECURITY_RESPONSE_ID_NAME,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_ID_FILTER,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_ID_TYPE,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_ID_DISPLAY,
+            { "Security Response Id",
+              "globex.ilink3.securityresponseid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_ID_MASK,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_ID_DESCRIPTION,
+              0x0,
+              "Unique ID of a SecurityDefinition message",
               HFILL } },
         { &hf_globex_ilink3_security_response_type,
-            { GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_NAME,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_FILTER,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_TYPE,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_DISPLAY,
+            { "Security Response Type",
+              "globex.ilink3.securityresponsetype",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_security_response_type_vals),
-              GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_MASK,
-              GLOBEX_ILINK3_SECURITY_RESPONSE_TYPE_DESCRIPTION,
+              0x0,
+              "Type of security definition message response.",
               HFILL } },
         { &hf_globex_ilink3_security_sub_type,
-            { GLOBEX_ILINK3_SECURITY_SUB_TYPE_NAME,
-              GLOBEX_ILINK3_SECURITY_SUB_TYPE_FILTER,
-              GLOBEX_ILINK3_SECURITY_SUB_TYPE_TYPE,
-              GLOBEX_ILINK3_SECURITY_SUB_TYPE_DISPLAY,
+            { "Security Sub Type",
+              "globex.ilink3.securitysubtype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SECURITY_SUB_TYPE_MASK,
-              GLOBEX_ILINK3_SECURITY_SUB_TYPE_DESCRIPTION,
+              0x0,
+              "Identifies specific type of UDS; valid values are COMBO, COVERED and REPO",
               HFILL } },
         { &hf_globex_ilink3_security_type,
-            { GLOBEX_ILINK3_SECURITY_TYPE_NAME,
-              GLOBEX_ILINK3_SECURITY_TYPE_FILTER,
-              GLOBEX_ILINK3_SECURITY_TYPE_TYPE,
-              GLOBEX_ILINK3_SECURITY_TYPE_DISPLAY,
+            { "Security Type",
+              "globex.ilink3.securitytype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SECURITY_TYPE_MASK,
-              GLOBEX_ILINK3_SECURITY_TYPE_DESCRIPTION,
+              0x0,
+              "Indicates type of security",
               HFILL } },
         { &hf_globex_ilink3_self_match_prevention_id,
-            { GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_NAME,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_FILTER,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_TYPE,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_DISPLAY,
+            { "Self Match Prevention Id",
+              "globex.ilink3.selfmatchpreventionid",
+              FT_UINT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint64_18446744073709551615),
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_MASK,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_ID_DESCRIPTION,
+              0x0,
+              "Identifies an order or trade that should not be matched to an opposite order or trade if both buy and sell orders for the same asset contain the same SelfMatchPreventionID (2362) and submitted by the same firm",
               HFILL } },
         { &hf_globex_ilink3_self_match_prevention_instruction,
-            { GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_NAME,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_FILTER,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_TYPE,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_DISPLAY,
+            { "Self Match Prevention Instruction",
+              "globex.ilink3.selfmatchpreventioninstruction",
+              FT_CHAR,
+              BASE_HEX,
               VALS(globex_ilink3_self_match_prevention_instruction_vals),
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_MASK,
-              GLOBEX_ILINK3_SELF_MATCH_PREVENTION_INSTRUCTION_DESCRIPTION,
+              0x0,
+              "Used to act upon the outcome when a self-match is detected and an order is prevented from trading against another order with the same SelfMatchPreventionID (Tag 2362). 1=Cancel newest signifies that incoming order is cancelled. 2=Cancel Oldest signifies that the resting order is cancelled. Absence of this field (with Tag 2362) is interpreted as cancel oldest",
               HFILL } },
         { &hf_globex_ilink3_sender_id,
-            { GLOBEX_ILINK3_SENDER_ID_NAME,
-              GLOBEX_ILINK3_SENDER_ID_FILTER,
-              GLOBEX_ILINK3_SENDER_ID_TYPE,
-              GLOBEX_ILINK3_SENDER_ID_DISPLAY,
+            { "Sender Id",
+              "globex.ilink3.senderid",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SENDER_ID_MASK,
-              GLOBEX_ILINK3_SENDER_ID_DESCRIPTION,
+              0x0,
+              "Operator ID. Should be unique per Firm ID. Assigned value used to identify specific message originator. Represents last individual or team in charge of the system which modifies the order before submission to the Globex platform, or if not modified from initiator (party role=118), last individual or team in charge of the system, which submit the order to the Globex platform",
               HFILL } },
         { &hf_globex_ilink3_sender_id_optional,
-            { GLOBEX_ILINK3_SENDER_ID_OPTIONAL_NAME,
-              GLOBEX_ILINK3_SENDER_ID_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_SENDER_ID_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_SENDER_ID_OPTIONAL_DISPLAY,
+            { "Sender Id Optional",
+              "globex.ilink3.senderidoptional",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SENDER_ID_OPTIONAL_MASK,
-              GLOBEX_ILINK3_SENDER_ID_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Operator ID. Should be unique per Firm ID. Assigned value used to identify specific message originator. Represents last individual or team in charge of the system which modifies the order before submission to the Globex platform, or if not modified from initiator (party role=118), last individual or team in charge of the system, which submit the order to the Globex platform",
               HFILL } },
         { &hf_globex_ilink3_sending_time_epoch,
-            { GLOBEX_ILINK3_SENDING_TIME_EPOCH_NAME,
-              GLOBEX_ILINK3_SENDING_TIME_EPOCH_FILTER,
-              GLOBEX_ILINK3_SENDING_TIME_EPOCH_TYPE,
-              GLOBEX_ILINK3_SENDING_TIME_EPOCH_DISPLAY,
+            { "Sending Time Epoch",
+              "globex.ilink3.sendingtimeepoch",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_SENDING_TIME_EPOCH_MASK,
-              GLOBEX_ILINK3_SENDING_TIME_EPOCH_DESCRIPTION,
+              0x0,
+              "Time when the message is sent. 64-bit integer expressing the number of nano seconds since midnight January 1, 1970.",
               HFILL } },
         { &hf_globex_ilink3_seq_num,
-            { GLOBEX_ILINK3_SEQ_NUM_NAME,
-              GLOBEX_ILINK3_SEQ_NUM_FILTER,
-              GLOBEX_ILINK3_SEQ_NUM_TYPE,
-              GLOBEX_ILINK3_SEQ_NUM_DISPLAY,
+            { "Seq Num",
+              "globex.ilink3.seqnum",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_SEQ_NUM_MASK,
-              GLOBEX_ILINK3_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "Sequence number as assigned to message",
               HFILL } },
         { &hf_globex_ilink3_session,
-            { GLOBEX_ILINK3_SESSION_NAME,
-              GLOBEX_ILINK3_SESSION_FILTER,
-              GLOBEX_ILINK3_SESSION_TYPE,
-              GLOBEX_ILINK3_SESSION_DISPLAY,
+            { "Session",
+              "globex.ilink3.session",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SESSION_MASK,
-              GLOBEX_ILINK3_SESSION_DESCRIPTION,
+              0x0,
+              "Session ID",
               HFILL } },
         { &hf_globex_ilink3_settl_date,
-            { GLOBEX_ILINK3_SETTL_DATE_NAME,
-              GLOBEX_ILINK3_SETTL_DATE_FILTER,
-              GLOBEX_ILINK3_SETTL_DATE_TYPE,
-              GLOBEX_ILINK3_SETTL_DATE_DISPLAY,
+            { "Settl Date",
+              "globex.ilink3.settldate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_SETTL_DATE_MASK,
-              GLOBEX_ILINK3_SETTL_DATE_DESCRIPTION,
+              0x0,
+              "Specific date of trade settlement",
               HFILL } },
         { &hf_globex_ilink3_short_sale_type,
-            { GLOBEX_ILINK3_SHORT_SALE_TYPE_NAME,
-              GLOBEX_ILINK3_SHORT_SALE_TYPE_FILTER,
-              GLOBEX_ILINK3_SHORT_SALE_TYPE_TYPE,
-              GLOBEX_ILINK3_SHORT_SALE_TYPE_DISPLAY,
+            { "Short Sale Type",
+              "globex.ilink3.shortsaletype",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_short_sale_type),
-              GLOBEX_ILINK3_SHORT_SALE_TYPE_MASK,
-              GLOBEX_ILINK3_SHORT_SALE_TYPE_DESCRIPTION,
+              0x0,
+              "Indicates the type of short sale. Will not be used for Buy orders but Sell orders should have this tag populated for MiFID",
               HFILL } },
         { &hf_globex_ilink3_side,
-            { GLOBEX_ILINK3_SIDE_NAME,
-              GLOBEX_ILINK3_SIDE_FILTER,
-              GLOBEX_ILINK3_SIDE_TYPE,
-              GLOBEX_ILINK3_SIDE_DISPLAY,
+            { "Side",
+              "globex.ilink3.side",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_side_vals),
-              GLOBEX_ILINK3_SIDE_MASK,
-              GLOBEX_ILINK3_SIDE_DESCRIPTION,
+              0x0,
+              "Side of order",
               HFILL } },
         { &hf_globex_ilink3_side_optional,
-            { GLOBEX_ILINK3_SIDE_OPTIONAL_NAME,
-              GLOBEX_ILINK3_SIDE_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_SIDE_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_SIDE_OPTIONAL_DISPLAY,
+            { "Side Optional",
+              "globex.ilink3.sideoptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_side_optional),
-              GLOBEX_ILINK3_SIDE_OPTIONAL_MASK,
-              GLOBEX_ILINK3_SIDE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "If provided then only orders belonging to one side will be cancelled. If absent then orders belonging to both sides will be cancelled",
               HFILL } },
         { &hf_globex_ilink3_side_time_in_force,
-            { GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_NAME,
-              GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_FILTER,
-              GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_TYPE,
-              GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_DISPLAY,
+            { "Side Time In Force",
+              "globex.ilink3.sidetimeinforce",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_side_time_in_force_vals),
-              GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_MASK,
-              GLOBEX_ILINK3_SIDE_TIME_IN_FORCE_DESCRIPTION,
+              0x0,
+              "Indicates how long the order as specified in the side stays in effect. SideTimeInForce allows a two-sided cross order to specify order behavior separately for each side. Defaults to Day if absent.",
               HFILL } },
         { &hf_globex_ilink3_side_trade_id,
-            { GLOBEX_ILINK3_SIDE_TRADE_ID_NAME,
-              GLOBEX_ILINK3_SIDE_TRADE_ID_FILTER,
-              GLOBEX_ILINK3_SIDE_TRADE_ID_TYPE,
-              GLOBEX_ILINK3_SIDE_TRADE_ID_DISPLAY,
+            { "Side Trade Id",
+              "globex.ilink3.sidetradeid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_SIDE_TRADE_ID_MASK,
-              GLOBEX_ILINK3_SIDE_TRADE_ID_DESCRIPTION,
+              0x0,
+              "The unique ID assigned to the trade once it is received or matched by the exchange",
               HFILL } },
         { &hf_globex_ilink3_source_repo_id,
-            { GLOBEX_ILINK3_SOURCE_REPO_ID_NAME,
-              GLOBEX_ILINK3_SOURCE_REPO_ID_FILTER,
-              GLOBEX_ILINK3_SOURCE_REPO_ID_TYPE,
-              GLOBEX_ILINK3_SOURCE_REPO_ID_DISPLAY,
+            { "Source Repo Id",
+              "globex.ilink3.sourcerepoid",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int32_2147483647),
-              GLOBEX_ILINK3_SOURCE_REPO_ID_MASK,
-              GLOBEX_ILINK3_SOURCE_REPO_ID_DESCRIPTION,
+              0x0,
+              "Represents the source repo instrument on which the new tailor made repo should be modeled on",
               HFILL } },
         { &hf_globex_ilink3_split_msg,
-            { GLOBEX_ILINK3_SPLIT_MSG_NAME,
-              GLOBEX_ILINK3_SPLIT_MSG_FILTER,
-              GLOBEX_ILINK3_SPLIT_MSG_TYPE,
-              GLOBEX_ILINK3_SPLIT_MSG_DISPLAY,
+            { "Split Msg",
+              "globex.ilink3.splitmsg",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_split_msg),
-              GLOBEX_ILINK3_SPLIT_MSG_MASK,
-              GLOBEX_ILINK3_SPLIT_MSG_DESCRIPTION,
+              0x0,
+              "Indicates whether a message was delayed as a result of being split among multiple packets (0) or if a message was delayed as a result of TCP re-transmission (1) or if a complete message was delayed due to a previously submitted split or out of order message (2). If absent then the message was not delayed and was neither split nor received out of order",
               HFILL } },
         { &hf_globex_ilink3_start_date,
-            { GLOBEX_ILINK3_START_DATE_NAME,
-              GLOBEX_ILINK3_START_DATE_FILTER,
-              GLOBEX_ILINK3_START_DATE_TYPE,
-              GLOBEX_ILINK3_START_DATE_DISPLAY,
+            { "Start Date",
+              "globex.ilink3.startdate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_START_DATE_MASK,
-              GLOBEX_ILINK3_START_DATE_DESCRIPTION,
+              0x0,
+              "Start date of a financing deal, i.e. the date the buyer pays the seller cash and takes control of the collateral",
               HFILL } },
         { &hf_globex_ilink3_stop_px,
-            { GLOBEX_ILINK3_STOP_PX_NAME,
-              GLOBEX_ILINK3_STOP_PX_FILTER,
-              GLOBEX_ILINK3_STOP_PX_TYPE,
-              GLOBEX_ILINK3_STOP_PX_DISPLAY,
+            { "Stop Px",
+              "globex.ilink3.stoppx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_STOP_PX_MASK,
-              GLOBEX_ILINK3_STOP_PX_DESCRIPTION,
+              0x0,
+              "The stop price of a stop protect or stop limit order. (Conditionally required if OrdType = 3 or 4).",
               HFILL } },
         { &hf_globex_ilink3_symbol,
-            { GLOBEX_ILINK3_SYMBOL_NAME,
-              GLOBEX_ILINK3_SYMBOL_FILTER,
-              GLOBEX_ILINK3_SYMBOL_TYPE,
-              GLOBEX_ILINK3_SYMBOL_DISPLAY,
+            { "Symbol",
+              "globex.ilink3.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_SYMBOL_MASK,
-              GLOBEX_ILINK3_SYMBOL_DESCRIPTION,
+              0x0,
+              "Instrument Short Name for TM Repo",
               HFILL } },
         { &hf_globex_ilink3_template_id,
-            { GLOBEX_ILINK3_TEMPLATE_ID_NAME,
-              GLOBEX_ILINK3_TEMPLATE_ID_FILTER,
-              GLOBEX_ILINK3_TEMPLATE_ID_TYPE,
-              GLOBEX_ILINK3_TEMPLATE_ID_DISPLAY,
+            { "Template Id",
+              "globex.ilink3.templateid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(globex_ilink3_template_id_vals),
-              GLOBEX_ILINK3_TEMPLATE_ID_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_termination_type,
-            { GLOBEX_ILINK3_TERMINATION_TYPE_NAME,
-              GLOBEX_ILINK3_TERMINATION_TYPE_FILTER,
-              GLOBEX_ILINK3_TERMINATION_TYPE_TYPE,
-              GLOBEX_ILINK3_TERMINATION_TYPE_DISPLAY,
+            { "Termination Type",
+              "globex.ilink3.terminationtype",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_TERMINATION_TYPE_MASK,
-              GLOBEX_ILINK3_TERMINATION_TYPE_DESCRIPTION,
+              0x0,
+              "Represents the term code",
               HFILL } },
         { &hf_globex_ilink3_text,
-            { GLOBEX_ILINK3_TEXT_NAME,
-              GLOBEX_ILINK3_TEXT_FILTER,
-              GLOBEX_ILINK3_TEXT_TYPE,
-              GLOBEX_ILINK3_TEXT_DISPLAY,
+            { "Text",
+              "globex.ilink3.text",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_TEXT_MASK,
-              GLOBEX_ILINK3_TEXT_DESCRIPTION,
+              0x0,
+              "Reject reason details. Will be used only for descriptive rejects",
               HFILL } },
         { &hf_globex_ilink3_time_in_force,
-            { GLOBEX_ILINK3_TIME_IN_FORCE_NAME,
-              GLOBEX_ILINK3_TIME_IN_FORCE_FILTER,
-              GLOBEX_ILINK3_TIME_IN_FORCE_TYPE,
-              GLOBEX_ILINK3_TIME_IN_FORCE_DISPLAY,
+            { "Time In Force",
+              "globex.ilink3.timeinforce",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_time_in_force),
-              GLOBEX_ILINK3_TIME_IN_FORCE_MASK,
-              GLOBEX_ILINK3_TIME_IN_FORCE_DESCRIPTION,
+              0x0,
+              "Specifies how long the order remains in effect",
               HFILL } },
         { &hf_globex_ilink3_time_in_force_v86,
-            { GLOBEX_ILINK3_TIME_IN_FORCE_V86_NAME,
-              GLOBEX_ILINK3_TIME_IN_FORCE_V86_FILTER,
-              GLOBEX_ILINK3_TIME_IN_FORCE_V86_TYPE,
-              GLOBEX_ILINK3_TIME_IN_FORCE_V86_DISPLAY,
+            { "Time In Force",
+              "globex.ilink3.timeinforce",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_time_in_force_v86_vals),
-              GLOBEX_ILINK3_TIME_IN_FORCE_V86_MASK,
-              GLOBEX_ILINK3_TIME_IN_FORCE_V86_DESCRIPTION,
+              0x0,
+              "Specifies how long the order remains in effect",
               HFILL } },
         { &hf_globex_ilink3_tot_no_quote_entries,
-            { GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_NAME,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_FILTER,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_TYPE,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_DISPLAY,
+            { "Tot No Quote Entries",
+              "globex.ilink3.totnoquoteentries",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_MASK,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_DESCRIPTION,
+              0x0,
+              "Total number of quotes for the quote set across all messages. Should be the sum of all NoQuoteEntries in each message that has repeating quotes that are part of the same quote set. Required if NoQuoteEntries is not 0. Since fragmentation is not supported in practice this will always be equal to the value of NoQuoteEntries",
               HFILL } },
         { &hf_globex_ilink3_tot_no_quote_entries_optional,
-            { GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_NAME,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_FILTER,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_TYPE,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_DISPLAY,
+            { "Tot No Quote Entries Optional",
+              "globex.ilink3.totnoquoteentriesoptional",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_MASK,
-              GLOBEX_ILINK3_TOT_NO_QUOTE_ENTRIES_OPTIONAL_DESCRIPTION,
+              0x0,
+              "Total number of quotes for the quote set across all messages. Should be the sum of all NoQuoteEntries in each message that has repeating quotes that are part of the same quote set. Required if NoQuoteEntries is greater than 0. Since fragmentation is not supported in practice this will always be equal to the value of NoQuoteEntries.",
               HFILL } },
         { &hf_globex_ilink3_tot_num_parties,
-            { GLOBEX_ILINK3_TOT_NUM_PARTIES_NAME,
-              GLOBEX_ILINK3_TOT_NUM_PARTIES_FILTER,
-              GLOBEX_ILINK3_TOT_NUM_PARTIES_TYPE,
-              GLOBEX_ILINK3_TOT_NUM_PARTIES_DISPLAY,
+            { "Tot Num Parties",
+              "globex.ilink3.totnumparties",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TOT_NUM_PARTIES_MASK,
-              GLOBEX_ILINK3_TOT_NUM_PARTIES_DESCRIPTION,
+              0x0,
+              "Indicates total number of PartyDetailsListReports being returned in response to PartyDetailsListRequest",
               HFILL } },
         { &hf_globex_ilink3_total_affected_orders,
-            { GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_NAME,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_FILTER,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_TYPE,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_DISPLAY,
+            { "Total Affected Orders",
+              "globex.ilink3.totalaffectedorders",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_MASK,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_DESCRIPTION,
+              0x0,
+              "Total number of orders affected by the Order Mass Action Request. Will be returned as zero for rejects or if request is accepted but no orders could be cancelled. If fragmented then this is the sum of NoAffectedOrders across all messages with the same MassActionReportID. Otherwise will have same value as NoAffectedOrders when one or more orders is cancelled.",
               HFILL } },
         { &hf_globex_ilink3_total_affected_orders_v84,
-            { GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_NAME,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_FILTER,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_TYPE,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_DISPLAY,
+            { "Total Affected Orders",
+              "globex.ilink3.totalaffectedorders",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_MASK,
-              GLOBEX_ILINK3_TOTAL_AFFECTED_ORDERS_V84_DESCRIPTION,
+              0x0,
+              "Total number of orders affected by the Order Mass Action Request. Will be returned as zero for rejects or if request is accepted but no orders could be cancelled. If fragmented then this is the sum of NoAffectedOrders across all messages with the same MassActionReportID. Otherwise will have same value as NoAffectedOrders when one or more orders is cancelled.",
               HFILL } },
         { &hf_globex_ilink3_total_num_securities,
-            { GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_NAME,
-              GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_FILTER,
-              GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_TYPE,
-              GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_DISPLAY,
+            { "Total Num Securities",
+              "globex.ilink3.totalnumsecurities",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_MASK,
-              GLOBEX_ILINK3_TOTAL_NUM_SECURITIES_DESCRIPTION,
+              0x0,
+              "Indicates total number of leg fills for the spread; Will represent total number of ExecutionReportTradeSpreadLeg messages sent for the spread and will be set to 0 when spread leg fills are consolidated with spread fill",
               HFILL } },
         { &hf_globex_ilink3_trade_addendum,
-            { GLOBEX_ILINK3_TRADE_ADDENDUM_NAME,
-              GLOBEX_ILINK3_TRADE_ADDENDUM_FILTER,
-              GLOBEX_ILINK3_TRADE_ADDENDUM_TYPE,
-              GLOBEX_ILINK3_TRADE_ADDENDUM_DISPLAY,
+            { "Trade Addendum",
+              "globex.ilink3.tradeaddendum",
+              FT_UINT8,
+              BASE_DEC,
               VALS(globex_ilink3_trade_addendum_vals),
-              GLOBEX_ILINK3_TRADE_ADDENDUM_MASK,
-              GLOBEX_ILINK3_TRADE_ADDENDUM_DESCRIPTION,
+              0x0,
+              "The type of event affecting an order",
               HFILL } },
         { &hf_globex_ilink3_trade_date,
-            { GLOBEX_ILINK3_TRADE_DATE_NAME,
-              GLOBEX_ILINK3_TRADE_DATE_FILTER,
-              GLOBEX_ILINK3_TRADE_DATE_TYPE,
-              GLOBEX_ILINK3_TRADE_DATE_DISPLAY,
+            { "Trade Date",
+              "globex.ilink3.tradedate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_TRADE_DATE_MASK,
-              GLOBEX_ILINK3_TRADE_DATE_DESCRIPTION,
+              0x0,
+              "Indicates date of trading day (expressed in local time at place of trade).",
               HFILL } },
         { &hf_globex_ilink3_trade_link_id,
-            { GLOBEX_ILINK3_TRADE_LINK_ID_NAME,
-              GLOBEX_ILINK3_TRADE_LINK_ID_FILTER,
-              GLOBEX_ILINK3_TRADE_LINK_ID_TYPE,
-              GLOBEX_ILINK3_TRADE_LINK_ID_DISPLAY,
+            { "Trade Link Id",
+              "globex.ilink3.tradelinkid",
+              FT_UINT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_4294967295),
-              GLOBEX_ILINK3_TRADE_LINK_ID_MASK,
-              GLOBEX_ILINK3_TRADE_LINK_ID_DESCRIPTION,
+              0x0,
+              "Contains the workup ID; unique per instrument per day",
               HFILL } },
         { &hf_globex_ilink3_trading_system_name,
-            { GLOBEX_ILINK3_TRADING_SYSTEM_NAME_NAME,
-              GLOBEX_ILINK3_TRADING_SYSTEM_NAME_FILTER,
-              GLOBEX_ILINK3_TRADING_SYSTEM_NAME_TYPE,
-              GLOBEX_ILINK3_TRADING_SYSTEM_NAME_DISPLAY,
+            { "Trading System Name",
+              "globex.ilink3.tradingsystemname",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_TRADING_SYSTEM_NAME_MASK,
-              GLOBEX_ILINK3_TRADING_SYSTEM_NAME_DESCRIPTION,
+              0x0,
+              "Provides the name of the application system being used to generate FIX application messages.",
               HFILL } },
         { &hf_globex_ilink3_trading_system_vendor,
-            { GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_NAME,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_FILTER,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_TYPE,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_DISPLAY,
+            { "Trading System Vendor",
+              "globex.ilink3.tradingsystemvendor",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_MASK,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VENDOR_DESCRIPTION,
+              0x0,
+              "Provides the vendor of the application system",
               HFILL } },
         { &hf_globex_ilink3_trading_system_version,
-            { GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_NAME,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_FILTER,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_TYPE,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_DISPLAY,
+            { "Trading System Version",
+              "globex.ilink3.tradingsystemversion",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_MASK,
-              GLOBEX_ILINK3_TRADING_SYSTEM_VERSION_DESCRIPTION,
+              0x0,
+              "Provides the version of the application system being used to initiate FIX application messages.",
               HFILL } },
         { &hf_globex_ilink3_trans_bkd_time,
-            { GLOBEX_ILINK3_TRANS_BKD_TIME_NAME,
-              GLOBEX_ILINK3_TRANS_BKD_TIME_FILTER,
-              GLOBEX_ILINK3_TRANS_BKD_TIME_TYPE,
-              GLOBEX_ILINK3_TRANS_BKD_TIME_DISPLAY,
+            { "Trans Bkd Time",
+              "globex.ilink3.transbkdtime",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TRANS_BKD_TIME_MASK,
-              GLOBEX_ILINK3_TRANS_BKD_TIME_DESCRIPTION,
+              0x0,
+              "For derivatives a date and time stamp to indicate when this order was booked with the agent prior to submission to the exchange. Indicates the time at which the order was finalized between the buyer and seller prior to submission. Expressed as nanoseconds since epoch time",
               HFILL } },
         { &hf_globex_ilink3_transact_time,
-            { GLOBEX_ILINK3_TRANSACT_TIME_NAME,
-              GLOBEX_ILINK3_TRANSACT_TIME_FILTER,
-              GLOBEX_ILINK3_TRANSACT_TIME_TYPE,
-              GLOBEX_ILINK3_TRANSACT_TIME_DISPLAY,
+            { "Transact Time",
+              "globex.ilink3.transacttime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              GLOBEX_ILINK3_TRANSACT_TIME_MASK,
-              GLOBEX_ILINK3_TRANSACT_TIME_DESCRIPTION,
+              0x0,
+              "Time the transaction represented by this ExecutionReport (35=8) occurred. Expressed as nanoseconds since epoch time",
               HFILL } },
         { &hf_globex_ilink3_trd_reg_publication_reason,
-            { GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_NAME,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_FILTER,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_TYPE,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_DISPLAY,
+            { "Trd Reg Publication Reason",
+              "globex.ilink3.trdregpublicationreason",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_MASK,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_REASON_DESCRIPTION,
+              0x0,
+              "Additional reason for trade publication type specified in TrdRegPublicationType (2669). Reasons may be specific to regulatory trade publication rules. 12=Exempted due to European System of Central Banks (ESCB) policy transaction",
               HFILL } },
         { &hf_globex_ilink3_trd_reg_publication_type,
-            { GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_NAME,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_FILTER,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_TYPE,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_DISPLAY,
+            { "Trd Reg Publication Type",
+              "globex.ilink3.trdregpublicationtype",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_MASK,
-              GLOBEX_ILINK3_TRD_REG_PUBLICATION_TYPE_DESCRIPTION,
+              0x0,
+              "Specifies the type of regulatory trade publication. Additional reasons for the publication type will be specified in TrdRegPublicationReason (2670). 2=Exempt from Publication. There are allowable exemptions for the post-trade publication of trade transactions",
               HFILL } },
         { &hf_globex_ilink3_trd_type,
-            { GLOBEX_ILINK3_TRD_TYPE_NAME,
-              GLOBEX_ILINK3_TRD_TYPE_FILTER,
-              GLOBEX_ILINK3_TRD_TYPE_TYPE,
-              GLOBEX_ILINK3_TRD_TYPE_DISPLAY,
+            { "Trd Type",
+              "globex.ilink3.trdtype",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_65535),
-              GLOBEX_ILINK3_TRD_TYPE_MASK,
-              GLOBEX_ILINK3_TRD_TYPE_DESCRIPTION,
+              0x0,
+              "Represents a trade at fixing price",
               HFILL } },
         { &hf_globex_ilink3_underlying_px,
-            { GLOBEX_ILINK3_UNDERLYING_PX_NAME,
-              GLOBEX_ILINK3_UNDERLYING_PX_FILTER,
-              GLOBEX_ILINK3_UNDERLYING_PX_TYPE,
-              GLOBEX_ILINK3_UNDERLYING_PX_DISPLAY,
+            { "Underlying Px",
+              "globex.ilink3.underlyingpx",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_decimal_9_64_nullable),
-              GLOBEX_ILINK3_UNDERLYING_PX_MASK,
-              GLOBEX_ILINK3_UNDERLYING_PX_DESCRIPTION,
+              0x0,
+              "Underlying price associated with a derivative instrument. Price for the future used in calculating the conversion of vol. to premium for the option. Only applicable for vol quoted option trades.",
               HFILL } },
         { &hf_globex_ilink3_underlying_security_id,
-            { GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_NAME,
-              GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_FILTER,
-              GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_TYPE,
-              GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_DISPLAY,
+            { "Underlying Security Id",
+              "globex.ilink3.underlyingsecurityid",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_int32_2147483647),
-              GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_MASK,
-              GLOBEX_ILINK3_UNDERLYING_SECURITY_ID_DESCRIPTION,
+              0x0,
+              "Underlying Security ID. This value will be the same as that contained in Security Definition Tag 48-SecurityID of the underlying instrument",
               HFILL } },
         { &hf_globex_ilink3_unsolicited_cancel_type,
-            { GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_NAME,
-              GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_FILTER,
-              GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_TYPE,
-              GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_DISPLAY,
+            { "Unsolicited Cancel Type",
+              "globex.ilink3.unsolicitedcanceltype",
+              FT_CHAR,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_char_x30),
-              GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_MASK,
-              GLOBEX_ILINK3_UNSOLICITED_CANCEL_TYPE_DESCRIPTION,
+              0x0,
+              "Type of quote cancel generated by CME -- returned only for unsolicited quote cancels",
               HFILL } },
         { &hf_globex_ilink3_unused_30,
-            { GLOBEX_ILINK3_UNUSED_30_NAME,
-              GLOBEX_ILINK3_UNUSED_30_FILTER,
-              GLOBEX_ILINK3_UNUSED_30_TYPE,
-              GLOBEX_ILINK3_UNUSED_30_DISPLAY,
+            { "Unused 30",
+              "globex.ilink3.unused30",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              GLOBEX_ILINK3_UNUSED_30_MASK,
-              GLOBEX_ILINK3_UNUSED_30_DESCRIPTION,
+              0x0,
+              "Reserved for future use",
               HFILL } },
         { &hf_globex_ilink3_uuid,
-            { GLOBEX_ILINK3_UUID_NAME,
-              GLOBEX_ILINK3_UUID_FILTER,
-              GLOBEX_ILINK3_UUID_TYPE,
-              GLOBEX_ILINK3_UUID_DISPLAY,
+            { "Uuid",
+              "globex.ilink3.uuid",
+              FT_UINT64,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_UUID_MASK,
-              GLOBEX_ILINK3_UUID_DESCRIPTION,
+              0x0,
+              "Session Identifier defined as type long (uInt64); recommended to use timestamp as number of microseconds since epoch (Jan 1, 1970)",
               HFILL } },
         { &hf_globex_ilink3_version,
-            { GLOBEX_ILINK3_VERSION_NAME,
-              GLOBEX_ILINK3_VERSION_FILTER,
-              GLOBEX_ILINK3_VERSION_TYPE,
-              GLOBEX_ILINK3_VERSION_DISPLAY,
+            { "Version",
+              "globex.ilink3.version",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_VERSION_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_week,
-            { GLOBEX_ILINK3_WEEK_NAME,
-              GLOBEX_ILINK3_WEEK_FILTER,
-              GLOBEX_ILINK3_WEEK_TYPE,
-              GLOBEX_ILINK3_WEEK_DISPLAY,
+            { "Week",
+              "globex.ilink3.week",
+              FT_UINT8,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_255),
-              GLOBEX_ILINK3_WEEK_MASK,
-              GLOBEX_ILINK3_WEEK_DESCRIPTION,
+              0x0,
+              "WW",
               HFILL } },
         { &hf_globex_ilink3_year,
-            { GLOBEX_ILINK3_YEAR_NAME,
-              GLOBEX_ILINK3_YEAR_FILTER,
-              GLOBEX_ILINK3_YEAR_TYPE,
-              GLOBEX_ILINK3_YEAR_DISPLAY,
+            { "Year",
+              "globex.ilink3.year",
+              FT_UINT16,
+              BASE_CUSTOM,
               CF_FUNC(globex_ilink3_format_nullable_uint32_65535),
-              GLOBEX_ILINK3_YEAR_MASK,
-              GLOBEX_ILINK3_YEAR_DESCRIPTION,
+              0x0,
+              "YYYY",
               HFILL } },
 
         /* Bit Fields */
         { &hf_globex_ilink3_aon,
-            { GLOBEX_ILINK3_AON_NAME,
-              GLOBEX_ILINK3_AON_FILTER,
-              GLOBEX_ILINK3_AON_TYPE,
-              GLOBEX_ILINK3_AON_DISPLAY,
+            { "Aon",
+              "globex.ilink3.aon",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_ILINK3_AON_MASK,
+              0x01,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_nh,
-            { GLOBEX_ILINK3_NH_NAME,
-              GLOBEX_ILINK3_NH_FILTER,
-              GLOBEX_ILINK3_NH_TYPE,
-              GLOBEX_ILINK3_NH_DISPLAY,
+            { "Nh",
+              "globex.ilink3.nh",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_ILINK3_NH_MASK,
+              0x04,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_ob,
-            { GLOBEX_ILINK3_OB_NAME,
-              GLOBEX_ILINK3_OB_FILTER,
-              GLOBEX_ILINK3_OB_TYPE,
-              GLOBEX_ILINK3_OB_DISPLAY,
+            { "Ob",
+              "globex.ilink3.ob",
+              FT_BOOLEAN,
+              8,
               NULL,
-              GLOBEX_ILINK3_OB_MASK,
+              0x02,
               NULL,
               HFILL } },
         { &hf_globex_ilink3_reserved_4_to_8,
-            { GLOBEX_ILINK3_RESERVED_4_TO_8_NAME,
-              GLOBEX_ILINK3_RESERVED_4_TO_8_FILTER,
-              GLOBEX_ILINK3_RESERVED_4_TO_8_TYPE,
-              GLOBEX_ILINK3_RESERVED_4_TO_8_DISPLAY,
+            { "Reserved 4 To 8",
+              "globex.ilink3.reserved4to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              GLOBEX_ILINK3_RESERVED_4_TO_8_MASK,
-              GLOBEX_ILINK3_RESERVED_4_TO_8_DESCRIPTION,
+              0xF8,
+              "5 reserved bits",
               HFILL } },
 
         /* Bitfields */
         { &hf_globex_ilink3_exec_inst,
-            { GLOBEX_ILINK3_EXEC_INST_NAME,
-              GLOBEX_ILINK3_EXEC_INST_FILTER,
-              GLOBEX_ILINK3_EXEC_INST_TYPE,
-              GLOBEX_ILINK3_EXEC_INST_DISPLAY,
+            { "Exec Inst",
+              "globex.ilink3.execinst",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              GLOBEX_ILINK3_EXEC_INST_MASK,
-              GLOBEX_ILINK3_EXEC_INST_DESCRIPTION,
+              0x0,
+              "ExecInst bit set",
               HFILL } },
     };
 
@@ -22295,14 +20377,14 @@ proto_register_globex_ilink3(void)
 
     static ei_register_info ei[] = {
         { &ei_globex_ilink3_length,
-            { GLOBEX_ILINK3_LENGTH_EXPERT_FILTER,
-              GLOBEX_ILINK3_LENGTH_EXPERT_GROUP,
-              GLOBEX_ILINK3_LENGTH_EXPERT_SEVERITY,
-              GLOBEX_ILINK3_LENGTH_EXPERT_SUMMARY,
+            { "globex.ilink3.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_globex_ilink3 = proto_register_protocol(GLOBEX_ILINK3_PROTOCOL_NAME, GLOBEX_ILINK3_PROTOCOL_SHORT, GLOBEX_ILINK3_PROTOCOL_FILTER);
+    proto_globex_ilink3 = proto_register_protocol("Cme iLink3", "GLOBEX/ILINK3", "globex.ilink3");
 
     proto_register_field_array(proto_globex_ilink3, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -22314,81 +20396,81 @@ proto_register_globex_ilink3(void)
 
     prefs_register_enum_preference(
         preferences,
-        GLOBEX_ILINK3_VERSION_PREFERENCE_NAME,
-        GLOBEX_ILINK3_VERSION_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &globex_ilink3_pref_version,
         globex_ilink3_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_ILINK3_SHOW_HEADERS_PREFERENCE_NAME,
-        GLOBEX_ILINK3_SHOW_HEADERS_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &globex_ilink3_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_ILINK3_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        GLOBEX_ILINK3_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &globex_ilink3_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_ILINK3_SHOW_STRUCTS_PREFERENCE_NAME,
-        GLOBEX_ILINK3_SHOW_STRUCTS_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &globex_ilink3_show_structs);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_ILINK3_SHOW_PADDING_PREFERENCE_NAME,
-        GLOBEX_ILINK3_SHOW_PADDING_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &globex_ilink3_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        GLOBEX_ILINK3_DECIMAL_PREFERENCE_NAME,
-        GLOBEX_ILINK3_DECIMAL_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &globex_ilink3_pref_decimal_places);
 
     prefs_register_enum_preference(
         preferences,
-        GLOBEX_ILINK3_ASSUME_ROLE_PREFERENCE_NAME,
-        GLOBEX_ILINK3_ASSUME_ROLE_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_ASSUME_ROLE_PREFERENCE_DESCRIPTION,
+        "role.assume",
+        "Assume role",
+        "Connection role assumed for every frame, for captures that start mid conversation",
         &globex_ilink3_pref_assume_role,
         globex_ilink3_assume_role_vals,
         false);
 
     prefs_register_uint_preference(
         preferences,
-        GLOBEX_ILINK3_ACCEPTOR_PORT_PREFERENCE_NAME,
-        GLOBEX_ILINK3_ACCEPTOR_PORT_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_ACCEPTOR_PORT_PREFERENCE_DESCRIPTION,
+        "role.acceptorport",
+        "Acceptor port",
+        "Port the acceptor listens on, 0 resolves each frame's role from its conversation",
         10,
         &globex_ilink3_pref_acceptor_port);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_ILINK3_SWAP_SIDES_PREFERENCE_NAME,
-        GLOBEX_ILINK3_SWAP_SIDES_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_SWAP_SIDES_PREFERENCE_DESCRIPTION,
+        "role.swapsides",
+        "Swap sides",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
         &globex_ilink3_pref_swap_sides);
 
     prefs_register_bool_preference(
         preferences,
-        GLOBEX_ILINK3_INDEXES_PREFERENCE_NAME,
-        GLOBEX_ILINK3_INDEXES_PREFERENCE_TITLE,
-        GLOBEX_ILINK3_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &globex_ilink3_pref_show_indexes);
 
-    globex_ilink3_handle = register_dissector(GLOBEX_ILINK3_PROTOCOL_FILTER, dissect_globex_ilink3, proto_globex_ilink3);
+    globex_ilink3_handle = register_dissector("globex.ilink3", dissect_globex_ilink3, proto_globex_ilink3);
 }
 
 void

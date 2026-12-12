@@ -15,9 +15,6 @@ set(CUSTOM_DISSECTOR_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-coinbasederivatives-ordersapi.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-deribit-marketdataapi.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-deribit-ordersapi.c
-	${CMAKE_CURRENT_SOURCE_DIR}/packet-eobi.c
-	${CMAKE_CURRENT_SOURCE_DIR}/packet-eti.c
-	${CMAKE_CURRENT_SOURCE_DIR}/packet-xti.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-deep.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-deepplus.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-deepplussnap.c
@@ -28,6 +25,10 @@ set(CUSTOM_DISSECTOR_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-nsmequities-orders.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-nsmequities-totalview.c
 )
+
+# Replaces Wireshark's own: packet-eobi.c
+# Replaces Wireshark's own: packet-eti.c
+# Replaces Wireshark's own: packet-xti.c
 
 set(CUSTOM_DISSECTOR_HEADER_FILES
 )

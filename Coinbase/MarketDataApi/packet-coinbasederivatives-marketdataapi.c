@@ -48,14 +48,6 @@ static dissector_handle_t coinbasederivatives_marketdataapi_handle;
 static int proto_coinbasederivatives_marketdataapi;
 
 /*
- * CoinbaseDerivatives MarketDataApi Protocol
- */
-
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_NAME "CoinbaseDerivatives MarketDataApi"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_SHORT "COINBASEDERIVATIVES/MARKETDATAAPI"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_FILTER "coinbasederivatives.marketdataapi"
-
-/*
  * CoinbaseDerivatives MarketDataApi Header
  */
 
@@ -222,21 +214,12 @@ static int ett_coinbasederivatives_marketdataapi_logical_expiry;
  * CoinbaseDerivatives MarketDataApi Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_FILTER "coinbasederivatives.marketdataapi.length.invalid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_coinbasederivatives_marketdataapi_length;
 
 /*
  * CoinbaseDerivatives MarketDataApi Preferences
  */
 
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_PREFERENCE_NAME "version"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_PREFERENCE_TITLE "Protocol version"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_AUTOMATIC 0
 #define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_9     1
@@ -279,40 +262,22 @@ static int coinbasederivatives_marketdataapi_pref_version = COINBASEDERIVATIVES_
 #define COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_3 UINT64_C(1624838400) /* 2021-06-28 */
 
 /* Show preferences, one per message and struct */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_NAME "show.structs"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_TITLE "Show Structs"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION "Show Structs in the protocol tree"
 
 static bool coinbasederivatives_marketdataapi_show_headers = true;
 static bool coinbasederivatives_marketdataapi_show_application_messages = true;
 static bool coinbasederivatives_marketdataapi_show_structs = true;
 
 /* Show padding preference */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool coinbasederivatives_marketdataapi_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned coinbasederivatives_marketdataapi_pref_decimal_places = 9;
 
 /* Entries of a repeating group are numbered */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDEXES_PREFERENCE_NAME "show.indexes"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool coinbasederivatives_marketdataapi_pref_show_indexes = true;
 
@@ -598,518 +563,315 @@ coinbasederivatives_marketdataapi_endpoint_of(packet_info *pinfo)
  */
 
 /* Active Instrument Count */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_NAME        "Active Instrument Count"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DESCRIPTION "activeInstrumentCount"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_FILTER      "coinbasederivatives.marketdataapi.activeinstrumentcount"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_active_instrument_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_active_instrument_count, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_active_instrument_count, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_SIZE;
 }
 
 /* Aggressor Order Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_NAME        "Aggressor Order Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_DESCRIPTION "aggressorOrderId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_FILTER      "coinbasederivatives.marketdataapi.aggressororderid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_aggressor_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_aggressor_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_aggressor_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_SIZE;
 }
 
 /* Aggressor Receive Time */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_NAME        "Aggressor Receive Time"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_DESCRIPTION "aggressorReceiveTime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_FILTER      "coinbasederivatives.marketdataapi.aggressorreceivetime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_aggressor_receive_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_aggressor_receive_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_aggressor_receive_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_SIZE;
 }
 
 /* Begin Seq Num */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_NAME        "Begin Seq Num"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_DESCRIPTION "beginSeqNum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_FILTER      "coinbasederivatives.marketdataapi.beginseqnum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_begin_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_begin_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_begin_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_SIZE;
 }
 
 /* Best Ask Implied Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_NAME        "Best Ask Implied Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_DESCRIPTION "bestAskImpliedPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_FILTER      "coinbasederivatives.marketdataapi.bestaskimpliedprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_best_ask_implied_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_ask_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_ask_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_SIZE;
 }
 
 /* Best Ask Implied Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_NAME        "Best Ask Implied Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_DESCRIPTION "bestAskImpliedQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_FILTER      "coinbasederivatives.marketdataapi.bestaskimpliedqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_best_ask_implied_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_ask_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_ask_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_SIZE;
 }
 
 /* Best Bid Implied Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_NAME        "Best Bid Implied Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_DESCRIPTION "bestBidImpliedPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_FILTER      "coinbasederivatives.marketdataapi.bestbidimpliedprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_best_bid_implied_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_bid_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_bid_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_SIZE;
 }
 
 /* Best Bid Implied Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_NAME        "Best Bid Implied Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_DESCRIPTION "bestBidImpliedQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_FILTER      "coinbasederivatives.marketdataapi.bestbidimpliedqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_best_bid_implied_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_bid_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_bid_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_SIZE;
 }
 
 /* Best Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_NAME        "Best Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_DESCRIPTION "bestPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_FILTER      "coinbasederivatives.marketdataapi.bestprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_best_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_SIZE;
 }
 
 /* Best Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_NAME        "Best Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_DESCRIPTION "bestQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_FILTER      "coinbasederivatives.marketdataapi.bestqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_best_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_best_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_SIZE;
 }
 
 /* Block Length */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_NAME        "Block Length"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_DESCRIPTION "Length of message body excluding this header and any repeating groups or variable-length fields"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_FILTER      "coinbasederivatives.marketdataapi.blocklength"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_block_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_block_length, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_block_length, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_SIZE;
 }
 
 /* Buy Order Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_NAME        "Buy Order Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_DESCRIPTION "buyOrderId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_FILTER      "coinbasederivatives.marketdataapi.buyorderid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_buy_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_buy_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_buy_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_SIZE;
 }
 
 /* Cfi Code */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_NAME        "Cfi Code"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_DESCRIPTION "cfiCode"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_FILTER      "coinbasederivatives.marketdataapi.cficode"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_cfi_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_cfi_code, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_cfi_code, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_SIZE;
 }
 
 /* Channel Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_NAME        "Channel Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_DESCRIPTION "Channel identifier for product/instrument set"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_FILTER      "coinbasederivatives.marketdataapi.channelid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_channel_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_channel_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_channel_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_SIZE;
 }
 
 /* Close Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_NAME        "Close Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_DESCRIPTION "closePrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_FILTER      "coinbasederivatives.marketdataapi.closeprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_close_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_close_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_close_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_SIZE;
 }
 
 /* Contract Size */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_NAME        "Contract Size"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_DESCRIPTION "contractSize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_FILTER      "coinbasederivatives.marketdataapi.contractsize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_contract_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_contract_size, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_contract_size, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_SIZE;
 }
 
 /* Contract Size V13 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_NAME        "Contract Size"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_DESCRIPTION "contractSize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_FILTER      "coinbasederivatives.marketdataapi.contractsize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_contract_size_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_contract_size_v13, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_contract_size_v13, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_SIZE;
 }
 
 /* Correlation Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_NAME        "Correlation Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_DESCRIPTION "correlationId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_FILTER      "coinbasederivatives.marketdataapi.correlationid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_correlation_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_correlation_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_correlation_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_SIZE;
 }
 
 /* Currency */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_NAME        "Currency"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_DESCRIPTION "Currency used for price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_FILTER      "coinbasederivatives.marketdataapi.currency"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_currency(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_currency, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_currency, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_SIZE;
 }
 
 /* Day Of Month */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_NAME        "Day Of Month"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_DESCRIPTION "dayOfMonth"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_FILTER      "coinbasederivatives.marketdataapi.dayofmonth"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_TYPE        FT_INT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_day_of_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_day_of_month, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_day_of_month, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_SIZE;
 }
 
 /* Day Open Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_NAME        "Day Open Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_DESCRIPTION "dayOpenPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_FILTER      "coinbasederivatives.marketdataapi.dayopenprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_day_open_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_day_open_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_day_open_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_SIZE;
 }
 
 /* Deepest Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_NAME        "Deepest Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_DESCRIPTION "deepestPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_FILTER      "coinbasederivatives.marketdataapi.deepestprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_deepest_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_deepest_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_deepest_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_SIZE;
 }
 
 /* Description */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_NAME        "Description"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_DESCRIPTION "Instrument name"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_FILTER      "coinbasederivatives.marketdataapi.description"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_SIZE        32
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_SIZE 32
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_description(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_description, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_description, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_SIZE;
 }
 
 /* Details */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_NAME        "Details"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_DESCRIPTION "Retransmit reject reason in text"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_FILTER      "coinbasederivatives.marketdataapi.details"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_SIZE        40
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_SIZE 40
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_details(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_details, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_details, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_SIZE;
 }
 
 /* Fair Value */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_NAME        "Fair Value"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_DESCRIPTION "fairValue"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_FILTER      "coinbasederivatives.marketdataapi.fairvalue"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_fair_value(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_fair_value, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_fair_value, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_SIZE;
 }
 
 /* Fair Value Limit */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_NAME        "Fair Value Limit"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_DESCRIPTION "fairValueLimit"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_FILTER      "coinbasederivatives.marketdataapi.fairvaluelimit"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_fair_value_limit(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_fair_value_limit, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_fair_value_limit, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_SIZE;
 }
 
 /* Fair Value Optional */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_NAME        "Fair Value Optional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_DESCRIPTION "fairValue"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_FILTER      "coinbasederivatives.marketdataapi.fairvalueoptional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_fair_value_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_fair_value_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_fair_value_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_SIZE;
 }
 
 /* Final Funding Rate */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_NAME        "Final Funding Rate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_DESCRIPTION "finalFundingRate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_FILTER      "coinbasederivatives.marketdataapi.finalfundingrate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_final_funding_rate(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_final_funding_rate, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_final_funding_rate, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_SIZE;
 }
 
 /* Final Funding Rate Timestamp */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_NAME        "Final Funding Rate Timestamp"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_DESCRIPTION "finalFundingRateTimestamp"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_FILTER      "coinbasederivatives.marketdataapi.finalfundingratetimestamp"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_final_funding_rate_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1120,39 +882,25 @@ parse_coinbasederivatives_marketdataapi_final_funding_rate_timestamp(tvbuff_t *t
         proto_tree_add_time_format_value(tree, hf_coinbasederivatives_marketdataapi_final_funding_rate_timestamp, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_final_funding_rate_timestamp, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_ENCODING);
+        proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_final_funding_rate_timestamp, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE;
 }
 
 /* Final Futures Mark Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_NAME        "Final Futures Mark Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_DESCRIPTION "finalFuturesMarkPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_FILTER      "coinbasederivatives.marketdataapi.finalfuturesmarkprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_final_futures_mark_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_final_futures_mark_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_final_futures_mark_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_SIZE;
 }
 
 /* First Trading Session Date */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_NAME        "First Trading Session Date"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_DESCRIPTION "firstTradingSessionDate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_FILTER      "coinbasederivatives.marketdataapi.firsttradingsessiondate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_first_trading_session_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1165,210 +913,117 @@ parse_coinbasederivatives_marketdataapi_first_trading_session_date(tvbuff_t *tvb
 }
 
 /* Frame Length */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_NAME        "Frame Length"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_DESCRIPTION "Total message size in bytes including this header"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_FILTER      "coinbasederivatives.marketdataapi.framelength"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_frame_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_frame_length, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_frame_length, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_SIZE;
 }
 
 /* Funding Interval Minutes */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_NAME        "Funding Interval Minutes"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_DESCRIPTION "fundingIntervalMinutes"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_FILTER      "coinbasederivatives.marketdataapi.fundingintervalminutes"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_funding_interval_minutes(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_funding_interval_minutes, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_funding_interval_minutes, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_SIZE;
 }
 
 /* Funding Rate */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_NAME        "Funding Rate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_DESCRIPTION "fundingRate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_FILTER      "coinbasederivatives.marketdataapi.fundingrate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_funding_rate(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_funding_rate, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_funding_rate, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_SIZE;
 }
 
-/* Funding Rate Applicable */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_NAME        "Funding Rate Applicable"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_DESCRIPTION "fundingRateApplicable"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_FILTER      "coinbasederivatives.marketdataapi.fundingrateapplicable"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_DISPLAY     16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_MASK        0x10
-
 /* Futures Mark Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_NAME        "Futures Mark Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_DESCRIPTION "futuresMarkPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_FILTER      "coinbasederivatives.marketdataapi.futuresmarkprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_futures_mark_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_futures_mark_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_futures_mark_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_SIZE;
 }
 
 /* Futures Mark Price Optional */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_NAME        "Futures Mark Price Optional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_DESCRIPTION "futuresMarkPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_FILTER      "coinbasederivatives.marketdataapi.futuresmarkpriceoptional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_futures_mark_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_futures_mark_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_futures_mark_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_SIZE;
 }
 
 /* High Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_NAME        "High Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_DESCRIPTION "highPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_FILTER      "coinbasederivatives.marketdataapi.highprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_high_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_high_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_high_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_SIZE;
 }
 
-/* Incremental Update */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_NAME        "Incremental Update"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_DESCRIPTION "Incremental update packet indicator (Bit 0)"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_FILTER      "coinbasederivatives.marketdataapi.incrementalupdate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_DISPLAY     8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_MASK        0x01
-
 /* Indicative Open Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_NAME        "Indicative Open Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_DESCRIPTION "indicativeOpenPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_FILTER      "coinbasederivatives.marketdataapi.indicativeopenprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_indicative_open_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_indicative_open_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_indicative_open_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_SIZE;
 }
 
 /* Instr Seq Num */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_NAME        "Instr Seq Num"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_DESCRIPTION "instrSeqNum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_FILTER      "coinbasederivatives.marketdataapi.instrseqnum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_instr_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instr_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instr_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_SIZE;
 }
 
 /* Instrument Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_NAME        "Instrument Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_DESCRIPTION "Bitset marking where the transaction begins and ends: 0x01 start of transaction, 0x02 end of transaction, 0x04 clear book"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_FILTER      "coinbasederivatives.marketdataapi.instrumentflags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_SIZE 1
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_instrument_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instrument_flags, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instrument_flags, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_SIZE;
 }
 
 /* Instrument Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_NAME        "Instrument Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_DESCRIPTION "instrumentId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_FILTER      "coinbasederivatives.marketdataapi.instrumentid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_SIZE;
 }
 
 /* Instrument Side */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_NAME        "Instrument Side"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_DESCRIPTION "1 buy, -1 sell, 0 opening fill, and -128 where side does not apply to the message"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_FILTER      "coinbasederivatives.marketdataapi.instrumentside"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_instrument_side_vals[] = {
     { 1, "Buy" },
@@ -1394,150 +1049,68 @@ coinbasederivatives_marketdataapi_format_instrument_side(char *buf, uint32_t raw
 static unsigned
 parse_coinbasederivatives_marketdataapi_instrument_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instrument_side, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_instrument_side, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_SIZE;
 }
 
-/* Is Announced */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_NAME        "Is Announced"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_DESCRIPTION "isAnnounced"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_FILTER      "coinbasederivatives.marketdataapi.isannounced"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_DISPLAY     16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_MASK        0x02
-
-/* Is Call */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_NAME        "Is Call"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_DESCRIPTION "isCall"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_FILTER      "coinbasederivatives.marketdataapi.iscall"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_DISPLAY     16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_MASK        0x04
-
-/* Is Final */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_NAME        "Is Final"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_DESCRIPTION "isFinal"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_FILTER      "coinbasederivatives.marketdataapi.isfinal"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_DISPLAY     8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_MASK        0x01
-
-/* Is Prior Settlement Theoretical */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_NAME        "Is Prior Settlement Theoretical"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_DESCRIPTION "isPriorSettlementTheoretical"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_FILTER      "coinbasederivatives.marketdataapi.ispriorsettlementtheoretical"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_DISPLAY     16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_MASK        0x01
-
-/* Is Strike Delisted */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_NAME        "Is Strike Delisted"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_DESCRIPTION "isStrikeDelisted"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_FILTER      "coinbasederivatives.marketdataapi.isstrikedelisted"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_DISPLAY     16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_MASK        0x08
-
 /* Large Tick */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_NAME        "Large Tick"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_DESCRIPTION "largeTick"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_FILTER      "coinbasederivatives.marketdataapi.largetick"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_large_tick(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_large_tick, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_large_tick, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_SIZE;
 }
 
 /* Large Tick Threshold */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_NAME        "Large Tick Threshold"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_DESCRIPTION "largeTickThreshold"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_FILTER      "coinbasederivatives.marketdataapi.largetickthreshold"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_large_tick_threshold(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_large_tick_threshold, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_large_tick_threshold, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_SIZE;
 }
 
 /* Last Instr Seq Num */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_NAME        "Last Instr Seq Num"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_DESCRIPTION "lastInstrSeqNum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_FILTER      "coinbasederivatives.marketdataapi.lastinstrseqnum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_TYPE        FT_UINT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_last_instr_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_instr_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_instr_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_SIZE;
 }
 
 /* Last Trade Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_NAME        "Last Trade Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_DESCRIPTION "lastTradePrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_FILTER      "coinbasederivatives.marketdataapi.lasttradeprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_last_trade_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_trade_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_trade_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_SIZE;
 }
 
 /* Last Trade Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_NAME        "Last Trade Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_DESCRIPTION "lastTradeQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_FILTER      "coinbasederivatives.marketdataapi.lasttradeqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_last_trade_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_trade_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_trade_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_SIZE;
 }
 
 /* Last Trade Time */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_NAME        "Last Trade Time"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_DESCRIPTION "lastTradeTime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_FILTER      "coinbasederivatives.marketdataapi.lasttradetime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_last_trade_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1548,21 +1121,14 @@ parse_coinbasederivatives_marketdataapi_last_trade_time(tvbuff_t *tvb, packet_in
         proto_tree_add_time_format_value(tree, hf_coinbasederivatives_marketdataapi_last_trade_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE, &empty, "%s", "No Value");
     }
     else {
-        proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_trade_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_ENCODING);
+        proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_last_trade_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
     }
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE;
 }
 
 /* Last Trading Session Date */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_NAME        "Last Trading Session Date"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_DESCRIPTION "lastTradingSessionDate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_FILTER      "coinbasederivatives.marketdataapi.lasttradingsessiondate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_last_trading_session_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -1575,409 +1141,249 @@ parse_coinbasederivatives_marketdataapi_last_trading_session_date(tvbuff_t *tvb,
 }
 
 /* Leg 1 Instrument Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_NAME        "Leg 1 Instrument Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_DESCRIPTION "leg1InstrumentId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_FILTER      "coinbasederivatives.marketdataapi.leg1instrumentid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_leg_1_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_leg_1_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_leg_1_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_SIZE;
 }
 
 /* Leg 2 Instrument Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_NAME        "Leg 2 Instrument Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_DESCRIPTION "leg2InstrumentId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_FILTER      "coinbasederivatives.marketdataapi.leg2instrumentid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_leg_2_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_leg_2_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_leg_2_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_SIZE;
 }
 
 /* Limit Down Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_NAME        "Limit Down Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_DESCRIPTION "limitDownPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_FILTER      "coinbasederivatives.marketdataapi.limitdownprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_limit_down_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_limit_down_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_limit_down_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_SIZE;
 }
 
 /* Limit Up Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_NAME        "Limit Up Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_DESCRIPTION "limitUpPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_FILTER      "coinbasederivatives.marketdataapi.limitupprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_limit_up_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_limit_up_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_limit_up_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_SIZE;
 }
 
 /* Low Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_NAME        "Low Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_DESCRIPTION "lowPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_FILTER      "coinbasederivatives.marketdataapi.lowprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_low_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_low_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_low_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_SIZE;
 }
 
 /* Match Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_NAME        "Match Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_DESCRIPTION "matchId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_FILTER      "coinbasederivatives.marketdataapi.matchid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_match_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_match_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_match_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_SIZE;
 }
 
 /* Message Count */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_NAME        "Message Count"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_DESCRIPTION "messageCount"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_FILTER      "coinbasederivatives.marketdataapi.messagecount"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_SIZE 1
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_message_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_message_count, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_message_count, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_SIZE;
 }
 
 /* Month */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_NAME     "Month"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_FILTER   "coinbasederivatives.marketdataapi.month"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_TYPE     FT_INT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_DISPLAY  BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_MASK     0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_ENCODING ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_SIZE     2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_month, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_month, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_SIZE;
 }
 
 /* New Leg 1 Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_NAME        "New Leg 1 Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_DESCRIPTION "newLeg1Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_FILTER      "coinbasederivatives.marketdataapi.newleg1price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_new_leg_1_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_new_leg_1_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_new_leg_1_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_SIZE;
 }
 
 /* New Leg 2 Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_NAME        "New Leg 2 Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_DESCRIPTION "newLeg2Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_FILTER      "coinbasederivatives.marketdataapi.newleg2price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_new_leg_2_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_new_leg_2_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_new_leg_2_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_SIZE;
 }
 
 /* New Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_NAME        "New Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_DESCRIPTION "newPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_FILTER      "coinbasederivatives.marketdataapi.newprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_new_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_new_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_new_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_SIZE;
 }
 
 /* Next Ask Implied Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_NAME        "Next Ask Implied Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_DESCRIPTION "nextAskImpliedPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_FILTER      "coinbasederivatives.marketdataapi.nextaskimpliedprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_next_ask_implied_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_ask_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_ask_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_SIZE;
 }
 
 /* Next Ask Implied Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_NAME        "Next Ask Implied Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_DESCRIPTION "nextAskImpliedQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_FILTER      "coinbasederivatives.marketdataapi.nextaskimpliedqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_next_ask_implied_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_ask_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_ask_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_SIZE;
 }
 
 /* Next Bid Implied Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_NAME        "Next Bid Implied Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_DESCRIPTION "nextBidImpliedPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_FILTER      "coinbasederivatives.marketdataapi.nextbidimpliedprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_next_bid_implied_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_bid_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_bid_implied_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_SIZE;
 }
 
 /* Next Bid Implied Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_NAME        "Next Bid Implied Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_DESCRIPTION "nextBidImpliedQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_FILTER      "coinbasederivatives.marketdataapi.nextbidimpliedqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_next_bid_implied_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_bid_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_bid_implied_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_SIZE;
 }
 
 /* Next Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_NAME        "Next Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_DESCRIPTION "nextPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_FILTER      "coinbasederivatives.marketdataapi.nextprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_next_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_SIZE;
 }
 
 /* Next Qty */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_NAME        "Next Qty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_DESCRIPTION "nextQty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_FILTER      "coinbasederivatives.marketdataapi.nextqty"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_next_qty(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_next_qty, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_SIZE;
 }
 
 /* Old Contract Size */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_NAME        "Old Contract Size"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_DESCRIPTION "oldContractSize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_FILTER      "coinbasederivatives.marketdataapi.oldcontractsize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_old_contract_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_contract_size, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_contract_size, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_SIZE;
 }
 
 /* Old Leg 1 Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_NAME        "Old Leg 1 Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_DESCRIPTION "oldLeg1Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_FILTER      "coinbasederivatives.marketdataapi.oldleg1price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_old_leg_1_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_leg_1_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_leg_1_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_SIZE;
 }
 
 /* Old Leg 2 Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_NAME        "Old Leg 2 Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_DESCRIPTION "oldLeg2Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_FILTER      "coinbasederivatives.marketdataapi.oldleg2price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_old_leg_2_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_leg_2_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_leg_2_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_SIZE;
 }
 
 /* Old Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_NAME        "Old Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_DESCRIPTION "oldPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_FILTER      "coinbasederivatives.marketdataapi.oldprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_old_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_old_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_SIZE;
 }
 
 /* Open Interest */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_NAME        "Open Interest"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_DESCRIPTION "openInterest"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_FILTER      "coinbasederivatives.marketdataapi.openinterest"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_open_interest(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_open_interest, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_open_interest, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_SIZE;
 }
 
 /* Option Expiry Type */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_NAME        "Option Expiry Type"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_DESCRIPTION "optionExpiryType"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_FILTER      "coinbasederivatives.marketdataapi.optionexpirytype"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_option_expiry_type_vals[] = {
     { 0, "Weekly" },
@@ -1988,191 +1394,112 @@ static const value_string coinbasederivatives_marketdataapi_option_expiry_type_v
 static unsigned
 parse_coinbasederivatives_marketdataapi_option_expiry_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_option_expiry_type, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_option_expiry_type, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_SIZE;
 }
 
 /* Order Count */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_NAME        "Order Count"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_DESCRIPTION "orderCount"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_FILTER      "coinbasederivatives.marketdataapi.ordercount"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_order_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_order_count, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_order_count, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_SIZE;
 }
 
 /* Order Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_NAME        "Order Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_DESCRIPTION "orderId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_FILTER      "coinbasederivatives.marketdataapi.orderid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE;
 }
 
-/* Padding */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_NAME        "Padding"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_DESCRIPTION "Udp sbe alignment padding"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_FILTER      "coinbasederivatives.marketdataapi.padding"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_TYPE        FT_BYTES
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_ENCODING    ENC_NA
-
 /* Predicted Funding Rate */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_NAME        "Predicted Funding Rate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_DESCRIPTION "predictedFundingRate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_FILTER      "coinbasederivatives.marketdataapi.predictedfundingrate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_predicted_funding_rate(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_predicted_funding_rate, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_predicted_funding_rate, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_SIZE;
 }
 
 /* Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_NAME        "Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_DESCRIPTION "Price encoded with 9 decimal places"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_FILTER      "coinbasederivatives.marketdataapi.price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_SIZE;
 }
 
 /* Price Increment */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_NAME        "Price Increment"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_DESCRIPTION "priceIncrement"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_FILTER      "coinbasederivatives.marketdataapi.priceincrement"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_price_increment(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_price_increment, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_price_increment, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_SIZE;
 }
 
 /* Prior Settlement Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_NAME        "Prior Settlement Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_DESCRIPTION "priorSettlementPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_FILTER      "coinbasederivatives.marketdataapi.priorsettlementprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_prior_settlement_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_prior_settlement_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_prior_settlement_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_SIZE;
 }
 
 /* Prior Settlement Price V12 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_NAME        "Prior Settlement Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_DESCRIPTION "priorSettlementPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_FILTER      "coinbasederivatives.marketdataapi.priorsettlementprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_prior_settlement_price_v12(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_prior_settlement_price_v12, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_prior_settlement_price_v12, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_SIZE;
 }
 
 /* Prior Settlement Price Optional */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_NAME        "Prior Settlement Price Optional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_DESCRIPTION "priorSettlementPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_FILTER      "coinbasederivatives.marketdataapi.priorsettlementpriceoptional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_prior_settlement_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_prior_settlement_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_prior_settlement_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_SIZE;
 }
 
 /* Product Code */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_NAME        "Product Code"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_DESCRIPTION "productCode"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_FILTER      "coinbasederivatives.marketdataapi.productcode"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_product_code(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_product_code, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_product_code, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_SIZE;
 }
 
 /* Product Group */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_NAME        "Product Group"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_DESCRIPTION "productGroup"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_FILTER      "coinbasederivatives.marketdataapi.productgroup"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_product_group_vals[] = {
     { 0, "Currency" },
@@ -2188,56 +1515,35 @@ static const value_string coinbasederivatives_marketdataapi_product_group_vals[]
 static unsigned
 parse_coinbasederivatives_marketdataapi_product_group(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_product_group, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_product_group, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_SIZE;
 }
 
 /* Product Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_NAME        "Product Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_DESCRIPTION "productId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_FILTER      "coinbasederivatives.marketdataapi.productid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_product_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_product_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_product_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_SIZE;
 }
 
 /* Quantity */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_NAME        "Quantity"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_DESCRIPTION "Quantity encoded with 0 decimal places"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_FILTER      "coinbasederivatives.marketdataapi.quantity"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_quantity(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_quantity, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_quantity, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_SIZE;
 }
 
 /* Reason */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_NAME        "Reason"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_DESCRIPTION "Why the retransmit was rejected: 1 sequence too low, 2 sequence too high, 3 rate limit exceeded, 4 other error"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_FILTER      "coinbasederivatives.marketdataapi.reason"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_REASON_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_reason_vals[] = {
     { 1, "Seq Too Low" },
@@ -2250,112 +1556,35 @@ static const value_string coinbasederivatives_marketdataapi_reason_vals[] = {
 static unsigned
 parse_coinbasederivatives_marketdataapi_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_reason, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_REASON_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_REASON_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_reason, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_REASON_SIZE;
 }
 
 /* Reserved */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_NAME        "Reserved"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_DESCRIPTION "Two bytes of padding, reserved for future use"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_FILTER      "coinbasederivatives.marketdataapi.reserved"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_TYPE        FT_INT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_reserved, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_reserved, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_SIZE;
 }
 
-/* Reserved 2 To 16 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_NAME        "Reserved 2 To 16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_DESCRIPTION "15 reserved bits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_FILTER      "coinbasederivatives.marketdataapi.reserved2to16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_MASK        0xFFFE
-
-/* Reserved 2 To 8 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_NAME        "Reserved 2 To 8"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_DESCRIPTION "7 reserved bits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_FILTER      "coinbasederivatives.marketdataapi.reserved2to8"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_MASK        0xFE
-
-/* Reserved 4 To 16 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_NAME        "Reserved 4 To 16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_DESCRIPTION "13 reserved bits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_FILTER      "coinbasederivatives.marketdataapi.reserved4to16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_MASK        0xFFF8
-
-/* Reserved 5 To 16 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_NAME        "Reserved 5 To 16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_DESCRIPTION "12 reserved bits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_FILTER      "coinbasederivatives.marketdataapi.reserved5to16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_MASK        0xFFF0
-
-/* Reserved 6 To 16 */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_NAME        "Reserved 6 To 16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_DESCRIPTION "11 reserved bits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_FILTER      "coinbasederivatives.marketdataapi.reserved6to16"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_MASK        0xFFE0
-
-/* Reserved Bits */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_NAME        "Reserved Bits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_DESCRIPTION "Bits reserved for future use"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_FILTER      "coinbasederivatives.marketdataapi.reservedbits"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_MASK        0xF8
-
-/* Retransmit */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_NAME        "Retransmit"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_DESCRIPTION "Retransmit packet indicator (Bit 2)"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_FILTER      "coinbasederivatives.marketdataapi.retransmit"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_DISPLAY     8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_MASK        0x04
-
 /* Retry Delay Nanos */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_NAME        "Retry Delay Nanos"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_DESCRIPTION "retryDelayNanos"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_FILTER      "coinbasederivatives.marketdataapi.retrydelaynanos"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_retry_delay_nanos(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_retry_delay_nanos, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_retry_delay_nanos, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_SIZE;
 }
 
 /* Schema Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_NAME        "Schema Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_DESCRIPTION "Identifier of the schema publishing the message"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_FILTER      "coinbasederivatives.marketdataapi.schemaid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_SIZE 2
 
 static const value_string coinbasederivatives_marketdataapi_schema_id_vals[] = {
     { 1201, "Cb Dcm Gateway Sbe Codec Marketdata" },
@@ -2365,190 +1594,112 @@ static const value_string coinbasederivatives_marketdataapi_schema_id_vals[] = {
 static unsigned
 parse_coinbasederivatives_marketdataapi_schema_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_schema_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_schema_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_SIZE;
 }
 
 /* Sell Order Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_NAME        "Sell Order Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_DESCRIPTION "sellOrderId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_FILTER      "coinbasederivatives.marketdataapi.sellorderid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_sell_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_sell_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_sell_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_SIZE;
 }
 
 /* Sending Time */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_NAME        "Sending Time"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_DESCRIPTION "Nanoseconds since Unix epoch"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_FILTER      "coinbasederivatives.marketdataapi.sendingtime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_sending_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_sending_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_sending_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_SIZE;
 }
 
 /* Seq Num */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_NAME        "Seq Num"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_DESCRIPTION "Sequence number of first message in packet"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_FILTER      "coinbasederivatives.marketdataapi.seqnum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_SIZE;
 }
 
 /* Settlement Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_NAME        "Settlement Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_DESCRIPTION "settlementPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_FILTER      "coinbasederivatives.marketdataapi.settlementprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_settlement_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_settlement_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_settlement_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_SIZE;
 }
 
 /* Small Tick */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_NAME        "Small Tick"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_DESCRIPTION "smallTick"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_FILTER      "coinbasederivatives.marketdataapi.smalltick"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_small_tick(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_small_tick, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_small_tick, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_SIZE;
 }
 
-/* Snapshot */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_NAME        "Snapshot"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_DESCRIPTION "Snapshot packet indicator (Bit 1)"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_FILTER      "coinbasederivatives.marketdataapi.snapshot"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_TYPE        FT_BOOLEAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_DISPLAY     8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_MASK        0x02
-
 /* Snapshot Instrument Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_NAME        "Snapshot Instrument Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_DESCRIPTION "Instrument id of messages in snapshot packet (not used for incrementals)"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_FILTER      "coinbasederivatives.marketdataapi.snapshotinstrumentid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_snapshot_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_snapshot_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_snapshot_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_SIZE;
 }
 
 /* Snapshot Seq Num */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_NAME        "Snapshot Seq Num"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_DESCRIPTION "snapshotSeqNum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_FILTER      "coinbasederivatives.marketdataapi.snapshotseqnum"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_snapshot_seq_num(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_snapshot_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_snapshot_seq_num, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_SIZE;
 }
 
 /* Spot Mark Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_NAME        "Spot Mark Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_DESCRIPTION "spotMarkPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_FILTER      "coinbasederivatives.marketdataapi.spotmarkprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_spot_mark_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_spot_mark_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_spot_mark_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_SIZE;
 }
 
 /* Spot Mark Price Optional */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_NAME        "Spot Mark Price Optional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_DESCRIPTION "spotMarkPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_FILTER      "coinbasederivatives.marketdataapi.spotmarkpriceoptional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_spot_mark_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_spot_mark_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_spot_mark_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_SIZE;
 }
 
 /* Spread Buy Convention */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_NAME        "Spread Buy Convention"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_DESCRIPTION "spreadBuyConvention"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_FILTER      "coinbasederivatives.marketdataapi.spreadbuyconvention"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_spread_buy_convention_vals[] = {
     { 1, "Use Far Bid" },
@@ -2559,20 +1710,13 @@ static const value_string coinbasederivatives_marketdataapi_spread_buy_conventio
 static unsigned
 parse_coinbasederivatives_marketdataapi_spread_buy_convention(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_spread_buy_convention, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_spread_buy_convention, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_SIZE;
 }
 
 /* Stat Type */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_NAME        "Stat Type"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_DESCRIPTION "statType"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_FILTER      "coinbasederivatives.marketdataapi.stattype"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_TYPE        FT_CHAR
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_stat_type_vals[] = {
     { '4', "Day Opening Price" },
@@ -2588,43 +1732,29 @@ static const value_string coinbasederivatives_marketdataapi_stat_type_vals[] = {
 static unsigned
 parse_coinbasederivatives_marketdataapi_stat_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_stat_type, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_stat_type, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_SIZE;
 }
 
 /* Strike Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_NAME        "Strike Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_DESCRIPTION "strikePrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_FILTER      "coinbasederivatives.marketdataapi.strikeprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_strike_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_strike_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_strike_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_SIZE;
 }
 
 /* Symbol */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_NAME        "Symbol"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_DESCRIPTION "Instrument name or symbol"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_FILTER      "coinbasederivatives.marketdataapi.symbol"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_TYPE        FT_STRING
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_DISPLAY     BASE_NONE
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_ENCODING    ENC_ASCII
-#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_SIZE        24
+#define COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_SIZE 24
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_symbol(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_symbol, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_symbol, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_SIZE, ENC_ASCII);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_SIZE;
 }
@@ -2656,14 +1786,7 @@ parse_coinbasederivatives_marketdataapi_symbol(tvbuff_t *tvb, packet_info *pinfo
 #define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_RETRANSMIT_REJECT                     202
 
 /* Template Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_NAME        "Template Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_DESCRIPTION "Template ID used to encode the message"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_FILTER      "coinbasederivatives.marketdataapi.templateid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_SIZE 2
 
 static const value_string coinbasederivatives_marketdataapi_template_id_vals[] = {
     { COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_OUTRIGHT_INSTRUMENT_DEFINITION, "Outright Instrument Definition Message" },
@@ -2696,56 +1819,35 @@ static const value_string coinbasederivatives_marketdataapi_template_id_vals[] =
 static unsigned
 parse_coinbasederivatives_marketdataapi_template_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_template_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_template_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_SIZE;
 }
 
 /* Tick Size */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_NAME        "Tick Size"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_DESCRIPTION "tickSize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_FILTER      "coinbasederivatives.marketdataapi.ticksize"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_tick_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_tick_size, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_tick_size, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_SIZE;
 }
 
 /* Trade Volume */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_NAME        "Trade Volume"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_DESCRIPTION "tradeVolume"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_FILTER      "coinbasederivatives.marketdataapi.tradevolume"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_trade_volume(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_trade_volume, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_trade_volume, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_SIZE;
 }
 
 /* Trading Session Date */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_NAME        "Trading Session Date"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_DESCRIPTION "tradingSessionDate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_FILTER      "coinbasederivatives.marketdataapi.tradingsessiondate"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_trading_session_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -2758,14 +1860,7 @@ parse_coinbasederivatives_marketdataapi_trading_session_date(tvbuff_t *tvb, pack
 }
 
 /* Trading Status */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_NAME        "Trading Status"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_DESCRIPTION "tradingStatus"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_FILTER      "coinbasederivatives.marketdataapi.tradingstatus"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_TYPE        FT_INT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_SIZE 1
 
 static const value_string coinbasederivatives_marketdataapi_trading_status_vals[] = {
     { 0, "Pre Open" },
@@ -2781,132 +1876,84 @@ static const value_string coinbasederivatives_marketdataapi_trading_status_vals[
 static unsigned
 parse_coinbasederivatives_marketdataapi_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_trading_status, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_trading_status, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_SIZE;
 }
 
 /* Transact Time */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_NAME        "Transact Time"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_DESCRIPTION "transactTime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_FILTER      "coinbasederivatives.marketdataapi.transacttime"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_TYPE        FT_ABSOLUTE_TIME
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_transact_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_transact_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_SIZE;
 }
 
 /* Underlying Instrument Id */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_NAME        "Underlying Instrument Id"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_DESCRIPTION "underlyingInstrumentId"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_FILTER      "coinbasederivatives.marketdataapi.underlyinginstrumentid"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_TYPE        FT_INT32
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_SIZE        4
+#define COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_SIZE 4
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_underlying_instrument_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_underlying_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_underlying_instrument_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_SIZE;
 }
 
 /* Version */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_NAME        "Version"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_DESCRIPTION "Schema version"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_FILTER      "coinbasederivatives.marketdataapi.version"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_DISPLAY     BASE_DEC
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_version, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_version, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_SIZE;
 }
 
 /* Vwap Price */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_NAME        "Vwap Price"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_DESCRIPTION "vwapPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_FILTER      "coinbasederivatives.marketdataapi.vwapprice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_vwap_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_vwap_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_vwap_price, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_SIZE;
 }
 
 /* Vwap Price Optional */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_NAME        "Vwap Price Optional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_DESCRIPTION "vwapPrice"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_FILTER      "coinbasederivatives.marketdataapi.vwappriceoptional"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_TYPE        FT_INT64
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_SIZE        8
+#define COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_SIZE 8
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_vwap_price_optional(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_vwap_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_vwap_price_optional, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_SIZE;
 }
 
 /* Week Of Month */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_NAME        "Week Of Month"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_DESCRIPTION "weekOfMonth"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_FILTER      "coinbasederivatives.marketdataapi.weekofmonth"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_TYPE        FT_INT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_DISPLAY     BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_week_of_month(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_week_of_month, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_week_of_month, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_SIZE;
 }
 
 /* Year */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_NAME     "Year"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_FILTER   "coinbasederivatives.marketdataapi.year"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_TYPE     FT_INT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_DISPLAY  BASE_CUSTOM
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_MASK     0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_ENCODING ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_SIZE     2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_SIZE 2
 
 static unsigned
 parse_coinbasederivatives_marketdataapi_year(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_year, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_SIZE, COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_ENCODING);
+    proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_year, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_SIZE;
 }
@@ -2916,14 +1963,7 @@ parse_coinbasederivatives_marketdataapi_year(tvbuff_t *tvb, packet_info *pinfo _
  */
 
 /* Packet Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_NAME        "Packet Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_DESCRIPTION "Uint8 bit set carrying the packet type (INCREMENTAL_UPDATE / SNAPSHOT / RETRANSMIT)"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_FILTER      "coinbasederivatives.marketdataapi.packetflags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_SIZE 1
 
 static int * const coinbasederivatives_marketdataapi_packet_flags_fields[] = {
     &hf_coinbasederivatives_marketdataapi_reserved_bits,
@@ -2937,20 +1977,13 @@ static unsigned
 parse_coinbasederivatives_marketdataapi_packet_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_marketdataapi_packet_flags,
-        ett_coinbasederivatives_marketdataapi_packet_flags, coinbasederivatives_marketdataapi_packet_flags_fields, COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_ENCODING);
+        ett_coinbasederivatives_marketdataapi_packet_flags, coinbasederivatives_marketdataapi_packet_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_SIZE;
 }
 
 /* Definition Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_NAME        "Definition Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_DESCRIPTION "InstrumentDefinitionFlags bit set"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_FILTER      "coinbasederivatives.marketdataapi.definitionflags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_SIZE 2
 
 static int * const coinbasederivatives_marketdataapi_definition_flags_fields[] = {
     &hf_coinbasederivatives_marketdataapi_reserved_6_to_16,
@@ -2966,20 +1999,13 @@ static unsigned
 parse_coinbasederivatives_marketdataapi_definition_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_marketdataapi_definition_flags,
-        ett_coinbasederivatives_marketdataapi_definition_flags, coinbasederivatives_marketdataapi_definition_flags_fields, COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_ENCODING);
+        ett_coinbasederivatives_marketdataapi_definition_flags, coinbasederivatives_marketdataapi_definition_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_SIZE;
 }
 
 /* Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_NAME        "Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_DESCRIPTION "FundingRateFlags bit set"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_FILTER      "coinbasederivatives.marketdataapi.flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_TYPE        FT_UINT8
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_SIZE        1
+#define COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_SIZE 1
 
 static int * const coinbasederivatives_marketdataapi_flags_fields[] = {
     &hf_coinbasederivatives_marketdataapi_reserved_2_to_8,
@@ -2991,20 +2017,13 @@ static unsigned
 parse_coinbasederivatives_marketdataapi_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_marketdataapi_flags,
-        ett_coinbasederivatives_marketdataapi_flags, coinbasederivatives_marketdataapi_flags_fields, COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_ENCODING);
+        ett_coinbasederivatives_marketdataapi_flags, coinbasederivatives_marketdataapi_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_SIZE;
 }
 
 /* Definition Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_NAME        "Definition Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_DESCRIPTION "InstrumentDefinitionFlags bit set"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_FILTER      "coinbasederivatives.marketdataapi.definitionflags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_SIZE 2
 
 static int * const coinbasederivatives_marketdataapi_definition_flags_v17_fields[] = {
     &hf_coinbasederivatives_marketdataapi_reserved_5_to_16,
@@ -3019,20 +2038,13 @@ static unsigned
 parse_coinbasederivatives_marketdataapi_definition_flags_v17(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_marketdataapi_definition_flags_v17,
-        ett_coinbasederivatives_marketdataapi_definition_flags_v17, coinbasederivatives_marketdataapi_definition_flags_v17_fields, COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_ENCODING);
+        ett_coinbasederivatives_marketdataapi_definition_flags_v17, coinbasederivatives_marketdataapi_definition_flags_v17_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_SIZE;
 }
 
 /* Definition Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_NAME        "Definition Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_DESCRIPTION "InstrumentDefinitionFlags bit set"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_FILTER      "coinbasederivatives.marketdataapi.definitionflags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_SIZE 2
 
 static int * const coinbasederivatives_marketdataapi_definition_flags_v13_fields[] = {
     &hf_coinbasederivatives_marketdataapi_reserved_4_to_16,
@@ -3046,20 +2058,13 @@ static unsigned
 parse_coinbasederivatives_marketdataapi_definition_flags_v13(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_marketdataapi_definition_flags_v13,
-        ett_coinbasederivatives_marketdataapi_definition_flags_v13, coinbasederivatives_marketdataapi_definition_flags_v13_fields, COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_ENCODING);
+        ett_coinbasederivatives_marketdataapi_definition_flags_v13, coinbasederivatives_marketdataapi_definition_flags_v13_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_SIZE;
 }
 
 /* Definition Flags */
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_NAME        "Definition Flags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_DESCRIPTION "InstrumentDefinitionFlags bit set"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_FILTER      "coinbasederivatives.marketdataapi.definitionflags"
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_TYPE        FT_UINT16
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_DISPLAY     BASE_HEX
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_MASK        0x0
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_ENCODING    ENC_LITTLE_ENDIAN
-#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_SIZE        2
+#define COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_SIZE 2
 
 static int * const coinbasederivatives_marketdataapi_definition_flags_v12_fields[] = {
     &hf_coinbasederivatives_marketdataapi_reserved_2_to_16,
@@ -3071,7 +2076,7 @@ static unsigned
 parse_coinbasederivatives_marketdataapi_definition_flags_v12(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_coinbasederivatives_marketdataapi_definition_flags_v12,
-        ett_coinbasederivatives_marketdataapi_definition_flags_v12, coinbasederivatives_marketdataapi_definition_flags_v12_fields, COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_ENCODING);
+        ett_coinbasederivatives_marketdataapi_definition_flags_v12, coinbasederivatives_marketdataapi_definition_flags_v12_fields, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_SIZE;
 }
@@ -4582,7 +3587,7 @@ dissect_coinbasederivatives_marketdataapi_message(tvbuff_t *tvb, packet_info *pi
 
     if (padding > 0) {
         if (coinbasederivatives_marketdataapi_show_padding) {
-            proto_tree_add_item(message, hf_coinbasederivatives_marketdataapi_padding, tvb, position, padding, COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_ENCODING);
+            proto_tree_add_item(message, hf_coinbasederivatives_marketdataapi_padding, tvb, position, padding, ENC_NA);
         }
         position += padding;
     }
@@ -4615,7 +3620,7 @@ dissect_coinbasederivatives_marketdataapi_messages(tvbuff_t *tvb, packet_info *p
 static int
 dissect_coinbasederivatives_marketdataapi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "COINBASEDERIVATIVES/MARKETDATAAPI");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_coinbasederivatives_marketdataapi, tvb, 0, -1, ENC_NA);
@@ -4696,1223 +3701,1223 @@ proto_register_coinbasederivatives_marketdataapi(void)
 
         /* Fields */
         { &hf_coinbasederivatives_marketdataapi_active_instrument_count,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DISPLAY,
+            { "Active Instrument Count",
+              "coinbasederivatives.marketdataapi.activeinstrumentcount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ACTIVE_INSTRUMENT_COUNT_DESCRIPTION,
+              0x0,
+              "activeInstrumentCount",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_aggressor_order_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_DISPLAY,
+            { "Aggressor Order Id",
+              "coinbasederivatives.marketdataapi.aggressororderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_ORDER_ID_DESCRIPTION,
+              0x0,
+              "aggressorOrderId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_aggressor_receive_time,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_DISPLAY,
+            { "Aggressor Receive Time",
+              "coinbasederivatives.marketdataapi.aggressorreceivetime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_AGGRESSOR_RECEIVE_TIME_DESCRIPTION,
+              0x0,
+              "aggressorReceiveTime",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_begin_seq_num,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_DISPLAY,
+            { "Begin Seq Num",
+              "coinbasederivatives.marketdataapi.beginseqnum",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEGIN_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "beginSeqNum",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_best_ask_implied_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_DISPLAY,
+            { "Best Ask Implied Price",
+              "coinbasederivatives.marketdataapi.bestaskimpliedprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_PRICE_DESCRIPTION,
+              0x0,
+              "bestAskImpliedPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_best_ask_implied_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_DISPLAY,
+            { "Best Ask Implied Qty",
+              "coinbasederivatives.marketdataapi.bestaskimpliedqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_ASK_IMPLIED_QTY_DESCRIPTION,
+              0x0,
+              "bestAskImpliedQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_best_bid_implied_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_DISPLAY,
+            { "Best Bid Implied Price",
+              "coinbasederivatives.marketdataapi.bestbidimpliedprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_PRICE_DESCRIPTION,
+              0x0,
+              "bestBidImpliedPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_best_bid_implied_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_DISPLAY,
+            { "Best Bid Implied Qty",
+              "coinbasederivatives.marketdataapi.bestbidimpliedqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_BID_IMPLIED_QTY_DESCRIPTION,
+              0x0,
+              "bestBidImpliedQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_best_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_DISPLAY,
+            { "Best Price",
+              "coinbasederivatives.marketdataapi.bestprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_PRICE_DESCRIPTION,
+              0x0,
+              "bestPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_best_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_DISPLAY,
+            { "Best Qty",
+              "coinbasederivatives.marketdataapi.bestqty",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BEST_QTY_DESCRIPTION,
+              0x0,
+              "bestQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_block_length,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_DISPLAY,
+            { "Block Length",
+              "coinbasederivatives.marketdataapi.blocklength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BLOCK_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of message body excluding this header and any repeating groups or variable-length fields",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_buy_order_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_DISPLAY,
+            { "Buy Order Id",
+              "coinbasederivatives.marketdataapi.buyorderid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int64_minus9223372036854775808),
-              COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_BUY_ORDER_ID_DESCRIPTION,
+              0x0,
+              "buyOrderId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_cfi_code,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_DISPLAY,
+            { "Cfi Code",
+              "coinbasederivatives.marketdataapi.cficode",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CFI_CODE_DESCRIPTION,
+              0x0,
+              "cfiCode",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_channel_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_DISPLAY,
+            { "Channel Id",
+              "coinbasederivatives.marketdataapi.channelid",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CHANNEL_ID_DESCRIPTION,
+              0x0,
+              "Channel identifier for product/instrument set",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_close_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_DISPLAY,
+            { "Close Price",
+              "coinbasederivatives.marketdataapi.closeprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CLOSE_PRICE_DESCRIPTION,
+              0x0,
+              "closePrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_contract_size,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_DISPLAY,
+            { "Contract Size",
+              "coinbasederivatives.marketdataapi.contractsize",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_8_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_DESCRIPTION,
+              0x0,
+              "contractSize",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_contract_size_v13,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_DISPLAY,
+            { "Contract Size",
+              "coinbasederivatives.marketdataapi.contractsize",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_8_32),
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CONTRACT_SIZE_V13_DESCRIPTION,
+              0x0,
+              "contractSize",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_correlation_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_DISPLAY,
+            { "Correlation Id",
+              "coinbasederivatives.marketdataapi.correlationid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CORRELATION_ID_DESCRIPTION,
+              0x0,
+              "correlationId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_currency,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_DISPLAY,
+            { "Currency",
+              "coinbasederivatives.marketdataapi.currency",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_CURRENCY_DESCRIPTION,
+              0x0,
+              "Currency used for price",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_day_of_month,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_DISPLAY,
+            { "Day Of Month",
+              "coinbasederivatives.marketdataapi.dayofmonth",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_0),
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OF_MONTH_DESCRIPTION,
+              0x0,
+              "dayOfMonth",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_day_open_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_DISPLAY,
+            { "Day Open Price",
+              "coinbasederivatives.marketdataapi.dayopenprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DAY_OPEN_PRICE_DESCRIPTION,
+              0x0,
+              "dayOpenPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_deepest_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_DISPLAY,
+            { "Deepest Price",
+              "coinbasederivatives.marketdataapi.deepestprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEEPEST_PRICE_DESCRIPTION,
+              0x0,
+              "deepestPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_description,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_DISPLAY,
+            { "Description",
+              "coinbasederivatives.marketdataapi.description",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DESCRIPTION_DESCRIPTION,
+              0x0,
+              "Instrument name",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_details,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_DISPLAY,
+            { "Details",
+              "coinbasederivatives.marketdataapi.details",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DETAILS_DESCRIPTION,
+              0x0,
+              "Retransmit reject reason in text",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_fair_value,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_DISPLAY,
+            { "Fair Value",
+              "coinbasederivatives.marketdataapi.fairvalue",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_DESCRIPTION,
+              0x0,
+              "fairValue",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_fair_value_limit,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_DISPLAY,
+            { "Fair Value Limit",
+              "coinbasederivatives.marketdataapi.fairvaluelimit",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_LIMIT_DESCRIPTION,
+              0x0,
+              "fairValueLimit",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_fair_value_optional,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_DISPLAY,
+            { "Fair Value Optional",
+              "coinbasederivatives.marketdataapi.fairvalueoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FAIR_VALUE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "fairValue",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_final_funding_rate,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_DISPLAY,
+            { "Final Funding Rate",
+              "coinbasederivatives.marketdataapi.finalfundingrate",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_DESCRIPTION,
+              0x0,
+              "finalFundingRate",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_final_funding_rate_timestamp,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_DISPLAY,
+            { "Final Funding Rate Timestamp",
+              "coinbasederivatives.marketdataapi.finalfundingratetimestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "finalFundingRateTimestamp",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_final_futures_mark_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_DISPLAY,
+            { "Final Futures Mark Price",
+              "coinbasederivatives.marketdataapi.finalfuturesmarkprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUTURES_MARK_PRICE_DESCRIPTION,
+              0x0,
+              "finalFuturesMarkPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_first_trading_session_date,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_DISPLAY,
+            { "First Trading Session Date",
+              "coinbasederivatives.marketdataapi.firsttradingsessiondate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FIRST_TRADING_SESSION_DATE_DESCRIPTION,
+              0x0,
+              "firstTradingSessionDate",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_frame_length,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_DISPLAY,
+            { "Frame Length",
+              "coinbasederivatives.marketdataapi.framelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FRAME_LENGTH_DESCRIPTION,
+              0x0,
+              "Total message size in bytes including this header",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_funding_interval_minutes,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_DISPLAY,
+            { "Funding Interval Minutes",
+              "coinbasederivatives.marketdataapi.fundingintervalminutes",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_INTERVAL_MINUTES_DESCRIPTION,
+              0x0,
+              "fundingIntervalMinutes",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_funding_rate,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_DISPLAY,
+            { "Funding Rate",
+              "coinbasederivatives.marketdataapi.fundingrate",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_DESCRIPTION,
+              0x0,
+              "fundingRate",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_futures_mark_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_DISPLAY,
+            { "Futures Mark Price",
+              "coinbasederivatives.marketdataapi.futuresmarkprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_DESCRIPTION,
+              0x0,
+              "futuresMarkPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_futures_mark_price_optional,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_DISPLAY,
+            { "Futures Mark Price Optional",
+              "coinbasederivatives.marketdataapi.futuresmarkpriceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUTURES_MARK_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "futuresMarkPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_high_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_DISPLAY,
+            { "High Price",
+              "coinbasederivatives.marketdataapi.highprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_HIGH_PRICE_DESCRIPTION,
+              0x0,
+              "highPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_indicative_open_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_DISPLAY,
+            { "Indicative Open Price",
+              "coinbasederivatives.marketdataapi.indicativeopenprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INDICATIVE_OPEN_PRICE_DESCRIPTION,
+              0x0,
+              "indicativeOpenPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_instr_seq_num,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_DISPLAY,
+            { "Instr Seq Num",
+              "coinbasederivatives.marketdataapi.instrseqnum",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTR_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "instrSeqNum",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_instrument_flags,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_DISPLAY,
+            { "Instrument Flags",
+              "coinbasederivatives.marketdataapi.instrumentflags",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_FLAGS_DESCRIPTION,
+              0x0,
+              "Bitset marking where the transaction begins and ends: 0x01 start of transaction, 0x02 end of transaction, 0x04 clear book",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_instrument_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_DISPLAY,
+            { "Instrument Id",
+              "coinbasederivatives.marketdataapi.instrumentid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "instrumentId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_instrument_side,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_DISPLAY,
+            { "Instrument Side",
+              "coinbasederivatives.marketdataapi.instrumentside",
+              FT_INT8,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_instrument_side),
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INSTRUMENT_SIDE_DESCRIPTION,
+              0x0,
+              "1 buy, -1 sell, 0 opening fill, and -128 where side does not apply to the message",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_large_tick,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_DISPLAY,
+            { "Large Tick",
+              "coinbasederivatives.marketdataapi.largetick",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_DESCRIPTION,
+              0x0,
+              "largeTick",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_large_tick_threshold,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_DISPLAY,
+            { "Large Tick Threshold",
+              "coinbasederivatives.marketdataapi.largetickthreshold",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LARGE_TICK_THRESHOLD_DESCRIPTION,
+              0x0,
+              "largeTickThreshold",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_last_instr_seq_num,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_DISPLAY,
+            { "Last Instr Seq Num",
+              "coinbasederivatives.marketdataapi.lastinstrseqnum",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_INSTR_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "lastInstrSeqNum",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_last_trade_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_DISPLAY,
+            { "Last Trade Price",
+              "coinbasederivatives.marketdataapi.lasttradeprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_PRICE_DESCRIPTION,
+              0x0,
+              "lastTradePrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_last_trade_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_DISPLAY,
+            { "Last Trade Qty",
+              "coinbasederivatives.marketdataapi.lasttradeqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_QTY_DESCRIPTION,
+              0x0,
+              "lastTradeQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_last_trade_time,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_DISPLAY,
+            { "Last Trade Time",
+              "coinbasederivatives.marketdataapi.lasttradetime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_DESCRIPTION,
+              0x0,
+              "lastTradeTime",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_last_trading_session_date,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_DISPLAY,
+            { "Last Trading Session Date",
+              "coinbasederivatives.marketdataapi.lasttradingsessiondate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADING_SESSION_DATE_DESCRIPTION,
+              0x0,
+              "lastTradingSessionDate",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_leg_1_instrument_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_DISPLAY,
+            { "Leg 1 Instrument Id",
+              "coinbasederivatives.marketdataapi.leg1instrumentid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_1_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "leg1InstrumentId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_leg_2_instrument_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_DISPLAY,
+            { "Leg 2 Instrument Id",
+              "coinbasederivatives.marketdataapi.leg2instrumentid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LEG_2_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "leg2InstrumentId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_limit_down_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_DISPLAY,
+            { "Limit Down Price",
+              "coinbasederivatives.marketdataapi.limitdownprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_DOWN_PRICE_DESCRIPTION,
+              0x0,
+              "limitDownPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_limit_up_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_DISPLAY,
+            { "Limit Up Price",
+              "coinbasederivatives.marketdataapi.limitupprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LIMIT_UP_PRICE_DESCRIPTION,
+              0x0,
+              "limitUpPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_low_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_DISPLAY,
+            { "Low Price",
+              "coinbasederivatives.marketdataapi.lowprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LOW_PRICE_DESCRIPTION,
+              0x0,
+              "lowPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_match_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_DISPLAY,
+            { "Match Id",
+              "coinbasederivatives.marketdataapi.matchid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MATCH_ID_DESCRIPTION,
+              0x0,
+              "matchId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_message_count,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_DISPLAY,
+            { "Message Count",
+              "coinbasederivatives.marketdataapi.messagecount",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MESSAGE_COUNT_DESCRIPTION,
+              0x0,
+              "messageCount",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_month,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_DISPLAY,
+            { "Month",
+              "coinbasederivatives.marketdataapi.month",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_0),
-              COINBASEDERIVATIVES_MARKETDATAAPI_MONTH_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_new_leg_1_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_DISPLAY,
+            { "New Leg 1 Price",
+              "coinbasederivatives.marketdataapi.newleg1price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_1_PRICE_DESCRIPTION,
+              0x0,
+              "newLeg1Price",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_new_leg_2_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_DISPLAY,
+            { "New Leg 2 Price",
+              "coinbasederivatives.marketdataapi.newleg2price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_LEG_2_PRICE_DESCRIPTION,
+              0x0,
+              "newLeg2Price",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_new_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_DISPLAY,
+            { "New Price",
+              "coinbasederivatives.marketdataapi.newprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEW_PRICE_DESCRIPTION,
+              0x0,
+              "newPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_next_ask_implied_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_DISPLAY,
+            { "Next Ask Implied Price",
+              "coinbasederivatives.marketdataapi.nextaskimpliedprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_PRICE_DESCRIPTION,
+              0x0,
+              "nextAskImpliedPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_next_ask_implied_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_DISPLAY,
+            { "Next Ask Implied Qty",
+              "coinbasederivatives.marketdataapi.nextaskimpliedqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_ASK_IMPLIED_QTY_DESCRIPTION,
+              0x0,
+              "nextAskImpliedQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_next_bid_implied_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_DISPLAY,
+            { "Next Bid Implied Price",
+              "coinbasederivatives.marketdataapi.nextbidimpliedprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_PRICE_DESCRIPTION,
+              0x0,
+              "nextBidImpliedPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_next_bid_implied_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_DISPLAY,
+            { "Next Bid Implied Qty",
+              "coinbasederivatives.marketdataapi.nextbidimpliedqty",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_BID_IMPLIED_QTY_DESCRIPTION,
+              0x0,
+              "nextBidImpliedQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_next_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_DISPLAY,
+            { "Next Price",
+              "coinbasederivatives.marketdataapi.nextprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_PRICE_DESCRIPTION,
+              0x0,
+              "nextPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_next_qty,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_DISPLAY,
+            { "Next Qty",
+              "coinbasederivatives.marketdataapi.nextqty",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_NEXT_QTY_DESCRIPTION,
+              0x0,
+              "nextQty",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_old_contract_size,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_DISPLAY,
+            { "Old Contract Size",
+              "coinbasederivatives.marketdataapi.oldcontractsize",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_CONTRACT_SIZE_DESCRIPTION,
+              0x0,
+              "oldContractSize",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_old_leg_1_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_DISPLAY,
+            { "Old Leg 1 Price",
+              "coinbasederivatives.marketdataapi.oldleg1price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_1_PRICE_DESCRIPTION,
+              0x0,
+              "oldLeg1Price",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_old_leg_2_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_DISPLAY,
+            { "Old Leg 2 Price",
+              "coinbasederivatives.marketdataapi.oldleg2price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_LEG_2_PRICE_DESCRIPTION,
+              0x0,
+              "oldLeg2Price",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_old_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_DISPLAY,
+            { "Old Price",
+              "coinbasederivatives.marketdataapi.oldprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OLD_PRICE_DESCRIPTION,
+              0x0,
+              "oldPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_open_interest,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_DISPLAY,
+            { "Open Interest",
+              "coinbasederivatives.marketdataapi.openinterest",
+              FT_INT32,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_minus2147483648),
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPEN_INTEREST_DESCRIPTION,
+              0x0,
+              "openInterest",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_option_expiry_type,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_DISPLAY,
+            { "Option Expiry Type",
+              "coinbasederivatives.marketdataapi.optionexpirytype",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_option_expiry_type_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_OPTION_EXPIRY_TYPE_DESCRIPTION,
+              0x0,
+              "optionExpiryType",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_order_count,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_DISPLAY,
+            { "Order Count",
+              "coinbasederivatives.marketdataapi.ordercount",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_COUNT_DESCRIPTION,
+              0x0,
+              "orderCount",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_order_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "coinbasederivatives.marketdataapi.orderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_DESCRIPTION,
+              0x0,
+              "orderId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_padding,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_DISPLAY,
+            { "Padding",
+              "coinbasederivatives.marketdataapi.padding",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_DESCRIPTION,
+              0x0,
+              "Udp sbe alignment padding",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_predicted_funding_rate,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_DISPLAY,
+            { "Predicted Funding Rate",
+              "coinbasederivatives.marketdataapi.predictedfundingrate",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PREDICTED_FUNDING_RATE_DESCRIPTION,
+              0x0,
+              "predictedFundingRate",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_DISPLAY,
+            { "Price",
+              "coinbasederivatives.marketdataapi.price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_DESCRIPTION,
+              0x0,
+              "Price encoded with 9 decimal places",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_price_increment,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_DISPLAY,
+            { "Price Increment",
+              "coinbasederivatives.marketdataapi.priceincrement",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRICE_INCREMENT_DESCRIPTION,
+              0x0,
+              "priceIncrement",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_prior_settlement_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_DISPLAY,
+            { "Prior Settlement Price",
+              "coinbasederivatives.marketdataapi.priorsettlementprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_DESCRIPTION,
+              0x0,
+              "priorSettlementPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_prior_settlement_price_v12,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_DISPLAY,
+            { "Prior Settlement Price",
+              "coinbasederivatives.marketdataapi.priorsettlementprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_V12_DESCRIPTION,
+              0x0,
+              "priorSettlementPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_prior_settlement_price_optional,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_DISPLAY,
+            { "Prior Settlement Price Optional",
+              "coinbasederivatives.marketdataapi.priorsettlementpriceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRIOR_SETTLEMENT_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "priorSettlementPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_product_code,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_DISPLAY,
+            { "Product Code",
+              "coinbasederivatives.marketdataapi.productcode",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_CODE_DESCRIPTION,
+              0x0,
+              "productCode",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_product_group,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_DISPLAY,
+            { "Product Group",
+              "coinbasederivatives.marketdataapi.productgroup",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_product_group_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_GROUP_DESCRIPTION,
+              0x0,
+              "productGroup",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_product_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_DISPLAY,
+            { "Product Id",
+              "coinbasederivatives.marketdataapi.productid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PRODUCT_ID_DESCRIPTION,
+              0x0,
+              "productId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_quantity,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_DISPLAY,
+            { "Quantity",
+              "coinbasederivatives.marketdataapi.quantity",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_QUANTITY_DESCRIPTION,
+              0x0,
+              "Quantity encoded with 0 decimal places",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reason,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_REASON_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_REASON_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_REASON_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_REASON_DISPLAY,
+            { "Reason",
+              "coinbasederivatives.marketdataapi.reason",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_reason_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_REASON_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_REASON_DESCRIPTION,
+              0x0,
+              "Why the retransmit was rejected: 1 sequence too low, 2 sequence too high, 3 rate limit exceeded, 4 other error",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_DISPLAY,
+            { "Reserved",
+              "coinbasederivatives.marketdataapi.reserved",
+              FT_INT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_DESCRIPTION,
+              0x0,
+              "Two bytes of padding, reserved for future use",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_retry_delay_nanos,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_DISPLAY,
+            { "Retry Delay Nanos",
+              "coinbasederivatives.marketdataapi.retrydelaynanos",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRY_DELAY_NANOS_DESCRIPTION,
+              0x0,
+              "retryDelayNanos",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_schema_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_DISPLAY,
+            { "Schema Id",
+              "coinbasederivatives.marketdataapi.schemaid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_schema_id_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SCHEMA_ID_DESCRIPTION,
+              0x0,
+              "Identifier of the schema publishing the message",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_sell_order_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_DISPLAY,
+            { "Sell Order Id",
+              "coinbasederivatives.marketdataapi.sellorderid",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int64_minus9223372036854775808),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SELL_ORDER_ID_DESCRIPTION,
+              0x0,
+              "sellOrderId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_sending_time,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_DISPLAY,
+            { "Sending Time",
+              "coinbasederivatives.marketdataapi.sendingtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SENDING_TIME_DESCRIPTION,
+              0x0,
+              "Nanoseconds since Unix epoch",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_seq_num,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_DISPLAY,
+            { "Seq Num",
+              "coinbasederivatives.marketdataapi.seqnum",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "Sequence number of first message in packet",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_settlement_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_DISPLAY,
+            { "Settlement Price",
+              "coinbasederivatives.marketdataapi.settlementprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SETTLEMENT_PRICE_DESCRIPTION,
+              0x0,
+              "settlementPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_small_tick,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_DISPLAY,
+            { "Small Tick",
+              "coinbasederivatives.marketdataapi.smalltick",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SMALL_TICK_DESCRIPTION,
+              0x0,
+              "smallTick",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_snapshot_instrument_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_DISPLAY,
+            { "Snapshot Instrument Id",
+              "coinbasederivatives.marketdataapi.snapshotinstrumentid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "Instrument id of messages in snapshot packet (not used for incrementals)",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_snapshot_seq_num,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_DISPLAY,
+            { "Snapshot Seq Num",
+              "coinbasederivatives.marketdataapi.snapshotseqnum",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_SEQ_NUM_DESCRIPTION,
+              0x0,
+              "snapshotSeqNum",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_spot_mark_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_DISPLAY,
+            { "Spot Mark Price",
+              "coinbasederivatives.marketdataapi.spotmarkprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_DESCRIPTION,
+              0x0,
+              "spotMarkPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_spot_mark_price_optional,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_DISPLAY,
+            { "Spot Mark Price Optional",
+              "coinbasederivatives.marketdataapi.spotmarkpriceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPOT_MARK_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "spotMarkPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_spread_buy_convention,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_DISPLAY,
+            { "Spread Buy Convention",
+              "coinbasederivatives.marketdataapi.spreadbuyconvention",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_spread_buy_convention_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SPREAD_BUY_CONVENTION_DESCRIPTION,
+              0x0,
+              "spreadBuyConvention",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_stat_type,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_DISPLAY,
+            { "Stat Type",
+              "coinbasederivatives.marketdataapi.stattype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(coinbasederivatives_marketdataapi_stat_type_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STAT_TYPE_DESCRIPTION,
+              0x0,
+              "statType",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_strike_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_DISPLAY,
+            { "Strike Price",
+              "coinbasederivatives.marketdataapi.strikeprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_STRIKE_PRICE_DESCRIPTION,
+              0x0,
+              "strikePrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_symbol,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_DISPLAY,
+            { "Symbol",
+              "coinbasederivatives.marketdataapi.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SYMBOL_DESCRIPTION,
+              0x0,
+              "Instrument name or symbol",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_template_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_DISPLAY,
+            { "Template Id",
+              "coinbasederivatives.marketdataapi.templateid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_template_id_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TEMPLATE_ID_DESCRIPTION,
+              0x0,
+              "Template ID used to encode the message",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_tick_size,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_DISPLAY,
+            { "Tick Size",
+              "coinbasederivatives.marketdataapi.ticksize",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TICK_SIZE_DESCRIPTION,
+              0x0,
+              "tickSize",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_trade_volume,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_DISPLAY,
+            { "Trade Volume",
+              "coinbasederivatives.marketdataapi.tradevolume",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADE_VOLUME_DESCRIPTION,
+              0x0,
+              "tradeVolume",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_trading_session_date,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_DISPLAY,
+            { "Trading Session Date",
+              "coinbasederivatives.marketdataapi.tradingsessiondate",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_SESSION_DATE_DESCRIPTION,
+              0x0,
+              "tradingSessionDate",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_trading_status,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_DISPLAY,
+            { "Trading Status",
+              "coinbasederivatives.marketdataapi.tradingstatus",
+              FT_INT8,
+              BASE_DEC,
               VALS(coinbasederivatives_marketdataapi_trading_status_vals),
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "tradingStatus",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_transact_time,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_DISPLAY,
+            { "Transact Time",
+              "coinbasederivatives.marketdataapi.transacttime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_TRANSACT_TIME_DESCRIPTION,
+              0x0,
+              "transactTime",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_underlying_instrument_id,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_DISPLAY,
+            { "Underlying Instrument Id",
+              "coinbasederivatives.marketdataapi.underlyinginstrumentid",
+              FT_INT32,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_UNDERLYING_INSTRUMENT_ID_DESCRIPTION,
+              0x0,
+              "underlyingInstrumentId",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_version,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_DISPLAY,
+            { "Version",
+              "coinbasederivatives.marketdataapi.version",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_DESCRIPTION,
+              0x0,
+              "Schema version",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_vwap_price,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_DISPLAY,
+            { "Vwap Price",
+              "coinbasederivatives.marketdataapi.vwapprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64),
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_DESCRIPTION,
+              0x0,
+              "vwapPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_vwap_price_optional,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_DISPLAY,
+            { "Vwap Price Optional",
+              "coinbasederivatives.marketdataapi.vwappriceoptional",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_decimal_9_64_nullable),
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_VWAP_PRICE_OPTIONAL_DESCRIPTION,
+              0x0,
+              "vwapPrice",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_week_of_month,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_DISPLAY,
+            { "Week Of Month",
+              "coinbasederivatives.marketdataapi.weekofmonth",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_0),
-              COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_WEEK_OF_MONTH_DESCRIPTION,
+              0x0,
+              "weekOfMonth",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_year,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_DISPLAY,
+            { "Year",
+              "coinbasederivatives.marketdataapi.year",
+              FT_INT16,
+              BASE_CUSTOM,
               CF_FUNC(coinbasederivatives_marketdataapi_format_nullable_int32_0),
-              COINBASEDERIVATIVES_MARKETDATAAPI_YEAR_MASK,
+              0x0,
               NULL,
               HFILL } },
 
         /* Bit Fields */
         { &hf_coinbasederivatives_marketdataapi_funding_rate_applicable,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_DISPLAY,
+            { "Funding Rate Applicable",
+              "coinbasederivatives.marketdataapi.fundingrateapplicable",
+              FT_BOOLEAN,
+              16,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FUNDING_RATE_APPLICABLE_DESCRIPTION,
+              0x10,
+              "fundingRateApplicable",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_incremental_update,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_DISPLAY,
+            { "Incremental Update",
+              "coinbasederivatives.marketdataapi.incrementalupdate",
+              FT_BOOLEAN,
+              8,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_INCREMENTAL_UPDATE_DESCRIPTION,
+              0x01,
+              "Incremental update packet indicator (Bit 0)",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_is_announced,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_DISPLAY,
+            { "Is Announced",
+              "coinbasederivatives.marketdataapi.isannounced",
+              FT_BOOLEAN,
+              16,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_ANNOUNCED_DESCRIPTION,
+              0x02,
+              "isAnnounced",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_is_call,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_DISPLAY,
+            { "Is Call",
+              "coinbasederivatives.marketdataapi.iscall",
+              FT_BOOLEAN,
+              16,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_CALL_DESCRIPTION,
+              0x04,
+              "isCall",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_is_final,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_DISPLAY,
+            { "Is Final",
+              "coinbasederivatives.marketdataapi.isfinal",
+              FT_BOOLEAN,
+              8,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_FINAL_DESCRIPTION,
+              0x01,
+              "isFinal",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_is_prior_settlement_theoretical,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_DISPLAY,
+            { "Is Prior Settlement Theoretical",
+              "coinbasederivatives.marketdataapi.ispriorsettlementtheoretical",
+              FT_BOOLEAN,
+              16,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_PRIOR_SETTLEMENT_THEORETICAL_DESCRIPTION,
+              0x01,
+              "isPriorSettlementTheoretical",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_is_strike_delisted,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_DISPLAY,
+            { "Is Strike Delisted",
+              "coinbasederivatives.marketdataapi.isstrikedelisted",
+              FT_BOOLEAN,
+              16,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_IS_STRIKE_DELISTED_DESCRIPTION,
+              0x08,
+              "isStrikeDelisted",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved_2_to_16,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_DISPLAY,
+            { "Reserved 2 To 16",
+              "coinbasederivatives.marketdataapi.reserved2to16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_16_DESCRIPTION,
+              0xFFFE,
+              "15 reserved bits",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved_2_to_8,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_DISPLAY,
+            { "Reserved 2 To 8",
+              "coinbasederivatives.marketdataapi.reserved2to8",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_2_TO_8_DESCRIPTION,
+              0xFE,
+              "7 reserved bits",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved_4_to_16,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_DISPLAY,
+            { "Reserved 4 To 16",
+              "coinbasederivatives.marketdataapi.reserved4to16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_4_TO_16_DESCRIPTION,
+              0xFFF8,
+              "13 reserved bits",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved_5_to_16,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_DISPLAY,
+            { "Reserved 5 To 16",
+              "coinbasederivatives.marketdataapi.reserved5to16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_5_TO_16_DESCRIPTION,
+              0xFFF0,
+              "12 reserved bits",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved_6_to_16,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_DISPLAY,
+            { "Reserved 6 To 16",
+              "coinbasederivatives.marketdataapi.reserved6to16",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_6_TO_16_DESCRIPTION,
+              0xFFE0,
+              "11 reserved bits",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_reserved_bits,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_DISPLAY,
+            { "Reserved Bits",
+              "coinbasederivatives.marketdataapi.reservedbits",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RESERVED_BITS_DESCRIPTION,
+              0xF8,
+              "Bits reserved for future use",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_retransmit,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_DISPLAY,
+            { "Retransmit",
+              "coinbasederivatives.marketdataapi.retransmit",
+              FT_BOOLEAN,
+              8,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_RETRANSMIT_DESCRIPTION,
+              0x04,
+              "Retransmit packet indicator (Bit 2)",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_snapshot,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_DISPLAY,
+            { "Snapshot",
+              "coinbasederivatives.marketdataapi.snapshot",
+              FT_BOOLEAN,
+              8,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_SNAPSHOT_DESCRIPTION,
+              0x02,
+              "Snapshot packet indicator (Bit 1)",
               HFILL } },
 
         /* Bitfields */
         { &hf_coinbasederivatives_marketdataapi_packet_flags,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_DISPLAY,
+            { "Packet Flags",
+              "coinbasederivatives.marketdataapi.packetflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_PACKET_FLAGS_DESCRIPTION,
+              0x0,
+              "Uint8 bit set carrying the packet type (INCREMENTAL_UPDATE / SNAPSHOT / RETRANSMIT)",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_definition_flags,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_DISPLAY,
+            { "Definition Flags",
+              "coinbasederivatives.marketdataapi.definitionflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_DESCRIPTION,
+              0x0,
+              "InstrumentDefinitionFlags bit set",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_flags,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_DISPLAY,
+            { "Flags",
+              "coinbasederivatives.marketdataapi.flags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_FLAGS_DESCRIPTION,
+              0x0,
+              "FundingRateFlags bit set",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_definition_flags_v17,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_DISPLAY,
+            { "Definition Flags",
+              "coinbasederivatives.marketdataapi.definitionflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V17_DESCRIPTION,
+              0x0,
+              "InstrumentDefinitionFlags bit set",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_definition_flags_v13,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_DISPLAY,
+            { "Definition Flags",
+              "coinbasederivatives.marketdataapi.definitionflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V13_DESCRIPTION,
+              0x0,
+              "InstrumentDefinitionFlags bit set",
               HFILL } },
         { &hf_coinbasederivatives_marketdataapi_definition_flags_v12,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_NAME,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_TYPE,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_DISPLAY,
+            { "Definition Flags",
+              "coinbasederivatives.marketdataapi.definitionflags",
+              FT_UINT16,
+              BASE_HEX,
               NULL,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_MASK,
-              COINBASEDERIVATIVES_MARKETDATAAPI_DEFINITION_FLAGS_V12_DESCRIPTION,
+              0x0,
+              "InstrumentDefinitionFlags bit set",
               HFILL } },
     };
 
@@ -5933,14 +4938,14 @@ proto_register_coinbasederivatives_marketdataapi(void)
 
     static ei_register_info ei[] = {
         { &ei_coinbasederivatives_marketdataapi_length,
-            { COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_FILTER,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_GROUP,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_SEVERITY,
-              COINBASEDERIVATIVES_MARKETDATAAPI_LENGTH_EXPERT_SUMMARY,
+            { "coinbasederivatives.marketdataapi.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_coinbasederivatives_marketdataapi = proto_register_protocol(COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_NAME, COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_SHORT, COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_FILTER);
+    proto_coinbasederivatives_marketdataapi = proto_register_protocol("CoinbaseDerivatives MarketDataApi", "COINBASEDERIVATIVES/MARKETDATAAPI", "coinbasederivatives.marketdataapi");
 
     proto_register_field_array(proto_coinbasederivatives_marketdataapi, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -5952,57 +4957,57 @@ proto_register_coinbasederivatives_marketdataapi(void)
 
     prefs_register_enum_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &coinbasederivatives_marketdataapi_pref_version,
         coinbasederivatives_marketdataapi_pref_version_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &coinbasederivatives_marketdataapi_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &coinbasederivatives_marketdataapi_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_STRUCTS_PREFERENCE_DESCRIPTION,
+        "show.structs",
+        "Show Structs",
+        "Show Structs in the protocol tree",
         &coinbasederivatives_marketdataapi_show_structs);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &coinbasederivatives_marketdataapi_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_DECIMAL_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_DECIMAL_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &coinbasederivatives_marketdataapi_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        COINBASEDERIVATIVES_MARKETDATAAPI_INDEXES_PREFERENCE_NAME,
-        COINBASEDERIVATIVES_MARKETDATAAPI_INDEXES_PREFERENCE_TITLE,
-        COINBASEDERIVATIVES_MARKETDATAAPI_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &coinbasederivatives_marketdataapi_pref_show_indexes);
 
-    coinbasederivatives_marketdataapi_handle = register_dissector(COINBASEDERIVATIVES_MARKETDATAAPI_PROTOCOL_FILTER, dissect_coinbasederivatives_marketdataapi, proto_coinbasederivatives_marketdataapi);
+    coinbasederivatives_marketdataapi_handle = register_dissector("coinbasederivatives.marketdataapi", dissect_coinbasederivatives_marketdataapi, proto_coinbasederivatives_marketdataapi);
 }
 
 void

@@ -46,14 +46,6 @@ static dissector_handle_t iexequities_deepplus_handle;
 static int proto_iexequities_deepplus;
 
 /*
- * IexEquities DeepPlus Protocol
- */
-
-#define IEXEQUITIES_DEEPPLUS_PROTOCOL_NAME "IEX DEEP Plus"
-#define IEXEQUITIES_DEEPPLUS_PROTOCOL_SHORT "IEXEQUITIES/DEEPPLUS"
-#define IEXEQUITIES_DEEPPLUS_PROTOCOL_FILTER "iexequities.deepplus"
-
-/*
  * IexEquities DeepPlus Header
  */
 
@@ -127,21 +119,12 @@ static int ett_iexequities_deepplus_message_header;
  * IexEquities DeepPlus Expert Information
  */
 
-/* Message length does not account for the parsed fields */
-#define IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_FILTER "iexequities.deepplus.length.invalid"
-#define IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_GROUP PI_MALFORMED
-#define IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_SEVERITY PI_ERROR
-#define IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_SUMMARY "Message length does not account for the parsed fields"
-
 static expert_field ei_iexequities_deepplus_length;
 
 /*
  * IexEquities DeepPlus Preferences
  */
 
-#define IEXEQUITIES_DEEPPLUS_VERSION_PREFERENCE_NAME "version"
-#define IEXEQUITIES_DEEPPLUS_VERSION_PREFERENCE_TITLE "Protocol version"
-#define IEXEQUITIES_DEEPPLUS_VERSION_PREFERENCE_DESCRIPTION "Version used when dissecting, Automatic selects by the packet send time"
 
 #define IEXEQUITIES_DEEPPLUS_VERSION_AUTOMATIC 0
 #define IEXEQUITIES_DEEPPLUS_VERSION_1_05     1
@@ -182,9 +165,6 @@ static int iexequities_deepplus_pref_version = IEXEQUITIES_DEEPPLUS_VERSION_AUTO
 #define IEXEQUITIES_DEEPPLUS_ENVIRONMENT_DISASTER_RECOVERY 2
 #define IEXEQUITIES_DEEPPLUS_ENVIRONMENT_TESTING 3
 
-#define IEXEQUITIES_DEEPPLUS_ENVIRONMENT_PREFERENCE_NAME "environment"
-#define IEXEQUITIES_DEEPPLUS_ENVIRONMENT_PREFERENCE_TITLE "Environment"
-#define IEXEQUITIES_DEEPPLUS_ENVIRONMENT_PREFERENCE_DESCRIPTION "Environment the capture was taken in, Automatic resolves it from the destination endpoint"
 
 static const enum_val_t iexequities_deepplus_environment_vals[] = {
     { "automatic", "Automatic (by destination)", IEXEQUITIES_DEEPPLUS_ENVIRONMENT_AUTOMATIC },
@@ -197,35 +177,20 @@ static const enum_val_t iexequities_deepplus_environment_vals[] = {
 static int iexequities_deepplus_pref_environment = IEXEQUITIES_DEEPPLUS_ENVIRONMENT_AUTOMATIC;
 
 /* Show preferences, one per message and struct */
-#define IEXEQUITIES_DEEPPLUS_SHOW_HEADERS_PREFERENCE_NAME "show.headers"
-#define IEXEQUITIES_DEEPPLUS_SHOW_HEADERS_PREFERENCE_TITLE "Show Headers"
-#define IEXEQUITIES_DEEPPLUS_SHOW_HEADERS_PREFERENCE_DESCRIPTION "Show Headers in the protocol tree"
 
-#define IEXEQUITIES_DEEPPLUS_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME "show.applicationmessages"
-#define IEXEQUITIES_DEEPPLUS_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE "Show Application Messages"
-#define IEXEQUITIES_DEEPPLUS_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION "Show Application Messages in the protocol tree"
 
 static bool iexequities_deepplus_show_headers = true;
 static bool iexequities_deepplus_show_application_messages = true;
 
 /* Show padding preference */
-#define IEXEQUITIES_DEEPPLUS_SHOW_PADDING_PREFERENCE_NAME "show.padding"
-#define IEXEQUITIES_DEEPPLUS_SHOW_PADDING_PREFERENCE_TITLE "Show Padding"
-#define IEXEQUITIES_DEEPPLUS_SHOW_PADDING_PREFERENCE_DESCRIPTION "Show padding bytes in the protocol tree"
 
 static bool iexequities_deepplus_show_padding = false;
 
 /* Decimal places shown, the wire precision by default */
-#define IEXEQUITIES_DEEPPLUS_DECIMAL_PREFERENCE_NAME "decimal.places"
-#define IEXEQUITIES_DEEPPLUS_DECIMAL_PREFERENCE_TITLE "Decimal places"
-#define IEXEQUITIES_DEEPPLUS_DECIMAL_PREFERENCE_DESCRIPTION "Decimal places shown for scaled fields, the default is the full wire precision"
 
 static unsigned iexequities_deepplus_pref_decimal_places = 4;
 
 /* Entries of a repeating group are numbered */
-#define IEXEQUITIES_DEEPPLUS_INDEXES_PREFERENCE_NAME "show.indexes"
-#define IEXEQUITIES_DEEPPLUS_INDEXES_PREFERENCE_TITLE "Show Indexes"
-#define IEXEQUITIES_DEEPPLUS_INDEXES_PREFERENCE_DESCRIPTION "Number the entries of a repeating group in the protocol tree"
 
 static bool iexequities_deepplus_pref_show_indexes = true;
 
@@ -388,32 +353,18 @@ iexequities_deepplus_environment(const iexequities_deepplus_endpoint *endpoint)
  */
 
 /* Adjusted Poc Price */
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_NAME        "Adjusted Poc Price"
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_DESCRIPTION "Corporate action adjusted previous official closing price"
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_FILTER      "iexequities.deepplus.adjustedpocprice"
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_adjusted_poc_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_adjusted_poc_price, tvb, offset, IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_SIZE, IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_adjusted_poc_price, tvb, offset, IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_SIZE;
 }
 
 /* Channel Id */
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_NAME        "Channel Id"
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_DESCRIPTION "Identifies the stream of bytes sequenced messages"
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_FILTER      "iexequities.deepplus.channelid"
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_SIZE        4
+#define IEXEQUITIES_DEEPPLUS_CHANNEL_ID_SIZE 4
 
 static const value_string iexequities_deepplus_channel_id_vals[] = {
     { 1, "Iex Channel" },
@@ -423,20 +374,13 @@ static const value_string iexequities_deepplus_channel_id_vals[] = {
 static unsigned
 parse_iexequities_deepplus_channel_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_channel_id, tvb, offset, IEXEQUITIES_DEEPPLUS_CHANNEL_ID_SIZE, IEXEQUITIES_DEEPPLUS_CHANNEL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_channel_id, tvb, offset, IEXEQUITIES_DEEPPLUS_CHANNEL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_CHANNEL_ID_SIZE;
 }
 
 /* Detail */
-#define IEXEQUITIES_DEEPPLUS_DETAIL_NAME        "Detail"
-#define IEXEQUITIES_DEEPPLUS_DETAIL_DESCRIPTION "Detail of the Reg. SHO short sale price test restriction status"
-#define IEXEQUITIES_DEEPPLUS_DETAIL_FILTER      "iexequities.deepplus.detail"
-#define IEXEQUITIES_DEEPPLUS_DETAIL_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_DETAIL_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_DETAIL_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_DETAIL_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_DETAIL_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_DETAIL_SIZE 1
 
 static const value_string iexequities_deepplus_detail_vals[] = {
     { ' ', "No Price Test In Place" },
@@ -450,62 +394,24 @@ static const value_string iexequities_deepplus_detail_vals[] = {
 static unsigned
 parse_iexequities_deepplus_detail(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_detail, tvb, offset, IEXEQUITIES_DEEPPLUS_DETAIL_SIZE, IEXEQUITIES_DEEPPLUS_DETAIL_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_detail, tvb, offset, IEXEQUITIES_DEEPPLUS_DETAIL_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_DETAIL_SIZE;
 }
 
-/* Etp */
-#define IEXEQUITIES_DEEPPLUS_ETP_NAME        "Etp"
-#define IEXEQUITIES_DEEPPLUS_ETP_DESCRIPTION "Symbol is an ETP"
-#define IEXEQUITIES_DEEPPLUS_ETP_FILTER      "iexequities.deepplus.etp"
-#define IEXEQUITIES_DEEPPLUS_ETP_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_ETP_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_ETP_MASK        0x20
-
-/* Extended Hours */
-#define IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_NAME        "Extended Hours"
-#define IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_DESCRIPTION "Extended Hours Trade"
-#define IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_FILTER      "iexequities.deepplus.extendedhours"
-#define IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_MASK        0x40
-
 /* First Message Sequence Number */
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME        "First Message Sequence Number"
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION "Sequence of the first message in the segment"
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER      "iexequities.deepplus.firstmessagesequencenumber"
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_first_message_sequence_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_first_message_sequence_number, tvb, offset, IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE, IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_first_message_sequence_number, tvb, offset, IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_SIZE;
 }
 
-/* Intermarket Sweep */
-#define IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_NAME        "Intermarket Sweep"
-#define IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_DESCRIPTION "Intermarket Sweep Order"
-#define IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_FILTER      "iexequities.deepplus.intermarketsweep"
-#define IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_MASK        0x80
-
 /* Luld Tier */
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_NAME        "Luld Tier"
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_DESCRIPTION "Indicates which Limit Up-Limit Down price band calculation parameter is to be used"
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_FILTER      "iexequities.deepplus.luldtier"
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_LULD_TIER_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_LULD_TIER_SIZE 1
 
 static const value_string iexequities_deepplus_luld_tier_vals[] = {
     { 0, "Not Applicable" },
@@ -517,7 +423,7 @@ static const value_string iexequities_deepplus_luld_tier_vals[] = {
 static unsigned
 parse_iexequities_deepplus_luld_tier(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_luld_tier, tvb, offset, IEXEQUITIES_DEEPPLUS_LULD_TIER_SIZE, IEXEQUITIES_DEEPPLUS_LULD_TIER_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_luld_tier, tvb, offset, IEXEQUITIES_DEEPPLUS_LULD_TIER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_LULD_TIER_SIZE;
 }
@@ -526,50 +432,29 @@ parse_iexequities_deepplus_luld_tier(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 #define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_HEARTBEAT 0
 
 /* Message Count */
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_NAME        "Message Count"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_DESCRIPTION "Number of messages in the payload"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_FILTER      "iexequities.deepplus.messagecount"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_SIZE        2
+#define IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_SIZE 2
 
 static unsigned
 parse_iexequities_deepplus_message_count(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_message_count, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_SIZE, IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_message_count, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_SIZE;
 }
 
 /* Message Length */
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_NAME        "Message Length"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_DESCRIPTION "Length of the message"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_FILTER      "iexequities.deepplus.messagelength"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_SIZE        2
+#define IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_SIZE 2
 
 static unsigned
 parse_iexequities_deepplus_message_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_message_length, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_SIZE, IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_message_length, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_SIZE;
 }
 
 /* Message Protocol Id */
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_NAME        "Message Protocol Id"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_DESCRIPTION "Unique identifier of the higher layer protocol"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_FILTER      "iexequities.deepplus.messageprotocolid"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_SIZE        2
+#define IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_SIZE 2
 
 static const value_string iexequities_deepplus_message_protocol_id_vals[] = {
     { 32773, "Iex Deep Plus" },
@@ -579,7 +464,7 @@ static const value_string iexequities_deepplus_message_protocol_id_vals[] = {
 static unsigned
 parse_iexequities_deepplus_message_protocol_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_message_protocol_id, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_SIZE, IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_message_protocol_id, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_SIZE;
 }
@@ -601,14 +486,7 @@ parse_iexequities_deepplus_message_protocol_id(tvbuff_t *tvb, packet_info *pinfo
 #define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_CLEAR_BOOK                   'C'
 
 /* Message Type */
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_NAME        "Message Type"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_DESCRIPTION "Code identifying this message type"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_FILTER      "iexequities.deepplus.messagetype"
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_SIZE 1
 
 static const value_string iexequities_deepplus_message_type_vals[] = {
     { IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
@@ -631,27 +509,13 @@ static const value_string iexequities_deepplus_message_type_vals[] = {
 static unsigned
 parse_iexequities_deepplus_message_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_message_type, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_SIZE, IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_message_type, tvb, offset, IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_SIZE;
 }
 
-/* Odd Lot */
-#define IEXEQUITIES_DEEPPLUS_ODD_LOT_NAME    "Odd Lot"
-#define IEXEQUITIES_DEEPPLUS_ODD_LOT_FILTER  "iexequities.deepplus.oddlot"
-#define IEXEQUITIES_DEEPPLUS_ODD_LOT_TYPE    FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_ODD_LOT_DISPLAY 8
-#define IEXEQUITIES_DEEPPLUS_ODD_LOT_MASK    0x20
-
 /* Operational Halt Status */
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_NAME        "Operational Halt Status"
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_DESCRIPTION "Operational halt status identifier"
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_FILTER      "iexequities.deepplus.operationalhaltstatus"
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_SIZE 1
 
 static const value_string iexequities_deepplus_operational_halt_status_vals[] = {
     { 'O', "Iex Specific Operational Trading Halt" },
@@ -662,105 +526,62 @@ static const value_string iexequities_deepplus_operational_halt_status_vals[] = 
 static unsigned
 parse_iexequities_deepplus_operational_halt_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_operational_halt_status, tvb, offset, IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_SIZE, IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_operational_halt_status, tvb, offset, IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_SIZE;
 }
 
 /* Order Id */
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_NAME        "Order Id"
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_DESCRIPTION "Order ID of new order"
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_FILTER      "iexequities.deepplus.orderid"
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_ORDER_ID_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_order_id, tvb, offset, IEXEQUITIES_DEEPPLUS_ORDER_ID_SIZE, IEXEQUITIES_DEEPPLUS_ORDER_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_order_id, tvb, offset, IEXEQUITIES_DEEPPLUS_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_ORDER_ID_SIZE;
 }
 
 /* Order Id Reference */
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_NAME        "Order Id Reference"
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_DESCRIPTION "Order ID of the referenced order"
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_FILTER      "iexequities.deepplus.orderidreference"
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_order_id_reference(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_order_id_reference, tvb, offset, IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_SIZE, IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_order_id_reference, tvb, offset, IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_SIZE;
 }
 
 /* Payload Length */
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_NAME        "Payload Length"
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_DESCRIPTION "Byte length of the payload"
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_FILTER      "iexequities.deepplus.payloadlength"
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_TYPE        FT_UINT16
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_SIZE        2
+#define IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_SIZE 2
 
 static unsigned
 parse_iexequities_deepplus_payload_length(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_payload_length, tvb, offset, IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_SIZE, IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_payload_length, tvb, offset, IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_SIZE;
 }
 
 /* Price */
-#define IEXEQUITIES_DEEPPLUS_PRICE_NAME        "Price"
-#define IEXEQUITIES_DEEPPLUS_PRICE_DESCRIPTION "Booking price on the IEX Order Book"
-#define IEXEQUITIES_DEEPPLUS_PRICE_FILTER      "iexequities.deepplus.price"
-#define IEXEQUITIES_DEEPPLUS_PRICE_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_PRICE_DISPLAY     BASE_CUSTOM
-#define IEXEQUITIES_DEEPPLUS_PRICE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_PRICE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_PRICE_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_PRICE_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_price(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_price, tvb, offset, IEXEQUITIES_DEEPPLUS_PRICE_SIZE, IEXEQUITIES_DEEPPLUS_PRICE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_price, tvb, offset, IEXEQUITIES_DEEPPLUS_PRICE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_PRICE_SIZE;
 }
 
-/* Priority */
-#define IEXEQUITIES_DEEPPLUS_PRIORITY_NAME        "Priority"
-#define IEXEQUITIES_DEEPPLUS_PRIORITY_DESCRIPTION "Order Priority"
-#define IEXEQUITIES_DEEPPLUS_PRIORITY_FILTER      "iexequities.deepplus.priority"
-#define IEXEQUITIES_DEEPPLUS_PRIORITY_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_PRIORITY_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_PRIORITY_MASK        0x01
-
 /* Reason */
-#define IEXEQUITIES_DEEPPLUS_REASON_NAME        "Reason"
-#define IEXEQUITIES_DEEPPLUS_REASON_DESCRIPTION "Reason for the trading status change"
-#define IEXEQUITIES_DEEPPLUS_REASON_FILTER      "iexequities.deepplus.reason"
-#define IEXEQUITIES_DEEPPLUS_REASON_TYPE        FT_STRING
-#define IEXEQUITIES_DEEPPLUS_REASON_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPPLUS_REASON_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_REASON_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_REASON_SIZE        4
+#define IEXEQUITIES_DEEPPLUS_REASON_SIZE 4
 
 static unsigned
 parse_iexequities_deepplus_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPPLUS_REASON_SIZE, IEXEQUITIES_DEEPPLUS_REASON_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPPLUS_REASON_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -771,34 +592,13 @@ parse_iexequities_deepplus_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 }
 
 /* Reserved */
-#define IEXEQUITIES_DEEPPLUS_RESERVED_NAME        "Reserved"
-#define IEXEQUITIES_DEEPPLUS_RESERVED_DESCRIPTION "Reserved byte"
-#define IEXEQUITIES_DEEPPLUS_RESERVED_FILTER      "iexequities.deepplus.reserved"
-#define IEXEQUITIES_DEEPPLUS_RESERVED_TYPE        FT_BYTES
-#define IEXEQUITIES_DEEPPLUS_RESERVED_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPPLUS_RESERVED_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_RESERVED_ENCODING    ENC_NA
-#define IEXEQUITIES_DEEPPLUS_RESERVED_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_RESERVED_SIZE 1
 
 /* Reserved 1 */
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_NAME        "Reserved 1"
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_DESCRIPTION "Reserved for future use"
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_FILTER      "iexequities.deepplus.reserved1"
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_TYPE        FT_BYTES
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_ENCODING    ENC_NA
-#define IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE 1
 
 /* Retail Liquidity Indicator */
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_NAME        "Retail Liquidity Indicator"
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_DESCRIPTION "Retail Liquidity Indicator identifier"
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_FILTER      "iexequities.deepplus.retailliquidityindicator"
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_SIZE 1
 
 static const value_string iexequities_deepplus_retail_liquidity_indicator_vals[] = {
     { ' ', "Not Applicable" },
@@ -811,38 +611,24 @@ static const value_string iexequities_deepplus_retail_liquidity_indicator_vals[]
 static unsigned
 parse_iexequities_deepplus_retail_liquidity_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_retail_liquidity_indicator, tvb, offset, IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_SIZE, IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_retail_liquidity_indicator, tvb, offset, IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_SIZE;
 }
 
 /* Round Lot Size */
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_NAME        "Round Lot Size"
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_DESCRIPTION "Number of shares that represent a round lot"
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_FILTER      "iexequities.deepplus.roundlotsize"
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_SIZE        4
+#define IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_SIZE 4
 
 static unsigned
 parse_iexequities_deepplus_round_lot_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_round_lot_size, tvb, offset, IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_SIZE, IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_round_lot_size, tvb, offset, IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_SIZE;
 }
 
 /* Security Event */
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_NAME        "Security Event"
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_DESCRIPTION "Security event identifier"
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_FILTER      "iexequities.deepplus.securityevent"
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_SIZE 1
 
 static const value_string iexequities_deepplus_security_event_vals[] = {
     { 'O', "Opening Process Complete" },
@@ -853,56 +639,35 @@ static const value_string iexequities_deepplus_security_event_vals[] = {
 static unsigned
 parse_iexequities_deepplus_security_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_security_event, tvb, offset, IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_SIZE, IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_security_event, tvb, offset, IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_SIZE;
 }
 
 /* Send Time */
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_NAME        "Send Time"
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_DESCRIPTION "Send time of segment"
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_FILTER      "iexequities.deepplus.sendtime"
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_TYPE        FT_ABSOLUTE_TIME
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_DISPLAY     ABSOLUTE_TIME_UTC
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_SEND_TIME_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_SEND_TIME_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_send_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_send_time, tvb, offset, IEXEQUITIES_DEEPPLUS_SEND_TIME_SIZE, IEXEQUITIES_DEEPPLUS_SEND_TIME_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_send_time, tvb, offset, IEXEQUITIES_DEEPPLUS_SEND_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_SEND_TIME_SIZE;
 }
 
 /* Session Id */
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_NAME        "Session Id"
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_DESCRIPTION "Identifies the session"
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_FILTER      "iexequities.deepplus.sessionid"
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_SESSION_ID_SIZE        4
+#define IEXEQUITIES_DEEPPLUS_SESSION_ID_SIZE 4
 
 static unsigned
 parse_iexequities_deepplus_session_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_session_id, tvb, offset, IEXEQUITIES_DEEPPLUS_SESSION_ID_SIZE, IEXEQUITIES_DEEPPLUS_SESSION_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_session_id, tvb, offset, IEXEQUITIES_DEEPPLUS_SESSION_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_SESSION_ID_SIZE;
 }
 
 /* Short Sale Price Test Status */
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_NAME        "Short Sale Price Test Status"
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_DESCRIPTION "Reg. SHO short sale price test restriction status"
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_FILTER      "iexequities.deepplus.shortsalepriceteststatus"
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_SIZE 1
 
 static const value_string iexequities_deepplus_short_sale_price_test_status_vals[] = {
     { 0, "Not In Effect" },
@@ -913,20 +678,13 @@ static const value_string iexequities_deepplus_short_sale_price_test_status_vals
 static unsigned
 parse_iexequities_deepplus_short_sale_price_test_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_short_sale_price_test_status, tvb, offset, IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_SIZE, IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_short_sale_price_test_status, tvb, offset, IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_SIZE;
 }
 
 /* Side */
-#define IEXEQUITIES_DEEPPLUS_SIDE_NAME        "Side"
-#define IEXEQUITIES_DEEPPLUS_SIDE_DESCRIPTION "Side of order"
-#define IEXEQUITIES_DEEPPLUS_SIDE_FILTER      "iexequities.deepplus.side"
-#define IEXEQUITIES_DEEPPLUS_SIDE_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_SIDE_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_SIDE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SIDE_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_SIDE_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_SIDE_SIZE 1
 
 static const value_string iexequities_deepplus_side_vals[] = {
     { '8', "Buy" },
@@ -937,69 +695,40 @@ static const value_string iexequities_deepplus_side_vals[] = {
 static unsigned
 parse_iexequities_deepplus_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_side, tvb, offset, IEXEQUITIES_DEEPPLUS_SIDE_SIZE, IEXEQUITIES_DEEPPLUS_SIDE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_side, tvb, offset, IEXEQUITIES_DEEPPLUS_SIDE_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_SIDE_SIZE;
 }
 
-/* Single Price Cross Trade */
-#define IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_NAME        "Single Price Cross Trade"
-#define IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_DESCRIPTION "Trade resulting from a single-price cross"
-#define IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_FILTER      "iexequities.deepplus.singlepricecrosstrade"
-#define IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_MASK        0x08
-
 /* Size */
-#define IEXEQUITIES_DEEPPLUS_SIZE_NAME        "Size"
-#define IEXEQUITIES_DEEPPLUS_SIZE_DESCRIPTION "Quoted size"
-#define IEXEQUITIES_DEEPPLUS_SIZE_FILTER      "iexequities.deepplus.size"
-#define IEXEQUITIES_DEEPPLUS_SIZE_TYPE        FT_UINT32
-#define IEXEQUITIES_DEEPPLUS_SIZE_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_SIZE_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SIZE_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_SIZE_SIZE        4
+#define IEXEQUITIES_DEEPPLUS_SIZE_SIZE 4
 
 static unsigned
 parse_iexequities_deepplus_size(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_size, tvb, offset, IEXEQUITIES_DEEPPLUS_SIZE_SIZE, IEXEQUITIES_DEEPPLUS_SIZE_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_size, tvb, offset, IEXEQUITIES_DEEPPLUS_SIZE_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_SIZE_SIZE;
 }
 
 /* Stream Offset */
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_NAME        "Stream Offset"
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_DESCRIPTION "Byte offset of the data stream"
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_FILTER      "iexequities.deepplus.streamoffset"
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_stream_offset(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_stream_offset, tvb, offset, IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_SIZE, IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_stream_offset, tvb, offset, IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_SIZE;
 }
 
 /* Symbol */
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_NAME        "Symbol"
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_DESCRIPTION "Security identifier"
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_FILTER      "iexequities.deepplus.symbol"
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_TYPE        FT_STRING
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_DISPLAY     BASE_NONE
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_SYMBOL_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_SYMBOL_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPPLUS_SYMBOL_SIZE, IEXEQUITIES_DEEPPLUS_SYMBOL_ENCODING);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, IEXEQUITIES_DEEPPLUS_SYMBOL_SIZE, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
@@ -1010,14 +739,7 @@ parse_iexequities_deepplus_symbol(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 }
 
 /* System Event */
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_NAME        "System Event"
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_DESCRIPTION "System event identifier"
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_FILTER      "iexequities.deepplus.systemevent"
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_SIZE 1
 
 static const value_string iexequities_deepplus_system_event_vals[] = {
     { 'O', "Start Of Messages" },
@@ -1032,72 +754,35 @@ static const value_string iexequities_deepplus_system_event_vals[] = {
 static unsigned
 parse_iexequities_deepplus_system_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_system_event, tvb, offset, IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_SIZE, IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_system_event, tvb, offset, IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_SIZE;
 }
 
-/* Test Security */
-#define IEXEQUITIES_DEEPPLUS_TEST_SECURITY_NAME        "Test Security"
-#define IEXEQUITIES_DEEPPLUS_TEST_SECURITY_DESCRIPTION "Symbol is a test security"
-#define IEXEQUITIES_DEEPPLUS_TEST_SECURITY_FILTER      "iexequities.deepplus.testsecurity"
-#define IEXEQUITIES_DEEPPLUS_TEST_SECURITY_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_TEST_SECURITY_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_TEST_SECURITY_MASK        0x80
-
 /* Timestamp */
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_NAME        "Timestamp"
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_DESCRIPTION "Time stamp of the system event"
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_FILTER      "iexequities.deepplus.timestamp"
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_TYPE        FT_ABSOLUTE_TIME
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_DISPLAY     ABSOLUTE_TIME_UTC
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_ENCODING    ENC_TIME_NSECS | ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_TIMESTAMP_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_timestamp, tvb, offset, IEXEQUITIES_DEEPPLUS_TIMESTAMP_SIZE, IEXEQUITIES_DEEPPLUS_TIMESTAMP_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_timestamp, tvb, offset, IEXEQUITIES_DEEPPLUS_TIMESTAMP_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_TIMESTAMP_SIZE;
 }
 
 /* Trade Id */
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_NAME        "Trade Id"
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_DESCRIPTION "IEX Generated Identifier"
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_FILTER      "iexequities.deepplus.tradeid"
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_TYPE        FT_INT64
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_TRADE_ID_SIZE        8
+#define IEXEQUITIES_DEEPPLUS_TRADE_ID_SIZE 8
 
 static unsigned
 parse_iexequities_deepplus_trade_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_trade_id, tvb, offset, IEXEQUITIES_DEEPPLUS_TRADE_ID_SIZE, IEXEQUITIES_DEEPPLUS_TRADE_ID_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_trade_id, tvb, offset, IEXEQUITIES_DEEPPLUS_TRADE_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_TRADE_ID_SIZE;
 }
 
-/* Trade Through Exempt */
-#define IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_NAME        "Trade Through Exempt"
-#define IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_DESCRIPTION "Trade is not subject to Rule 611"
-#define IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_FILTER      "iexequities.deepplus.tradethroughexempt"
-#define IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_MASK        0x10
-
 /* Trading Status */
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_NAME        "Trading Status"
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_DESCRIPTION "Trading status identifier"
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_FILTER      "iexequities.deepplus.tradingstatus"
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_TYPE        FT_CHAR
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_DISPLAY     BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_ENCODING    ENC_ASCII
-#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_TRADING_STATUS_SIZE 1
 
 static const value_string iexequities_deepplus_trading_status_vals[] = {
     { 'H', "Trading Halted Across All Us Equity Markets" },
@@ -1110,44 +795,13 @@ static const value_string iexequities_deepplus_trading_status_vals[] = {
 static unsigned
 parse_iexequities_deepplus_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_trading_status, tvb, offset, IEXEQUITIES_DEEPPLUS_TRADING_STATUS_SIZE, IEXEQUITIES_DEEPPLUS_TRADING_STATUS_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_trading_status, tvb, offset, IEXEQUITIES_DEEPPLUS_TRADING_STATUS_SIZE, ENC_ASCII);
 
     return offset + IEXEQUITIES_DEEPPLUS_TRADING_STATUS_SIZE;
 }
 
-/* Unused 3 */
-#define IEXEQUITIES_DEEPPLUS_UNUSED_3_NAME        "Unused 3"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_3_DESCRIPTION "Unused"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_3_FILTER      "iexequities.deepplus.unused3"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_3_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_UNUSED_3_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_UNUSED_3_MASK        0x07
-
-/* Unused 5 */
-#define IEXEQUITIES_DEEPPLUS_UNUSED_5_NAME        "Unused 5"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_5_DESCRIPTION "Unused"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_5_FILTER      "iexequities.deepplus.unused5"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_5_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_UNUSED_5_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_UNUSED_5_MASK        0x1F
-
-/* Unused 7 */
-#define IEXEQUITIES_DEEPPLUS_UNUSED_7_NAME        "Unused 7"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_7_DESCRIPTION "Unused"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_7_FILTER      "iexequities.deepplus.unused7"
-#define IEXEQUITIES_DEEPPLUS_UNUSED_7_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_UNUSED_7_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_UNUSED_7_MASK        0xFE
-
 /* Version */
-#define IEXEQUITIES_DEEPPLUS_VERSION_NAME        "Version"
-#define IEXEQUITIES_DEEPPLUS_VERSION_DESCRIPTION "Version of transport specification"
-#define IEXEQUITIES_DEEPPLUS_VERSION_FILTER      "iexequities.deepplus.version"
-#define IEXEQUITIES_DEEPPLUS_VERSION_TYPE        FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_VERSION_DISPLAY     BASE_DEC
-#define IEXEQUITIES_DEEPPLUS_VERSION_MASK        0x0
-#define IEXEQUITIES_DEEPPLUS_VERSION_ENCODING    ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_VERSION_SIZE        1
+#define IEXEQUITIES_DEEPPLUS_VERSION_SIZE 1
 
 static const value_string iexequities_deepplus_version_vals[] = {
     { 1, "Iex Tp" },
@@ -1157,31 +811,17 @@ static const value_string iexequities_deepplus_version_vals[] = {
 static unsigned
 parse_iexequities_deepplus_version(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deepplus_version, tvb, offset, IEXEQUITIES_DEEPPLUS_VERSION_SIZE, IEXEQUITIES_DEEPPLUS_VERSION_ENCODING);
+    proto_tree_add_item(tree, hf_iexequities_deepplus_version, tvb, offset, IEXEQUITIES_DEEPPLUS_VERSION_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_VERSION_SIZE;
 }
-
-/* When Issued */
-#define IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_NAME        "When Issued"
-#define IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_DESCRIPTION "Symbol is a when issued security"
-#define IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_FILTER      "iexequities.deepplus.whenissued"
-#define IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_TYPE        FT_BOOLEAN
-#define IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_DISPLAY     8
-#define IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_MASK        0x40
 
 /*
  * IexEquities DeepPlus Structs
  */
 
 /* Security Directory Flags */
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_NAME     "Security Directory Flags"
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_FILTER   "iexequities.deepplus.securitydirectoryflags"
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_TYPE     FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_DISPLAY  BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_MASK     0x0
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_ENCODING ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_SIZE     1
+#define IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_SIZE 1
 
 static int * const iexequities_deepplus_security_directory_flags_fields[] = {
     &hf_iexequities_deepplus_test_security,
@@ -1195,19 +835,13 @@ static unsigned
 parse_iexequities_deepplus_security_directory_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_iexequities_deepplus_security_directory_flags,
-        ett_iexequities_deepplus_security_directory_flags, iexequities_deepplus_security_directory_flags_fields, IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_ENCODING);
+        ett_iexequities_deepplus_security_directory_flags, iexequities_deepplus_security_directory_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_SIZE;
 }
 
 /* Modify Flags */
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_NAME     "Modify Flags"
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_FILTER   "iexequities.deepplus.modifyflags"
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_TYPE     FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_DISPLAY  BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_MASK     0x0
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_ENCODING ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_SIZE     1
+#define IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_SIZE 1
 
 static int * const iexequities_deepplus_modify_flags_fields[] = {
     &hf_iexequities_deepplus_unused_7,
@@ -1219,19 +853,13 @@ static unsigned
 parse_iexequities_deepplus_modify_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_iexequities_deepplus_modify_flags,
-        ett_iexequities_deepplus_modify_flags, iexequities_deepplus_modify_flags_fields, IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_ENCODING);
+        ett_iexequities_deepplus_modify_flags, iexequities_deepplus_modify_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_SIZE;
 }
 
 /* Sale Condition Flags */
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_NAME     "Sale Condition Flags"
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_FILTER   "iexequities.deepplus.saleconditionflags"
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_TYPE     FT_UINT8
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_DISPLAY  BASE_HEX
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_MASK     0x0
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_ENCODING ENC_LITTLE_ENDIAN
-#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_SIZE     1
+#define IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_SIZE 1
 
 static int * const iexequities_deepplus_sale_condition_flags_fields[] = {
     &hf_iexequities_deepplus_intermarket_sweep,
@@ -1247,7 +875,7 @@ static unsigned
 parse_iexequities_deepplus_sale_condition_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
     proto_tree_add_bitmask(tree, tvb, offset, hf_iexequities_deepplus_sale_condition_flags,
-        ett_iexequities_deepplus_sale_condition_flags, iexequities_deepplus_sale_condition_flags_fields, IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_ENCODING);
+        ett_iexequities_deepplus_sale_condition_flags, iexequities_deepplus_sale_condition_flags_fields, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_SIZE;
 }
@@ -1404,7 +1032,7 @@ dissect_iexequities_deepplus_order_modify(tvbuff_t *tvb, packet_info *pinfo, pro
 static unsigned
 dissect_iexequities_deepplus_order_delete(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    if (iexequities_deepplus_show_padding) { proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, IEXEQUITIES_DEEPPLUS_RESERVED_1_ENCODING); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
+    if (iexequities_deepplus_show_padding) { proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
     offset = parse_iexequities_deepplus_timestamp(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_symbol(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_order_id_reference(tvb, pinfo, tree, offset);
@@ -1459,7 +1087,7 @@ dissect_iexequities_deepplus_trade_break(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_iexequities_deepplus_clear_book(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    if (iexequities_deepplus_show_padding) { proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, IEXEQUITIES_DEEPPLUS_RESERVED_1_ENCODING); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
+    if (iexequities_deepplus_show_padding) { proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
     offset = parse_iexequities_deepplus_timestamp(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_symbol(tvb, pinfo, tree, offset);
 
@@ -1594,7 +1222,7 @@ dissect_iexequities_deepplus_header(tvbuff_t *tvb, packet_info *pinfo, proto_tre
         ett_iexequities_deepplus_header, NULL, "Iextp Header");
 
     offset = parse_iexequities_deepplus_version(tvb, pinfo, header, offset);
-    if (iexequities_deepplus_show_padding) { proto_tree_add_item(header, hf_iexequities_deepplus_reserved, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_SIZE, IEXEQUITIES_DEEPPLUS_RESERVED_ENCODING); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_SIZE;
+    if (iexequities_deepplus_show_padding) { proto_tree_add_item(header, hf_iexequities_deepplus_reserved, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_SIZE;
     offset = parse_iexequities_deepplus_message_protocol_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_deepplus_channel_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_deepplus_session_id(tvb, pinfo, header, offset);
@@ -1657,7 +1285,7 @@ dissect_iexequities_deepplus_messages(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static int
 dissect_iexequities_deepplus(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, void *data _U_)
 {
-    col_set_str(pinfo->cinfo, COL_PROTOCOL, IEXEQUITIES_DEEPPLUS_PROTOCOL_SHORT);
+    col_set_str(pinfo->cinfo, COL_PROTOCOL, "IEXEQUITIES/DEEPPLUS");
     col_clear(pinfo->cinfo, COL_INFO);
 
     proto_item *item = proto_tree_add_item(tree, proto_iexequities_deepplus, tvb, 0, -1, ENC_NA);
@@ -1750,430 +1378,430 @@ proto_register_iexequities_deepplus(void)
 
         /* Fields */
         { &hf_iexequities_deepplus_adjusted_poc_price,
-            { IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_NAME,
-              IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_FILTER,
-              IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_TYPE,
-              IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_DISPLAY,
+            { "Adjusted Poc Price",
+              "iexequities.deepplus.adjustedpocprice",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepplus_format_decimal_4_64),
-              IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_MASK,
-              IEXEQUITIES_DEEPPLUS_ADJUSTED_POC_PRICE_DESCRIPTION,
+              0x0,
+              "Corporate action adjusted previous official closing price",
               HFILL } },
         { &hf_iexequities_deepplus_channel_id,
-            { IEXEQUITIES_DEEPPLUS_CHANNEL_ID_NAME,
-              IEXEQUITIES_DEEPPLUS_CHANNEL_ID_FILTER,
-              IEXEQUITIES_DEEPPLUS_CHANNEL_ID_TYPE,
-              IEXEQUITIES_DEEPPLUS_CHANNEL_ID_DISPLAY,
+            { "Channel Id",
+              "iexequities.deepplus.channelid",
+              FT_UINT32,
+              BASE_DEC,
               VALS(iexequities_deepplus_channel_id_vals),
-              IEXEQUITIES_DEEPPLUS_CHANNEL_ID_MASK,
-              IEXEQUITIES_DEEPPLUS_CHANNEL_ID_DESCRIPTION,
+              0x0,
+              "Identifies the stream of bytes sequenced messages",
               HFILL } },
         { &hf_iexequities_deepplus_detail,
-            { IEXEQUITIES_DEEPPLUS_DETAIL_NAME,
-              IEXEQUITIES_DEEPPLUS_DETAIL_FILTER,
-              IEXEQUITIES_DEEPPLUS_DETAIL_TYPE,
-              IEXEQUITIES_DEEPPLUS_DETAIL_DISPLAY,
+            { "Detail",
+              "iexequities.deepplus.detail",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_detail_vals),
-              IEXEQUITIES_DEEPPLUS_DETAIL_MASK,
-              IEXEQUITIES_DEEPPLUS_DETAIL_DESCRIPTION,
+              0x0,
+              "Detail of the Reg. SHO short sale price test restriction status",
               HFILL } },
         { &hf_iexequities_deepplus_first_message_sequence_number,
-            { IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_NAME,
-              IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_FILTER,
-              IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_TYPE,
-              IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_DISPLAY,
+            { "First Message Sequence Number",
+              "iexequities.deepplus.firstmessagesequencenumber",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_MASK,
-              IEXEQUITIES_DEEPPLUS_FIRST_MESSAGE_SEQUENCE_NUMBER_DESCRIPTION,
+              0x0,
+              "Sequence of the first message in the segment",
               HFILL } },
         { &hf_iexequities_deepplus_luld_tier,
-            { IEXEQUITIES_DEEPPLUS_LULD_TIER_NAME,
-              IEXEQUITIES_DEEPPLUS_LULD_TIER_FILTER,
-              IEXEQUITIES_DEEPPLUS_LULD_TIER_TYPE,
-              IEXEQUITIES_DEEPPLUS_LULD_TIER_DISPLAY,
+            { "Luld Tier",
+              "iexequities.deepplus.luldtier",
+              FT_UINT8,
+              BASE_DEC,
               VALS(iexequities_deepplus_luld_tier_vals),
-              IEXEQUITIES_DEEPPLUS_LULD_TIER_MASK,
-              IEXEQUITIES_DEEPPLUS_LULD_TIER_DESCRIPTION,
+              0x0,
+              "Indicates which Limit Up-Limit Down price band calculation parameter is to be used",
               HFILL } },
         { &hf_iexequities_deepplus_message_count,
-            { IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_NAME,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_FILTER,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_TYPE,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_DISPLAY,
+            { "Message Count",
+              "iexequities.deepplus.messagecount",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_MASK,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_COUNT_DESCRIPTION,
+              0x0,
+              "Number of messages in the payload",
               HFILL } },
         { &hf_iexequities_deepplus_message_length,
-            { IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_NAME,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_FILTER,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_TYPE,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_DISPLAY,
+            { "Message Length",
+              "iexequities.deepplus.messagelength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_MASK,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_LENGTH_DESCRIPTION,
+              0x0,
+              "Length of the message",
               HFILL } },
         { &hf_iexequities_deepplus_message_protocol_id,
-            { IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_NAME,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_FILTER,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_TYPE,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_DISPLAY,
+            { "Message Protocol Id",
+              "iexequities.deepplus.messageprotocolid",
+              FT_UINT16,
+              BASE_DEC,
               VALS(iexequities_deepplus_message_protocol_id_vals),
-              IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_MASK,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_PROTOCOL_ID_DESCRIPTION,
+              0x0,
+              "Unique identifier of the higher layer protocol",
               HFILL } },
         { &hf_iexequities_deepplus_message_type,
-            { IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_NAME,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_FILTER,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_TYPE,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_DISPLAY,
+            { "Message Type",
+              "iexequities.deepplus.messagetype",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_message_type_vals),
-              IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_MASK,
-              IEXEQUITIES_DEEPPLUS_MESSAGE_TYPE_DESCRIPTION,
+              0x0,
+              "Code identifying this message type",
               HFILL } },
         { &hf_iexequities_deepplus_operational_halt_status,
-            { IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_NAME,
-              IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_FILTER,
-              IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_TYPE,
-              IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_DISPLAY,
+            { "Operational Halt Status",
+              "iexequities.deepplus.operationalhaltstatus",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_operational_halt_status_vals),
-              IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_MASK,
-              IEXEQUITIES_DEEPPLUS_OPERATIONAL_HALT_STATUS_DESCRIPTION,
+              0x0,
+              "Operational halt status identifier",
               HFILL } },
         { &hf_iexequities_deepplus_order_id,
-            { IEXEQUITIES_DEEPPLUS_ORDER_ID_NAME,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_FILTER,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_TYPE,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_DISPLAY,
+            { "Order Id",
+              "iexequities.deepplus.orderid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_MASK,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_DESCRIPTION,
+              0x0,
+              "Order ID of new order",
               HFILL } },
         { &hf_iexequities_deepplus_order_id_reference,
-            { IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_NAME,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_FILTER,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_TYPE,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_DISPLAY,
+            { "Order Id Reference",
+              "iexequities.deepplus.orderidreference",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_MASK,
-              IEXEQUITIES_DEEPPLUS_ORDER_ID_REFERENCE_DESCRIPTION,
+              0x0,
+              "Order ID of the referenced order",
               HFILL } },
         { &hf_iexequities_deepplus_payload_length,
-            { IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_NAME,
-              IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_FILTER,
-              IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_TYPE,
-              IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_DISPLAY,
+            { "Payload Length",
+              "iexequities.deepplus.payloadlength",
+              FT_UINT16,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_MASK,
-              IEXEQUITIES_DEEPPLUS_PAYLOAD_LENGTH_DESCRIPTION,
+              0x0,
+              "Byte length of the payload",
               HFILL } },
         { &hf_iexequities_deepplus_price,
-            { IEXEQUITIES_DEEPPLUS_PRICE_NAME,
-              IEXEQUITIES_DEEPPLUS_PRICE_FILTER,
-              IEXEQUITIES_DEEPPLUS_PRICE_TYPE,
-              IEXEQUITIES_DEEPPLUS_PRICE_DISPLAY,
+            { "Price",
+              "iexequities.deepplus.price",
+              FT_INT64,
+              BASE_CUSTOM,
               CF_FUNC(iexequities_deepplus_format_decimal_4_64),
-              IEXEQUITIES_DEEPPLUS_PRICE_MASK,
-              IEXEQUITIES_DEEPPLUS_PRICE_DESCRIPTION,
+              0x0,
+              "Booking price on the IEX Order Book",
               HFILL } },
         { &hf_iexequities_deepplus_reason,
-            { IEXEQUITIES_DEEPPLUS_REASON_NAME,
-              IEXEQUITIES_DEEPPLUS_REASON_FILTER,
-              IEXEQUITIES_DEEPPLUS_REASON_TYPE,
-              IEXEQUITIES_DEEPPLUS_REASON_DISPLAY,
+            { "Reason",
+              "iexequities.deepplus.reason",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPPLUS_REASON_MASK,
-              IEXEQUITIES_DEEPPLUS_REASON_DESCRIPTION,
+              0x0,
+              "Reason for the trading status change",
               HFILL } },
         { &hf_iexequities_deepplus_reserved,
-            { IEXEQUITIES_DEEPPLUS_RESERVED_NAME,
-              IEXEQUITIES_DEEPPLUS_RESERVED_FILTER,
-              IEXEQUITIES_DEEPPLUS_RESERVED_TYPE,
-              IEXEQUITIES_DEEPPLUS_RESERVED_DISPLAY,
+            { "Reserved",
+              "iexequities.deepplus.reserved",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPPLUS_RESERVED_MASK,
-              IEXEQUITIES_DEEPPLUS_RESERVED_DESCRIPTION,
+              0x0,
+              "Reserved byte",
               HFILL } },
         { &hf_iexequities_deepplus_reserved_1,
-            { IEXEQUITIES_DEEPPLUS_RESERVED_1_NAME,
-              IEXEQUITIES_DEEPPLUS_RESERVED_1_FILTER,
-              IEXEQUITIES_DEEPPLUS_RESERVED_1_TYPE,
-              IEXEQUITIES_DEEPPLUS_RESERVED_1_DISPLAY,
+            { "Reserved 1",
+              "iexequities.deepplus.reserved1",
+              FT_BYTES,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPPLUS_RESERVED_1_MASK,
-              IEXEQUITIES_DEEPPLUS_RESERVED_1_DESCRIPTION,
+              0x0,
+              "Reserved for future use",
               HFILL } },
         { &hf_iexequities_deepplus_retail_liquidity_indicator,
-            { IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_NAME,
-              IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_FILTER,
-              IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_TYPE,
-              IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_DISPLAY,
+            { "Retail Liquidity Indicator",
+              "iexequities.deepplus.retailliquidityindicator",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_retail_liquidity_indicator_vals),
-              IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_MASK,
-              IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_DESCRIPTION,
+              0x0,
+              "Retail Liquidity Indicator identifier",
               HFILL } },
         { &hf_iexequities_deepplus_round_lot_size,
-            { IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_NAME,
-              IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_FILTER,
-              IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_TYPE,
-              IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_DISPLAY,
+            { "Round Lot Size",
+              "iexequities.deepplus.roundlotsize",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_MASK,
-              IEXEQUITIES_DEEPPLUS_ROUND_LOT_SIZE_DESCRIPTION,
+              0x0,
+              "Number of shares that represent a round lot",
               HFILL } },
         { &hf_iexequities_deepplus_security_event,
-            { IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_NAME,
-              IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_FILTER,
-              IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_TYPE,
-              IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_DISPLAY,
+            { "Security Event",
+              "iexequities.deepplus.securityevent",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_security_event_vals),
-              IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_MASK,
-              IEXEQUITIES_DEEPPLUS_SECURITY_EVENT_DESCRIPTION,
+              0x0,
+              "Security event identifier",
               HFILL } },
         { &hf_iexequities_deepplus_send_time,
-            { IEXEQUITIES_DEEPPLUS_SEND_TIME_NAME,
-              IEXEQUITIES_DEEPPLUS_SEND_TIME_FILTER,
-              IEXEQUITIES_DEEPPLUS_SEND_TIME_TYPE,
-              IEXEQUITIES_DEEPPLUS_SEND_TIME_DISPLAY,
+            { "Send Time",
+              "iexequities.deepplus.sendtime",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SEND_TIME_MASK,
-              IEXEQUITIES_DEEPPLUS_SEND_TIME_DESCRIPTION,
+              0x0,
+              "Send time of segment",
               HFILL } },
         { &hf_iexequities_deepplus_session_id,
-            { IEXEQUITIES_DEEPPLUS_SESSION_ID_NAME,
-              IEXEQUITIES_DEEPPLUS_SESSION_ID_FILTER,
-              IEXEQUITIES_DEEPPLUS_SESSION_ID_TYPE,
-              IEXEQUITIES_DEEPPLUS_SESSION_ID_DISPLAY,
+            { "Session Id",
+              "iexequities.deepplus.sessionid",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SESSION_ID_MASK,
-              IEXEQUITIES_DEEPPLUS_SESSION_ID_DESCRIPTION,
+              0x0,
+              "Identifies the session",
               HFILL } },
         { &hf_iexequities_deepplus_short_sale_price_test_status,
-            { IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_NAME,
-              IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_FILTER,
-              IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_TYPE,
-              IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_DISPLAY,
+            { "Short Sale Price Test Status",
+              "iexequities.deepplus.shortsalepriceteststatus",
+              FT_UINT8,
+              BASE_DEC,
               VALS(iexequities_deepplus_short_sale_price_test_status_vals),
-              IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_MASK,
-              IEXEQUITIES_DEEPPLUS_SHORT_SALE_PRICE_TEST_STATUS_DESCRIPTION,
+              0x0,
+              "Reg. SHO short sale price test restriction status",
               HFILL } },
         { &hf_iexequities_deepplus_side,
-            { IEXEQUITIES_DEEPPLUS_SIDE_NAME,
-              IEXEQUITIES_DEEPPLUS_SIDE_FILTER,
-              IEXEQUITIES_DEEPPLUS_SIDE_TYPE,
-              IEXEQUITIES_DEEPPLUS_SIDE_DISPLAY,
+            { "Side",
+              "iexequities.deepplus.side",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_side_vals),
-              IEXEQUITIES_DEEPPLUS_SIDE_MASK,
-              IEXEQUITIES_DEEPPLUS_SIDE_DESCRIPTION,
+              0x0,
+              "Side of order",
               HFILL } },
         { &hf_iexequities_deepplus_size,
-            { IEXEQUITIES_DEEPPLUS_SIZE_NAME,
-              IEXEQUITIES_DEEPPLUS_SIZE_FILTER,
-              IEXEQUITIES_DEEPPLUS_SIZE_TYPE,
-              IEXEQUITIES_DEEPPLUS_SIZE_DISPLAY,
+            { "Size",
+              "iexequities.deepplus.size",
+              FT_UINT32,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SIZE_MASK,
-              IEXEQUITIES_DEEPPLUS_SIZE_DESCRIPTION,
+              0x0,
+              "Quoted size",
               HFILL } },
         { &hf_iexequities_deepplus_stream_offset,
-            { IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_NAME,
-              IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_FILTER,
-              IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_TYPE,
-              IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_DISPLAY,
+            { "Stream Offset",
+              "iexequities.deepplus.streamoffset",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_MASK,
-              IEXEQUITIES_DEEPPLUS_STREAM_OFFSET_DESCRIPTION,
+              0x0,
+              "Byte offset of the data stream",
               HFILL } },
         { &hf_iexequities_deepplus_symbol,
-            { IEXEQUITIES_DEEPPLUS_SYMBOL_NAME,
-              IEXEQUITIES_DEEPPLUS_SYMBOL_FILTER,
-              IEXEQUITIES_DEEPPLUS_SYMBOL_TYPE,
-              IEXEQUITIES_DEEPPLUS_SYMBOL_DISPLAY,
+            { "Symbol",
+              "iexequities.deepplus.symbol",
+              FT_STRING,
+              BASE_NONE,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SYMBOL_MASK,
-              IEXEQUITIES_DEEPPLUS_SYMBOL_DESCRIPTION,
+              0x0,
+              "Security identifier",
               HFILL } },
         { &hf_iexequities_deepplus_system_event,
-            { IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_NAME,
-              IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_FILTER,
-              IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_TYPE,
-              IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_DISPLAY,
+            { "System Event",
+              "iexequities.deepplus.systemevent",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_system_event_vals),
-              IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_MASK,
-              IEXEQUITIES_DEEPPLUS_SYSTEM_EVENT_DESCRIPTION,
+              0x0,
+              "System event identifier",
               HFILL } },
         { &hf_iexequities_deepplus_timestamp,
-            { IEXEQUITIES_DEEPPLUS_TIMESTAMP_NAME,
-              IEXEQUITIES_DEEPPLUS_TIMESTAMP_FILTER,
-              IEXEQUITIES_DEEPPLUS_TIMESTAMP_TYPE,
-              IEXEQUITIES_DEEPPLUS_TIMESTAMP_DISPLAY,
+            { "Timestamp",
+              "iexequities.deepplus.timestamp",
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_TIMESTAMP_MASK,
-              IEXEQUITIES_DEEPPLUS_TIMESTAMP_DESCRIPTION,
+              0x0,
+              "Time stamp of the system event",
               HFILL } },
         { &hf_iexequities_deepplus_trade_id,
-            { IEXEQUITIES_DEEPPLUS_TRADE_ID_NAME,
-              IEXEQUITIES_DEEPPLUS_TRADE_ID_FILTER,
-              IEXEQUITIES_DEEPPLUS_TRADE_ID_TYPE,
-              IEXEQUITIES_DEEPPLUS_TRADE_ID_DISPLAY,
+            { "Trade Id",
+              "iexequities.deepplus.tradeid",
+              FT_INT64,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_TRADE_ID_MASK,
-              IEXEQUITIES_DEEPPLUS_TRADE_ID_DESCRIPTION,
+              0x0,
+              "IEX Generated Identifier",
               HFILL } },
         { &hf_iexequities_deepplus_trading_status,
-            { IEXEQUITIES_DEEPPLUS_TRADING_STATUS_NAME,
-              IEXEQUITIES_DEEPPLUS_TRADING_STATUS_FILTER,
-              IEXEQUITIES_DEEPPLUS_TRADING_STATUS_TYPE,
-              IEXEQUITIES_DEEPPLUS_TRADING_STATUS_DISPLAY,
+            { "Trading Status",
+              "iexequities.deepplus.tradingstatus",
+              FT_CHAR,
+              BASE_HEX,
               VALS(iexequities_deepplus_trading_status_vals),
-              IEXEQUITIES_DEEPPLUS_TRADING_STATUS_MASK,
-              IEXEQUITIES_DEEPPLUS_TRADING_STATUS_DESCRIPTION,
+              0x0,
+              "Trading status identifier",
               HFILL } },
         { &hf_iexequities_deepplus_version,
-            { IEXEQUITIES_DEEPPLUS_VERSION_NAME,
-              IEXEQUITIES_DEEPPLUS_VERSION_FILTER,
-              IEXEQUITIES_DEEPPLUS_VERSION_TYPE,
-              IEXEQUITIES_DEEPPLUS_VERSION_DISPLAY,
+            { "Version",
+              "iexequities.deepplus.version",
+              FT_UINT8,
+              BASE_DEC,
               VALS(iexequities_deepplus_version_vals),
-              IEXEQUITIES_DEEPPLUS_VERSION_MASK,
-              IEXEQUITIES_DEEPPLUS_VERSION_DESCRIPTION,
+              0x0,
+              "Version of transport specification",
               HFILL } },
 
         /* Bit Fields */
         { &hf_iexequities_deepplus_etp,
-            { IEXEQUITIES_DEEPPLUS_ETP_NAME,
-              IEXEQUITIES_DEEPPLUS_ETP_FILTER,
-              IEXEQUITIES_DEEPPLUS_ETP_TYPE,
-              IEXEQUITIES_DEEPPLUS_ETP_DISPLAY,
+            { "Etp",
+              "iexequities.deepplus.etp",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_ETP_MASK,
-              IEXEQUITIES_DEEPPLUS_ETP_DESCRIPTION,
+              0x20,
+              "Symbol is an ETP",
               HFILL } },
         { &hf_iexequities_deepplus_extended_hours,
-            { IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_NAME,
-              IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_FILTER,
-              IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_TYPE,
-              IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_DISPLAY,
+            { "Extended Hours",
+              "iexequities.deepplus.extendedhours",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_MASK,
-              IEXEQUITIES_DEEPPLUS_EXTENDED_HOURS_DESCRIPTION,
+              0x40,
+              "Extended Hours Trade",
               HFILL } },
         { &hf_iexequities_deepplus_intermarket_sweep,
-            { IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_NAME,
-              IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_FILTER,
-              IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_TYPE,
-              IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_DISPLAY,
+            { "Intermarket Sweep",
+              "iexequities.deepplus.intermarketsweep",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_MASK,
-              IEXEQUITIES_DEEPPLUS_INTERMARKET_SWEEP_DESCRIPTION,
+              0x80,
+              "Intermarket Sweep Order",
               HFILL } },
         { &hf_iexequities_deepplus_odd_lot,
-            { IEXEQUITIES_DEEPPLUS_ODD_LOT_NAME,
-              IEXEQUITIES_DEEPPLUS_ODD_LOT_FILTER,
-              IEXEQUITIES_DEEPPLUS_ODD_LOT_TYPE,
-              IEXEQUITIES_DEEPPLUS_ODD_LOT_DISPLAY,
+            { "Odd Lot",
+              "iexequities.deepplus.oddlot",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_ODD_LOT_MASK,
+              0x20,
               NULL,
               HFILL } },
         { &hf_iexequities_deepplus_priority,
-            { IEXEQUITIES_DEEPPLUS_PRIORITY_NAME,
-              IEXEQUITIES_DEEPPLUS_PRIORITY_FILTER,
-              IEXEQUITIES_DEEPPLUS_PRIORITY_TYPE,
-              IEXEQUITIES_DEEPPLUS_PRIORITY_DISPLAY,
+            { "Priority",
+              "iexequities.deepplus.priority",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_PRIORITY_MASK,
-              IEXEQUITIES_DEEPPLUS_PRIORITY_DESCRIPTION,
+              0x01,
+              "Order Priority",
               HFILL } },
         { &hf_iexequities_deepplus_single_price_cross_trade,
-            { IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_NAME,
-              IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_FILTER,
-              IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_TYPE,
-              IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_DISPLAY,
+            { "Single Price Cross Trade",
+              "iexequities.deepplus.singlepricecrosstrade",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_MASK,
-              IEXEQUITIES_DEEPPLUS_SINGLE_PRICE_CROSS_TRADE_DESCRIPTION,
+              0x08,
+              "Trade resulting from a single-price cross",
               HFILL } },
         { &hf_iexequities_deepplus_test_security,
-            { IEXEQUITIES_DEEPPLUS_TEST_SECURITY_NAME,
-              IEXEQUITIES_DEEPPLUS_TEST_SECURITY_FILTER,
-              IEXEQUITIES_DEEPPLUS_TEST_SECURITY_TYPE,
-              IEXEQUITIES_DEEPPLUS_TEST_SECURITY_DISPLAY,
+            { "Test Security",
+              "iexequities.deepplus.testsecurity",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_TEST_SECURITY_MASK,
-              IEXEQUITIES_DEEPPLUS_TEST_SECURITY_DESCRIPTION,
+              0x80,
+              "Symbol is a test security",
               HFILL } },
         { &hf_iexequities_deepplus_trade_through_exempt,
-            { IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_NAME,
-              IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_FILTER,
-              IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_TYPE,
-              IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_DISPLAY,
+            { "Trade Through Exempt",
+              "iexequities.deepplus.tradethroughexempt",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_MASK,
-              IEXEQUITIES_DEEPPLUS_TRADE_THROUGH_EXEMPT_DESCRIPTION,
+              0x10,
+              "Trade is not subject to Rule 611",
               HFILL } },
         { &hf_iexequities_deepplus_unused_3,
-            { IEXEQUITIES_DEEPPLUS_UNUSED_3_NAME,
-              IEXEQUITIES_DEEPPLUS_UNUSED_3_FILTER,
-              IEXEQUITIES_DEEPPLUS_UNUSED_3_TYPE,
-              IEXEQUITIES_DEEPPLUS_UNUSED_3_DISPLAY,
+            { "Unused 3",
+              "iexequities.deepplus.unused3",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_UNUSED_3_MASK,
-              IEXEQUITIES_DEEPPLUS_UNUSED_3_DESCRIPTION,
+              0x07,
+              "Unused",
               HFILL } },
         { &hf_iexequities_deepplus_unused_5,
-            { IEXEQUITIES_DEEPPLUS_UNUSED_5_NAME,
-              IEXEQUITIES_DEEPPLUS_UNUSED_5_FILTER,
-              IEXEQUITIES_DEEPPLUS_UNUSED_5_TYPE,
-              IEXEQUITIES_DEEPPLUS_UNUSED_5_DISPLAY,
+            { "Unused 5",
+              "iexequities.deepplus.unused5",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_UNUSED_5_MASK,
-              IEXEQUITIES_DEEPPLUS_UNUSED_5_DESCRIPTION,
+              0x1F,
+              "Unused",
               HFILL } },
         { &hf_iexequities_deepplus_unused_7,
-            { IEXEQUITIES_DEEPPLUS_UNUSED_7_NAME,
-              IEXEQUITIES_DEEPPLUS_UNUSED_7_FILTER,
-              IEXEQUITIES_DEEPPLUS_UNUSED_7_TYPE,
-              IEXEQUITIES_DEEPPLUS_UNUSED_7_DISPLAY,
+            { "Unused 7",
+              "iexequities.deepplus.unused7",
+              FT_UINT8,
+              BASE_DEC,
               NULL,
-              IEXEQUITIES_DEEPPLUS_UNUSED_7_MASK,
-              IEXEQUITIES_DEEPPLUS_UNUSED_7_DESCRIPTION,
+              0xFE,
+              "Unused",
               HFILL } },
         { &hf_iexequities_deepplus_when_issued,
-            { IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_NAME,
-              IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_FILTER,
-              IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_TYPE,
-              IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_DISPLAY,
+            { "When Issued",
+              "iexequities.deepplus.whenissued",
+              FT_BOOLEAN,
+              8,
               NULL,
-              IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_MASK,
-              IEXEQUITIES_DEEPPLUS_WHEN_ISSUED_DESCRIPTION,
+              0x40,
+              "Symbol is a when issued security",
               HFILL } },
 
         /* Bitfields */
         { &hf_iexequities_deepplus_security_directory_flags,
-            { IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_NAME,
-              IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_FILTER,
-              IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_TYPE,
-              IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_DISPLAY,
+            { "Security Directory Flags",
+              "iexequities.deepplus.securitydirectoryflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SECURITY_DIRECTORY_FLAGS_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_iexequities_deepplus_modify_flags,
-            { IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_NAME,
-              IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_FILTER,
-              IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_TYPE,
-              IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_DISPLAY,
+            { "Modify Flags",
+              "iexequities.deepplus.modifyflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              IEXEQUITIES_DEEPPLUS_MODIFY_FLAGS_MASK,
+              0x0,
               NULL,
               HFILL } },
         { &hf_iexequities_deepplus_sale_condition_flags,
-            { IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_NAME,
-              IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_FILTER,
-              IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_TYPE,
-              IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_DISPLAY,
+            { "Sale Condition Flags",
+              "iexequities.deepplus.saleconditionflags",
+              FT_UINT8,
+              BASE_HEX,
               NULL,
-              IEXEQUITIES_DEEPPLUS_SALE_CONDITION_FLAGS_MASK,
+              0x0,
               NULL,
               HFILL } },
     };
@@ -2190,14 +1818,14 @@ proto_register_iexequities_deepplus(void)
 
     static ei_register_info ei[] = {
         { &ei_iexequities_deepplus_length,
-            { IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_FILTER,
-              IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_GROUP,
-              IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_SEVERITY,
-              IEXEQUITIES_DEEPPLUS_LENGTH_EXPERT_SUMMARY,
+            { "iexequities.deepplus.length.invalid",
+              PI_MALFORMED,
+              PI_ERROR,
+              "Message length does not account for the parsed fields",
               EXPFILL } },
     };
 
-    proto_iexequities_deepplus = proto_register_protocol(IEXEQUITIES_DEEPPLUS_PROTOCOL_NAME, IEXEQUITIES_DEEPPLUS_PROTOCOL_SHORT, IEXEQUITIES_DEEPPLUS_PROTOCOL_FILTER);
+    proto_iexequities_deepplus = proto_register_protocol("IEX DEEP Plus", "IEXEQUITIES/DEEPPLUS", "iexequities.deepplus");
 
     proto_register_field_array(proto_iexequities_deepplus, hf, array_length(hf));
     proto_register_subtree_array(ett, array_length(ett));
@@ -2209,59 +1837,59 @@ proto_register_iexequities_deepplus(void)
 
     prefs_register_enum_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_VERSION_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_VERSION_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_VERSION_PREFERENCE_DESCRIPTION,
+        "version",
+        "Protocol version",
+        "Version used when dissecting, Automatic selects by the packet send time",
         &iexequities_deepplus_pref_version,
         iexequities_deepplus_pref_version_vals,
         false);
 
     prefs_register_enum_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_ENVIRONMENT_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_ENVIRONMENT_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_ENVIRONMENT_PREFERENCE_DESCRIPTION,
+        "environment",
+        "Environment",
+        "Environment the capture was taken in, Automatic resolves it from the destination endpoint",
         &iexequities_deepplus_pref_environment,
         iexequities_deepplus_environment_vals,
         false);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_SHOW_HEADERS_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_SHOW_HEADERS_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_SHOW_HEADERS_PREFERENCE_DESCRIPTION,
+        "show.headers",
+        "Show Headers",
+        "Show Headers in the protocol tree",
         &iexequities_deepplus_show_headers);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_SHOW_APPLICATION_MESSAGES_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_SHOW_APPLICATION_MESSAGES_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_SHOW_APPLICATION_MESSAGES_PREFERENCE_DESCRIPTION,
+        "show.applicationmessages",
+        "Show Application Messages",
+        "Show Application Messages in the protocol tree",
         &iexequities_deepplus_show_application_messages);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_SHOW_PADDING_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_SHOW_PADDING_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_SHOW_PADDING_PREFERENCE_DESCRIPTION,
+        "show.padding",
+        "Show Padding",
+        "Show padding bytes in the protocol tree",
         &iexequities_deepplus_show_padding);
 
     prefs_register_uint_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_DECIMAL_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_DECIMAL_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_DECIMAL_PREFERENCE_DESCRIPTION,
+        "decimal.places",
+        "Decimal places",
+        "Decimal places shown for scaled fields, the default is the full wire precision",
         10,
         &iexequities_deepplus_pref_decimal_places);
 
     prefs_register_bool_preference(
         preferences,
-        IEXEQUITIES_DEEPPLUS_INDEXES_PREFERENCE_NAME,
-        IEXEQUITIES_DEEPPLUS_INDEXES_PREFERENCE_TITLE,
-        IEXEQUITIES_DEEPPLUS_INDEXES_PREFERENCE_DESCRIPTION,
+        "show.indexes",
+        "Show Indexes",
+        "Number the entries of a repeating group in the protocol tree",
         &iexequities_deepplus_pref_show_indexes);
 
-    iexequities_deepplus_handle = register_dissector(IEXEQUITIES_DEEPPLUS_PROTOCOL_FILTER, dissect_iexequities_deepplus, proto_iexequities_deepplus);
+    iexequities_deepplus_handle = register_dissector("iexequities.deepplus", dissect_iexequities_deepplus, proto_iexequities_deepplus);
 }
 
 void
