@@ -620,10 +620,6 @@ static int globex_mdp3_pref_version = GLOBEX_MDP3_VERSION_AUTOMATIC;
 #define GLOBEX_MDP3_EFFECTIVE_1_6 UINT64_C(1452297600) /* 2016-01-09 */
 
 /* Show preferences, one per message and struct */
-
-
-
-
 static bool globex_mdp3_show_headers = true;
 static bool globex_mdp3_show_schema_messages = true;
 static bool globex_mdp3_show_application_messages = true;

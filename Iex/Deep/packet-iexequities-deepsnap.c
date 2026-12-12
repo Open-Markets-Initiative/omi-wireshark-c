@@ -167,8 +167,6 @@ static int iexequities_deepsnap_pref_version = IEXEQUITIES_DEEPSNAP_VERSION_AUTO
 /* Version effective times, seconds since the unix epoch */
 
 /* Show preferences, one per message and struct */
-
-
 static bool iexequities_deepsnap_show_headers = true;
 static bool iexequities_deepsnap_show_application_messages = true;
 

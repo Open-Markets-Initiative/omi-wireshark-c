@@ -177,8 +177,6 @@ static const enum_val_t iexequities_deepplus_environment_vals[] = {
 static int iexequities_deepplus_pref_environment = IEXEQUITIES_DEEPPLUS_ENVIRONMENT_AUTOMATIC;
 
 /* Show preferences, one per message and struct */
-
-
 static bool iexequities_deepplus_show_headers = true;
 static bool iexequities_deepplus_show_application_messages = true;
 

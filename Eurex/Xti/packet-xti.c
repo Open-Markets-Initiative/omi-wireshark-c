@@ -702,9 +702,6 @@ static int xti_pref_version = XTI_VERSION_AUTOMATIC;
 #define XTI_EFFECTIVE_6_0 UINT64_C(1512345600) /* 2017-12-04 */
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool xti_show_headers = true;
 static bool xti_show_application_messages = true;
 static bool xti_show_structs = true;

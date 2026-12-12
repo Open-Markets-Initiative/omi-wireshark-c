@@ -262,9 +262,6 @@ static int coinbasederivatives_marketdataapi_pref_version = COINBASEDERIVATIVES_
 #define COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_3 UINT64_C(1624838400) /* 2021-06-28 */
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool coinbasederivatives_marketdataapi_show_headers = true;
 static bool coinbasederivatives_marketdataapi_show_application_messages = true;
 static bool coinbasederivatives_marketdataapi_show_structs = true;

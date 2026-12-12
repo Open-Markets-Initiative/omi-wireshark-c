@@ -301,9 +301,6 @@ static int deribit_ordersapi_pref_version = DERIBIT_ORDERSAPI_VERSION_AUTOMATIC;
 #define DERIBIT_ORDERSAPI_EFFECTIVE_1_0 UINT64_C(1778025600) /* 2026-05-06 */
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool deribit_ordersapi_show_headers = true;
 static bool deribit_ordersapi_show_application_messages = true;
 static bool deribit_ordersapi_show_structs = true;

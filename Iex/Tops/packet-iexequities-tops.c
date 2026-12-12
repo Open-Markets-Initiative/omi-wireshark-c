@@ -203,8 +203,6 @@ static const enum_val_t iexequities_tops_environment_vals[] = {
 static int iexequities_tops_pref_environment = IEXEQUITIES_TOPS_ENVIRONMENT_AUTOMATIC;
 
 /* Show preferences, one per message and struct */
-
-
 static bool iexequities_tops_show_headers = true;
 static bool iexequities_tops_show_application_messages = true;
 

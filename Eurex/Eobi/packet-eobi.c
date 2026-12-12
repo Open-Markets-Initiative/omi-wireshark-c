@@ -402,9 +402,6 @@ static const enum_val_t eobi_environment_vals[] = {
 static int eobi_pref_environment = EOBI_ENVIRONMENT_AUTOMATIC;
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool eobi_show_structs = true;
 static bool eobi_show_application_messages = true;
 static bool eobi_show_headers = true;

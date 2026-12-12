@@ -908,9 +908,6 @@ static int eti_pref_version = ETI_VERSION_AUTOMATIC;
 #define ETI_EFFECTIVE_5_0 UINT64_C(1497830400) /* 2017-06-19 */
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool eti_show_headers = true;
 static bool eti_show_application_messages = true;
 static bool eti_show_structs = true;

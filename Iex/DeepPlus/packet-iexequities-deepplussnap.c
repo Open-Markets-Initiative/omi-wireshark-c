@@ -160,8 +160,6 @@ static int iexequities_deepplussnap_pref_version = IEXEQUITIES_DEEPPLUSSNAP_VERS
 /* Version effective times, seconds since the unix epoch */
 
 /* Show preferences, one per message and struct */
-
-
 static bool iexequities_deepplussnap_show_headers = true;
 static bool iexequities_deepplussnap_show_application_messages = true;
 

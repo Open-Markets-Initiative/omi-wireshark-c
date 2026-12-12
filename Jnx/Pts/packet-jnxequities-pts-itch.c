@@ -158,9 +158,6 @@ static int jnxequities_pts_itch_pref_version = JNXEQUITIES_PTS_ITCH_VERSION_AUTO
 /* Version effective times, seconds since the unix epoch */
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool jnxequities_pts_itch_show_headers = true;
 static bool jnxequities_pts_itch_show_session_messages = true;
 static bool jnxequities_pts_itch_show_application_messages = true;

@@ -228,10 +228,6 @@ static int coinbasederivatives_ordersapi_pref_version = COINBASEDERIVATIVES_ORDE
 #define COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_4 UINT64_C(1595808000) /* 2020-07-27 */
 
 /* Show preferences, one per message and struct */
-
-
-
-
 static bool coinbasederivatives_ordersapi_show_headers = true;
 static bool coinbasederivatives_ordersapi_show_schema_messages = true;
 static bool coinbasederivatives_ordersapi_show_application_messages = true;

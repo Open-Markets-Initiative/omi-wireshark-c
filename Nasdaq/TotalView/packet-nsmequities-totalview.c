@@ -348,10 +348,6 @@ static int nsmequities_totalview_pref_version = NSMEQUITIES_TOTALVIEW_VERSION_AU
 #define NSMEQUITIES_TOTALVIEW_EFFECTIVE_2_0 UINT64_C(1041552000) /* 2003-01-03 */
 
 /* Show preferences, one per message and struct */
-
-
-
-
 static bool nsmequities_totalview_show_headers = true;
 static bool nsmequities_totalview_show_session_messages = true;
 static bool nsmequities_totalview_show_application_messages = true;

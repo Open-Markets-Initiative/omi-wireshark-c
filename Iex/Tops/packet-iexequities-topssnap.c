@@ -174,8 +174,6 @@ static int iexequities_topssnap_pref_version = IEXEQUITIES_TOPSSNAP_VERSION_AUTO
 /* Version effective times, seconds since the unix epoch */
 
 /* Show preferences, one per message and struct */
-
-
 static bool iexequities_topssnap_show_headers = true;
 static bool iexequities_topssnap_show_application_messages = true;
 

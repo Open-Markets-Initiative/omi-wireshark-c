@@ -506,9 +506,6 @@ static int globex_ilink3_pref_version = GLOBEX_ILINK3_VERSION_AUTOMATIC;
 #define GLOBEX_ILINK3_EFFECTIVE_8_3 UINT64_C(1578528000) /* 2020-01-09 */
 
 /* Show preferences, one per message and struct */
-
-
-
 static bool globex_ilink3_show_headers = true;
 static bool globex_ilink3_show_application_messages = true;
 static bool globex_ilink3_show_structs = true;

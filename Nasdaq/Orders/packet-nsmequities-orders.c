@@ -251,10 +251,6 @@ static int nsmequities_orders_pref_version = NSMEQUITIES_ORDERS_VERSION_AUTOMATI
 #define NSMEQUITIES_ORDERS_EFFECTIVE_5_0 UINT64_C(1668384000) /* 2022-11-14 */
 
 /* Show preferences, one per message and struct */
-
-
-
-
 static bool nsmequities_orders_show_headers = true;
 static bool nsmequities_orders_show_session_messages = true;
 static bool nsmequities_orders_show_application_messages = true;
