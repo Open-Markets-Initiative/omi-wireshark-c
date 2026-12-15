@@ -6,7 +6,7 @@ Registered as `T7 EOBI` (`EOBI`), display filter `eobi`.
 
 - Transport: UDP
 - Ports: 59000, 59001, 59032, 59033, 59500, 59501, 59532, 59533
-- Broadcast endpoints: 1120 from the connectivity model
+- Broadcast endpoints: 560 from the connectivity model
 - Recognition: UDP by endpoint, environment by endpoint
 
 | Version | Model | Effective |
