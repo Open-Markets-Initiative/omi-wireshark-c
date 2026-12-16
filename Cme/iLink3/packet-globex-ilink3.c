@@ -1,32 +1,30 @@
 // packet-globex-ilink3.c
 /* packet-globex-ilink3.c
- * Routines for Cme iLink3 dissection
+ * Cme iLink3 Wireshark Dissector
  *
- * Aggregated protocol versions: 8.9, 8.8, 8.7, 8.6, 8.5, 8.4, 8.3, 8.2
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: CME Group
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     8.9      Saturday, May 31, 2025
+ *     8.8      Tuesday, May 31, 2022
+ *     8.7      Wednesday, January 6, 2021
+ *     8.6      Tuesday, October 13, 2020
+ *     8.5      Thursday, February 27, 2020
+ *     8.4      Tuesday, February 11, 2020
+ *     8.3      Thursday, January 9, 2020
+ *     8.2      Tuesday, November 5, 2019
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Cme.Globex.iLink3.Sbe.v8.9
- *   Cme.Globex.iLink3.Sbe.v8.8
- *   Cme.Globex.iLink3.Sbe.v8.7
- *   Cme.Globex.iLink3.Sbe.v8.6
- *   Cme.Globex.iLink3.Sbe.v8.5
- *   Cme.Globex.iLink3.Sbe.v8.4
- *   Cme.Globex.iLink3.Sbe.v8.3
- *   Cme.Globex.iLink3.Sbe.v8.2
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -44,6 +42,7 @@
 #include <epan/prefs.h>
 #include <epan/conversation.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_globex_ilink3(void);
 void proto_reg_handoff_globex_ilink3(void);
@@ -3402,6 +3401,16 @@ parse_globex_ilink3_ownership(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
 /* Padding 272 */
 #define GLOBEX_ILINK3_PADDING_272_SIZE 272
 
+static unsigned
+parse_globex_ilink3_padding_272(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (globex_ilink3_show_padding) {
+        proto_tree_add_item(tree, hf_globex_ilink3_padding_272, tvb, offset, GLOBEX_ILINK3_PADDING_272_SIZE, ENC_NA);
+    }
+
+    return offset + GLOBEX_ILINK3_PADDING_272_SIZE;
+}
+
 /* Party Detail Definition Status */
 #define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_FIX  1879
 #define GLOBEX_ILINK3_PARTY_DETAIL_DEFINITION_STATUS_SIZE 1
@@ -5794,9 +5803,11 @@ dissect_globex_ilink3_quote_entries_group(tvbuff_t *tvb, packet_info *pinfo, pro
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_entries_group, &item, "Quote Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_entries_group, &item, "Quote Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_entries_group, &item, "Quote Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_entries_group, &item, "Quote Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -5876,9 +5887,11 @@ dissect_globex_ilink3_party_details_group(tvbuff_t *tvb, packet_info *pinfo, pro
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_party_details_group, &item, "Party Details Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_party_details_group, &item, "Party Details Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_party_details_group, &item, "Party Details Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_party_details_group, &item, "Party Details Group");
+        }
     }
 
     unsigned start = offset;
@@ -5926,9 +5939,11 @@ dissect_globex_ilink3_trd_reg_publications_group(tvbuff_t *tvb, packet_info *pin
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_trd_reg_publications_group, &item, "Trd Reg Publications Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_trd_reg_publications_group, &item, "Trd Reg Publications Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_trd_reg_publications_group, &item, "Trd Reg Publications Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_trd_reg_publications_group, &item, "Trd Reg Publications Group");
+        }
     }
 
     unsigned start = offset;
@@ -5997,9 +6012,11 @@ dissect_globex_ilink3_quote_cancel_entries_group(tvbuff_t *tvb, packet_info *pin
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_entries_group, &item, "Quote Cancel Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_entries_group, &item, "Quote Cancel Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_entries_group, &item, "Quote Cancel Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_entries_group, &item, "Quote Cancel Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -6047,9 +6064,11 @@ dissect_globex_ilink3_quote_cancel_sets_group(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_sets_group, &item, "Quote Cancel Sets Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_sets_group, &item, "Quote Cancel Sets Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_sets_group, &item, "Quote Cancel Sets Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_sets_group, &item, "Quote Cancel Sets Group");
+        }
     }
 
     unsigned start = offset;
@@ -6173,9 +6192,11 @@ dissect_globex_ilink3_requesting_party_ids_group(tvbuff_t *tvb, packet_info *pin
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_requesting_party_ids_group, &item, "Requesting Party Ids Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_requesting_party_ids_group, &item, "Requesting Party Ids Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_requesting_party_ids_group, &item, "Requesting Party Ids Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_requesting_party_ids_group, &item, "Requesting Party Ids Group");
+        }
     }
 
     unsigned start = offset;
@@ -6224,9 +6245,11 @@ dissect_globex_ilink3_party_ids_group(tvbuff_t *tvb, packet_info *pinfo, proto_t
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_party_ids_group, &item, "Party Ids Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_party_ids_group, &item, "Party Ids Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_party_ids_group, &item, "Party Ids Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_party_ids_group, &item, "Party Ids Group");
+        }
     }
 
     unsigned start = offset;
@@ -6315,9 +6338,11 @@ dissect_globex_ilink3_related_sym_group(tvbuff_t *tvb, packet_info *pinfo, proto
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group, &item, "Related Sym Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group, &item, "Related Sym Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group, &item, "Related Sym Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group, &item, "Related Sym Group");
+        }
     }
 
     unsigned start = offset;
@@ -6385,9 +6410,11 @@ dissect_globex_ilink3_sides_group(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_sides_group, &item, "Sides Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_sides_group, &item, "Sides Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_sides_group, &item, "Sides Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_sides_group, &item, "Sides Group");
+        }
     }
 
     unsigned start = offset;
@@ -6461,9 +6488,11 @@ dissect_globex_ilink3_request_legs_group(tvbuff_t *tvb, packet_info *pinfo, prot
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_request_legs_group, &item, "Request Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_request_legs_group, &item, "Request Legs Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_request_legs_group, &item, "Request Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_request_legs_group, &item, "Request Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -6549,9 +6578,11 @@ dissect_globex_ilink3_broken_dates_request_group(tvbuff_t *tvb, packet_info *pin
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_request_group, &item, "Broken Dates Request Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_request_group, &item, "Broken Dates Request Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_request_group, &item, "Broken Dates Request Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_request_group, &item, "Broken Dates Request Group");
+        }
     }
 
     unsigned start = offset;
@@ -6642,9 +6673,11 @@ dissect_globex_ilink3_mass_quote_request_entries_group(tvbuff_t *tvb, packet_inf
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_request_entries_group, &item, "Mass Quote Request Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_request_entries_group, &item, "Mass Quote Request Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_request_entries_group, &item, "Mass Quote Request Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_request_entries_group, &item, "Mass Quote Request Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -6714,9 +6747,11 @@ dissect_globex_ilink3_quote_cancel_by_set_entries_group(tvbuff_t *tvb, packet_in
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_set_entries_group, &item, "Quote Cancel By Set Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_set_entries_group, &item, "Quote Cancel By Set Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_set_entries_group, &item, "Quote Cancel By Set Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_set_entries_group, &item, "Quote Cancel By Set Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -6781,9 +6816,11 @@ dissect_globex_ilink3_quote_cancel_by_group_entries_group(tvbuff_t *tvb, packet_
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_group_entries_group, &item, "Quote Cancel By Group Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_group_entries_group, &item, "Quote Cancel By Group Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_group_entries_group, &item, "Quote Cancel By Group Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_group_entries_group, &item, "Quote Cancel By Group Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -6847,9 +6884,11 @@ dissect_globex_ilink3_quote_cancel_by_instrument_entries_group(tvbuff_t *tvb, pa
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_instrument_entries_group, &item, "Quote Cancel By Instrument Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_instrument_entries_group, &item, "Quote Cancel By Instrument Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_instrument_entries_group, &item, "Quote Cancel By Instrument Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_by_instrument_entries_group, &item, "Quote Cancel By Instrument Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -7322,9 +7361,11 @@ dissect_globex_ilink3_fills_group(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_fills_group, &item, "Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_fills_group, &item, "Fills Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_fills_group, &item, "Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_fills_group, &item, "Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -7374,9 +7415,11 @@ dissect_globex_ilink3_outright_order_events_group(tvbuff_t *tvb, packet_info *pi
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group, &item, "Outright Order Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group, &item, "Outright Order Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group, &item, "Outright Order Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group, &item, "Outright Order Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -7550,9 +7593,11 @@ dissect_globex_ilink3_trade_legs_group(tvbuff_t *tvb, packet_info *pinfo, proto_
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_trade_legs_group, &item, "Trade Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_trade_legs_group, &item, "Trade Legs Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_trade_legs_group, &item, "Trade Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_trade_legs_group, &item, "Trade Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -7604,9 +7649,11 @@ dissect_globex_ilink3_spread_order_events_group(tvbuff_t *tvb, packet_info *pinf
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_order_events_group, &item, "Spread Order Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_order_events_group, &item, "Spread Order Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_order_events_group, &item, "Spread Order Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_order_events_group, &item, "Spread Order Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -7837,9 +7884,11 @@ dissect_globex_ilink3_spread_leg_order_events_group(tvbuff_t *tvb, packet_info *
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group, &item, "Spread Leg Order Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group, &item, "Spread Leg Order Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group, &item, "Spread Leg Order Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group, &item, "Spread Leg Order Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -8157,9 +8206,11 @@ dissect_globex_ilink3_quote_ack_entries_group(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_ack_entries_group, &item, "Quote Ack Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_ack_entries_group, &item, "Quote Ack Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_ack_entries_group, &item, "Quote Ack Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_ack_entries_group, &item, "Quote Ack Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -8282,9 +8333,11 @@ dissect_globex_ilink3_outright_trade_events_group(tvbuff_t *tvb, packet_info *pi
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group, &item, "Outright Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group, &item, "Outright Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group, &item, "Outright Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group, &item, "Outright Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -8382,9 +8435,11 @@ dissect_globex_ilink3_trade_addendum_legs_group(tvbuff_t *tvb, packet_info *pinf
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_trade_addendum_legs_group, &item, "Trade Addendum Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_trade_addendum_legs_group, &item, "Trade Addendum Legs Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_trade_addendum_legs_group, &item, "Trade Addendum Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_trade_addendum_legs_group, &item, "Trade Addendum Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -8438,9 +8493,11 @@ dissect_globex_ilink3_spread_trade_events_group(tvbuff_t *tvb, packet_info *pinf
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group, &item, "Spread Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group, &item, "Spread Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group, &item, "Spread Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group, &item, "Spread Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -8530,9 +8587,11 @@ dissect_globex_ilink3_spread_leg_trade_events_group(tvbuff_t *tvb, packet_info *
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group, &item, "Spread Leg Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group, &item, "Spread Leg Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group, &item, "Spread Leg Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group, &item, "Spread Leg Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -8649,9 +8708,11 @@ dissect_globex_ilink3_response_legs_group(tvbuff_t *tvb, packet_info *pinfo, pro
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_response_legs_group, &item, "Response Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_response_legs_group, &item, "Response Legs Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_response_legs_group, &item, "Response Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_response_legs_group, &item, "Response Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -8702,9 +8763,11 @@ dissect_globex_ilink3_broken_dates_response_group(tvbuff_t *tvb, packet_info *pi
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_response_group, &item, "Broken Dates Response Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_response_group, &item, "Broken Dates Response Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_response_group, &item, "Broken Dates Response Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_broken_dates_response_group, &item, "Broken Dates Response Group");
+        }
     }
 
     unsigned start = offset;
@@ -8792,9 +8855,11 @@ dissect_globex_ilink3_affected_orders_group(tvbuff_t *tvb, packet_info *pinfo, p
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_affected_orders_group, &item, "Affected Orders Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_affected_orders_group, &item, "Affected Orders Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_affected_orders_group, &item, "Affected Orders Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_affected_orders_group, &item, "Affected Orders Group");
+        }
     }
 
     unsigned start = offset;
@@ -8880,9 +8945,11 @@ dissect_globex_ilink3_quote_cancel_ack_entries_group(tvbuff_t *tvb, packet_info 
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_entries_group, &item, "Quote Cancel Ack Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_entries_group, &item, "Quote Cancel Ack Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_entries_group, &item, "Quote Cancel Ack Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_entries_group, &item, "Quote Cancel Ack Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -8931,9 +8998,11 @@ dissect_globex_ilink3_quote_cancel_ack_sets_group(tvbuff_t *tvb, packet_info *pi
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_sets_group, &item, "Quote Cancel Ack Sets Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_sets_group, &item, "Quote Cancel Ack Sets Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_sets_group, &item, "Quote Cancel Ack Sets Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_quote_cancel_ack_sets_group, &item, "Quote Cancel Ack Sets Group");
+        }
     }
 
     unsigned start = offset;
@@ -9013,9 +9082,11 @@ dissect_globex_ilink3_mass_quote_response_entries_group(tvbuff_t *tvb, packet_in
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_response_entries_group, &item, "Mass Quote Response Entries Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_response_entries_group, &item, "Mass Quote Response Entries Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_response_entries_group, &item, "Mass Quote Response Entries Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_mass_quote_response_entries_group, &item, "Mass Quote Response Entries Group");
+        }
     }
 
     unsigned start = offset;
@@ -9438,9 +9509,11 @@ dissect_globex_ilink3_spread_leg_order_events_group_v88(tvbuff_t *tvb, packet_in
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group_v88, &item, "Spread Leg Order Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group_v88, &item, "Spread Leg Order Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group_v88, &item, "Spread Leg Order Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_order_events_group_v88, &item, "Spread Leg Order Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -9794,9 +9867,11 @@ dissect_globex_ilink3_spread_leg_trade_events_group_v88(tvbuff_t *tvb, packet_in
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v88, &item, "Spread Leg Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v88, &item, "Spread Leg Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v88, &item, "Spread Leg Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v88, &item, "Spread Leg Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -12075,9 +12150,11 @@ dissect_globex_ilink3_outright_order_events_group_v85(tvbuff_t *tvb, packet_info
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group_v85, &item, "Outright Order Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group_v85, &item, "Outright Order Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group_v85, &item, "Outright Order Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_order_events_group_v85, &item, "Outright Order Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -12418,9 +12495,11 @@ dissect_globex_ilink3_outright_trade_events_group_v85(tvbuff_t *tvb, packet_info
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v85, &item, "Outright Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v85, &item, "Outright Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v85, &item, "Outright Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v85, &item, "Outright Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -13733,9 +13812,11 @@ dissect_globex_ilink3_related_sym_group_v83(tvbuff_t *tvb, packet_info *pinfo, p
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group_v83, &item, "Related Sym Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group_v83, &item, "Related Sym Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group_v83, &item, "Related Sym Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_related_sym_group_v83, &item, "Related Sym Group");
+        }
     }
 
     unsigned start = offset;
@@ -14671,7 +14752,7 @@ dissect_globex_ilink3_party_details_definition_request_v82(tvbuff_t *tvb, packet
     offset = parse_globex_ilink3_cust_order_handling_inst(tvb, pinfo, tree, offset);
     offset = parse_globex_ilink3_executor(tvb, pinfo, tree, offset);
     offset = parse_globex_ilink3_idm_short_code(tvb, pinfo, tree, offset);
-    if (globex_ilink3_show_padding) { proto_tree_add_item(tree, hf_globex_ilink3_padding_272, tvb, offset, GLOBEX_ILINK3_PADDING_272_SIZE, ENC_NA); } offset += GLOBEX_ILINK3_PADDING_272_SIZE;
+    offset = parse_globex_ilink3_padding_272(tvb, pinfo, tree, offset);
     offset = dissect_globex_ilink3_party_details_groups(tvb, pinfo, tree, offset);
     offset = dissect_globex_ilink3_trd_reg_publications_groups(tvb, pinfo, tree, offset);
 
@@ -15426,9 +15507,11 @@ dissect_globex_ilink3_outright_trade_events_group_v82(tvbuff_t *tvb, packet_info
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v82, &item, "Outright Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v82, &item, "Outright Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v82, &item, "Outright Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_outright_trade_events_group_v82, &item, "Outright Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -15522,9 +15605,11 @@ dissect_globex_ilink3_spread_trade_events_group_v82(tvbuff_t *tvb, packet_info *
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group_v82, &item, "Spread Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group_v82, &item, "Spread Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group_v82, &item, "Spread Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_trade_events_group_v82, &item, "Spread Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -15608,9 +15693,11 @@ dissect_globex_ilink3_spread_leg_trade_events_group_v82(tvbuff_t *tvb, packet_in
     proto_tree *group = tree;
 
     if (globex_ilink3_show_structs) {
-        group = globex_ilink3_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v82, &item, "Spread Leg Trade Events Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v82, &item, "Spread Leg Trade Events Group");
+        if (globex_ilink3_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v82, &item, "Spread Leg Trade Events Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_globex_ilink3_spread_leg_trade_events_group_v82, &item, "Spread Leg Trade Events Group");
+        }
     }
 
     unsigned start = offset;
@@ -17397,7 +17484,11 @@ globex_ilink3_role(packet_info *pinfo)
         first = !first;
     }
 
-    return first ? GLOBEX_ILINK3_ROLE_INITIATOR : GLOBEX_ILINK3_ROLE_ACCEPTOR;
+    if (first) {
+        return GLOBEX_ILINK3_ROLE_INITIATOR;
+    }
+
+    return GLOBEX_ILINK3_ROLE_ACCEPTOR;
 }
 
 /* Swap the resolved sides of the frame's conversation */
@@ -17418,9 +17509,11 @@ dissect_globex_ilink3_client_packet_message(tvbuff_t *tvb, packet_info *pinfo, p
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = globex_ilink3_client_packet_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length, ett_globex_ilink3_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (globex_ilink3_client_packet_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length, ett_globex_ilink3_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -17455,7 +17548,7 @@ dissect_globex_ilink3_client_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -17468,7 +17561,7 @@ dissect_globex_ilink3_client_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -17476,7 +17569,7 @@ dissect_globex_ilink3_client_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }
@@ -17495,9 +17588,11 @@ dissect_globex_ilink3_client_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     col_append_sep_str(pinfo->cinfo, COL_INFO, ", ", "Client");
 
     uint64_t seconds = (uint64_t)pinfo->abs_ts.secs;
-    int declared = tvb_captured_length(tvb) >= 12
-        ? (int)tvb_get_letohs(tvb, 10)
-        : -1;
+    int declared = -1;
+
+    if (tvb_captured_length(tvb) >= 12) {
+        declared = (int)tvb_get_letohs(tvb, 10);
+    }
     int version = globex_ilink3_version(seconds, declared);
 
     proto_item_append_text(item, " %s", globex_ilink3_version_name(version));
@@ -17519,9 +17614,11 @@ dissect_globex_ilink3_server_packet_message(tvbuff_t *tvb, packet_info *pinfo, p
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = globex_ilink3_server_packet_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length, ett_globex_ilink3_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (globex_ilink3_server_packet_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length, ett_globex_ilink3_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -17556,7 +17653,7 @@ dissect_globex_ilink3_server_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -17569,7 +17666,7 @@ dissect_globex_ilink3_server_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -17577,7 +17674,7 @@ dissect_globex_ilink3_server_packet_messages(tvbuff_t *tvb, packet_info *pinfo, 
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }
@@ -17596,9 +17693,11 @@ dissect_globex_ilink3_server_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     col_append_sep_str(pinfo->cinfo, COL_INFO, ", ", "Server");
 
     uint64_t seconds = (uint64_t)pinfo->abs_ts.secs;
-    int declared = tvb_captured_length(tvb) >= 12
-        ? (int)tvb_get_letohs(tvb, 10)
-        : -1;
+    int declared = -1;
+
+    if (tvb_captured_length(tvb) >= 12) {
+        declared = (int)tvb_get_letohs(tvb, 10);
+    }
     int version = globex_ilink3_version(seconds, declared);
 
     proto_item_append_text(item, " %s", globex_ilink3_version_name(version));

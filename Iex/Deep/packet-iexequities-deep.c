@@ -1,26 +1,24 @@
 // packet-iexequities-deep.c
 /* packet-iexequities-deep.c
- * Routines for IEX DEEP dissection
+ * IEX DEEP Wireshark Dissector
  *
- * Aggregated protocol versions: 1.08, 1.06
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Investors Exchange
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.08     Tuesday, February 27, 2018
+ *     1.06     Tuesday, February 27, 2018
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Iex.IexEquities.Deep.IexTp.v1.08
- *   Iex.IexEquities.Deep.IexTp.v1.06
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -37,6 +35,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_iexequities_deep(void);
 void proto_reg_handoff_iexequities_deep(void);
@@ -746,6 +745,16 @@ parse_iexequities_deep_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, pr
 /* Reserved */
 #define IEXEQUITIES_DEEP_RESERVED_SIZE 1
 
+static unsigned
+parse_iexequities_deep_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (iexequities_deep_show_padding) {
+        proto_tree_add_item(tree, hf_iexequities_deep_reserved, tvb, offset, IEXEQUITIES_DEEP_RESERVED_SIZE, ENC_NA);
+    }
+
+    return offset + IEXEQUITIES_DEEP_RESERVED_SIZE;
+}
+
 /* Retail Liquidity Indicator */
 #define IEXEQUITIES_DEEP_RETAIL_LIQUIDITY_INDICATOR_SIZE 1
 
@@ -1397,7 +1406,7 @@ dissect_iexequities_deep_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
         ett_iexequities_deep_header, NULL, "Iextp Header");
 
     offset = parse_iexequities_deep_version(tvb, pinfo, header, offset);
-    if (iexequities_deep_show_padding) { proto_tree_add_item(header, hf_iexequities_deep_reserved, tvb, offset, IEXEQUITIES_DEEP_RESERVED_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEP_RESERVED_SIZE;
+    offset = parse_iexequities_deep_reserved(tvb, pinfo, header, offset);
     offset = parse_iexequities_deep_message_protocol_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_deep_channel_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_deep_session_id(tvb, pinfo, header, offset);
@@ -1422,9 +1431,11 @@ dissect_iexequities_deep_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = iexequities_deep_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_DEEP_MESSAGE_ADJUSTMENT, ett_iexequities_deep_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (iexequities_deep_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_DEEP_MESSAGE_ADJUSTMENT, ett_iexequities_deep_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -1486,7 +1497,7 @@ dissect_iexequities_deep(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, vo
         return tvb_captured_length(tvb);
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u IEXTP %s", count, count == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u IEXTP %s", count, plurality(count, "Message", "Messages"));
 
     position = dissect_iexequities_deep_messages(tvb, pinfo, packet, position, count, parse);
 

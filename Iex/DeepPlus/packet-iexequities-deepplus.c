@@ -1,26 +1,24 @@
 // packet-iexequities-deepplus.c
 /* packet-iexequities-deepplus.c
- * Routines for IEX DEEP Plus dissection
+ * IEX DEEP Plus Wireshark Dissector
  *
- * Aggregated protocol versions: 1.05, 1.01
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Investors Exchange
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.05     Friday, August 21, 2026
+ *     1.01     Monday, September 30, 2024
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Iex.IexEquities.DeepPlus.IexTp.v1.05
- *   Iex.IexEquities.DeepPlus.IexTp.v1.01
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -37,6 +35,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_iexequities_deepplus(void);
 void proto_reg_handoff_iexequities_deepplus(void);
@@ -592,8 +591,28 @@ parse_iexequities_deepplus_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 /* Reserved */
 #define IEXEQUITIES_DEEPPLUS_RESERVED_SIZE 1
 
+static unsigned
+parse_iexequities_deepplus_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (iexequities_deepplus_show_padding) {
+        proto_tree_add_item(tree, hf_iexequities_deepplus_reserved, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_SIZE, ENC_NA);
+    }
+
+    return offset + IEXEQUITIES_DEEPPLUS_RESERVED_SIZE;
+}
+
 /* Reserved 1 */
 #define IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE 1
+
+static unsigned
+parse_iexequities_deepplus_reserved_1(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (iexequities_deepplus_show_padding) {
+        proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, ENC_NA);
+    }
+
+    return offset + IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
+}
 
 /* Retail Liquidity Indicator */
 #define IEXEQUITIES_DEEPPLUS_RETAIL_LIQUIDITY_INDICATOR_SIZE 1
@@ -1030,7 +1049,7 @@ dissect_iexequities_deepplus_order_modify(tvbuff_t *tvb, packet_info *pinfo, pro
 static unsigned
 dissect_iexequities_deepplus_order_delete(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    if (iexequities_deepplus_show_padding) { proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
+    offset = parse_iexequities_deepplus_reserved_1(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_timestamp(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_symbol(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_order_id_reference(tvb, pinfo, tree, offset);
@@ -1085,7 +1104,7 @@ dissect_iexequities_deepplus_trade_break(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_iexequities_deepplus_clear_book(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    if (iexequities_deepplus_show_padding) { proto_tree_add_item(tree, hf_iexequities_deepplus_reserved_1, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_1_SIZE;
+    offset = parse_iexequities_deepplus_reserved_1(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_timestamp(tvb, pinfo, tree, offset);
     offset = parse_iexequities_deepplus_symbol(tvb, pinfo, tree, offset);
 
@@ -1220,7 +1239,7 @@ dissect_iexequities_deepplus_header(tvbuff_t *tvb, packet_info *pinfo, proto_tre
         ett_iexequities_deepplus_header, NULL, "Iextp Header");
 
     offset = parse_iexequities_deepplus_version(tvb, pinfo, header, offset);
-    if (iexequities_deepplus_show_padding) { proto_tree_add_item(header, hf_iexequities_deepplus_reserved, tvb, offset, IEXEQUITIES_DEEPPLUS_RESERVED_SIZE, ENC_NA); } offset += IEXEQUITIES_DEEPPLUS_RESERVED_SIZE;
+    offset = parse_iexequities_deepplus_reserved(tvb, pinfo, header, offset);
     offset = parse_iexequities_deepplus_message_protocol_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_deepplus_channel_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_deepplus_session_id(tvb, pinfo, header, offset);
@@ -1245,9 +1264,11 @@ dissect_iexequities_deepplus_message(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = iexequities_deepplus_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_DEEPPLUS_MESSAGE_ADJUSTMENT, ett_iexequities_deepplus_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (iexequities_deepplus_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_DEEPPLUS_MESSAGE_ADJUSTMENT, ett_iexequities_deepplus_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -1309,7 +1330,7 @@ dissect_iexequities_deepplus(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
         return tvb_captured_length(tvb);
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u IEXTP %s", count, count == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u IEXTP %s", count, plurality(count, "Message", "Messages"));
 
     position = dissect_iexequities_deepplus_messages(tvb, pinfo, packet, position, count, parse);
 

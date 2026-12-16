@@ -1,26 +1,24 @@
 // packet-deribit-marketdataapi.c
 /* packet-deribit-marketdataapi.c
- * Routines for Deribit MarketDataApi dissection
+ * Deribit MarketDataApi Wireshark Dissector
  *
- * Aggregated protocol versions: 1.0, 0.1
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Coinbase
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.0      Wednesday, May 6, 2026
+ *     0.1      Friday, September 5, 2025
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Coinbase.Deribit.MarketDataApi.Sbe.v1.0
- *   Coinbase.Deribit.MarketDataApi.Sbe.v0.1
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -38,6 +36,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_deribit_marketdataapi(void);
 void proto_reg_handoff_deribit_marketdataapi(void);
@@ -1040,8 +1039,28 @@ parse_deribit_marketdataapi_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, prot
     return offset + DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE;
 }
 
+static unsigned
+parse_deribit_marketdataapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (deribit_marketdataapi_show_padding) {
+        proto_tree_add_item(tree, hf_deribit_marketdataapi_padding, tvb, offset, DERIBIT_MARKETDATAAPI_PADDING_SIZE, ENC_NA);
+    }
+
+    return offset + DERIBIT_MARKETDATAAPI_PADDING_SIZE;
+}
+
 /* Padding 2 */
 #define DERIBIT_MARKETDATAAPI_PADDING_2_SIZE 2
+
+static unsigned
+parse_deribit_marketdataapi_padding_2(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (deribit_marketdataapi_show_padding) {
+        proto_tree_add_item(tree, hf_deribit_marketdataapi_padding_2, tvb, offset, DERIBIT_MARKETDATAAPI_PADDING_2_SIZE, ENC_NA);
+    }
+
+    return offset + DERIBIT_MARKETDATAAPI_PADDING_2_SIZE;
+}
 
 /* Price */
 #define DERIBIT_MARKETDATAAPI_PRICE_SIZE 8
@@ -1771,9 +1790,11 @@ dissect_deribit_marketdataapi_instrument_definition_message_large_tick_sizes_gro
     proto_tree *group = tree;
 
     if (deribit_marketdataapi_show_structs) {
-        group = deribit_marketdataapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_large_tick_sizes_group, &item, "Instrument Definition Message Large Tick Sizes Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_large_tick_sizes_group, &item, "Instrument Definition Message Large Tick Sizes Group");
+        if (deribit_marketdataapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_large_tick_sizes_group, &item, "Instrument Definition Message Large Tick Sizes Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_large_tick_sizes_group, &item, "Instrument Definition Message Large Tick Sizes Group");
+        }
     }
 
     unsigned start = offset;
@@ -1821,9 +1842,11 @@ dissect_deribit_marketdataapi_instrument_definition_message_legs_group(tvbuff_t 
     proto_tree *group = tree;
 
     if (deribit_marketdataapi_show_structs) {
-        group = deribit_marketdataapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_legs_group, &item, "Instrument Definition Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_legs_group, &item, "Instrument Definition Message Legs Group");
+        if (deribit_marketdataapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_legs_group, &item, "Instrument Definition Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_marketdataapi_instrument_definition_message_legs_group, &item, "Instrument Definition Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -2006,7 +2029,7 @@ dissect_deribit_marketdataapi_block_trade(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_deribit_marketdataapi_implied_volatility(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_taker_flags(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_number_of_legs(tvb, pinfo, tree, offset);
-    if (deribit_marketdataapi_show_padding) { proto_tree_add_item(tree, hf_deribit_marketdataapi_padding_2, tvb, offset, DERIBIT_MARKETDATAAPI_PADDING_2_SIZE, ENC_NA); } offset += DERIBIT_MARKETDATAAPI_PADDING_2_SIZE;
+    offset = parse_deribit_marketdataapi_padding_2(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_execution_timestamp(tvb, pinfo, tree, offset);
 
     return offset;
@@ -2469,9 +2492,11 @@ dissect_deribit_marketdataapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_t
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = deribit_marketdataapi_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length, ett_deribit_marketdataapi_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (deribit_marketdataapi_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length, ett_deribit_marketdataapi_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -2543,7 +2568,7 @@ dissect_deribit_marketdataapi(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
         return tvb_captured_length(tvb);
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", count, count == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", count, plurality(count, "Message", "Messages"));
 
     position = dissect_deribit_marketdataapi_messages(tvb, pinfo, packet, position, count, parse);
 

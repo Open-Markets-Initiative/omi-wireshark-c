@@ -1,30 +1,28 @@
 // packet-coinbasederivatives-ordersapi.c
 /* packet-coinbasederivatives-ordersapi.c
- * Routines for CoinbaseDerivatives OrdersApi dissection
+ * CoinbaseDerivatives OrdersApi Wireshark Dissector
  *
- * Aggregated protocol versions: 1.8, 1.7, 1.6, 1.5, 1.4, 1.3
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Coinbase
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.8      Friday, September 5, 2025
+ *     1.7      Tuesday, July 1, 2025
+ *     1.6      Friday, October 13, 2023
+ *     1.5      Thursday, April 14, 2022
+ *     1.4      Monday, July 27, 2020
+ *     1.3      Monday, July 27, 2020
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Coinbase.CoinbaseDerivatives.OrdersApi.Sbe.v1.8
- *   Coinbase.CoinbaseDerivatives.OrdersApi.Sbe.v1.7
- *   Coinbase.CoinbaseDerivatives.OrdersApi.Sbe.v1.6
- *   Coinbase.CoinbaseDerivatives.OrdersApi.Sbe.v1.5
- *   Coinbase.CoinbaseDerivatives.OrdersApi.Sbe.v1.4
- *   Coinbase.CoinbaseDerivatives.OrdersApi.Sbe.v1.3
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -42,6 +40,7 @@
 #include <epan/prefs.h>
 #include <epan/proto_data.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_coinbasederivatives_ordersapi(void);
 void proto_reg_handoff_coinbasederivatives_ordersapi(void);
@@ -1081,6 +1080,16 @@ parse_coinbasederivatives_ordersapi_order_reject_reason(tvbuff_t *tvb, packet_in
     proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE;
+}
+
+static unsigned
+parse_coinbasederivatives_ordersapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (coinbasederivatives_ordersapi_show_padding) {
+        proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_padding, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PADDING_SIZE, ENC_NA);
+    }
+
+    return offset + COINBASEDERIVATIVES_ORDERSAPI_PADDING_SIZE;
 }
 
 /* Password */
@@ -3546,9 +3555,11 @@ dissect_coinbasederivatives_ordersapi_message(tvbuff_t *tvb, packet_info *pinfo,
 
     proto_item *labelled = NULL;
 
-    proto_tree *message = coinbasederivatives_ordersapi_show(schema_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length, ett_coinbasederivatives_ordersapi_message, &labelled, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (coinbasederivatives_ordersapi_show(schema_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length, ett_coinbasederivatives_ordersapi_message, &labelled, name);
+    }
 
     p_set_proto_data(pinfo->pool, pinfo, proto_coinbasederivatives_ordersapi, 0, labelled);
 
@@ -3594,7 +3605,7 @@ dissect_coinbasederivatives_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo
         if (remaining < 4) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -3607,7 +3618,7 @@ dissect_coinbasederivatives_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -3615,7 +3626,7 @@ dissect_coinbasederivatives_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }

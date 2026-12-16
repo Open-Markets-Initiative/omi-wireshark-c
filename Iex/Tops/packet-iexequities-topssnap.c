@@ -1,25 +1,22 @@
 // packet-iexequities-topssnap.c
 /* packet-iexequities-topssnap.c
- * Routines for IEX TOPS SNAP dissection
+ * IEX TOPS SNAP Wireshark Dissector
  *
- * Aggregated protocol versions: 1.6
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Investors Exchange
+ *   Version: 1.6
+ *   Publication: Tuesday, June 2, 2026
+ *   Specification: IEX TOPS SNAP Specification v1.6.pdf
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Iex.IexEquities.Tops.Snap.v1.6
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -36,6 +33,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_iexequities_topssnap(void);
 void proto_reg_handoff_iexequities_topssnap(void);
@@ -778,6 +776,16 @@ parse_iexequities_topssnap_reject_reason_code(tvbuff_t *tvb, packet_info *pinfo 
 /* Reserved */
 #define IEXEQUITIES_TOPSSNAP_RESERVED_SIZE 1
 
+static unsigned
+parse_iexequities_topssnap_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (iexequities_topssnap_show_padding) {
+        proto_tree_add_item(tree, hf_iexequities_topssnap_reserved, tvb, offset, IEXEQUITIES_TOPSSNAP_RESERVED_SIZE, ENC_NA);
+    }
+
+    return offset + IEXEQUITIES_TOPSSNAP_RESERVED_SIZE;
+}
+
 /* Retail Liquidity Indicator */
 #define IEXEQUITIES_TOPSSNAP_RETAIL_LIQUIDITY_INDICATOR_SIZE 1
 
@@ -1172,7 +1180,7 @@ dissect_iexequities_topssnap_iextp_header(tvbuff_t *tvb, packet_info *pinfo, pro
     unsigned start = offset;
 
     offset = parse_iexequities_topssnap_version(tvb, pinfo, group, offset);
-    if (iexequities_topssnap_show_padding) { proto_tree_add_item(group, hf_iexequities_topssnap_reserved, tvb, offset, IEXEQUITIES_TOPSSNAP_RESERVED_SIZE, ENC_NA); } offset += IEXEQUITIES_TOPSSNAP_RESERVED_SIZE;
+    offset = parse_iexequities_topssnap_reserved(tvb, pinfo, group, offset);
     offset = parse_iexequities_topssnap_message_protocol_id(tvb, pinfo, group, offset);
     offset = parse_iexequities_topssnap_channel_id(tvb, pinfo, group, offset);
     offset = parse_iexequities_topssnap_session_id(tvb, pinfo, group, offset);
@@ -1474,9 +1482,11 @@ dissect_iexequities_topssnap_message(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = iexequities_topssnap_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_TOPSSNAP_MESSAGE_ADJUSTMENT, ett_iexequities_topssnap_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (iexequities_topssnap_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_TOPSSNAP_MESSAGE_ADJUSTMENT, ett_iexequities_topssnap_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -1510,7 +1520,7 @@ dissect_iexequities_topssnap_messages(tvbuff_t *tvb, packet_info *pinfo, proto_t
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -1523,7 +1533,7 @@ dissect_iexequities_topssnap_messages(tvbuff_t *tvb, packet_info *pinfo, proto_t
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -1531,7 +1541,7 @@ dissect_iexequities_topssnap_messages(tvbuff_t *tvb, packet_info *pinfo, proto_t
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SNAP %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }

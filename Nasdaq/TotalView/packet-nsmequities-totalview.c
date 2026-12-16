@@ -1,39 +1,38 @@
 // packet-nsmequities-totalview.c
 /* packet-nsmequities-totalview.c
- * Routines for Nasdaq TotalView Itch dissection
+ * Nasdaq TotalView Itch Wireshark Dissector
  *
- * Aggregated protocol versions: 5.0.2026, 5.0.2023, 5.0.2022, 5.0.2018, 5.0.2017, 4.1, 3.2, 4.0, 3.1, 3.1.f, 4.0.f, 3.0, 2.0.a, 2.0, 1.0
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: National Association of Securities Dealers Automated Quotations (Nasdaq)
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version   Publication
+ *     5.2       Sunday, February 1, 2026
+ *     5.0.2026  Thursday, June 11, 2026
+ *     5.0.2023  Friday, April 28, 2023
+ *     5.0.2022  Friday, January 7, 2022
+ *     5.0.2018  Saturday, March 3, 2018
+ *     5.0.2017  Tuesday, September 12, 2017
+ *     4.1       Thursday, June 12, 2014
+ *     3.2       Thursday, June 12, 2014
+ *     4.0       Wednesday, October 6, 2010
+ *     3.1       Wednesday, October 6, 2010
+ *     3.1.f     Wednesday, July 8, 2009
+ *     4.0.f     Friday, May 29, 2009
+ *     3.0       Tuesday, September 16, 2008
+ *     2.0.a     Thursday, February 15, 2007
+ *     2.0       Wednesday, August 9, 2006
+ *     1.0       Wednesday, August 9, 2006
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Nasdaq.NsmEquities.TotalView.Itch.v5.0.2026
- *   Nasdaq.NsmEquities.TotalView.Itch.v5.0.2023
- *   Nasdaq.NsmEquities.TotalView.Itch.v5.0.2022
- *   Nasdaq.NsmEquities.TotalView.Itch.v5.0.2018
- *   Nasdaq.NsmEquities.TotalView.Itch.v5.0.2017
- *   Nasdaq.NsmEquities.TotalView.Itch.v4.1
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v3.2
- *   Nasdaq.NsmEquities.TotalView.Itch.v4.0
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v3.1
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v3.1.f
- *   Nasdaq.NsmEquities.TotalView.Itch.v4.0.f
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v3.0
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v2.0.a
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v2.0
- *   Nasdaq.NsmEquities.TotalView.AsciiItch.v1.0
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -52,6 +51,7 @@
 #include <epan/conversation.h>
 #include <epan/proto_data.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_nsmequities_totalview(void);
 void proto_reg_handoff_nsmequities_totalview(void);
@@ -80,6 +80,7 @@ static int hf_nsmequities_totalview_accepted_session;
 static int hf_nsmequities_totalview_accepted_session_v32;
 static int hf_nsmequities_totalview_attribution;
 static int hf_nsmequities_totalview_auction_collar_extension;
+static int hf_nsmequities_totalview_auction_collar_extension_v502026;
 static int hf_nsmequities_totalview_auction_collar_reference_price;
 static int hf_nsmequities_totalview_authenticity;
 static int hf_nsmequities_totalview_breached_level;
@@ -99,6 +100,7 @@ static int hf_nsmequities_totalview_current_reference_price;
 static int hf_nsmequities_totalview_current_reference_price_v32;
 static int hf_nsmequities_totalview_debug_text;
 static int hf_nsmequities_totalview_display;
+static int hf_nsmequities_totalview_elo_flag;
 static int hf_nsmequities_totalview_etp_flag;
 static int hf_nsmequities_totalview_etp_leverage_factor;
 static int hf_nsmequities_totalview_event_code;
@@ -132,6 +134,7 @@ static int hf_nsmequities_totalview_market_category;
 static int hf_nsmequities_totalview_market_code;
 static int hf_nsmequities_totalview_market_maker_mode;
 static int hf_nsmequities_totalview_market_participant_state;
+static int hf_nsmequities_totalview_market_session_indicator;
 static int hf_nsmequities_totalview_match_number;
 static int hf_nsmequities_totalview_match_number_v32;
 static int hf_nsmequities_totalview_match_number_v30;
@@ -148,6 +151,7 @@ static int hf_nsmequities_totalview_mpid;
 static int hf_nsmequities_totalview_nanoseconds;
 static int hf_nsmequities_totalview_near_execution_price;
 static int hf_nsmequities_totalview_near_execution_time;
+static int hf_nsmequities_totalview_near_execution_time_v502026;
 static int hf_nsmequities_totalview_near_price;
 static int hf_nsmequities_totalview_near_price_v32;
 static int hf_nsmequities_totalview_new_order_reference_number;
@@ -233,6 +237,7 @@ static int ett_nsmequities_totalview_timestamp;
 static int ett_nsmequities_totalview_client_packet_header;
 static int ett_nsmequities_totalview_server_packet_header;
 static int ett_nsmequities_totalview_message_header;
+static int ett_nsmequities_totalview_message_header_v502026;
 static int ett_nsmequities_totalview_client_packet_header_v32;
 static int ett_nsmequities_totalview_server_packet_header_v32;
 static int ett_nsmequities_totalview_sequenced_message_header;
@@ -253,24 +258,26 @@ static expert_field ei_nsmequities_totalview_length;
 
 
 #define NSMEQUITIES_TOTALVIEW_VERSION_AUTOMATIC 0
-#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026     1
-#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023     2
-#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2022     3
-#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2018     4
-#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2017     5
-#define NSMEQUITIES_TOTALVIEW_VERSION_4_1     6
-#define NSMEQUITIES_TOTALVIEW_VERSION_3_2     7
-#define NSMEQUITIES_TOTALVIEW_VERSION_4_0     8
-#define NSMEQUITIES_TOTALVIEW_VERSION_3_1     9
-#define NSMEQUITIES_TOTALVIEW_VERSION_3_1_f     10
-#define NSMEQUITIES_TOTALVIEW_VERSION_4_0_f     11
-#define NSMEQUITIES_TOTALVIEW_VERSION_3_0     12
-#define NSMEQUITIES_TOTALVIEW_VERSION_2_0_a     13
-#define NSMEQUITIES_TOTALVIEW_VERSION_2_0     14
-#define NSMEQUITIES_TOTALVIEW_VERSION_1_0     15
+#define NSMEQUITIES_TOTALVIEW_VERSION_5_2     1
+#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026     2
+#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023     3
+#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2022     4
+#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2018     5
+#define NSMEQUITIES_TOTALVIEW_VERSION_5_0_2017     6
+#define NSMEQUITIES_TOTALVIEW_VERSION_4_1     7
+#define NSMEQUITIES_TOTALVIEW_VERSION_3_2     8
+#define NSMEQUITIES_TOTALVIEW_VERSION_4_0     9
+#define NSMEQUITIES_TOTALVIEW_VERSION_3_1     10
+#define NSMEQUITIES_TOTALVIEW_VERSION_3_1_f     11
+#define NSMEQUITIES_TOTALVIEW_VERSION_4_0_f     12
+#define NSMEQUITIES_TOTALVIEW_VERSION_3_0     13
+#define NSMEQUITIES_TOTALVIEW_VERSION_2_0_a     14
+#define NSMEQUITIES_TOTALVIEW_VERSION_2_0     15
+#define NSMEQUITIES_TOTALVIEW_VERSION_1_0     16
 
 static const enum_val_t nsmequities_totalview_pref_version_vals[] = {
     { "automatic", "Automatic (by send time)", NSMEQUITIES_TOTALVIEW_VERSION_AUTOMATIC },
+    { "v5.2", "5.2", NSMEQUITIES_TOTALVIEW_VERSION_5_2 },
     { "v5.0.2026", "5.0.2026", NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026 },
     { "v5.0.2023", "5.0.2023", NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023 },
     { "v5.0.2022", "5.0.2022", NSMEQUITIES_TOTALVIEW_VERSION_5_0_2022 },
@@ -294,6 +301,8 @@ static const char *
 nsmequities_totalview_version_name(int version)
 {
     switch (version) {
+    case NSMEQUITIES_TOTALVIEW_VERSION_5_2:
+        return "5.2";
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026:
         return "5.0.2026";
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023:
@@ -332,6 +341,7 @@ nsmequities_totalview_version_name(int version)
 static int nsmequities_totalview_pref_version = NSMEQUITIES_TOTALVIEW_VERSION_AUTOMATIC;
 
 /* Version effective times, seconds since the unix epoch */
+#define NSMEQUITIES_TOTALVIEW_EFFECTIVE_5_2 UINT64_C(1796515200) /* 2026-12-06 */
 #define NSMEQUITIES_TOTALVIEW_EFFECTIVE_5_0_2026 UINT64_C(1752451200) /* 2025-07-14 */
 #define NSMEQUITIES_TOTALVIEW_EFFECTIVE_5_0_2023 UINT64_C(1682640000) /* 2023-04-28 */
 #define NSMEQUITIES_TOTALVIEW_EFFECTIVE_5_0_2022 UINT64_C(1646611200) /* 2022-03-07 */
@@ -418,6 +428,10 @@ nsmequities_totalview_version(uint64_t seconds)
 {
     if (nsmequities_totalview_pref_version != NSMEQUITIES_TOTALVIEW_VERSION_AUTOMATIC) {
         return nsmequities_totalview_pref_version;
+    }
+
+    if (seconds >= NSMEQUITIES_TOTALVIEW_EFFECTIVE_5_2) {
+        return NSMEQUITIES_TOTALVIEW_VERSION_5_2;
     }
 
     if (seconds >= NSMEQUITIES_TOTALVIEW_EFFECTIVE_5_0_2026) {
@@ -610,9 +624,14 @@ nsmequities_totalview_utc(packet_info *pinfo, uint64_t seconds, uint32_t nanosec
 
     if (midnight == NULL) {
         int64_t settled = (int64_t)pinfo->abs_ts.secs - (int64_t)seconds;
+        int64_t half = 450;
+
+        if (settled < 0) {
+            half = -450;
+        }
 
         midnight = wmem_new0(wmem_file_scope(), int64_t);
-        *midnight = (settled + (settled < 0 ? -450 : 450)) / 900 * 900;
+        *midnight = (settled + half) / 900 * 900;
         p_add_proto_data(wmem_file_scope(), pinfo, proto_nsmequities_totalview, 1, midnight);
     }
 
@@ -711,8 +730,11 @@ nsmequities_totalview_decimal_text(wmem_allocator_t *pool, const char *text)
         return NULL;
     }
 
-    if (*at == '-' || *at == '+') {
-        sign = (*at == '-') ? "-" : "+";
+    if (*at == '-') {
+        sign = "-";
+        at++;
+    } else if (*at == '+') {
+        sign = "+";
         at++;
     }
 
@@ -725,7 +747,11 @@ nsmequities_totalview_decimal_text(wmem_allocator_t *pool, const char *text)
 
     at += zeros;
 
-    return *at == '.' ? wmem_strdup_printf(pool, "%s0%s", sign, at) : wmem_strdup_printf(pool, "%s%s", sign, at);
+    if (*at == '.') {
+        return wmem_strdup_printf(pool, "%s0%s", sign, at);
+    }
+
+    return wmem_strdup_printf(pool, "%s%s", sign, at);
 }
 
 /* Is every byte a space: blank digits, which spell no number */
@@ -937,7 +963,7 @@ parse_nsmequities_totalview_attribution(tvbuff_t *tvb, packet_info *pinfo, proto
 }
 
 /* Auction Collar Extension */
-#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE 4
+#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE 2
 
 static unsigned
 parse_nsmequities_totalview_auction_collar_extension(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
@@ -945,6 +971,17 @@ parse_nsmequities_totalview_auction_collar_extension(tvbuff_t *tvb, packet_info 
     proto_tree_add_item(tree, hf_nsmequities_totalview_auction_collar_extension, tvb, offset, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE, ENC_BIG_ENDIAN);
 
     return offset + NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_SIZE;
+}
+
+/* Auction Collar Extension V502026 */
+#define NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_V502026_SIZE 4
+
+static unsigned
+parse_nsmequities_totalview_auction_collar_extension_v502026(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_auction_collar_extension_v502026, tvb, offset, NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_V502026_SIZE, ENC_BIG_ENDIAN);
+
+    return offset + NSMEQUITIES_TOTALVIEW_AUCTION_COLLAR_EXTENSION_V502026_SIZE;
 }
 
 /* Auction Collar Reference Price */
@@ -1199,8 +1236,8 @@ static const value_string nsmequities_totalview_cross_type_vals[] = {
     { 'O', "Opening" },
     { 'C', "Closing" },
     { 'H', "Halted Or Paused" },
+    { 'I', "Intraday Or Post Close" },
     { 'A', "Extended Close" },
-    { 'I', "Intraday Cross And Post Close Cross" },
     { 'E', "Emc Cross" },
     { 0, NULL }
 };
@@ -1262,6 +1299,24 @@ parse_nsmequities_totalview_display(tvbuff_t *tvb, packet_info *pinfo _U_, proto
     proto_tree_add_item(tree, hf_nsmequities_totalview_display, tvb, offset, NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_DISPLAY_SIZE;
+}
+
+/* Elo Flag */
+#define NSMEQUITIES_TOTALVIEW_ELO_FLAG_SIZE 1
+
+static const value_string nsmequities_totalview_elo_flag_vals[] = {
+    { 'Y', "Elo" },
+    { 'N', "Non Elo" },
+    { ' ', "Not Available" },
+    { 0, NULL }
+};
+
+static unsigned
+parse_nsmequities_totalview_elo_flag(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_elo_flag, tvb, offset, NSMEQUITIES_TOTALVIEW_ELO_FLAG_SIZE, ENC_ASCII);
+
+    return offset + NSMEQUITIES_TOTALVIEW_ELO_FLAG_SIZE;
 }
 
 /* Etp Flag */
@@ -1559,8 +1614,8 @@ parse_nsmequities_totalview_inverse_indicator(tvbuff_t *tvb, packet_info *pinfo 
 static const value_string nsmequities_totalview_ipo_flag_vals[] = {
     { 'Y', "Set Up For Ipo Release" },
     { 'N', "Not Set Up For Ipo Release" },
-    { 'Z', "Non Ipo New Listed Security" },
     { ' ', "Not Available" },
+    { 'Z', "Non Ipo New Listed Security" },
     { 0, NULL }
 };
 
@@ -1849,8 +1904,8 @@ static const value_string nsmequities_totalview_market_category_vals[] = {
     { 'M', "Nyse Texas" },
     { 'Z', "Bats Z" },
     { 'V', "Investors Exchange" },
-    { 'F', "Texas Exchange" },
     { ' ', "Not Available" },
+    { 'F', "Texas Exchange" },
     { 'T', "Cqs" },
     { 0, NULL }
 };
@@ -1919,6 +1974,23 @@ parse_nsmequities_totalview_market_participant_state(tvbuff_t *tvb, packet_info 
     proto_tree_add_item(tree, hf_nsmequities_totalview_market_participant_state, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_MARKET_PARTICIPANT_STATE_SIZE;
+}
+
+/* Market Session Indicator */
+#define NSMEQUITIES_TOTALVIEW_MARKET_SESSION_INDICATOR_SIZE 1
+
+static const value_string nsmequities_totalview_market_session_indicator_vals[] = {
+    { 1, "Global Trading Hours" },
+    { 2, "Primary Session" },
+    { 0, NULL }
+};
+
+static unsigned
+parse_nsmequities_totalview_market_session_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_market_session_indicator, tvb, offset, NSMEQUITIES_TOTALVIEW_MARKET_SESSION_INDICATOR_SIZE, ENC_LITTLE_ENDIAN);
+
+    return offset + NSMEQUITIES_TOTALVIEW_MARKET_SESSION_INDICATOR_SIZE;
 }
 
 /* Match Number */
@@ -2259,14 +2331,25 @@ parse_nsmequities_totalview_near_execution_price(tvbuff_t *tvb, packet_info *pin
 #define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE 8
 
 static unsigned
-parse_nsmequities_totalview_near_execution_time(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+parse_nsmequities_totalview_near_execution_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_near_execution_time, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE, ENC_BIG_ENDIAN);
+
+    return offset + NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE;
+}
+
+/* Near Execution Time V502026 */
+#define NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE 8
+
+static unsigned
+parse_nsmequities_totalview_near_execution_time_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     uint64_t counted = tvb_get_ntoh64(tvb, offset);
 
     if (!nsmequities_totalview_pref_read_nearexecutiontime) {
-        proto_tree_add_uint64(tree, hf_nsmequities_totalview_elapsed_nanoseconds, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE, counted);
+        proto_tree_add_uint64(tree, hf_nsmequities_totalview_elapsed_nanoseconds, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE, counted);
 
-        return offset + NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE;
+        return offset + NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE;
     }
 
     nstime_t time = {
@@ -2279,7 +2362,7 @@ parse_nsmequities_totalview_near_execution_time(tvbuff_t *tvb, packet_info *pinf
     nsmequities_totalview_utc(pinfo, (uint64_t)time.secs, (uint32_t)time.nsecs, &instant);
 
     /* The instant reads unambiguously, the time of day it was sent at does not */
-    proto_item *reading = proto_tree_add_time(tree, hf_nsmequities_totalview_near_execution_time, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE, &instant);
+    proto_item *reading = proto_tree_add_time(tree, hf_nsmequities_totalview_near_execution_time_v502026, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE, &instant);
 
     proto_tree *readings = proto_item_add_subtree(reading, ett_nsmequities_totalview_timestamp);
 
@@ -2287,11 +2370,11 @@ parse_nsmequities_totalview_near_execution_time(tvbuff_t *tvb, packet_info *pinf
 
     nsmequities_totalview_time_of_day_label(clock, sizeof(clock), &time);
 
-    proto_item_set_generated(proto_tree_add_time_format_value(readings, hf_nsmequities_totalview_time_of_day, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE, &time, "%s", clock));
-    proto_item_set_generated(proto_tree_add_time(readings, hf_nsmequities_totalview_local, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE, &instant));
-    proto_tree_add_uint64(readings, hf_nsmequities_totalview_elapsed_nanoseconds, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE, counted);
+    proto_item_set_generated(proto_tree_add_time_format_value(readings, hf_nsmequities_totalview_time_of_day, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE, &time, "%s", clock));
+    proto_item_set_generated(proto_tree_add_time(readings, hf_nsmequities_totalview_local, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE, &instant));
+    proto_tree_add_uint64(readings, hf_nsmequities_totalview_elapsed_nanoseconds, tvb, offset, NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE, counted);
 
-    return offset + NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_SIZE;
+    return offset + NSMEQUITIES_TOTALVIEW_NEAR_EXECUTION_TIME_V502026_SIZE;
 }
 
 /* Near Price */
@@ -2602,7 +2685,11 @@ parse_nsmequities_totalview_price_v10(tvbuff_t *tvb, packet_info *pinfo, proto_t
     const char *shown = nsmequities_totalview_decimal_text(pinfo->pool, text);
     double value = strtod(text, NULL);
 
-    proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_price_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_V10_SIZE, value, "%s", shown != NULL ? shown : "No Value");
+    if (shown == NULL) {
+        shown = "No Value";
+    }
+
+    proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_price_v10, tvb, offset, NSMEQUITIES_TOTALVIEW_PRICE_V10_SIZE, value, "%s", shown);
 
     return offset + NSMEQUITIES_TOTALVIEW_PRICE_V10_SIZE;
 }
@@ -2916,6 +3003,16 @@ parse_nsmequities_totalview_requested_session_v32(tvbuff_t *tvb, packet_info *pi
 
 /* Reserved */
 #define NSMEQUITIES_TOTALVIEW_RESERVED_SIZE 1
+
+static unsigned
+parse_nsmequities_totalview_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (nsmequities_totalview_show_padding) {
+        proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA);
+    }
+
+    return offset + NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+}
 
 /* Reserved 1 */
 #define NSMEQUITIES_TOTALVIEW_RESERVED_1_SIZE 1
@@ -3627,9 +3724,34 @@ static unsigned dissect_nsmequities_totalview_net_order_imbalance_indicator(tvbu
 static unsigned dissect_nsmequities_totalview_retail_price_improvement_indicator(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_message_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_sequenced_data_packet_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_stock_directory_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_luld_auction_collar_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_order_replace_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_message_header_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_login_accepted_packet_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_sequenced_data_packet_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_stock_directory_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_luld_auction_collar_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_order_replace_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_sequenced_data_packet_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_stock_directory_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_luld_auction_collar_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_order_replace_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_sequenced_data_packet_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_stock_directory_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_luld_auction_collar_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_order_replace_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_sequenced_data_packet_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_stock_directory_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_luld_auction_collar_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_order_replace_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_retail_interest(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_sequenced_data_packet_v41(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_timestamp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -3790,8 +3912,10 @@ static unsigned dissect_nsmequities_totalview_client_packet_client_payload_v5020
 static unsigned dissect_nsmequities_totalview_client_payload_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t client_packet_type);
 static unsigned dissect_nsmequities_totalview_client_payload_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t client_packet_type);
 static unsigned dissect_nsmequities_totalview_server_packet_server_payload(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
+static unsigned dissect_nsmequities_totalview_server_packet_server_payload_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_server_packet_server_payload_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_server_packet_server_payload_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
+static unsigned dissect_nsmequities_totalview_server_packet_server_payload_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_server_packet_server_payload_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_server_packet_server_payload_v41(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_server_payload_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
@@ -3804,7 +3928,10 @@ static unsigned dissect_nsmequities_totalview_server_payload_v20a(tvbuff_t *tvb,
 static unsigned dissect_nsmequities_totalview_server_payload_v20(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_server_payload_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 static unsigned dissect_nsmequities_totalview_sequenced_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
+static unsigned dissect_nsmequities_totalview_sequenced_message_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
+static unsigned dissect_nsmequities_totalview_sequenced_message_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
 static unsigned dissect_nsmequities_totalview_sequenced_message_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
+static unsigned dissect_nsmequities_totalview_sequenced_message_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
 static unsigned dissect_nsmequities_totalview_sequenced_message_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
 static unsigned dissect_nsmequities_totalview_sequenced_message_v41(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type);
 static unsigned dissect_nsmequities_totalview_sequenced_message_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
@@ -3817,7 +3944,10 @@ static unsigned dissect_nsmequities_totalview_sequenced_message_v20a(tvbuff_t *t
 static unsigned dissect_nsmequities_totalview_sequenced_message_v20(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
 static unsigned dissect_nsmequities_totalview_sequenced_message_v10(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
 static unsigned dissect_nsmequities_totalview_packet_payload(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
+static unsigned dissect_nsmequities_totalview_packet_payload_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
+static unsigned dissect_nsmequities_totalview_packet_payload_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
 static unsigned dissect_nsmequities_totalview_packet_payload_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
+static unsigned dissect_nsmequities_totalview_packet_payload_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
 static unsigned dissect_nsmequities_totalview_packet_payload_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
 static unsigned dissect_nsmequities_totalview_packet_payload_v41(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
 static unsigned dissect_nsmequities_totalview_packet_payload_v32(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
@@ -3934,9 +4064,10 @@ dissect_nsmequities_totalview_sequenced_data_packet(tvbuff_t *tvb, packet_info *
         proto_item_set_generated(proto_tree_add_uint64(tree, hf_nsmequities_totalview_sequenced_data_packet_sequence_number, tvb, offset, 0, sequence));
     }
 
+    offset = parse_nsmequities_totalview_market_session_indicator(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_sequenced_message_type(tvb, pinfo, tree, offset);
 
-    uint32_t sequenced_message_type = tvb_get_uint8(tvb, start);
+    uint32_t sequenced_message_type = tvb_get_uint8(tvb, start + 1);
 
     offset = dissect_nsmequities_totalview_sequenced_message(tvb, pinfo, tree, offset, sequenced_message_type);
 
@@ -3976,6 +4107,7 @@ dissect_nsmequities_totalview_stock_directory(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_nsmequities_totalview_etp_flag(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_etp_leverage_factor(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_inverse_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_elo_flag(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -3989,7 +4121,7 @@ dissect_nsmequities_totalview_stock_trading_action(tvbuff_t *tvb, packet_info *p
     offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    offset = parse_nsmequities_totalview_reserved(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_reason_code(tvb, pinfo, tree, offset);
 
     return offset;
@@ -4124,6 +4256,7 @@ dissect_nsmequities_totalview_add_order_with_mpid_attribution(tvbuff_t *tvb, pac
     offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_attribution(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_elo_flag(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4194,6 +4327,7 @@ dissect_nsmequities_totalview_order_replace(tvbuff_t *tvb, packet_info *pinfo, p
     offset = parse_nsmequities_totalview_new_order_reference_number(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_elo_flag(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4309,6 +4443,142 @@ dissect_nsmequities_totalview_message_header(tvbuff_t *tvb, packet_info *pinfo, 
     unsigned start = offset;
 
     offset = parse_nsmequities_totalview_message_length(tvb, pinfo, group, offset);
+    offset = parse_nsmequities_totalview_market_session_indicator(tvb, pinfo, group, offset);
+    offset = parse_nsmequities_totalview_message_type(tvb, pinfo, group, offset);
+
+    proto_item_set_len(item, offset - start);
+
+    return offset;
+}
+
+/* Sequenced Data Packet */
+static unsigned
+dissect_nsmequities_totalview_sequenced_data_packet_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    /* Implicit Sequenced Data Packet Sequence Number */
+    uint64_t sequence;
+
+    if (nsmequities_totalview_sequence_next(pinfo, &sequence)) {
+        proto_item_set_generated(proto_tree_add_uint64(tree, hf_nsmequities_totalview_sequenced_data_packet_sequence_number, tvb, offset, 0, sequence));
+    }
+
+    offset = parse_nsmequities_totalview_sequenced_message_type(tvb, pinfo, tree, offset);
+
+    uint32_t sequenced_message_type = tvb_get_uint8(tvb, start);
+
+    offset = dissect_nsmequities_totalview_sequenced_message_v502026(tvb, pinfo, tree, offset, sequenced_message_type);
+
+    return offset;
+}
+
+/* Stock Directory Message V502026 */
+static unsigned
+dissect_nsmequities_totalview_stock_directory_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_market_category(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_financial_status_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lot_size(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lots_only(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_classification(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_authenticity(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_short_sale_threshold_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_ipo_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_luld_reference_price_tier(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_leverage_factor(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_inverse_indicator(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Luld Auction Collar Message V502026 */
+static unsigned
+dissect_nsmequities_totalview_luld_auction_collar_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_reference_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_upper_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_lower_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_extension_v502026(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Add Order With Mpid Attribution Message V502026 */
+static unsigned
+dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_buy_sell_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_attribution(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Order Replace Message V502026 */
+static unsigned
+dissect_nsmequities_totalview_order_replace_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_original_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_new_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Direct Listing With Capital Raise Price Discovery Message */
+static unsigned
+dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_open_eligibility_status(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_minimum_allowable_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_maximum_allowable_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_near_execution_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_near_execution_time_v502026(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_lower_price_range_collar(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_upper_price_range_collar(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Message Header */
+static unsigned
+dissect_nsmequities_totalview_message_header_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    proto_item *item = NULL;
+    proto_tree *group = tree;
+
+    if (nsmequities_totalview_show_headers) {
+        group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_nsmequities_totalview_message_header_v502026, &item, "Message Header");
+    }
+
+    unsigned start = offset;
+
+    offset = parse_nsmequities_totalview_message_length(tvb, pinfo, group, offset);
     offset = parse_nsmequities_totalview_message_type(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
@@ -4322,6 +4592,101 @@ dissect_nsmequities_totalview_login_accepted_packet_v502023(tvbuff_t *tvb, packe
 {
     offset = parse_nsmequities_totalview_accepted_session(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_accepted_sequence_number_v502023(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Sequenced Data Packet */
+static unsigned
+dissect_nsmequities_totalview_sequenced_data_packet_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    /* Implicit Sequenced Data Packet Sequence Number */
+    uint64_t sequence;
+
+    if (nsmequities_totalview_sequence_next(pinfo, &sequence)) {
+        proto_item_set_generated(proto_tree_add_uint64(tree, hf_nsmequities_totalview_sequenced_data_packet_sequence_number, tvb, offset, 0, sequence));
+    }
+
+    offset = parse_nsmequities_totalview_sequenced_message_type(tvb, pinfo, tree, offset);
+
+    uint32_t sequenced_message_type = tvb_get_uint8(tvb, start);
+
+    offset = dissect_nsmequities_totalview_sequenced_message_v502023(tvb, pinfo, tree, offset, sequenced_message_type);
+
+    return offset;
+}
+
+/* Stock Directory Message V502023 */
+static unsigned
+dissect_nsmequities_totalview_stock_directory_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_market_category(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_financial_status_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lot_size(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lots_only(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_classification(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_authenticity(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_short_sale_threshold_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_ipo_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_luld_reference_price_tier(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_leverage_factor(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_inverse_indicator(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Luld Auction Collar Message V502023 */
+static unsigned
+dissect_nsmequities_totalview_luld_auction_collar_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_reference_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_upper_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_lower_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_extension_v502026(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Add Order With Mpid Attribution Message V502023 */
+static unsigned
+dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_buy_sell_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_attribution(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Order Replace Message V502023 */
+static unsigned
+dissect_nsmequities_totalview_order_replace_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_original_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_new_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4348,6 +4713,174 @@ dissect_nsmequities_totalview_sequenced_data_packet_v502022(tvbuff_t *tvb, packe
     return offset;
 }
 
+/* Stock Directory Message V502022 */
+static unsigned
+dissect_nsmequities_totalview_stock_directory_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_market_category(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_financial_status_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lot_size(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lots_only(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_classification(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_authenticity(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_short_sale_threshold_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_ipo_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_luld_reference_price_tier(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_leverage_factor(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_inverse_indicator(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Luld Auction Collar Message V502022 */
+static unsigned
+dissect_nsmequities_totalview_luld_auction_collar_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_reference_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_upper_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_lower_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_extension_v502026(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Add Order With Mpid Attribution Message V502022 */
+static unsigned
+dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_buy_sell_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_attribution(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Order Replace Message V502022 */
+static unsigned
+dissect_nsmequities_totalview_order_replace_v502022(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_original_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_new_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Sequenced Data Packet */
+static unsigned
+dissect_nsmequities_totalview_sequenced_data_packet_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    unsigned start = offset;
+
+    /* Implicit Sequenced Data Packet Sequence Number */
+    uint64_t sequence;
+
+    if (nsmequities_totalview_sequence_next(pinfo, &sequence)) {
+        proto_item_set_generated(proto_tree_add_uint64(tree, hf_nsmequities_totalview_sequenced_data_packet_sequence_number, tvb, offset, 0, sequence));
+    }
+
+    offset = parse_nsmequities_totalview_sequenced_message_type(tvb, pinfo, tree, offset);
+
+    uint32_t sequenced_message_type = tvb_get_uint8(tvb, start);
+
+    offset = dissect_nsmequities_totalview_sequenced_message_v502018(tvb, pinfo, tree, offset, sequenced_message_type);
+
+    return offset;
+}
+
+/* Stock Directory Message V502018 */
+static unsigned
+dissect_nsmequities_totalview_stock_directory_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_market_category(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_financial_status_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lot_size(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lots_only(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_classification(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_authenticity(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_short_sale_threshold_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_ipo_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_luld_reference_price_tier(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_leverage_factor(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_inverse_indicator(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Luld Auction Collar Message V502018 */
+static unsigned
+dissect_nsmequities_totalview_luld_auction_collar_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_reference_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_upper_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_lower_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_extension_v502026(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Add Order With Mpid Attribution Message V502018 */
+static unsigned
+dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_buy_sell_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_attribution(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Order Replace Message V502018 */
+static unsigned
+dissect_nsmequities_totalview_order_replace_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_original_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_new_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
 /* Sequenced Data Packet */
 static unsigned
 dissect_nsmequities_totalview_sequenced_data_packet_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -4366,6 +4899,79 @@ dissect_nsmequities_totalview_sequenced_data_packet_v502017(tvbuff_t *tvb, packe
     uint32_t sequenced_message_type = tvb_get_uint8(tvb, start);
 
     offset = dissect_nsmequities_totalview_sequenced_message_v502017(tvb, pinfo, tree, offset, sequenced_message_type);
+
+    return offset;
+}
+
+/* Stock Directory Message V502017 */
+static unsigned
+dissect_nsmequities_totalview_stock_directory_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_market_category(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_financial_status_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lot_size(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_round_lots_only(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_classification(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_issue_sub_type(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_authenticity(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_short_sale_threshold_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_ipo_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_luld_reference_price_tier(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_flag(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_etp_leverage_factor(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_inverse_indicator(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Luld Auction Collar Message V502017 */
+static unsigned
+dissect_nsmequities_totalview_luld_auction_collar_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_reference_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_upper_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_lower_auction_collar_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_auction_collar_extension_v502026(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Add Order With Mpid Attribution Message V502017 */
+static unsigned
+dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_buy_sell_indicator(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_attribution(tvb, pinfo, tree, offset);
+
+    return offset;
+}
+
+/* Order Replace Message V502017 */
+static unsigned
+dissect_nsmequities_totalview_order_replace_v502017(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    offset = parse_nsmequities_totalview_stock_locate(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_tracking_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_timestamp(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_original_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_new_order_reference_number(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_shares(tvb, pinfo, tree, offset);
+    offset = parse_nsmequities_totalview_price(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4445,7 +5051,7 @@ dissect_nsmequities_totalview_stock_trading_action_v41(tvbuff_t *tvb, packet_inf
     offset = parse_nsmequities_totalview_nanoseconds(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    offset = parse_nsmequities_totalview_reserved(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_reason(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5182,7 +5788,7 @@ dissect_nsmequities_totalview_stock_trading_action_v40(tvbuff_t *tvb, packet_inf
     offset = parse_nsmequities_totalview_nanoseconds(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock_v40(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    offset = parse_nsmequities_totalview_reserved(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_reason(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5859,7 +6465,7 @@ dissect_nsmequities_totalview_stock_trading_action_v40f(tvbuff_t *tvb, packet_in
     offset = parse_nsmequities_totalview_nanoseconds(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_stock_v40(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_trading_state(tvb, pinfo, tree, offset);
-    if (nsmequities_totalview_show_padding) { proto_tree_add_item(tree, hf_nsmequities_totalview_reserved, tvb, offset, NSMEQUITIES_TOTALVIEW_RESERVED_SIZE, ENC_NA); } offset += NSMEQUITIES_TOTALVIEW_RESERVED_SIZE;
+    offset = parse_nsmequities_totalview_reserved(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_totalview_reason(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6508,6 +7114,38 @@ dissect_nsmequities_totalview_server_packet_server_payload(tvbuff_t *tvb, packet
     return offset;
 }
 
+static const value_string nsmequities_totalview_server_packet_messages_v502026[] = {
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_ACCEPTED_PACKET, "Login Accepted Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_REJECTED_PACKET, "Login Rejected Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SEQUENCED_DATA_PACKET, "Sequenced Data Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SERVER_HEARTBEAT_PACKET, "Server Heartbeat Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET, "End Of Session Packet" },
+    { 0, NULL }
+};
+
+/* Server Payload: dispatch on server_packet_type */
+static unsigned
+dissect_nsmequities_totalview_server_packet_server_payload_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type)
+{
+    switch (server_packet_type) {
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DEBUG_PACKET:
+        return dissect_nsmequities_totalview_debug_packet(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_ACCEPTED_PACKET:
+        return dissect_nsmequities_totalview_login_accepted_packet(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_REJECTED_PACKET:
+        return dissect_nsmequities_totalview_login_rejected_packet(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SEQUENCED_DATA_PACKET:
+        return dissect_nsmequities_totalview_sequenced_data_packet_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SERVER_HEARTBEAT_PACKET: /* Server Heartbeat Packet */
+        return offset;
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET: /* End Of Session Packet */
+        return offset;
+    }
+
+    return offset;
+}
+
 static const value_string nsmequities_totalview_server_packet_messages_v502023[] = {
     { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
     { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_ACCEPTED_PACKET, "Login Accepted Packet" },
@@ -6530,7 +7168,7 @@ dissect_nsmequities_totalview_server_packet_server_payload_v502023(tvbuff_t *tvb
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_REJECTED_PACKET:
         return dissect_nsmequities_totalview_login_rejected_packet(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SEQUENCED_DATA_PACKET:
-        return dissect_nsmequities_totalview_sequenced_data_packet(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_sequenced_data_packet_v502023(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SERVER_HEARTBEAT_PACKET: /* Server Heartbeat */
         return offset;
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET: /* End Of Session */
@@ -6563,6 +7201,38 @@ dissect_nsmequities_totalview_server_packet_server_payload_v502022(tvbuff_t *tvb
         return dissect_nsmequities_totalview_login_rejected_packet(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SEQUENCED_DATA_PACKET:
         return dissect_nsmequities_totalview_sequenced_data_packet_v502022(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SERVER_HEARTBEAT_PACKET: /* Server Heartbeat */
+        return offset;
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET: /* End Of Session */
+        return offset;
+    }
+
+    return offset;
+}
+
+static const value_string nsmequities_totalview_server_packet_messages_v502018[] = {
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DEBUG_PACKET, "Debug Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_ACCEPTED_PACKET, "Login Accepted Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_REJECTED_PACKET, "Login Rejected Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SEQUENCED_DATA_PACKET, "Sequenced Data Packet" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SERVER_HEARTBEAT_PACKET, "Server Heartbeat" },
+    { NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET, "End Of Session" },
+    { 0, NULL }
+};
+
+/* Server Payload: dispatch on server_packet_type */
+static unsigned
+dissect_nsmequities_totalview_server_packet_server_payload_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type)
+{
+    switch (server_packet_type) {
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_DEBUG_PACKET:
+        return dissect_nsmequities_totalview_debug_packet(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_ACCEPTED_PACKET:
+        return dissect_nsmequities_totalview_login_accepted_packet_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_LOGIN_REJECTED_PACKET:
+        return dissect_nsmequities_totalview_login_rejected_packet(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SEQUENCED_DATA_PACKET:
+        return dissect_nsmequities_totalview_sequenced_data_packet_v502018(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_SERVER_HEARTBEAT_PACKET: /* Server Heartbeat */
         return offset;
     case NSMEQUITIES_TOTALVIEW_SERVER_PACKET_TYPE_END_OF_SESSION_PACKET: /* End Of Session */
@@ -6965,6 +7635,172 @@ dissect_nsmequities_totalview_sequenced_message(tvbuff_t *tvb, packet_info *pinf
     return offset;
 }
 
+static const value_string nsmequities_totalview_sequenced_message_messages_v502026[] = {
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION, "Stock Trading Action Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR, "Reg Sho Short Sale Price Test Restricted Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION, "Market Participant Position Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_DECLINE_LEVEL, "Mwcb Decline Level Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_STATUS_LEVEL, "Mwcb Status Level Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE, "Ipo Quoting Period Update" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR, "Luld Auction Collar Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT, "Operational Halt Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION, "Add Order No Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION, "Add Order With Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED, "Order Executed Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE, "Order Executed With Price Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_CANCEL, "Order Cancel Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE, "Order Delete Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE, "Order Replace Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE, "Non Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE, "Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_BROKEN_TRADE, "Broken Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR, "Net Order Imbalance Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR, "Retail Price Improvement Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY, "Direct Listing With Capital Raise Price Discovery Message" },
+    { 0, NULL }
+};
+
+/* Sequenced Message: dispatch on sequenced_message_type */
+static unsigned
+dissect_nsmequities_totalview_sequenced_message_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type)
+{
+    switch (sequenced_message_type) {
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT:
+        return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY:
+        return dissect_nsmequities_totalview_stock_directory_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION:
+        return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
+        return dissect_nsmequities_totalview_reg_sho_short_sale_price_test_restricted_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION:
+        return dissect_nsmequities_totalview_market_participant_position(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_DECLINE_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_decline_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_STATUS_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_status_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
+        return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
+        return dissect_nsmequities_totalview_luld_auction_collar_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT:
+        return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED:
+        return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
+        return dissect_nsmequities_totalview_order_executed_with_price(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_CANCEL:
+        return dissect_nsmequities_totalview_order_cancel(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE:
+        return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE:
+        return dissect_nsmequities_totalview_order_replace_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE:
+        return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE:
+        return dissect_nsmequities_totalview_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_BROKEN_TRADE:
+        return dissect_nsmequities_totalview_broken_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR:
+        return dissect_nsmequities_totalview_net_order_imbalance_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR:
+        return dissect_nsmequities_totalview_retail_price_improvement_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY:
+        return dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery_v502026(tvb, pinfo, tree, offset);
+    }
+
+    return offset;
+}
+
+static const value_string nsmequities_totalview_sequenced_message_messages_v502023[] = {
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION, "Stock Trading Action Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR, "Reg Sho Short Sale Price Test Restricted Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION, "Market Participant Position Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_DECLINE_LEVEL, "Mwcb Decline Level Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_STATUS_LEVEL, "Mwcb Status Level Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE, "Ipo Quoting Period Update" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR, "Luld Auction Collar Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT, "Operational Halt Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION, "Add Order No Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION, "Add Order With Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED, "Order Executed Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE, "Order Executed With Price Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_CANCEL, "Order Cancel Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE, "Order Delete Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE, "Order Replace Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE, "Non Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE, "Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_BROKEN_TRADE, "Broken Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR, "Net Order Imbalance Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR, "Retail Price Improvement Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY, "Direct Listing With Capital Raise Price Discovery Message" },
+    { 0, NULL }
+};
+
+/* Sequenced Message: dispatch on sequenced_message_type */
+static unsigned
+dissect_nsmequities_totalview_sequenced_message_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type)
+{
+    switch (sequenced_message_type) {
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT:
+        return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY:
+        return dissect_nsmequities_totalview_stock_directory_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION:
+        return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
+        return dissect_nsmequities_totalview_reg_sho_short_sale_price_test_restricted_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION:
+        return dissect_nsmequities_totalview_market_participant_position(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_DECLINE_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_decline_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_STATUS_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_status_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
+        return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
+        return dissect_nsmequities_totalview_luld_auction_collar_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT:
+        return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED:
+        return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
+        return dissect_nsmequities_totalview_order_executed_with_price(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_CANCEL:
+        return dissect_nsmequities_totalview_order_cancel(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE:
+        return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE:
+        return dissect_nsmequities_totalview_order_replace_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE:
+        return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE:
+        return dissect_nsmequities_totalview_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_BROKEN_TRADE:
+        return dissect_nsmequities_totalview_broken_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR:
+        return dissect_nsmequities_totalview_net_order_imbalance_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR:
+        return dissect_nsmequities_totalview_retail_price_improvement_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY:
+        return dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery_v502026(tvb, pinfo, tree, offset);
+    }
+
+    return offset;
+}
+
 static const value_string nsmequities_totalview_sequenced_message_messages_v502022[] = {
     { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
     { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
@@ -6999,7 +7835,7 @@ dissect_nsmequities_totalview_sequenced_message_v502022(tvbuff_t *tvb, packet_in
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT:
         return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY:
-        return dissect_nsmequities_totalview_stock_directory(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_stock_directory_v502022(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION:
         return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
@@ -7013,13 +7849,13 @@ dissect_nsmequities_totalview_sequenced_message_v502022(tvbuff_t *tvb, packet_in
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
         return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
-        return dissect_nsmequities_totalview_luld_auction_collar(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_luld_auction_collar_v502022(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT:
         return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
         return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
-        return dissect_nsmequities_totalview_add_order_with_mpid_attribution(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502022(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED:
         return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
@@ -7029,7 +7865,87 @@ dissect_nsmequities_totalview_sequenced_message_v502022(tvbuff_t *tvb, packet_in
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE:
         return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE:
-        return dissect_nsmequities_totalview_order_replace(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_order_replace_v502022(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE:
+        return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE:
+        return dissect_nsmequities_totalview_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_BROKEN_TRADE:
+        return dissect_nsmequities_totalview_broken_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR:
+        return dissect_nsmequities_totalview_net_order_imbalance_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR:
+        return dissect_nsmequities_totalview_retail_price_improvement_indicator(tvb, pinfo, tree, offset);
+    }
+
+    return offset;
+}
+
+static const value_string nsmequities_totalview_sequenced_message_messages_v502018[] = {
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION, "Stock Trading Action Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR, "Reg Sho Short Sale Price Test Restricted Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION, "Market Participant Position Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_DECLINE_LEVEL, "Mwcb Decline Level Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_STATUS_LEVEL, "Mwcb Status Level Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE, "Ipo Quoting Period Update" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR, "Luld Auction Collar Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT, "Operational Halt Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION, "Add Order No Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION, "Add Order With Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED, "Order Executed Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE, "Order Executed With Price Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_CANCEL, "Order Cancel Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE, "Order Delete Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE, "Order Replace Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE, "Non Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE, "Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_BROKEN_TRADE, "Broken Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR, "Net Order Imbalance Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR, "Retail Price Improvement Indicator Message" },
+    { 0, NULL }
+};
+
+/* Sequenced Message: dispatch on sequenced_message_type */
+static unsigned
+dissect_nsmequities_totalview_sequenced_message_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t sequenced_message_type)
+{
+    switch (sequenced_message_type) {
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT:
+        return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY:
+        return dissect_nsmequities_totalview_stock_directory_v502018(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION:
+        return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
+        return dissect_nsmequities_totalview_reg_sho_short_sale_price_test_restricted_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION:
+        return dissect_nsmequities_totalview_market_participant_position(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_DECLINE_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_decline_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_MWCB_STATUS_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_status_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
+        return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
+        return dissect_nsmequities_totalview_luld_auction_collar_v502018(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_OPERATIONAL_HALT:
+        return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502018(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED:
+        return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
+        return dissect_nsmequities_totalview_order_executed_with_price(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_CANCEL:
+        return dissect_nsmequities_totalview_order_cancel(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE:
+        return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE:
+        return dissect_nsmequities_totalview_order_replace_v502018(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE:
         return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE:
@@ -7078,7 +7994,7 @@ dissect_nsmequities_totalview_sequenced_message_v502017(tvbuff_t *tvb, packet_in
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_SYSTEM_EVENT:
         return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_DIRECTORY:
-        return dissect_nsmequities_totalview_stock_directory(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_stock_directory_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_STOCK_TRADING_ACTION:
         return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
@@ -7092,11 +8008,11 @@ dissect_nsmequities_totalview_sequenced_message_v502017(tvbuff_t *tvb, packet_in
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
         return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
-        return dissect_nsmequities_totalview_luld_auction_collar(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_luld_auction_collar_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
         return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
-        return dissect_nsmequities_totalview_add_order_with_mpid_attribution(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED:
         return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
@@ -7106,7 +8022,7 @@ dissect_nsmequities_totalview_sequenced_message_v502017(tvbuff_t *tvb, packet_in
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_DELETE:
         return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_ORDER_REPLACE:
-        return dissect_nsmequities_totalview_order_replace(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_order_replace_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_NON_CROSS_TRADE:
         return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_SEQUENCED_MESSAGE_TYPE_CROSS_TRADE:
@@ -7765,6 +8681,172 @@ dissect_nsmequities_totalview_packet_payload(tvbuff_t *tvb, packet_info *pinfo, 
     return offset;
 }
 
+static const value_string nsmequities_totalview_packet_messages_v502026[] = {
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION, "Stock Trading Action Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR, "Reg Sho Short Sale Price Test Restricted Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION, "Market Participant Position Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_DECLINE_LEVEL, "Mwcb Decline Level Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_STATUS_LEVEL, "Mwcb Status Level Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE, "Ipo Quoting Period Update" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR, "Luld Auction Collar Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT, "Operational Halt Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION, "Add Order No Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION, "Add Order With Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED, "Order Executed Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE, "Order Executed With Price Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_CANCEL, "Order Cancel Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE, "Order Delete Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE, "Order Replace Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE, "Non Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE, "Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_BROKEN_TRADE, "Broken Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR, "Net Order Imbalance Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR, "Retail Price Improvement Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY, "Direct Listing With Capital Raise Price Discovery Message" },
+    { 0, NULL }
+};
+
+/* Payload: dispatch on message_type */
+static unsigned
+dissect_nsmequities_totalview_packet_payload_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type)
+{
+    switch (message_type) {
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT:
+        return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY:
+        return dissect_nsmequities_totalview_stock_directory_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION:
+        return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
+        return dissect_nsmequities_totalview_reg_sho_short_sale_price_test_restricted_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION:
+        return dissect_nsmequities_totalview_market_participant_position(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_DECLINE_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_decline_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_STATUS_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_status_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
+        return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
+        return dissect_nsmequities_totalview_luld_auction_collar_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT:
+        return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED:
+        return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
+        return dissect_nsmequities_totalview_order_executed_with_price(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_CANCEL:
+        return dissect_nsmequities_totalview_order_cancel(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE:
+        return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE:
+        return dissect_nsmequities_totalview_order_replace_v502026(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE:
+        return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE:
+        return dissect_nsmequities_totalview_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_BROKEN_TRADE:
+        return dissect_nsmequities_totalview_broken_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR:
+        return dissect_nsmequities_totalview_net_order_imbalance_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR:
+        return dissect_nsmequities_totalview_retail_price_improvement_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY:
+        return dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery_v502026(tvb, pinfo, tree, offset);
+    }
+
+    return offset;
+}
+
+static const value_string nsmequities_totalview_packet_messages_v502023[] = {
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION, "Stock Trading Action Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR, "Reg Sho Short Sale Price Test Restricted Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION, "Market Participant Position Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_DECLINE_LEVEL, "Mwcb Decline Level Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_STATUS_LEVEL, "Mwcb Status Level Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE, "Ipo Quoting Period Update" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR, "Luld Auction Collar Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT, "Operational Halt Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION, "Add Order No Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION, "Add Order With Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED, "Order Executed Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE, "Order Executed With Price Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_CANCEL, "Order Cancel Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE, "Order Delete Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE, "Order Replace Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE, "Non Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE, "Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_BROKEN_TRADE, "Broken Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR, "Net Order Imbalance Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR, "Retail Price Improvement Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY, "Direct Listing With Capital Raise Price Discovery Message" },
+    { 0, NULL }
+};
+
+/* Payload: dispatch on message_type */
+static unsigned
+dissect_nsmequities_totalview_packet_payload_v502023(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type)
+{
+    switch (message_type) {
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT:
+        return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY:
+        return dissect_nsmequities_totalview_stock_directory_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION:
+        return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
+        return dissect_nsmequities_totalview_reg_sho_short_sale_price_test_restricted_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION:
+        return dissect_nsmequities_totalview_market_participant_position(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_DECLINE_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_decline_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_STATUS_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_status_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
+        return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
+        return dissect_nsmequities_totalview_luld_auction_collar_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT:
+        return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED:
+        return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
+        return dissect_nsmequities_totalview_order_executed_with_price(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_CANCEL:
+        return dissect_nsmequities_totalview_order_cancel(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE:
+        return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE:
+        return dissect_nsmequities_totalview_order_replace_v502023(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE:
+        return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE:
+        return dissect_nsmequities_totalview_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_BROKEN_TRADE:
+        return dissect_nsmequities_totalview_broken_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR:
+        return dissect_nsmequities_totalview_net_order_imbalance_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR:
+        return dissect_nsmequities_totalview_retail_price_improvement_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_DIRECT_LISTING_WITH_CAPITAL_RAISE_PRICE_DISCOVERY:
+        return dissect_nsmequities_totalview_direct_listing_with_capital_raise_price_discovery_v502026(tvb, pinfo, tree, offset);
+    }
+
+    return offset;
+}
+
 static const value_string nsmequities_totalview_packet_messages_v502022[] = {
     { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
     { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
@@ -7799,7 +8881,7 @@ dissect_nsmequities_totalview_packet_payload_v502022(tvbuff_t *tvb, packet_info 
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT:
         return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY:
-        return dissect_nsmequities_totalview_stock_directory(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_stock_directory_v502022(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION:
         return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
@@ -7813,13 +8895,13 @@ dissect_nsmequities_totalview_packet_payload_v502022(tvbuff_t *tvb, packet_info 
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
         return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
-        return dissect_nsmequities_totalview_luld_auction_collar(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_luld_auction_collar_v502022(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT:
         return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
         return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
-        return dissect_nsmequities_totalview_add_order_with_mpid_attribution(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502022(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED:
         return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
@@ -7829,7 +8911,87 @@ dissect_nsmequities_totalview_packet_payload_v502022(tvbuff_t *tvb, packet_info 
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE:
         return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE:
-        return dissect_nsmequities_totalview_order_replace(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_order_replace_v502022(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE:
+        return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE:
+        return dissect_nsmequities_totalview_cross_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_BROKEN_TRADE:
+        return dissect_nsmequities_totalview_broken_trade(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR:
+        return dissect_nsmequities_totalview_net_order_imbalance_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR:
+        return dissect_nsmequities_totalview_retail_price_improvement_indicator(tvb, pinfo, tree, offset);
+    }
+
+    return offset;
+}
+
+static const value_string nsmequities_totalview_packet_messages_v502018[] = {
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT, "System Event Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY, "Stock Directory Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION, "Stock Trading Action Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR, "Reg Sho Short Sale Price Test Restricted Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION, "Market Participant Position Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_DECLINE_LEVEL, "Mwcb Decline Level Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_STATUS_LEVEL, "Mwcb Status Level Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE, "Ipo Quoting Period Update" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR, "Luld Auction Collar Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT, "Operational Halt Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION, "Add Order No Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION, "Add Order With Mpid Attribution Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED, "Order Executed Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE, "Order Executed With Price Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_CANCEL, "Order Cancel Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE, "Order Delete Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE, "Order Replace Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE, "Non Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE, "Cross Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_BROKEN_TRADE, "Broken Trade Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NET_ORDER_IMBALANCE_INDICATOR, "Net Order Imbalance Indicator Message" },
+    { NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_RETAIL_PRICE_IMPROVEMENT_INDICATOR, "Retail Price Improvement Indicator Message" },
+    { 0, NULL }
+};
+
+/* Payload: dispatch on message_type */
+static unsigned
+dissect_nsmequities_totalview_packet_payload_v502018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type)
+{
+    switch (message_type) {
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT:
+        return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY:
+        return dissect_nsmequities_totalview_stock_directory_v502018(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION:
+        return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
+        return dissect_nsmequities_totalview_reg_sho_short_sale_price_test_restricted_indicator(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MARKET_PARTICIPANT_POSITION:
+        return dissect_nsmequities_totalview_market_participant_position(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_DECLINE_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_decline_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_MWCB_STATUS_LEVEL:
+        return dissect_nsmequities_totalview_mwcb_status_level(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
+        return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
+        return dissect_nsmequities_totalview_luld_auction_collar_v502018(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_OPERATIONAL_HALT:
+        return dissect_nsmequities_totalview_operational_halt(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502018(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED:
+        return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
+        return dissect_nsmequities_totalview_order_executed_with_price(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_CANCEL:
+        return dissect_nsmequities_totalview_order_cancel(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE:
+        return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
+    case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE:
+        return dissect_nsmequities_totalview_order_replace_v502018(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE:
         return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE:
@@ -7878,7 +9040,7 @@ dissect_nsmequities_totalview_packet_payload_v502017(tvbuff_t *tvb, packet_info 
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_SYSTEM_EVENT:
         return dissect_nsmequities_totalview_system_event(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_DIRECTORY:
-        return dissect_nsmequities_totalview_stock_directory(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_stock_directory_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_STOCK_TRADING_ACTION:
         return dissect_nsmequities_totalview_stock_trading_action(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_REG_SHO_SHORT_SALE_PRICE_TEST_RESTRICTED_INDICATOR:
@@ -7892,11 +9054,11 @@ dissect_nsmequities_totalview_packet_payload_v502017(tvbuff_t *tvb, packet_info 
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_IPO_QUOTING_PERIOD_UPDATE:
         return dissect_nsmequities_totalview_ipo_quoting_period_update(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_LULD_AUCTION_COLLAR:
-        return dissect_nsmequities_totalview_luld_auction_collar(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_luld_auction_collar_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_NO_MPID_ATTRIBUTION:
         return dissect_nsmequities_totalview_add_order_no_mpid_attribution(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ADD_ORDER_WITH_MPID_ATTRIBUTION:
-        return dissect_nsmequities_totalview_add_order_with_mpid_attribution(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_add_order_with_mpid_attribution_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED:
         return dissect_nsmequities_totalview_order_executed(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_EXECUTED_WITH_PRICE:
@@ -7906,7 +9068,7 @@ dissect_nsmequities_totalview_packet_payload_v502017(tvbuff_t *tvb, packet_info 
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_DELETE:
         return dissect_nsmequities_totalview_order_delete(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_ORDER_REPLACE:
-        return dissect_nsmequities_totalview_order_replace(tvb, pinfo, tree, offset);
+        return dissect_nsmequities_totalview_order_replace_v502017(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_NON_CROSS_TRADE:
         return dissect_nsmequities_totalview_non_cross_trade(tvb, pinfo, tree, offset);
     case NSMEQUITIES_TOTALVIEW_MESSAGE_TYPE_CROSS_TRADE:
@@ -8473,6 +9635,7 @@ struct nsmequities_totalview_client_packet_parse {
     unsigned (*dissect)(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t client_packet_type);
 };
 
+static const nsmequities_totalview_client_packet_parse nsmequities_totalview_client_packet_parse_v52 = { nsmequities_totalview_client_packet_messages, dissect_nsmequities_totalview_client_packet_client_payload };
 static const nsmequities_totalview_client_packet_parse nsmequities_totalview_client_packet_parse_v502026 = { nsmequities_totalview_client_packet_messages, dissect_nsmequities_totalview_client_packet_client_payload };
 static const nsmequities_totalview_client_packet_parse nsmequities_totalview_client_packet_parse_v502023 = { nsmequities_totalview_client_packet_messages_v502023, dissect_nsmequities_totalview_client_packet_client_payload_v502023 };
 static const nsmequities_totalview_client_packet_parse nsmequities_totalview_client_packet_parse_v502022 = { nsmequities_totalview_client_packet_messages_v502023, dissect_nsmequities_totalview_client_packet_client_payload_v502023 };
@@ -8494,6 +9657,8 @@ static const nsmequities_totalview_client_packet_parse *
 nsmequities_totalview_client_packet_parse_for(int version)
 {
     switch (version) {
+    case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026:
+        return &nsmequities_totalview_client_packet_parse_v502026;
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023:
         return &nsmequities_totalview_client_packet_parse_v502023;
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2022:
@@ -8523,7 +9688,7 @@ nsmequities_totalview_client_packet_parse_for(int version)
     case NSMEQUITIES_TOTALVIEW_VERSION_1_0:
         return &nsmequities_totalview_client_packet_parse_v10;
     default:
-        return &nsmequities_totalview_client_packet_parse_v502026;
+        return &nsmequities_totalview_client_packet_parse_v52;
     }
 }
 
@@ -8552,10 +9717,11 @@ struct nsmequities_totalview_server_packet_parse {
     unsigned (*dissect)(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t server_packet_type);
 };
 
-static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502026 = { nsmequities_totalview_server_packet_messages, dissect_nsmequities_totalview_server_packet_server_payload };
+static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v52 = { nsmequities_totalview_server_packet_messages, dissect_nsmequities_totalview_server_packet_server_payload };
+static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502026 = { nsmequities_totalview_server_packet_messages_v502026, dissect_nsmequities_totalview_server_packet_server_payload_v502026 };
 static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502023 = { nsmequities_totalview_server_packet_messages_v502023, dissect_nsmequities_totalview_server_packet_server_payload_v502023 };
 static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502022 = { nsmequities_totalview_server_packet_messages_v502022, dissect_nsmequities_totalview_server_packet_server_payload_v502022 };
-static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502018 = { nsmequities_totalview_server_packet_messages_v502022, dissect_nsmequities_totalview_server_packet_server_payload_v502022 };
+static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502018 = { nsmequities_totalview_server_packet_messages_v502018, dissect_nsmequities_totalview_server_packet_server_payload_v502018 };
 static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v502017 = { nsmequities_totalview_server_packet_messages_v502017, dissect_nsmequities_totalview_server_packet_server_payload_v502017 };
 static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v41 = { nsmequities_totalview_server_packet_messages_v41, dissect_nsmequities_totalview_server_packet_server_payload_v41 };
 static const nsmequities_totalview_server_packet_parse nsmequities_totalview_server_packet_parse_v32 = { nsmequities_totalview_server_payload_messages_v32, dissect_nsmequities_totalview_server_payload_v32 };
@@ -8573,6 +9739,8 @@ static const nsmequities_totalview_server_packet_parse *
 nsmequities_totalview_server_packet_parse_for(int version)
 {
     switch (version) {
+    case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026:
+        return &nsmequities_totalview_server_packet_parse_v502026;
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023:
         return &nsmequities_totalview_server_packet_parse_v502023;
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2022:
@@ -8602,7 +9770,7 @@ nsmequities_totalview_server_packet_parse_for(int version)
     case NSMEQUITIES_TOTALVIEW_VERSION_1_0:
         return &nsmequities_totalview_server_packet_parse_v10;
     default:
-        return &nsmequities_totalview_server_packet_parse_v502026;
+        return &nsmequities_totalview_server_packet_parse_v52;
     }
 }
 
@@ -8669,12 +9837,15 @@ nsmequities_totalview_packet_show(uint32_t message_type)
 typedef struct nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse;
 
 static unsigned dissect_nsmequities_totalview_packet_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_totalview_packet_header_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_packet_header_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_packet_header_v20a(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_totalview_packet_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, const nsmequities_totalview_packet_parse *parse);
+static unsigned dissect_nsmequities_totalview_packet_message_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, const nsmequities_totalview_packet_parse *parse);
 static unsigned dissect_nsmequities_totalview_packet_message_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, const nsmequities_totalview_packet_parse *parse);
 static unsigned dissect_nsmequities_totalview_packet_message_v20a(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, const nsmequities_totalview_packet_parse *parse);
 static uint32_t dissect_nsmequities_totalview_packet_count(tvbuff_t *tvb);
+static uint32_t dissect_nsmequities_totalview_packet_count_v502026(tvbuff_t *tvb);
 static uint32_t dissect_nsmequities_totalview_packet_count_v30(tvbuff_t *tvb);
 static uint32_t dissect_nsmequities_totalview_packet_count_v20a(tvbuff_t *tvb);
 
@@ -8686,17 +9857,18 @@ struct nsmequities_totalview_packet_parse {
     uint32_t (*count)(tvbuff_t *tvb);
 };
 
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502026 = { nsmequities_totalview_packet_messages, dissect_nsmequities_totalview_packet_payload, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502023 = { nsmequities_totalview_packet_messages, dissect_nsmequities_totalview_packet_payload, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502022 = { nsmequities_totalview_packet_messages_v502022, dissect_nsmequities_totalview_packet_payload_v502022, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502018 = { nsmequities_totalview_packet_messages_v502022, dissect_nsmequities_totalview_packet_payload_v502022, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502017 = { nsmequities_totalview_packet_messages_v502017, dissect_nsmequities_totalview_packet_payload_v502017, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v41 = { nsmequities_totalview_packet_messages_v41, dissect_nsmequities_totalview_packet_payload_v41, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v32 = { nsmequities_totalview_packet_messages_v32, dissect_nsmequities_totalview_packet_payload_v32, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v40 = { nsmequities_totalview_packet_messages_v40, dissect_nsmequities_totalview_packet_payload_v40, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v31 = { nsmequities_totalview_packet_messages_v31, dissect_nsmequities_totalview_packet_payload_v31, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v31f = { nsmequities_totalview_packet_messages_v31f, dissect_nsmequities_totalview_packet_payload_v31f, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
-static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v40f = { nsmequities_totalview_packet_messages_v40f, dissect_nsmequities_totalview_packet_payload_v40f, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v52 = { nsmequities_totalview_packet_messages, dissect_nsmequities_totalview_packet_payload, dissect_nsmequities_totalview_packet_header, dissect_nsmequities_totalview_packet_message, dissect_nsmequities_totalview_packet_count };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502026 = { nsmequities_totalview_packet_messages_v502026, dissect_nsmequities_totalview_packet_payload_v502026, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502023 = { nsmequities_totalview_packet_messages_v502023, dissect_nsmequities_totalview_packet_payload_v502023, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502022 = { nsmequities_totalview_packet_messages_v502022, dissect_nsmequities_totalview_packet_payload_v502022, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502018 = { nsmequities_totalview_packet_messages_v502018, dissect_nsmequities_totalview_packet_payload_v502018, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v502017 = { nsmequities_totalview_packet_messages_v502017, dissect_nsmequities_totalview_packet_payload_v502017, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v41 = { nsmequities_totalview_packet_messages_v41, dissect_nsmequities_totalview_packet_payload_v41, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v32 = { nsmequities_totalview_packet_messages_v32, dissect_nsmequities_totalview_packet_payload_v32, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v40 = { nsmequities_totalview_packet_messages_v40, dissect_nsmequities_totalview_packet_payload_v40, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v31 = { nsmequities_totalview_packet_messages_v31, dissect_nsmequities_totalview_packet_payload_v31, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v31f = { nsmequities_totalview_packet_messages_v31f, dissect_nsmequities_totalview_packet_payload_v31f, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
+static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v40f = { nsmequities_totalview_packet_messages_v40f, dissect_nsmequities_totalview_packet_payload_v40f, dissect_nsmequities_totalview_packet_header_v502026, dissect_nsmequities_totalview_packet_message_v502026, dissect_nsmequities_totalview_packet_count_v502026 };
 static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v30 = { nsmequities_totalview_payload_messages_v30, dissect_nsmequities_totalview_payload_v30, dissect_nsmequities_totalview_packet_header_v30, dissect_nsmequities_totalview_packet_message_v30, dissect_nsmequities_totalview_packet_count_v30 };
 static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v20a = { nsmequities_totalview_payload_messages_v20a, dissect_nsmequities_totalview_payload_v20a, dissect_nsmequities_totalview_packet_header_v20a, dissect_nsmequities_totalview_packet_message_v20a, dissect_nsmequities_totalview_packet_count_v20a };
 static const nsmequities_totalview_packet_parse nsmequities_totalview_packet_parse_v20 = { nsmequities_totalview_payload_messages_v20, dissect_nsmequities_totalview_payload_v20, dissect_nsmequities_totalview_packet_header_v20a, dissect_nsmequities_totalview_packet_message_v20a, dissect_nsmequities_totalview_packet_count_v20a };
@@ -8706,6 +9878,8 @@ static const nsmequities_totalview_packet_parse *
 nsmequities_totalview_packet_parse_for(int version)
 {
     switch (version) {
+    case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2026:
+        return &nsmequities_totalview_packet_parse_v502026;
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2023:
         return &nsmequities_totalview_packet_parse_v502023;
     case NSMEQUITIES_TOTALVIEW_VERSION_5_0_2022:
@@ -8733,7 +9907,7 @@ nsmequities_totalview_packet_parse_for(int version)
     case NSMEQUITIES_TOTALVIEW_VERSION_2_0:
         return &nsmequities_totalview_packet_parse_v20;
     default:
-        return &nsmequities_totalview_packet_parse_v502026;
+        return &nsmequities_totalview_packet_parse_v52;
     }
 }
 
@@ -8773,7 +9947,11 @@ nsmequities_totalview_role(packet_info *pinfo)
         first = !first;
     }
 
-    return first ? NSMEQUITIES_TOTALVIEW_ROLE_INITIATOR : NSMEQUITIES_TOTALVIEW_ROLE_ACCEPTOR;
+    if (first) {
+        return NSMEQUITIES_TOTALVIEW_ROLE_INITIATOR;
+    }
+
+    return NSMEQUITIES_TOTALVIEW_ROLE_ACCEPTOR;
 }
 
 /* Swap the resolved sides of the frame's conversation */
@@ -8797,9 +9975,11 @@ dissect_nsmequities_totalview_client_packet_message(tvbuff_t *tvb, packet_info *
 
     const char *name = val_to_str(pinfo->pool, client_packet_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_totalview_client_packet_show(client_packet_type)
-        ? proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, "%s ('%c')", name, (char)client_packet_type)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_totalview_client_packet_show(client_packet_type)) {
+        message = proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, "%s ('%c')", name, (char)client_packet_type);
+    }
 
     unsigned position = offset;
 
@@ -8833,7 +10013,7 @@ dissect_nsmequities_totalview_client_packet_messages(tvbuff_t *tvb, packet_info 
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -8846,7 +10026,7 @@ dissect_nsmequities_totalview_client_packet_messages(tvbuff_t *tvb, packet_info 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -8854,7 +10034,7 @@ dissect_nsmequities_totalview_client_packet_messages(tvbuff_t *tvb, packet_info 
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }
@@ -8905,9 +10085,11 @@ dissect_nsmequities_totalview_server_packet_message(tvbuff_t *tvb, packet_info *
 
     const char *name = val_to_str(pinfo->pool, server_packet_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_totalview_server_packet_show(server_packet_type)
-        ? proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, "%s ('%c')", name, (char)server_packet_type)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_totalview_server_packet_show(server_packet_type)) {
+        message = proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, "%s ('%c')", name, (char)server_packet_type);
+    }
 
     unsigned position = offset;
 
@@ -8941,7 +10123,7 @@ dissect_nsmequities_totalview_server_packet_messages(tvbuff_t *tvb, packet_info 
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -8954,7 +10136,7 @@ dissect_nsmequities_totalview_server_packet_messages(tvbuff_t *tvb, packet_info 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -8962,7 +10144,7 @@ dissect_nsmequities_totalview_server_packet_messages(tvbuff_t *tvb, packet_info 
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }
@@ -9017,6 +10199,20 @@ dissect_nsmequities_totalview_packet_header(tvbuff_t *tvb, packet_info *pinfo, p
 
 /* Packet Header */
 static unsigned
+dissect_nsmequities_totalview_packet_header_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+{
+    proto_tree *header = proto_tree_add_subtree(tree, tvb, offset, 20,
+        ett_nsmequities_totalview_header, NULL, "Packet Header");
+
+    offset = parse_nsmequities_totalview_session(tvb, pinfo, header, offset);
+    offset = parse_nsmequities_totalview_sequence_number(tvb, pinfo, header, offset);
+    offset = parse_nsmequities_totalview_message_count(tvb, pinfo, header, offset);
+
+    return offset;
+}
+
+/* Packet Header */
+static unsigned
 dissect_nsmequities_totalview_packet_header_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     proto_tree *header = proto_tree_add_subtree(tree, tvb, offset, 16,
@@ -9052,6 +10248,13 @@ dissect_nsmequities_totalview_packet_count(tvbuff_t *tvb)
 
 /* Messages the packet declares, as Packet states it */
 static uint32_t
+dissect_nsmequities_totalview_packet_count_v502026(tvbuff_t *tvb)
+{
+    return tvb_get_ntohs(tvb, 18);
+}
+
+/* Messages the packet declares, as Packet states it */
+static uint32_t
 dissect_nsmequities_totalview_packet_count_v30(tvbuff_t *tvb)
 {
     return tvb_get_letohs(tvb, 14);
@@ -9072,17 +10275,56 @@ static unsigned
 dissect_nsmequities_totalview_packet_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, const nsmequities_totalview_packet_parse *parse)
 {
     uint32_t message_length = tvb_get_ntohs(tvb, offset);
-    uint32_t message_type = tvb_get_uint8(tvb, offset + 2);
+    uint32_t message_type = tvb_get_uint8(tvb, offset + 3);
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_totalview_packet_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_totalview_packet_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name);
+    }
 
     unsigned position = offset;
 
     position = dissect_nsmequities_totalview_message_header(tvb, pinfo, message, position);
+
+    position = parse->dissect(tvb, pinfo, message, position, message_type);
+
+    /* The parsed fields must account for the declared length exactly */
+    if (position != offset + message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT) {
+        expert_add_info(pinfo, message, &ei_nsmequities_totalview_length);
+    }
+
+    /* A message of no length would be read again from the same place: the packet ends here */
+    if (message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT == 0) {
+        return tvb_reported_length(tvb) - offset;
+    }
+
+    return message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT;
+}
+
+/* NsmEquities TotalView message size adjusts the declared length */
+#define NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT 2
+
+/* One length prefixed message, returns the consumed size */
+static unsigned
+dissect_nsmequities_totalview_packet_message_v502026(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, const nsmequities_totalview_packet_parse *parse)
+{
+    uint32_t message_length = tvb_get_ntohs(tvb, offset);
+    uint32_t message_type = tvb_get_uint8(tvb, offset + 2);
+
+    const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
+
+    proto_tree *message = tree;
+
+    if (nsmequities_totalview_packet_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name);
+    }
+
+    unsigned position = offset;
+
+    position = dissect_nsmequities_totalview_message_header_v502026(tvb, pinfo, message, position);
 
     position = parse->dissect(tvb, pinfo, message, position, message_type);
 
@@ -9129,9 +10371,11 @@ dissect_nsmequities_totalview_packet_message_v30(tvbuff_t *tvb, packet_info *pin
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_totalview_packet_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_totalview_packet_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -9183,9 +10427,11 @@ dissect_nsmequities_totalview_packet_message_v20a(tvbuff_t *tvb, packet_info *pi
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_totalview_packet_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_totalview_packet_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + NSMEQUITIES_TOTALVIEW_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_totalview_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -9255,7 +10501,7 @@ dissect_nsmequities_totalview_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tr
         return tvb_captured_length(tvb);
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", count, count == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u ITCH %s", count, plurality(count, "Message", "Messages"));
 
     position = dissect_nsmequities_totalview_packet_messages(tvb, pinfo, packet, position, count, parse);
 
@@ -9321,7 +10567,7 @@ nsmequities_totalview_client_packet_heur_frame(tvbuff_t *tvb)
 
 /* Fingerprint of Client Packet: would its message dispatch accept the frame? */
 static bool
-nsmequities_totalview_client_packet_heur_fingerprint_v502026(tvbuff_t *tvb)
+nsmequities_totalview_client_packet_heur_fingerprint_v52(tvbuff_t *tvb)
 {
     if (tvb_captured_length(tvb) < 3) {
         return false;
@@ -9365,7 +10611,7 @@ nsmequities_totalview_client_packet_heur_fingerprint_v32(tvbuff_t *tvb)
 static bool
 nsmequities_totalview_client_packet_heur_fingerprint(tvbuff_t *tvb)
 {
-    return nsmequities_totalview_client_packet_heur_fingerprint_v502026(tvb)
+    return nsmequities_totalview_client_packet_heur_fingerprint_v52(tvb)
         || nsmequities_totalview_client_packet_heur_fingerprint_v32(tvb);
 }
 
@@ -9406,7 +10652,7 @@ nsmequities_totalview_server_packet_heur_frame(tvbuff_t *tvb)
 
 /* Fingerprint of Server Packet: would its message dispatch accept the frame? */
 static bool
-nsmequities_totalview_server_packet_heur_fingerprint_v502026(tvbuff_t *tvb)
+nsmequities_totalview_server_packet_heur_fingerprint_v52(tvbuff_t *tvb)
 {
     if (tvb_captured_length(tvb) < 3) {
         return false;
@@ -9489,7 +10735,7 @@ nsmequities_totalview_server_packet_heur_fingerprint_v32(tvbuff_t *tvb)
 static bool
 nsmequities_totalview_server_packet_heur_fingerprint(tvbuff_t *tvb)
 {
-    return nsmequities_totalview_server_packet_heur_fingerprint_v502026(tvb)
+    return nsmequities_totalview_server_packet_heur_fingerprint_v52(tvb)
         || nsmequities_totalview_server_packet_heur_fingerprint_v32(tvb);
 }
 
@@ -9659,6 +10905,15 @@ proto_register_nsmequities_totalview(void)
               "Nasdaq market participant identifier associated with the entered order",
               HFILL } },
         { &hf_nsmequities_totalview_auction_collar_extension,
+            { "Auction Collar Extension",
+              "nsmequities.totalview.auctioncollarextension",
+              FT_UINT16,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "Indicates the number of extensions to the Reopening Auction",
+              HFILL } },
+        { &hf_nsmequities_totalview_auction_collar_extension_v502026,
             { "Auction Collar Extension",
               "nsmequities.totalview.auctioncollarextension",
               FT_UINT32,
@@ -9837,6 +11092,15 @@ proto_register_nsmequities_totalview(void)
               VALS(nsmequities_totalview_display_vals),
               0x0,
               "Indicates the Display code for the order.",
+              HFILL } },
+        { &hf_nsmequities_totalview_elo_flag,
+            { "Elo Flag",
+              "nsmequities.totalview.eloflag",
+              FT_CHAR,
+              BASE_HEX,
+              VALS(nsmequities_totalview_elo_flag_vals),
+              0x0,
+              "Indicates whether the security is eligible for ELO",
               HFILL } },
         { &hf_nsmequities_totalview_etp_flag,
             { "Etp Flag",
@@ -10135,6 +11399,15 @@ proto_register_nsmequities_totalview(void)
               0x0,
               "Indicates the market participant's current registration status in the issue",
               HFILL } },
+        { &hf_nsmequities_totalview_market_session_indicator,
+            { "Market Session Indicator",
+              "nsmequities.totalview.marketsessionindicator",
+              FT_UINT8,
+              BASE_DEC,
+              VALS(nsmequities_totalview_market_session_indicator_vals),
+              0x0,
+              "Indicates the session/market the data originates from",
+              HFILL } },
         { &hf_nsmequities_totalview_match_number,
             { "Match Number",
               "nsmequities.totalview.matchnumber",
@@ -10273,6 +11546,15 @@ proto_register_nsmequities_totalview(void)
         { &hf_nsmequities_totalview_near_execution_time,
             { "Near Execution Time",
               "nsmequities.totalview.nearexecutiontime",
+              FT_UINT64,
+              BASE_DEC,
+              NULL,
+              0x0,
+              "The time at which the Near Execution Price was determined",
+              HFILL } },
+        { &hf_nsmequities_totalview_near_execution_time_v502026,
+            { "Near Execution Time",
+              "nsmequities.totalview.nearexecutiontimev502026",
               FT_ABSOLUTE_TIME,
               ABSOLUTE_TIME_UTC,
               NULL,
@@ -10955,6 +12237,7 @@ proto_register_nsmequities_totalview(void)
         &ett_nsmequities_totalview_client_packet_header,
         &ett_nsmequities_totalview_server_packet_header,
         &ett_nsmequities_totalview_message_header,
+        &ett_nsmequities_totalview_message_header_v502026,
         &ett_nsmequities_totalview_client_packet_header_v32,
         &ett_nsmequities_totalview_server_packet_header_v32,
         &ett_nsmequities_totalview_sequenced_message_header,

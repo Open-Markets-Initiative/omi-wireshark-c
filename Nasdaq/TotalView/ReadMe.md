@@ -11,6 +11,7 @@ Registered as `NSMEQUITIES TOTALVIEW` (`NSMEQUITIES/TOTALVIEW`), display filter 
 
 | Version | Model | Effective |
 | --- | --- | --- |
+| 5.2 | `Nasdaq.NsmEquities.TotalView.Itch.v5.2` | 2026-12-06 |
 | 5.0.2026 | `Nasdaq.NsmEquities.TotalView.Itch.v5.0.2026` | 2025-07-14 |
 | 5.0.2023 | `Nasdaq.NsmEquities.TotalView.Itch.v5.0.2023` | 2023-04-28 |
 | 5.0.2022 | `Nasdaq.NsmEquities.TotalView.Itch.v5.0.2022` | 2022-03-07 |

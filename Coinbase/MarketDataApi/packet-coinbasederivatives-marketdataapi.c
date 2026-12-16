@@ -1,28 +1,26 @@
 // packet-coinbasederivatives-marketdataapi.c
 /* packet-coinbasederivatives-marketdataapi.c
- * Routines for CoinbaseDerivatives MarketDataApi dissection
+ * CoinbaseDerivatives MarketDataApi Wireshark Dissector
  *
- * Aggregated protocol versions: 1.9, 1.7, 1.3, 1.2
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Coinbase
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.9      Friday, September 5, 2025
+ *     1.7      Thursday, April 14, 2022
+ *     1.3      Monday, July 27, 2020
+ *     1.2      Monday, July 27, 2020
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Coinbase.CoinbaseDerivatives.MarketDataApi.Sbe.v1.9
- *   Coinbase.CoinbaseDerivatives.MarketDataApi.Sbe.v1.7
- *   Coinbase.CoinbaseDerivatives.MarketDataApi.Sbe.v1.3
- *   Coinbase.CoinbaseDerivatives.MarketDataApi.Sbe.v1.2
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -39,6 +37,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_coinbasederivatives_marketdataapi(void);
 void proto_reg_handoff_coinbasederivatives_marketdataapi(void);
@@ -1416,6 +1415,16 @@ parse_coinbasederivatives_marketdataapi_order_id(tvbuff_t *tvb, packet_info *pin
     proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE;
+}
+
+static unsigned
+parse_coinbasederivatives_marketdataapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (coinbasederivatives_marketdataapi_show_padding) {
+        proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_padding, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_SIZE, ENC_NA);
+    }
+
+    return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_SIZE;
 }
 
 /* Predicted Funding Rate */
@@ -3569,9 +3578,11 @@ dissect_coinbasederivatives_marketdataapi_message(tvbuff_t *tvb, packet_info *pi
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = coinbasederivatives_marketdataapi_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, frame_length, ett_coinbasederivatives_marketdataapi_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (coinbasederivatives_marketdataapi_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, frame_length, ett_coinbasederivatives_marketdataapi_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -3627,9 +3638,11 @@ dissect_coinbasederivatives_marketdataapi(tvbuff_t *tvb, packet_info *pinfo, pro
 
     uint32_t count = tvb_get_uint8(tvb, 19);
     uint64_t seconds = tvb_get_letoh64(tvb, 0) / UINT64_C(1000000000);
-    int declared = tvb_captured_length(tvb) >= 34
-        ? (int)tvb_get_letohs(tvb, 32)
-        : -1;
+    int declared = -1;
+
+    if (tvb_captured_length(tvb) >= 34) {
+        declared = (int)tvb_get_letohs(tvb, 32);
+    }
     int version = coinbasederivatives_marketdataapi_version(seconds, declared);
 
     proto_item_append_text(item, " %s", coinbasederivatives_marketdataapi_version_name(version));
@@ -3641,7 +3654,7 @@ dissect_coinbasederivatives_marketdataapi(tvbuff_t *tvb, packet_info *pinfo, pro
     const coinbasederivatives_marketdataapi_parse *parse = coinbasederivatives_marketdataapi_parse_for(version);
     unsigned position = dissect_coinbasederivatives_marketdataapi_header(tvb, pinfo, packet, 0);
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", count, count == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", count, plurality(count, "Message", "Messages"));
 
     position = dissect_coinbasederivatives_marketdataapi_messages(tvb, pinfo, packet, position, count, parse);
 

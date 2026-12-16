@@ -1,47 +1,45 @@
 // packet-eobi.c
 /* packet-eobi.c
- * Routines for Eurex T7 Eobi dissection
+ * Eurex T7 Eobi Wireshark Dissector
  *
- * Aggregated protocol versions: 15.0, 14.1, 14.0, 13.1, 13.0, 12.1, 12.0, 11.1, 11.0, 10.1, 10.0, 9.1, 9.0, 8.1, 8.0, 7.1, 7.0, 6.1, 6.0, 5.0, 4.0, 3.0, 2.5
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Eurex Exchange
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     15.0     Friday, July 31, 2026
+ *     14.1     Friday, March 20, 2026
+ *     14.0     Monday, August 18, 2025
+ *     13.1     Friday, March 14, 2025
+ *     13.0     Tuesday, August 27, 2024
+ *     12.1     Monday, March 11, 2024
+ *     12.0     Thursday, August 3, 2023
+ *     11.1     Tuesday, February 7, 2023
+ *     11.0     Tuesday, November 1, 2022
+ *     10.1     Wednesday, June 22, 2022
+ *     10.0     Monday, September 20, 2021
+ *     9.1      Thursday, April 8, 2021
+ *     9.0      Friday, July 24, 2020
+ *     8.1      Monday, March 23, 2020
+ *     8.0      Monday, September 23, 2019
+ *     7.1      Thursday, March 14, 2019
+ *     7.0      Monday, August 20, 2018
+ *     6.1      Tuesday, March 20, 2018
+ *     6.0      Monday, October 23, 2017
+ *     5.0      Friday, June 9, 2017
+ *     4.0      Friday, November 11, 2016
+ *     3.0      Monday, August 3, 2015
+ *     2.5      Friday, November 7, 2014
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Eurex.T7.Eobi.Fbe.v15.0
- *   Eurex.T7.Eobi.Fbe.v14.1
- *   Eurex.T7.Eobi.Fbe.v14.0
- *   Eurex.T7.Eobi.Fbe.v13.1
- *   Eurex.T7.Eobi.Fbe.v13.0
- *   Eurex.T7.Eobi.Fbe.v12.1
- *   Eurex.T7.Eobi.Fbe.v12.0
- *   Eurex.T7.Eobi.Fbe.v11.1
- *   Eurex.T7.Eobi.Fbe.v11.0
- *   Eurex.T7.Eobi.Fbe.v10.1
- *   Eurex.T7.Eobi.Fbe.v10.0
- *   Eurex.T7.Eobi.Fbe.v9.1
- *   Eurex.T7.Eobi.Fbe.v9.0
- *   Eurex.T7.Eobi.Fbe.v8.1
- *   Eurex.T7.Eobi.Fbe.v8.0
- *   Eurex.T7.Eobi.Fbe.v7.1
- *   Eurex.T7.Eobi.Fbe.v7.0
- *   Eurex.T7.Eobi.Fbe.v6.1
- *   Eurex.T7.Eobi.Fbe.v6.0
- *   Eurex.T7.Eobi.Fbe.v5.0
- *   Eurex.T7.Eobi.Fbe.v4.0
- *   Eurex.T7.Eobi.Fbe.v3.0
- *   Eurex.T7.Eobi.Fbe.v2.5
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -58,6 +56,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_eobi(void);
 void proto_reg_handoff_eobi(void);
@@ -2742,29 +2741,99 @@ parse_eobi_ord_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, uns
 #define EOBI_PAD_1_FIX  25016
 #define EOBI_PAD_1_SIZE 1
 
+static unsigned
+parse_eobi_pad1(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_1_SIZE;
+}
+
 /* Pad2 */
 #define EOBI_PAD_2_FIX  25017
 #define EOBI_PAD_2_SIZE 2
+
+static unsigned
+parse_eobi_pad2(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_2_SIZE;
+}
 
 /* Pad3 */
 #define EOBI_PAD_3_FIX  25018
 #define EOBI_PAD_3_SIZE 3
 
+static unsigned
+parse_eobi_pad3(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_3_SIZE;
+}
+
 /* Pad4 */
 #define EOBI_PAD_4_FIX  25019
 #define EOBI_PAD_4_SIZE 4
+
+static unsigned
+parse_eobi_pad4(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_4_SIZE;
+}
 
 /* Pad5 */
 #define EOBI_PAD_5_FIX  25020
 #define EOBI_PAD_5_SIZE 5
 
+static unsigned
+parse_eobi_pad5(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_5_SIZE;
+}
+
 /* Pad6 */
 #define EOBI_PAD_6_FIX  25021
 #define EOBI_PAD_6_SIZE 6
 
+static unsigned
+parse_eobi_pad6(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_6_SIZE;
+}
+
 /* Pad7 */
 #define EOBI_PAD_7_FIX  25022
 #define EOBI_PAD_7_SIZE 7
+
+static unsigned
+parse_eobi_pad7(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (eobi_show_padding) {
+        proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA);
+    }
+
+    return offset + EOBI_PAD_7_SIZE;
+}
 
 /* Partition Id */
 #define EOBI_PARTITION_ID_FIX  5948
@@ -4548,7 +4617,7 @@ dissect_eobi_add_complex_instrument(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_quantity_scaling_factor(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
@@ -4568,15 +4637,17 @@ dissect_eobi_instrmt_leg_grp_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp, &item, "Instrmt Leg Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp, &item, "Instrmt Leg Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp, &item, "Instrmt Leg Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp, &item, "Instrmt Leg Grp Comp");
+        }
     }
 
     unsigned start = offset;
 
     offset = parse_eobi_leg_symbol(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_security_id(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_price(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_ratio_qty(tvb, pinfo, group, offset);
@@ -4607,7 +4678,7 @@ dissect_eobi_add_flexible_instrument(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_opt_attribute(tvb, pinfo, tree, offset);
     offset = parse_eobi_contract_date(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_reference_data_supplement(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4620,9 +4691,9 @@ dissect_eobi_add_scaled_simple_instrument(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_desc(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_quantity_scaling_factor(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = dissect_eobi_related_instrument_grp_comp(tvb, pinfo, tree, offset);
 
     return offset;
@@ -4661,7 +4732,7 @@ dissect_eobi_auction_bbo(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, un
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_bid_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_offer_ord_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4677,7 +4748,7 @@ dissect_eobi_auction_clearing_price(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_imbalance_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4692,7 +4763,7 @@ dissect_eobi_cross_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_cross_request_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_input_source(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -4707,10 +4778,10 @@ dissect_eobi_execution_summary(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_trading_hhi_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = dissect_eobi_remaining_order_details_comp(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
@@ -4765,7 +4836,7 @@ static unsigned
 dissect_eobi_heartbeat(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     offset = parse_eobi_last_msg_seq_num_processed(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4781,12 +4852,12 @@ dissect_eobi_instrument_state_change(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_high_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_low_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_tes_security_status(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -4810,7 +4881,7 @@ dissect_eobi_instrument_summary(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
     offset = parse_eobi_tes_security_status(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 18 entries */
 
@@ -4829,9 +4900,11 @@ dissect_eobi_md_instrument_entry_grp_comp(tvbuff_t *tvb, packet_info *pinfo, pro
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp, &item, "Md Instrument Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp, &item, "Md Instrument Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp, &item, "Md Instrument Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp, &item, "Md Instrument Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -4866,7 +4939,7 @@ dissect_eobi_mass_instrument_state_change(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -4885,9 +4958,11 @@ dissect_eobi_sec_mass_stat_grp_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp, &item, "Sec Mass Stat Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp, &item, "Sec Mass Stat Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp, &item, "Sec Mass Stat Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp, &item, "Sec Mass Stat Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -4901,7 +4976,7 @@ dissect_eobi_sec_mass_stat_grp_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_security_trading_event(tvb, pinfo, group, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, group, offset);
     offset = parse_eobi_tes_security_status(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -4937,7 +5012,7 @@ dissect_eobi_order_details_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_side(tvb, pinfo, group, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, group, offset);
     offset = parse_eobi_hhi_indicator(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, group, offset);
     offset = parse_eobi_price(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
@@ -4978,7 +5053,7 @@ dissect_eobi_order_modify(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, u
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price_hhi_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5024,7 +5099,7 @@ dissect_eobi_product_state_change(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_tes_trad_ses_status(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5041,7 +5116,7 @@ dissect_eobi_product_summary(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_tes_trad_ses_status(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5053,7 +5128,7 @@ dissect_eobi_quote_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5081,12 +5156,12 @@ dissect_eobi_tes_trade_report(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_reporting_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_price_model(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_non_disclosed_trade_volume(tvb, pinfo, tree, offset);
     offset = parse_eobi_trans_bkd_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_number_of_buy_sides(tvb, pinfo, tree, offset);
     offset = parse_eobi_number_of_sell_sides(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5103,7 +5178,7 @@ dissect_eobi_top_of_book(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, un
     offset = parse_eobi_offer_size(tvb, pinfo, tree, offset);
     offset = parse_eobi_number_of_buy_orders(tvb, pinfo, tree, offset);
     offset = parse_eobi_number_of_sell_orders(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5120,9 +5195,9 @@ dissect_eobi_trade_report(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, u
     offset = parse_eobi_match_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5158,9 +5233,11 @@ dissect_eobi_md_trade_entry_grp_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp, &item, "Md Trade Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp, &item, "Md Trade Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp, &item, "Md Trade Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp, &item, "Md Trade Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -5168,7 +5245,7 @@ dissect_eobi_md_trade_entry_grp_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_md_entry_px(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_size(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -5194,7 +5271,7 @@ dissect_eobi_instrument_summary_v131(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
     offset = parse_eobi_tes_security_status(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -5213,9 +5290,11 @@ dissect_eobi_md_instrument_entry_grp_comp_v131(tvbuff_t *tvb, packet_info *pinfo
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v131, &item, "Md Instrument Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v131, &item, "Md Instrument Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v131, &item, "Md Instrument Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v131, &item, "Md Instrument Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -5266,9 +5345,11 @@ dissect_eobi_md_trade_entry_grp_comp_v131(tvbuff_t *tvb, packet_info *pinfo, pro
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v131, &item, "Md Trade Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v131, &item, "Md Trade Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v131, &item, "Md Trade Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v131, &item, "Md Trade Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -5276,7 +5357,7 @@ dissect_eobi_md_trade_entry_grp_comp_v131(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_md_entry_px(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_size(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -5296,7 +5377,7 @@ dissect_eobi_add_complex_instrument_v130(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_quantity_scaling_factor(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
@@ -5316,21 +5397,23 @@ dissect_eobi_instrmt_leg_grp_comp_v130(tvbuff_t *tvb, packet_info *pinfo, proto_
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v130, &item, "Instrmt Leg Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v130, &item, "Instrmt Leg Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v130, &item, "Instrmt Leg Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v130, &item, "Instrmt Leg Grp Comp");
+        }
     }
 
     unsigned start = offset;
 
     offset = parse_eobi_leg_symbol(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_security_id(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_price(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_ratio_qty(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_security_type(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_side(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -5350,7 +5433,7 @@ dissect_eobi_add_complex_instrument_v121(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_quantity_scaling_factor(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
@@ -5376,7 +5459,7 @@ dissect_eobi_add_flexible_instrument_v121(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_maturity_date(tvb, pinfo, tree, offset);
     offset = parse_eobi_strike_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_opt_attribute(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5394,7 +5477,7 @@ dissect_eobi_tes_trade_report_v121(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_reporting_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_price_model(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_non_disclosed_trade_volume(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5413,7 +5496,7 @@ dissect_eobi_add_complex_instrument_v120(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_quantity_scaling_factor(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
@@ -5439,7 +5522,7 @@ dissect_eobi_add_flexible_instrument_v120(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_maturity_date(tvb, pinfo, tree, offset);
     offset = parse_eobi_strike_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_opt_attribute(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5457,7 +5540,7 @@ dissect_eobi_tes_trade_report_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_reporting_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_price_model(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_non_disclosed_trade_volume(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5474,10 +5557,10 @@ dissect_eobi_add_complex_instrument_v111(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -5502,7 +5585,7 @@ dissect_eobi_add_flexible_instrument_v111(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_maturity_date(tvb, pinfo, tree, offset);
     offset = parse_eobi_strike_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_opt_attribute(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5517,10 +5600,10 @@ dissect_eobi_execution_summary_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_trading_hhi_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -5541,7 +5624,7 @@ dissect_eobi_tes_trade_report_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_reporting_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_price_model(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_non_disclosed_trade_volume(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5558,10 +5641,10 @@ dissect_eobi_add_complex_instrument_v110(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -5586,7 +5669,7 @@ dissect_eobi_add_flexible_instrument_v110(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_maturity_date(tvb, pinfo, tree, offset);
     offset = parse_eobi_strike_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_opt_attribute(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5601,10 +5684,10 @@ dissect_eobi_execution_summary_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_trading_hhi_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -5625,7 +5708,7 @@ dissect_eobi_tes_trade_report_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_reporting_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_multi_leg_price_model(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_non_disclosed_trade_volume(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5640,10 +5723,10 @@ dissect_eobi_add_complex_instrument_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_security_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -5664,9 +5747,9 @@ dissect_eobi_execution_summary_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -5681,7 +5764,7 @@ dissect_eobi_full_order_execution_v101(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -5703,7 +5786,7 @@ dissect_eobi_instrument_state_change_v101(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_high_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_low_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
@@ -5729,7 +5812,7 @@ dissect_eobi_instrument_summary_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_low_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -5748,9 +5831,11 @@ dissect_eobi_md_instrument_entry_grp_comp_v101(tvbuff_t *tvb, packet_info *pinfo
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v101, &item, "Md Instrument Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v101, &item, "Md Instrument Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v101, &item, "Md Instrument Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v101, &item, "Md Instrument Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -5758,9 +5843,9 @@ dissect_eobi_md_instrument_entry_grp_comp_v101(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_eobi_md_entry_px(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_size(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, group, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -5778,11 +5863,11 @@ dissect_eobi_mass_instrument_state_change_v101(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_mass_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_mass_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -5801,9 +5886,11 @@ dissect_eobi_sec_mass_stat_grp_comp_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v101, &item, "Sec Mass Stat Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v101, &item, "Sec Mass Stat Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v101, &item, "Sec Mass Stat Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v101, &item, "Sec Mass Stat Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -5816,7 +5903,7 @@ dissect_eobi_sec_mass_stat_grp_comp_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_market_condition(tvb, pinfo, group, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, group, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -5851,7 +5938,7 @@ dissect_eobi_order_details_comp_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_display_qty(tvb, pinfo, group, offset);
     offset = parse_eobi_side(tvb, pinfo, group, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, group, offset);
     offset = parse_eobi_price(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
@@ -5905,7 +5992,7 @@ dissect_eobi_partial_order_execution_v101(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -5925,7 +6012,7 @@ dissect_eobi_product_state_change_v101(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -5941,7 +6028,7 @@ dissect_eobi_product_summary_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -5966,9 +6053,9 @@ dissect_eobi_trade_reversal_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
 
@@ -5988,10 +6075,10 @@ dissect_eobi_add_complex_instrument_v100(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_security_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -6012,9 +6099,9 @@ dissect_eobi_execution_summary_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -6029,7 +6116,7 @@ dissect_eobi_full_order_execution_v100(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6051,7 +6138,7 @@ dissect_eobi_instrument_state_change_v100(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_high_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_low_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
@@ -6077,7 +6164,7 @@ dissect_eobi_instrument_summary_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     offset = parse_eobi_low_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -6099,11 +6186,11 @@ dissect_eobi_mass_instrument_state_change_v100(tvbuff_t *tvb, packet_info *pinfo
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_mass_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_mass_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -6171,7 +6258,7 @@ dissect_eobi_partial_order_execution_v100(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6191,7 +6278,7 @@ dissect_eobi_product_state_change_v100(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6207,7 +6294,7 @@ dissect_eobi_product_summary_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -6232,9 +6319,9 @@ dissect_eobi_trade_reversal_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
 
@@ -6254,10 +6341,10 @@ dissect_eobi_add_complex_instrument_v91(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_security_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -6278,9 +6365,9 @@ dissect_eobi_execution_summary_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -6295,7 +6382,7 @@ dissect_eobi_full_order_execution_v91(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6317,7 +6404,7 @@ dissect_eobi_instrument_state_change_v91(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6339,7 +6426,7 @@ dissect_eobi_instrument_summary_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -6361,11 +6448,11 @@ dissect_eobi_mass_instrument_state_change_v91(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_mass_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_mass_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -6384,9 +6471,11 @@ dissect_eobi_sec_mass_stat_grp_comp_v91(tvbuff_t *tvb, packet_info *pinfo, proto
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v91, &item, "Sec Mass Stat Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v91, &item, "Sec Mass Stat Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v91, &item, "Sec Mass Stat Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_sec_mass_stat_grp_comp_v91, &item, "Sec Mass Stat Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -6397,7 +6486,7 @@ dissect_eobi_sec_mass_stat_grp_comp_v91(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_market_condition(tvb, pinfo, group, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, group, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -6461,7 +6550,7 @@ dissect_eobi_partial_order_execution_v91(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6481,7 +6570,7 @@ dissect_eobi_product_state_change_v91(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6497,7 +6586,7 @@ dissect_eobi_product_summary_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -6522,9 +6611,9 @@ dissect_eobi_trade_reversal_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
 
@@ -6544,10 +6633,10 @@ dissect_eobi_add_complex_instrument_v90(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_security_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_leg_ratio_multiplier(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -6568,9 +6657,9 @@ dissect_eobi_execution_summary_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -6585,7 +6674,7 @@ dissect_eobi_full_order_execution_v90(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6607,7 +6696,7 @@ dissect_eobi_instrument_state_change_v90(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6629,7 +6718,7 @@ dissect_eobi_instrument_summary_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -6651,11 +6740,11 @@ dissect_eobi_mass_instrument_state_change_v90(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_mass_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_mass_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -6723,7 +6812,7 @@ dissect_eobi_partial_order_execution_v90(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6743,7 +6832,7 @@ dissect_eobi_product_state_change_v90(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6759,7 +6848,7 @@ dissect_eobi_product_summary_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -6784,9 +6873,9 @@ dissect_eobi_trade_reversal_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
 
@@ -6807,7 +6896,7 @@ dissect_eobi_add_complex_instrument_v81(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -6828,9 +6917,9 @@ dissect_eobi_execution_summary_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -6845,7 +6934,7 @@ dissect_eobi_full_order_execution_v81(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -6867,7 +6956,7 @@ dissect_eobi_instrument_state_change_v81(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -6889,7 +6978,7 @@ dissect_eobi_instrument_summary_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -6911,11 +7000,11 @@ dissect_eobi_mass_instrument_state_change_v81(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_mass_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_mass_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -6983,7 +7072,7 @@ dissect_eobi_partial_order_execution_v81(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7003,7 +7092,7 @@ dissect_eobi_product_state_change_v81(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7019,7 +7108,7 @@ dissect_eobi_product_summary_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -7058,9 +7147,9 @@ dissect_eobi_trade_reversal_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
 
@@ -7081,7 +7170,7 @@ dissect_eobi_add_complex_instrument_v80(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -7103,7 +7192,7 @@ dissect_eobi_execution_summary_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -7118,7 +7207,7 @@ dissect_eobi_full_order_execution_v80(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7140,7 +7229,7 @@ dissect_eobi_instrument_state_change_v80(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7161,7 +7250,7 @@ dissect_eobi_instrument_summary_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -7180,9 +7269,11 @@ dissect_eobi_md_instrument_entry_grp_comp_v80(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v80, &item, "Md Instrument Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v80, &item, "Md Instrument Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v80, &item, "Md Instrument Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v80, &item, "Md Instrument Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -7191,7 +7282,7 @@ dissect_eobi_md_instrument_entry_grp_comp_v80(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_md_entry_size(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -7209,11 +7300,11 @@ dissect_eobi_mass_instrument_state_change_v80(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_mass_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_mass_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_fragment(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_related_sym(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     /* Sec Mass Stat Grp Comp: 24 entries */
 
@@ -7281,7 +7372,7 @@ dissect_eobi_partial_order_execution_v80(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7301,7 +7392,7 @@ dissect_eobi_product_state_change_v80(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7317,7 +7408,7 @@ dissect_eobi_product_summary_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -7373,7 +7464,7 @@ dissect_eobi_trade_reversal_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
@@ -7395,7 +7486,7 @@ dissect_eobi_add_complex_instrument_v71(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -7417,7 +7508,7 @@ dissect_eobi_execution_summary_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -7432,7 +7523,7 @@ dissect_eobi_full_order_execution_v71(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7454,7 +7545,7 @@ dissect_eobi_instrument_state_change_v71(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7475,7 +7566,7 @@ dissect_eobi_instrument_summary_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -7543,7 +7634,7 @@ dissect_eobi_partial_order_execution_v71(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7563,7 +7654,7 @@ dissect_eobi_product_state_change_v71(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7579,7 +7670,7 @@ dissect_eobi_product_summary_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -7635,7 +7726,7 @@ dissect_eobi_trade_reversal_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
@@ -7657,7 +7748,7 @@ dissect_eobi_add_complex_instrument_v70(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -7676,19 +7767,21 @@ dissect_eobi_instrmt_leg_grp_comp_v70(tvbuff_t *tvb, packet_info *pinfo, proto_t
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v70, &item, "Instrmt Leg Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v70, &item, "Instrmt Leg Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v70, &item, "Instrmt Leg Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_instrmt_leg_grp_comp_v70, &item, "Instrmt Leg Grp Comp");
+        }
     }
 
     unsigned start = offset;
 
     offset = parse_eobi_leg_symbol(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_security_id(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_ratio_qty(tvb, pinfo, group, offset);
     offset = parse_eobi_leg_side(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -7706,7 +7799,7 @@ dissect_eobi_auction_bbo_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_eobi_bid_size(tvb, pinfo, tree, offset);
     offset = parse_eobi_offer_size(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -7722,7 +7815,7 @@ dissect_eobi_execution_summary_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v70(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty(tvb, pinfo, tree, offset);
@@ -7737,7 +7830,7 @@ dissect_eobi_full_order_execution_v70(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7759,7 +7852,7 @@ dissect_eobi_instrument_state_change_v70(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7780,7 +7873,7 @@ dissect_eobi_instrument_summary_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_sold_out_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 15 entries */
 
@@ -7848,7 +7941,7 @@ dissect_eobi_partial_order_execution_v70(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
@@ -7868,7 +7961,7 @@ dissect_eobi_product_state_change_v70(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -7884,7 +7977,7 @@ dissect_eobi_product_summary_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -7940,7 +8033,7 @@ dissect_eobi_trade_reversal_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_match_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
@@ -7962,7 +8055,7 @@ dissect_eobi_add_complex_instrument_v61(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -7984,7 +8077,7 @@ dissect_eobi_auction_bbo_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_eobi_bid_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_offer_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8000,7 +8093,7 @@ dissect_eobi_auction_clearing_price_v61(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_imbalance_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8011,7 +8104,7 @@ dissect_eobi_cross_request_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 {
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8028,7 +8121,7 @@ dissect_eobi_execution_summary_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty_v61(tvb, pinfo, tree, offset);
@@ -8043,7 +8136,7 @@ dissect_eobi_full_order_execution_v61(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -8064,7 +8157,7 @@ dissect_eobi_instrument_state_change_v61(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8102,9 +8195,11 @@ dissect_eobi_md_instrument_entry_grp_comp_v61(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v61, &item, "Md Instrument Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v61, &item, "Md Instrument Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v61, &item, "Md Instrument Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v61, &item, "Md Instrument Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -8113,7 +8208,7 @@ dissect_eobi_md_instrument_entry_grp_comp_v61(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_md_entry_size_v61(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -8148,7 +8243,7 @@ dissect_eobi_order_details_comp_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_display_qty_v61(tvb, pinfo, group, offset);
     offset = parse_eobi_side(tvb, pinfo, group, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, group, offset);
     offset = parse_eobi_price(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
@@ -8176,7 +8271,7 @@ dissect_eobi_order_modify_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trd_reg_ts_prev_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -8190,7 +8285,7 @@ dissect_eobi_order_modify_same_prio_v61(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_trd_reg_ts_time_in(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -8204,7 +8299,7 @@ dissect_eobi_partial_order_execution_v61(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -8224,7 +8319,7 @@ dissect_eobi_product_state_change_v61(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8240,7 +8335,7 @@ dissect_eobi_product_summary_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8252,7 +8347,7 @@ dissect_eobi_quote_request_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8292,7 +8387,7 @@ dissect_eobi_trade_report_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8308,7 +8403,7 @@ dissect_eobi_trade_reversal_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
@@ -8328,9 +8423,11 @@ dissect_eobi_md_trade_entry_grp_comp_v61(tvbuff_t *tvb, packet_info *pinfo, prot
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v61, &item, "Md Trade Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v61, &item, "Md Trade Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v61, &item, "Md Trade Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v61, &item, "Md Trade Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -8338,7 +8435,7 @@ dissect_eobi_md_trade_entry_grp_comp_v61(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_md_entry_px(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_size_v61(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -8355,7 +8452,7 @@ dissect_eobi_add_complex_instrument_v60(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -8377,7 +8474,7 @@ dissect_eobi_auction_bbo_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_eobi_bid_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_offer_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8393,7 +8490,7 @@ dissect_eobi_auction_clearing_price_v60(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_imbalance_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8404,7 +8501,7 @@ dissect_eobi_cross_request_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 {
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8421,7 +8518,7 @@ dissect_eobi_execution_summary_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty_v61(tvb, pinfo, tree, offset);
@@ -8436,7 +8533,7 @@ dissect_eobi_full_order_execution_v60(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -8457,7 +8554,7 @@ dissect_eobi_instrument_state_change_v60(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8518,7 +8615,7 @@ dissect_eobi_order_modify_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trd_reg_ts_prev_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -8532,7 +8629,7 @@ dissect_eobi_order_modify_same_prio_v60(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_trd_reg_ts_time_in(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -8546,7 +8643,7 @@ dissect_eobi_partial_order_execution_v60(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -8566,7 +8663,7 @@ dissect_eobi_product_state_change_v60(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8582,7 +8679,7 @@ dissect_eobi_product_summary_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_market_condition(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8594,7 +8691,7 @@ dissect_eobi_quote_request_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8634,7 +8731,7 @@ dissect_eobi_trade_report_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_algorithmic_trade_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8650,7 +8747,7 @@ dissect_eobi_trade_reversal_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 15 entries */
@@ -8672,7 +8769,7 @@ dissect_eobi_add_complex_instrument_v50(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -8694,7 +8791,7 @@ dissect_eobi_auction_bbo_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_eobi_bid_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_offer_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8710,7 +8807,7 @@ dissect_eobi_auction_clearing_price_v50(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_imbalance_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8721,7 +8818,7 @@ dissect_eobi_cross_request_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 {
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8738,7 +8835,7 @@ dissect_eobi_execution_summary_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty_v61(tvb, pinfo, tree, offset);
@@ -8752,7 +8849,7 @@ dissect_eobi_full_order_execution_v50(tvbuff_t *tvb, packet_info *pinfo, proto_t
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -8772,7 +8869,7 @@ dissect_eobi_instrument_state_change_v50(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8791,7 +8888,7 @@ dissect_eobi_instrument_summary_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 11 entries */
 
@@ -8810,9 +8907,11 @@ dissect_eobi_md_instrument_entry_grp_comp_v50(tvbuff_t *tvb, packet_info *pinfo,
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v50, &item, "Md Instrument Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v50, &item, "Md Instrument Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v50, &item, "Md Instrument Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_instrument_entry_grp_comp_v50, &item, "Md Instrument Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -8820,7 +8919,7 @@ dissect_eobi_md_instrument_entry_grp_comp_v50(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_eobi_md_entry_px(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_size_v61(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -8858,7 +8957,7 @@ dissect_eobi_order_modify_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trd_reg_ts_prev_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -8872,7 +8971,7 @@ dissect_eobi_order_modify_same_prio_v50(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_trd_reg_ts_time_in(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -8885,7 +8984,7 @@ dissect_eobi_partial_order_execution_v50(tvbuff_t *tvb, packet_info *pinfo, prot
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -8904,7 +9003,7 @@ dissect_eobi_product_state_change_v50(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trading_session_sub_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8930,7 +9029,7 @@ dissect_eobi_quote_request_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -8968,7 +9067,7 @@ dissect_eobi_trade_report_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -8984,7 +9083,7 @@ dissect_eobi_trade_reversal_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 11 entries */
 
@@ -9003,9 +9102,11 @@ dissect_eobi_md_trade_entry_grp_comp_v50(tvbuff_t *tvb, packet_info *pinfo, prot
     proto_tree *group = tree;
 
     if (eobi_show_structs) {
-        group = eobi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v50, &item, "Md Trade Entry Grp Comp %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v50, &item, "Md Trade Entry Grp Comp");
+        if (eobi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v50, &item, "Md Trade Entry Grp Comp %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_eobi_md_trade_entry_grp_comp_v50, &item, "Md Trade Entry Grp Comp");
+        }
     }
 
     unsigned start = offset;
@@ -9013,7 +9114,7 @@ dissect_eobi_md_trade_entry_grp_comp_v50(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_md_entry_px(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_size_v61(tvb, pinfo, group, offset);
     offset = parse_eobi_md_entry_type(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
 
@@ -9030,7 +9131,7 @@ dissect_eobi_add_complex_instrument_v40(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -9052,7 +9153,7 @@ dissect_eobi_auction_bbo_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
     offset = parse_eobi_bid_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_offer_size_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9068,7 +9169,7 @@ dissect_eobi_auction_clearing_price_v40(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_imbalance_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_potential_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9079,7 +9180,7 @@ dissect_eobi_cross_request_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 {
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9096,7 +9197,7 @@ dissect_eobi_execution_summary_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty_v61(tvb, pinfo, tree, offset);
@@ -9110,7 +9211,7 @@ dissect_eobi_full_order_execution_v40(tvbuff_t *tvb, packet_info *pinfo, proto_t
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -9130,7 +9231,7 @@ dissect_eobi_instrument_state_change_v40(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9149,7 +9250,7 @@ dissect_eobi_instrument_summary_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_event(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 11 entries */
 
@@ -9191,7 +9292,7 @@ dissect_eobi_order_modify_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trd_reg_ts_prev_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -9205,7 +9306,7 @@ dissect_eobi_order_modify_same_prio_v40(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_trd_reg_ts_time_in(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v61(tvb, pinfo, tree, offset);
 
@@ -9218,7 +9319,7 @@ dissect_eobi_partial_order_execution_v40(tvbuff_t *tvb, packet_info *pinfo, prot
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_ord_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -9237,7 +9338,7 @@ dissect_eobi_product_state_change_v40(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trading_session_sub_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9263,7 +9364,7 @@ dissect_eobi_quote_request_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9301,7 +9402,7 @@ dissect_eobi_trade_report_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9317,7 +9418,7 @@ dissect_eobi_trade_reversal_v40(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 11 entries */
 
@@ -9338,7 +9439,7 @@ dissect_eobi_add_complex_instrument_v30(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -9378,7 +9479,7 @@ dissect_eobi_cross_request_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 {
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9395,7 +9496,7 @@ dissect_eobi_execution_summary_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_cxl_qty_v61(tvb, pinfo, tree, offset);
@@ -9408,7 +9509,7 @@ static unsigned
 dissect_eobi_full_order_execution_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -9427,7 +9528,7 @@ dissect_eobi_instrument_state_change_v30(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_security_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9445,7 +9546,7 @@ dissect_eobi_instrument_summary_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 11 entries */
 
@@ -9483,7 +9584,7 @@ dissect_eobi_order_details_comp_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, group, offset);
     offset = parse_eobi_display_qty_v61(tvb, pinfo, group, offset);
     offset = parse_eobi_side(tvb, pinfo, group, offset);
-    if (eobi_show_padding) { proto_tree_add_item(group, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, group, offset);
     offset = parse_eobi_price(tvb, pinfo, group, offset);
 
     proto_item_set_len(item, offset - start);
@@ -9511,7 +9612,7 @@ dissect_eobi_order_modify_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trd_reg_ts_prev_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v30(tvb, pinfo, tree, offset);
 
@@ -9525,7 +9626,7 @@ dissect_eobi_order_modify_same_prio_v30(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_trd_reg_ts_time_in(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v30(tvb, pinfo, tree, offset);
 
@@ -9537,7 +9638,7 @@ static unsigned
 dissect_eobi_partial_order_execution_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -9556,7 +9657,7 @@ dissect_eobi_product_state_change_v30(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trading_session_sub_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9582,7 +9683,7 @@ dissect_eobi_quote_request_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9620,7 +9721,7 @@ dissect_eobi_trade_report_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9636,7 +9737,7 @@ dissect_eobi_trade_reversal_v30(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 11 entries */
 
@@ -9657,7 +9758,7 @@ dissect_eobi_add_complex_instrument_v25(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_product_complex(tvb, pinfo, tree, offset);
     offset = parse_eobi_implied_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_legs(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad1, tvb, offset, EOBI_PAD_1_SIZE, ENC_NA); } offset += EOBI_PAD_1_SIZE;
+    offset = parse_eobi_pad1(tvb, pinfo, tree, offset);
 
     /* Instrmt Leg Grp Comp: 20 entries */
 
@@ -9697,7 +9798,7 @@ dissect_eobi_cross_request_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 {
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9714,10 +9815,10 @@ dissect_eobi_execution_summary_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_aggressor_side(tvb, pinfo, tree, offset);
     offset = parse_eobi_trade_condition_v80(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_resting_hidden_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9727,7 +9828,7 @@ static unsigned
 dissect_eobi_full_order_execution_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -9746,7 +9847,7 @@ dissect_eobi_instrument_state_change_v25(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_eobi_security_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9764,7 +9865,7 @@ dissect_eobi_instrument_summary_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_eobi_security_trading_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad2, tvb, offset, EOBI_PAD_2_SIZE, ENC_NA); } offset += EOBI_PAD_2_SIZE;
+    offset = parse_eobi_pad2(tvb, pinfo, tree, offset);
 
     /* Md Instrument Entry Grp Comp: 11 entries */
 
@@ -9806,7 +9907,7 @@ dissect_eobi_order_modify_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_trd_reg_ts_prev_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v30(tvb, pinfo, tree, offset);
 
@@ -9820,7 +9921,7 @@ dissect_eobi_order_modify_same_prio_v25(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_eobi_trd_reg_ts_time_in(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_prev_display_qty_v61(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = dissect_eobi_order_details_comp_v30(tvb, pinfo, tree, offset);
 
@@ -9832,7 +9933,7 @@ static unsigned
 dissect_eobi_partial_order_execution_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
     offset = parse_eobi_price(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_time_priority(tvb, pinfo, tree, offset);
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
@@ -9851,7 +9952,7 @@ dissect_eobi_product_state_change_v25(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_eobi_trading_session_sub_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_trad_ses_status(tvb, pinfo, tree, offset);
     offset = parse_eobi_fast_market_indicator(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9877,7 +9978,7 @@ dissect_eobi_quote_request_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     offset = parse_eobi_security_id(tvb, pinfo, tree, offset);
     offset = parse_eobi_last_qty_v61(tvb, pinfo, tree, offset);
     offset = parse_eobi_side(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad3, tvb, offset, EOBI_PAD_3_SIZE, ENC_NA); } offset += EOBI_PAD_3_SIZE;
+    offset = parse_eobi_pad3(tvb, pinfo, tree, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, tree, offset);
 
     return offset;
@@ -9915,7 +10016,7 @@ dissect_eobi_trade_report_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_type(tvb, pinfo, tree, offset);
     offset = parse_eobi_match_sub_type(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad6, tvb, offset, EOBI_PAD_6_SIZE, ENC_NA); } offset += EOBI_PAD_6_SIZE;
+    offset = parse_eobi_pad6(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -9931,7 +10032,7 @@ dissect_eobi_trade_reversal_v25(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_eobi_last_px(tvb, pinfo, tree, offset);
     offset = parse_eobi_trd_reg_ts_execution_time(tvb, pinfo, tree, offset);
     offset = parse_eobi_no_md_entries(tvb, pinfo, tree, offset);
-    if (eobi_show_padding) { proto_tree_add_item(tree, hf_eobi_pad7, tvb, offset, EOBI_PAD_7_SIZE, ENC_NA); } offset += EOBI_PAD_7_SIZE;
+    offset = parse_eobi_pad7(tvb, pinfo, tree, offset);
 
     /* Md Trade Entry Grp Comp: 11 entries */
 
@@ -11912,7 +12013,7 @@ dissect_eobi_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigne
     offset = parse_eobi_completion_indicator(tvb, pinfo, header, offset);
     offset = parse_eobi_appl_seq_reset_indicator(tvb, pinfo, header, offset);
     offset = parse_eobi_dscp(tvb, pinfo, header, offset);
-    if (eobi_show_padding) { proto_tree_add_item(header, hf_eobi_pad4, tvb, offset, EOBI_PAD_4_SIZE, ENC_NA); } offset += EOBI_PAD_4_SIZE;
+    offset = parse_eobi_pad4(tvb, pinfo, header, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, header, offset);
 
     return offset;
@@ -11931,7 +12032,7 @@ dissect_eobi_header_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, uns
     offset = parse_eobi_partition_id(tvb, pinfo, header, offset);
     offset = parse_eobi_completion_indicator(tvb, pinfo, header, offset);
     offset = parse_eobi_appl_seq_reset_indicator(tvb, pinfo, header, offset);
-    if (eobi_show_padding) { proto_tree_add_item(header, hf_eobi_pad5, tvb, offset, EOBI_PAD_5_SIZE, ENC_NA); } offset += EOBI_PAD_5_SIZE;
+    offset = parse_eobi_pad5(tvb, pinfo, header, offset);
     offset = parse_eobi_transact_time(tvb, pinfo, header, offset);
 
     return offset;
@@ -11946,9 +12047,11 @@ dissect_eobi_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsign
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = eobi_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, body_len, ett_eobi_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (eobi_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, body_len, ett_eobi_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -11978,9 +12081,11 @@ dissect_eobi_message_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, un
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = eobi_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, body_len, ett_eobi_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (eobi_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, body_len, ett_eobi_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -12012,7 +12117,7 @@ dissect_eobi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsig
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u FBE %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u FBE %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }

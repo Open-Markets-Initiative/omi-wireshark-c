@@ -1,27 +1,25 @@
 // packet-iexequities-tops.c
 /* packet-iexequities-tops.c
- * Routines for IEX TOPS dissection
+ * IEX TOPS Wireshark Dissector
  *
- * Aggregated protocol versions: 1.66, 1.64, 1.56
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Investors Exchange
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.66     Tuesday, October 19, 2021
+ *     1.64     Tuesday, February 27, 2018
+ *     1.56     Friday, September 23, 2016
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Iex.IexEquities.Tops.IexTp.v1.66
- *   Iex.IexEquities.Tops.IexTp.v1.64
- *   Iex.IexEquities.Tops.IexTp.v1.56
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -38,6 +36,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_iexequities_tops(void);
 void proto_reg_handoff_iexequities_tops(void);
@@ -810,8 +809,28 @@ parse_iexequities_tops_reference_price(tvbuff_t *tvb, packet_info *pinfo _U_, pr
 /* Reserved */
 #define IEXEQUITIES_TOPS_RESERVED_SIZE 1
 
+static unsigned
+parse_iexequities_tops_reserved(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (iexequities_tops_show_padding) {
+        proto_tree_add_item(tree, hf_iexequities_tops_reserved, tvb, offset, IEXEQUITIES_TOPS_RESERVED_SIZE, ENC_NA);
+    }
+
+    return offset + IEXEQUITIES_TOPS_RESERVED_SIZE;
+}
+
 /* Reserved 4 */
 #define IEXEQUITIES_TOPS_RESERVED_4_SIZE 4
+
+static unsigned
+parse_iexequities_tops_reserved_4(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (iexequities_tops_show_padding) {
+        proto_tree_add_item(tree, hf_iexequities_tops_reserved_4, tvb, offset, IEXEQUITIES_TOPS_RESERVED_4_SIZE, ENC_NA);
+    }
+
+    return offset + IEXEQUITIES_TOPS_RESERVED_4_SIZE;
+}
 
 /* Retail Liquidity Indicator */
 #define IEXEQUITIES_TOPS_RETAIL_LIQUIDITY_INDICATOR_SIZE 1
@@ -1355,7 +1374,7 @@ dissect_iexequities_tops_trade_report_v156(tvbuff_t *tvb, packet_info *pinfo, pr
     offset = parse_iexequities_tops_size(tvb, pinfo, tree, offset);
     offset = parse_iexequities_tops_price(tvb, pinfo, tree, offset);
     offset = parse_iexequities_tops_trade_id(tvb, pinfo, tree, offset);
-    if (iexequities_tops_show_padding) { proto_tree_add_item(tree, hf_iexequities_tops_reserved_4, tvb, offset, IEXEQUITIES_TOPS_RESERVED_4_SIZE, ENC_NA); } offset += IEXEQUITIES_TOPS_RESERVED_4_SIZE;
+    offset = parse_iexequities_tops_reserved_4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -1370,7 +1389,7 @@ dissect_iexequities_tops_trade_break_v156(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_iexequities_tops_size(tvb, pinfo, tree, offset);
     offset = parse_iexequities_tops_price(tvb, pinfo, tree, offset);
     offset = parse_iexequities_tops_trade_id(tvb, pinfo, tree, offset);
-    if (iexequities_tops_show_padding) { proto_tree_add_item(tree, hf_iexequities_tops_reserved_4, tvb, offset, IEXEQUITIES_TOPS_RESERVED_4_SIZE, ENC_NA); } offset += IEXEQUITIES_TOPS_RESERVED_4_SIZE;
+    offset = parse_iexequities_tops_reserved_4(tvb, pinfo, tree, offset);
 
     return offset;
 }
@@ -1563,7 +1582,7 @@ dissect_iexequities_tops_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
         ett_iexequities_tops_header, NULL, "Iextp Header");
 
     offset = parse_iexequities_tops_version(tvb, pinfo, header, offset);
-    if (iexequities_tops_show_padding) { proto_tree_add_item(header, hf_iexequities_tops_reserved, tvb, offset, IEXEQUITIES_TOPS_RESERVED_SIZE, ENC_NA); } offset += IEXEQUITIES_TOPS_RESERVED_SIZE;
+    offset = parse_iexequities_tops_reserved(tvb, pinfo, header, offset);
     offset = parse_iexequities_tops_message_protocol_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_tops_channel_id(tvb, pinfo, header, offset);
     offset = parse_iexequities_tops_session_id(tvb, pinfo, header, offset);
@@ -1588,9 +1607,11 @@ dissect_iexequities_tops_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
 
     const char *name = val_to_str(pinfo->pool, message_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = iexequities_tops_show(message_type)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_TOPS_MESSAGE_ADJUSTMENT, ett_iexequities_tops_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (iexequities_tops_show(message_type)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length + IEXEQUITIES_TOPS_MESSAGE_ADJUSTMENT, ett_iexequities_tops_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -1652,7 +1673,7 @@ dissect_iexequities_tops(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, vo
         return tvb_captured_length(tvb);
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u IEXTP %s", count, count == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u IEXTP %s", count, plurality(count, "Message", "Messages"));
 
     position = dissect_iexequities_tops_messages(tvb, pinfo, packet, position, count, parse);
 

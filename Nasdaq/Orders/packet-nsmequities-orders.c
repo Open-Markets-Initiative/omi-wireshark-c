@@ -1,26 +1,24 @@
 // packet-nsmequities-orders.c
 /* packet-nsmequities-orders.c
- * Routines for Nasdaq Ouch Orders dissection
+ * Nasdaq Ouch Orders Wireshark Dissector
  *
- * Aggregated protocol versions: 5.0, 4.2.2018
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: National Association of Securities Dealers Automated Quotations (Nasdaq)
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version   Publication
+ *     5.0       Saturday, April 1, 2023
+ *     4.2.2018  Friday, December 7, 2018
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Nasdaq.NsmEquities.Orders.Ouch.v5.0
- *   Nasdaq.NsmEquities.Orders.Ouch.v4.2.2018
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -39,6 +37,7 @@
 #include <epan/conversation.h>
 #include <epan/proto_data.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_nsmequities_orders(void);
 void proto_reg_handoff_nsmequities_orders(void);
@@ -408,9 +407,14 @@ nsmequities_orders_utc(packet_info *pinfo, uint64_t seconds, uint32_t nanosecond
 
     if (midnight == NULL) {
         int64_t settled = (int64_t)pinfo->abs_ts.secs - (int64_t)seconds;
+        int64_t half = 450;
+
+        if (settled < 0) {
+            half = -450;
+        }
 
         midnight = wmem_new0(wmem_file_scope(), int64_t);
-        *midnight = (settled + (settled < 0 ? -450 : 450)) / 900 * 900;
+        *midnight = (settled + half) / 900 * 900;
         p_add_proto_data(wmem_file_scope(), pinfo, proto_nsmequities_orders, 1, midnight);
     }
 
@@ -5363,7 +5367,11 @@ nsmequities_orders_role(packet_info *pinfo)
         first = !first;
     }
 
-    return first ? NSMEQUITIES_ORDERS_ROLE_INITIATOR : NSMEQUITIES_ORDERS_ROLE_ACCEPTOR;
+    if (first) {
+        return NSMEQUITIES_ORDERS_ROLE_INITIATOR;
+    }
+
+    return NSMEQUITIES_ORDERS_ROLE_ACCEPTOR;
 }
 
 /* Swap the resolved sides of the frame's conversation */
@@ -5387,9 +5395,11 @@ dissect_nsmequities_orders_client_packet_message(tvbuff_t *tvb, packet_info *pin
 
     const char *name = val_to_str(pinfo->pool, client_packet_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_orders_client_packet_show(client_packet_type)
-        ? proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_orders_message, NULL, "%s ('%c')", name, (char)client_packet_type)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_orders_client_packet_show(client_packet_type)) {
+        message = proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_orders_message, NULL, "%s ('%c')", name, (char)client_packet_type);
+    }
 
     unsigned position = offset;
 
@@ -5423,7 +5433,7 @@ dissect_nsmequities_orders_client_packet_messages(tvbuff_t *tvb, packet_info *pi
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -5436,7 +5446,7 @@ dissect_nsmequities_orders_client_packet_messages(tvbuff_t *tvb, packet_info *pi
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -5444,7 +5454,7 @@ dissect_nsmequities_orders_client_packet_messages(tvbuff_t *tvb, packet_info *pi
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }
@@ -5487,9 +5497,11 @@ dissect_nsmequities_orders_server_packet_message(tvbuff_t *tvb, packet_info *pin
 
     const char *name = val_to_str(pinfo->pool, server_packet_type, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = nsmequities_orders_server_packet_show(server_packet_type)
-        ? proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_orders_message, NULL, "%s ('%c')", name, (char)server_packet_type)
-        : tree;
+    proto_tree *message = tree;
+
+    if (nsmequities_orders_server_packet_show(server_packet_type)) {
+        message = proto_tree_add_subtree_format(tree, tvb, offset, packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT, ett_nsmequities_orders_message, NULL, "%s ('%c')", name, (char)server_packet_type);
+    }
 
     unsigned position = offset;
 
@@ -5523,7 +5535,7 @@ dissect_nsmequities_orders_server_packet_messages(tvbuff_t *tvb, packet_info *pi
         if (remaining < 2) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -5536,7 +5548,7 @@ dissect_nsmequities_orders_server_packet_messages(tvbuff_t *tvb, packet_info *pi
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -5544,7 +5556,7 @@ dissect_nsmequities_orders_server_packet_messages(tvbuff_t *tvb, packet_info *pi
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u OUCH %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }

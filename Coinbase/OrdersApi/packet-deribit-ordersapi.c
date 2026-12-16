@@ -1,29 +1,27 @@
 // packet-deribit-ordersapi.c
 /* packet-deribit-ordersapi.c
- * Routines for Deribit OrdersApi dissection
+ * Deribit OrdersApi Wireshark Dissector
  *
- * Aggregated protocol versions: 1.5, 1.4, 1.3, 1.0, 0.1
- * Version selection: automatic by send time, or forced by preference
+ * Protocol:
+ *   Organization: Coinbase
+ *   Selection: automatic by send time, or forced by preference
+ *   Versions:
+ *     Version  Publication
+ *     1.5      Friday, August 7, 2026
+ *     1.4      Tuesday, August 4, 2026
+ *     1.3      Tuesday, July 21, 2026
+ *     1.0      Wednesday, May 6, 2026
+ *     0.1      Friday, September 5, 2025
  *
- * Generated from the Omi binary model library
+ * Dissector:
+ *   Authors: Omi Developers
  *
- * Models:
- *   Coinbase.Deribit.OrdersApi.Sbe.v1.5
- *   Coinbase.Deribit.OrdersApi.Sbe.v1.4
- *   Coinbase.Deribit.OrdersApi.Sbe.v1.3
- *   Coinbase.Deribit.OrdersApi.Sbe.v1.0
- *   Coinbase.Deribit.OrdersApi.Sbe.v0.1
- *
- * Authors: Omi Developers
- *
- * The Open Markets Initiative
+ * This dissector code is contributed by The Open Markets Initiative under
+ * the license noted below.
  *   https://openmarketsinitiative.com
  *
  * Copyright (c) 2026 Scaled Sources LLC.
  *   https://www.scaledsources.com
- *
- * This dissector code is contributed by The Open Markets Initiative under
- * the license noted below.
  *
  * Wireshark - Network traffic analyzer
  * By Gerald Combs <gerald@wireshark.org>
@@ -40,6 +38,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <wsutil/array.h>
+#include <wsutil/str_util.h>
 
 void proto_register_deribit_ordersapi(void);
 void proto_reg_handoff_deribit_ordersapi(void);
@@ -1278,8 +1277,28 @@ parse_deribit_ordersapi_order_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U
     return offset + DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE;
 }
 
+static unsigned
+parse_deribit_ordersapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (deribit_ordersapi_show_padding) {
+        proto_tree_add_item(tree, hf_deribit_ordersapi_padding, tvb, offset, DERIBIT_ORDERSAPI_PADDING_SIZE, ENC_NA);
+    }
+
+    return offset + DERIBIT_ORDERSAPI_PADDING_SIZE;
+}
+
 /* Padding 3 */
 #define DERIBIT_ORDERSAPI_PADDING_3_SIZE 3
+
+static unsigned
+parse_deribit_ordersapi_padding_3(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+{
+    if (deribit_ordersapi_show_padding) {
+        proto_tree_add_item(tree, hf_deribit_ordersapi_padding_3, tvb, offset, DERIBIT_ORDERSAPI_PADDING_3_SIZE, ENC_NA);
+    }
+
+    return offset + DERIBIT_ORDERSAPI_PADDING_3_SIZE;
+}
 
 /* Position Move Reason */
 #define DERIBIT_ORDERSAPI_POSITION_MOVE_REASON_SIZE 1
@@ -2538,9 +2557,11 @@ dissect_deribit_ordersapi_mass_quote_request_message_quotes_group(tvbuff_t *tvb,
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group, &item, "Mass Quote Request Message Quotes Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group, &item, "Mass Quote Request Message Quotes Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group, &item, "Mass Quote Request Message Quotes Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group, &item, "Mass Quote Request Message Quotes Group");
+        }
     }
 
     unsigned start = offset;
@@ -2782,9 +2803,11 @@ dissect_deribit_ordersapi_new_order_response_message_fills_group(tvbuff_t *tvb, 
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_fills_group, &item, "New Order Response Message Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_fills_group, &item, "New Order Response Message Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_fills_group, &item, "New Order Response Message Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_fills_group, &item, "New Order Response Message Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -2863,9 +2886,11 @@ dissect_deribit_ordersapi_new_order_response_message_legs_group(tvbuff_t *tvb, p
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_legs_group, &item, "New Order Response Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_legs_group, &item, "New Order Response Message Legs Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_legs_group, &item, "New Order Response Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_new_order_response_message_legs_group, &item, "New Order Response Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -2955,9 +2980,11 @@ dissect_deribit_ordersapi_amend_order_response_message_fills_group(tvbuff_t *tvb
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_fills_group, &item, "Amend Order Response Message Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_fills_group, &item, "Amend Order Response Message Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_fills_group, &item, "Amend Order Response Message Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_fills_group, &item, "Amend Order Response Message Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -3006,9 +3033,11 @@ dissect_deribit_ordersapi_amend_order_response_message_legs_group(tvbuff_t *tvb,
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_legs_group, &item, "Amend Order Response Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_legs_group, &item, "Amend Order Response Message Legs Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_legs_group, &item, "Amend Order Response Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_amend_order_response_message_legs_group, &item, "Amend Order Response Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -3186,9 +3215,11 @@ dissect_deribit_ordersapi_mass_quote_response_message_quotes_group(tvbuff_t *tvb
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_quotes_group, &item, "Mass Quote Response Message Quotes Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_quotes_group, &item, "Mass Quote Response Message Quotes Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_quotes_group, &item, "Mass Quote Response Message Quotes Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_quotes_group, &item, "Mass Quote Response Message Quotes Group");
+        }
     }
 
     unsigned start = offset;
@@ -3307,9 +3338,11 @@ dissect_deribit_ordersapi_mass_quote_response_message_bid_fills_group(tvbuff_t *
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_bid_fills_group, &item, "Mass Quote Response Message Bid Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_bid_fills_group, &item, "Mass Quote Response Message Bid Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_bid_fills_group, &item, "Mass Quote Response Message Bid Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_bid_fills_group, &item, "Mass Quote Response Message Bid Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -3359,9 +3392,11 @@ dissect_deribit_ordersapi_mass_quote_response_message_ask_fills_group(tvbuff_t *
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_ask_fills_group, &item, "Mass Quote Response Message Ask Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_ask_fills_group, &item, "Mass Quote Response Message Ask Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_ask_fills_group, &item, "Mass Quote Response Message Ask Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_ask_fills_group, &item, "Mass Quote Response Message Ask Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -3411,9 +3446,11 @@ dissect_deribit_ordersapi_mass_quote_response_message_legs_group(tvbuff_t *tvb, 
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_legs_group, &item, "Mass Quote Response Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_legs_group, &item, "Mass Quote Response Message Legs Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_legs_group, &item, "Mass Quote Response Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_response_message_legs_group, &item, "Mass Quote Response Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -3563,9 +3600,11 @@ dissect_deribit_ordersapi_order_filled_message_fills_group(tvbuff_t *tvb, packet
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group, &item, "Order Filled Message Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group, &item, "Order Filled Message Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group, &item, "Order Filled Message Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group, &item, "Order Filled Message Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -3620,9 +3659,11 @@ dissect_deribit_ordersapi_order_filled_message_legs_group(tvbuff_t *tvb, packet_
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_legs_group, &item, "Order Filled Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_legs_group, &item, "Order Filled Message Legs Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_legs_group, &item, "Order Filled Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_legs_group, &item, "Order Filled Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -3685,9 +3726,11 @@ dissect_deribit_ordersapi_orders_canceled_message_orders_group(tvbuff_t *tvb, pa
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_orders_canceled_message_orders_group, &item, "Orders Canceled Message Orders Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_orders_canceled_message_orders_group, &item, "Orders Canceled Message Orders Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_orders_canceled_message_orders_group, &item, "Orders Canceled Message Orders Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_orders_canceled_message_orders_group, &item, "Orders Canceled Message Orders Group");
+        }
     }
 
     unsigned start = offset;
@@ -3719,7 +3762,7 @@ dissect_deribit_ordersapi_order_placed(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = dissect_deribit_ordersapi_visible_qty(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_status(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_cancel_reason(tvb, pinfo, tree, offset);
-    if (deribit_ordersapi_show_padding) { proto_tree_add_item(tree, hf_deribit_ordersapi_padding_3, tvb, offset, DERIBIT_ORDERSAPI_PADDING_3_SIZE, ENC_NA); } offset += DERIBIT_ORDERSAPI_PADDING_3_SIZE;
+    offset = parse_deribit_ordersapi_padding_3(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_correlation_id(tvb, pinfo, tree, offset);
     offset = dissect_deribit_ordersapi_order_placed_message_fills_groups(tvb, pinfo, tree, offset);
     offset = dissect_deribit_ordersapi_order_placed_message_legs_groups(tvb, pinfo, tree, offset);
@@ -3762,9 +3805,11 @@ dissect_deribit_ordersapi_order_placed_message_fills_group(tvbuff_t *tvb, packet
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_fills_group, &item, "Order Placed Message Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_fills_group, &item, "Order Placed Message Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_fills_group, &item, "Order Placed Message Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_fills_group, &item, "Order Placed Message Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -3813,9 +3858,11 @@ dissect_deribit_ordersapi_order_placed_message_legs_group(tvbuff_t *tvb, packet_
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_legs_group, &item, "Order Placed Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_legs_group, &item, "Order Placed Message Legs Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_legs_group, &item, "Order Placed Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_placed_message_legs_group, &item, "Order Placed Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -3880,9 +3927,11 @@ dissect_deribit_ordersapi_mass_quote_orders_placed_message_orders_group(tvbuff_t
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_orders_group, &item, "Mass Quote Orders Placed Message Orders Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_orders_group, &item, "Mass Quote Orders Placed Message Orders Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_orders_group, &item, "Mass Quote Orders Placed Message Orders Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_orders_group, &item, "Mass Quote Orders Placed Message Orders Group");
+        }
     }
 
     unsigned start = offset;
@@ -3938,9 +3987,11 @@ dissect_deribit_ordersapi_mass_quote_orders_placed_message_fills_group(tvbuff_t 
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_fills_group, &item, "Mass Quote Orders Placed Message Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_fills_group, &item, "Mass Quote Orders Placed Message Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_fills_group, &item, "Mass Quote Orders Placed Message Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_fills_group, &item, "Mass Quote Orders Placed Message Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -3990,9 +4041,11 @@ dissect_deribit_ordersapi_mass_quote_orders_placed_message_legs_group(tvbuff_t *
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_legs_group, &item, "Mass Quote Orders Placed Message Legs Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_legs_group, &item, "Mass Quote Orders Placed Message Legs Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_legs_group, &item, "Mass Quote Orders Placed Message Legs Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_orders_placed_message_legs_group, &item, "Mass Quote Orders Placed Message Legs Group");
+        }
     }
 
     unsigned start = offset;
@@ -4179,9 +4232,11 @@ dissect_deribit_ordersapi_order_filled_message_fills_group_v14(tvbuff_t *tvb, pa
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group_v14, &item, "Order Filled Message Fills Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group_v14, &item, "Order Filled Message Fills Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group_v14, &item, "Order Filled Message Fills Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_order_filled_message_fills_group_v14, &item, "Order Filled Message Fills Group");
+        }
     }
 
     unsigned start = offset;
@@ -4360,9 +4415,11 @@ dissect_deribit_ordersapi_mass_quote_request_message_quotes_group_v10(tvbuff_t *
     proto_tree *group = tree;
 
     if (deribit_ordersapi_show_structs) {
-        group = deribit_ordersapi_pref_show_indexes
-            ? proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group_v10, &item, "Mass Quote Request Message Quotes Group %u", index)
-            : proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group_v10, &item, "Mass Quote Request Message Quotes Group");
+        if (deribit_ordersapi_pref_show_indexes) {
+            group = proto_tree_add_subtree_format(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group_v10, &item, "Mass Quote Request Message Quotes Group %u", index);
+        } else {
+            group = proto_tree_add_subtree(tree, tvb, offset, -1, ett_deribit_ordersapi_mass_quote_request_message_quotes_group_v10, &item, "Mass Quote Request Message Quotes Group");
+        }
     }
 
     unsigned start = offset;
@@ -5344,9 +5401,11 @@ dissect_deribit_ordersapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 
     const char *name = val_to_str(pinfo->pool, template_id, parse->messages, "Unknown (%u)");
 
-    proto_tree *message = deribit_ordersapi_show(template_id)
-        ? proto_tree_add_subtree(tree, tvb, offset, message_length, ett_deribit_ordersapi_message, NULL, name)
-        : tree;
+    proto_tree *message = tree;
+
+    if (deribit_ordersapi_show(template_id)) {
+        message = proto_tree_add_subtree(tree, tvb, offset, message_length, ett_deribit_ordersapi_message, NULL, name);
+    }
 
     unsigned position = offset;
 
@@ -5390,7 +5449,7 @@ dissect_deribit_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_tree
         if (remaining < 4) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -5403,7 +5462,7 @@ dissect_deribit_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_tree
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = frame - remaining;
-            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages"); }
+            if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
@@ -5411,7 +5470,7 @@ dissect_deribit_ordersapi_messages(tvbuff_t *tvb, packet_info *pinfo, proto_tree
         messages++;
     }
 
-    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, messages == 1 ? "Message" : "Messages");
+    col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages"));
 
     return offset;
 }
