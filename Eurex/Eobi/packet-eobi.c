@@ -581,7 +581,7 @@ eobi_format_decimal_4_64_nullable(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -608,7 +608,7 @@ eobi_format_decimal_8_64_nullable(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -635,7 +635,7 @@ eobi_format_nullable_int32_0x80000000(char *buf, uint32_t raw)
 {
     int64_t value = (int32_t)raw;
 
-    if (value == 0x80000000) {
+    if (value == INT32_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -649,7 +649,7 @@ eobi_format_nullable_int64_0x8000000000000000(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -663,7 +663,7 @@ eobi_format_nullable_uint32_0xff(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -677,7 +677,7 @@ eobi_format_nullable_uint32_0xffff(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -691,7 +691,7 @@ eobi_format_nullable_uint32_0xffffffff(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1323,14 +1323,14 @@ static const value_string eobi_aggressor_side_vals[] = {
 static void
 eobi_format_aggressor_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_aggressor_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_aggressor_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1348,7 +1348,7 @@ parse_eobi_aggressor_side(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 static unsigned
 parse_eobi_aggressor_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_aggressor_time, tvb, offset, EOBI_AGGRESSOR_TIME_SIZE, &empty, "%s", "No Value");
@@ -1367,7 +1367,7 @@ parse_eobi_aggressor_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 static unsigned
 parse_eobi_aggressor_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_aggressor_timestamp, tvb, offset, EOBI_AGGRESSOR_TIMESTAMP_SIZE, &empty, "%s", "No Value");
@@ -1392,14 +1392,14 @@ static const value_string eobi_algorithmic_trade_indicator_vals[] = {
 static void
 eobi_format_algorithmic_trade_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_algorithmic_trade_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_algorithmic_trade_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1436,14 +1436,14 @@ static const value_string eobi_appl_seq_reset_indicator_vals[] = {
 static void
 eobi_format_appl_seq_reset_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_appl_seq_reset_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_appl_seq_reset_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1467,14 +1467,14 @@ static const value_string eobi_bid_ord_type_vals[] = {
 static void
 eobi_format_bid_ord_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_bid_ord_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_bid_ord_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1547,14 +1547,14 @@ static const value_string eobi_completion_indicator_vals[] = {
 static void
 eobi_format_completion_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_completion_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_completion_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1574,7 +1574,7 @@ parse_eobi_contract_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 {
     uint64_t value = tvb_get_letohl(tvb, offset);
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         proto_tree_add_uint_format_value(tree, hf_eobi_contract_date, tvb, offset, EOBI_CONTRACT_DATE_SIZE, (uint32_t)value, "%s", "No Value");
 
         return offset + EOBI_CONTRACT_DATE_SIZE;
@@ -1599,14 +1599,14 @@ static const value_string eobi_cross_request_type_vals[] = {
 static void
 eobi_format_cross_request_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_cross_request_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_cross_request_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1660,7 +1660,7 @@ parse_eobi_display_qty_v61(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tr
 static unsigned
 parse_eobi_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_exec_id, tvb, offset, EOBI_EXEC_ID_SIZE, &empty, "%s", "No Value");
@@ -1686,14 +1686,14 @@ static const value_string eobi_exercise_style_vals[] = {
 static void
 eobi_format_exercise_style(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_exercise_style_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_exercise_style_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1718,14 +1718,14 @@ static const value_string eobi_fast_market_indicator_vals[] = {
 static void
 eobi_format_fast_market_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_fast_market_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_fast_market_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1751,7 +1751,7 @@ eobi_format_hhi_indicator(char *buf, uint32_t raw)
 {
     int64_t value = (int32_t)raw;
 
-    if (value == 0x80) {
+    if (value == INT8_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1817,14 +1817,14 @@ static const value_string eobi_implied_market_indicator_vals[] = {
 static void
 eobi_format_implied_market_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_implied_market_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_implied_market_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1848,14 +1848,14 @@ static const value_string eobi_input_source_vals[] = {
 static void
 eobi_format_input_source(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_input_source_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_input_source_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1892,14 +1892,14 @@ static const value_string eobi_instrument_scope_product_complex_vals[] = {
 static void
 eobi_format_instrument_scope_product_complex(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_instrument_scope_product_complex_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_instrument_scope_product_complex_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1924,14 +1924,14 @@ static const value_string eobi_last_fragment_vals[] = {
 static void
 eobi_format_last_fragment(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_last_fragment_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_last_fragment_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1997,7 +1997,7 @@ parse_eobi_last_qty_v61(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 static unsigned
 parse_eobi_last_update_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_last_update_time, tvb, offset, EOBI_LAST_UPDATE_TIME_SIZE, &empty, "%s", "No Value");
@@ -2071,14 +2071,14 @@ static const value_string eobi_leg_security_type_vals[] = {
 static void
 eobi_format_leg_security_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_leg_security_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_leg_security_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2103,14 +2103,14 @@ static const value_string eobi_leg_side_vals[] = {
 static void
 eobi_format_leg_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_leg_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_leg_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2159,14 +2159,14 @@ static const value_string eobi_market_condition_vals[] = {
 static void
 eobi_format_market_condition(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_market_condition_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_market_condition_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2203,14 +2203,14 @@ static const value_string eobi_mass_market_condition_vals[] = {
 static void
 eobi_format_mass_market_condition(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_mass_market_condition_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_mass_market_condition_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2234,14 +2234,14 @@ static const value_string eobi_mass_sold_out_indicator_vals[] = {
 static void
 eobi_format_mass_sold_out_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_mass_sold_out_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_mass_sold_out_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2270,14 +2270,14 @@ static const value_string eobi_match_sub_type_vals[] = {
 static void
 eobi_format_match_sub_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_match_sub_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_match_sub_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2305,14 +2305,14 @@ static const value_string eobi_match_type_vals[] = {
 static void
 eobi_format_match_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_match_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_match_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2332,7 +2332,7 @@ parse_eobi_maturity_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 {
     uint64_t value = tvb_get_letohl(tvb, offset);
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         proto_tree_add_uint_format_value(tree, hf_eobi_maturity_date, tvb, offset, EOBI_MATURITY_DATE_SIZE, (uint32_t)value, "%s", "No Value");
 
         return offset + EOBI_MATURITY_DATE_SIZE;
@@ -2404,14 +2404,14 @@ static const value_string eobi_md_entry_type_vals[] = {
 static void
 eobi_format_md_entry_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_md_entry_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_md_entry_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2436,14 +2436,14 @@ static const value_string eobi_md_origin_type_vals[] = {
 static void
 eobi_format_md_origin_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_md_origin_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_md_origin_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2480,14 +2480,14 @@ static const value_string eobi_multi_leg_price_model_vals[] = {
 static void
 eobi_format_multi_leg_price_model(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_multi_leg_price_model_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_multi_leg_price_model_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2513,14 +2513,14 @@ static const value_string eobi_multi_leg_reporting_type_vals[] = {
 static void
 eobi_format_multi_leg_reporting_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_multi_leg_reporting_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_multi_leg_reporting_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2640,14 +2640,14 @@ static const value_string eobi_offer_ord_type_vals[] = {
 static void
 eobi_format_offer_ord_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_offer_ord_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_offer_ord_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2719,14 +2719,14 @@ static const value_string eobi_ord_type_vals[] = {
 static void
 eobi_format_ord_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_ord_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_ord_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2861,14 +2861,14 @@ static const value_string eobi_potential_security_trading_event_vals[] = {
 static void
 eobi_format_potential_security_trading_event(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_potential_security_trading_event_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_potential_security_trading_event_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2930,7 +2930,7 @@ eobi_format_prev_price_hhi_indicator(char *buf, uint32_t raw)
 {
     int64_t value = (int32_t)raw;
 
-    if (value == 0x80) {
+    if (value == INT8_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -2984,14 +2984,14 @@ static const value_string eobi_product_complex_vals[] = {
 static void
 eobi_format_product_complex(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_product_complex_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_product_complex_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3016,14 +3016,14 @@ static const value_string eobi_put_or_call_vals[] = {
 static void
 eobi_format_put_or_call(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_put_or_call_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_put_or_call_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3072,14 +3072,14 @@ static const value_string eobi_related_price_type_vals[] = {
 static void
 eobi_format_related_price_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_related_price_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_related_price_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3109,7 +3109,7 @@ parse_eobi_related_security_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 static unsigned
 parse_eobi_request_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_request_time, tvb, offset, EOBI_REQUEST_TIME_SIZE, &empty, "%s", "No Value");
@@ -3232,14 +3232,14 @@ static const value_string eobi_security_mass_status_vals[] = {
 static void
 eobi_format_security_mass_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_mass_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_mass_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3264,14 +3264,14 @@ static const value_string eobi_security_mass_trading_event_vals[] = {
 static void
 eobi_format_security_mass_trading_event(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_mass_trading_event_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_mass_trading_event_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3319,14 +3319,14 @@ static const value_string eobi_security_mass_trading_status_vals[] = {
 static void
 eobi_format_security_mass_trading_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_mass_trading_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_mass_trading_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3346,7 +3346,7 @@ parse_eobi_security_reference_data_supplement(tvbuff_t *tvb, packet_info *pinfo 
 {
     uint64_t value = tvb_get_letohl(tvb, offset);
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         proto_tree_add_uint_format_value(tree, hf_eobi_security_reference_data_supplement, tvb, offset, EOBI_SECURITY_REFERENCE_DATA_SUPPLEMENT_SIZE, (uint32_t)value, "%s", "No Value");
 
         return offset + EOBI_SECURITY_REFERENCE_DATA_SUPPLEMENT_SIZE;
@@ -3377,14 +3377,14 @@ static const value_string eobi_security_status_vals[] = {
 static void
 eobi_format_security_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3421,14 +3421,14 @@ static const value_string eobi_security_trading_event_vals[] = {
 static void
 eobi_format_security_trading_event(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_trading_event_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_trading_event_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3476,14 +3476,14 @@ static const value_string eobi_security_trading_status_vals[] = {
 static void
 eobi_format_security_trading_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_trading_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_trading_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3509,14 +3509,14 @@ static const value_string eobi_security_type_vals[] = {
 static void
 eobi_format_security_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_security_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_security_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3541,14 +3541,14 @@ static const value_string eobi_settl_method_vals[] = {
 static void
 eobi_format_settl_method(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_settl_method_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_settl_method_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3573,14 +3573,14 @@ static const value_string eobi_side_vals[] = {
 static void
 eobi_format_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3605,14 +3605,14 @@ static const value_string eobi_sold_out_indicator_vals[] = {
 static void
 eobi_format_sold_out_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_sold_out_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_sold_out_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3711,14 +3711,14 @@ static const value_string eobi_template_id_vals[] = {
 static void
 eobi_format_template_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_template_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_template_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3745,14 +3745,14 @@ static const value_string eobi_tes_security_mass_status_vals[] = {
 static void
 eobi_format_tes_security_mass_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_tes_security_mass_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_tes_security_mass_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3779,14 +3779,14 @@ static const value_string eobi_tes_security_status_vals[] = {
 static void
 eobi_format_tes_security_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_tes_security_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_tes_security_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3813,14 +3813,14 @@ static const value_string eobi_tes_trad_ses_status_vals[] = {
 static void
 eobi_format_tes_trad_ses_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_tes_trad_ses_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_tes_trad_ses_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3858,14 +3858,14 @@ static const value_string eobi_trad_ses_status_vals[] = {
 static void
 eobi_format_trad_ses_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trad_ses_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trad_ses_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3898,14 +3898,14 @@ static const value_string eobi_trade_condition_vals[] = {
 static void
 eobi_format_trade_condition(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trade_condition_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trade_condition_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3938,14 +3938,14 @@ static const value_string eobi_trade_condition_v80_vals[] = {
 static void
 eobi_format_trade_condition_v80(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trade_condition_v80_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trade_condition_v80_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3985,14 +3985,14 @@ static const value_string eobi_trading_session_id_vals[] = {
 static void
 eobi_format_trading_session_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trading_session_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trading_session_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4021,14 +4021,14 @@ static const value_string eobi_trading_session_sub_id_vals[] = {
 static void
 eobi_format_trading_session_sub_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trading_session_sub_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trading_session_sub_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4055,14 +4055,14 @@ static const value_string eobi_trading_style_vals[] = {
 static void
 eobi_format_trading_style(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trading_style_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trading_style_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4080,7 +4080,7 @@ parse_eobi_trading_style(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 static unsigned
 parse_eobi_trans_bkd_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_trans_bkd_time, tvb, offset, EOBI_TRANS_BKD_TIME_SIZE, &empty, "%s", "No Value");
@@ -4099,7 +4099,7 @@ parse_eobi_trans_bkd_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 static unsigned
 parse_eobi_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_transact_time, tvb, offset, EOBI_TRANSACT_TIME_SIZE, &empty, "%s", "No Value");
@@ -4130,7 +4130,7 @@ parse_eobi_trd_match_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 static unsigned
 parse_eobi_trd_reg_ts_execution_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_trd_reg_ts_execution_time, tvb, offset, EOBI_TRD_REG_TS_EXECUTION_TIME_SIZE, &empty, "%s", "No Value");
@@ -4149,7 +4149,7 @@ parse_eobi_trd_reg_ts_execution_time(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 static unsigned
 parse_eobi_trd_reg_ts_prev_time_priority(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_trd_reg_ts_prev_time_priority, tvb, offset, EOBI_TRD_REG_TS_PREV_TIME_PRIORITY_SIZE, &empty, "%s", "No Value");
@@ -4168,7 +4168,7 @@ parse_eobi_trd_reg_ts_prev_time_priority(tvbuff_t *tvb, packet_info *pinfo _U_, 
 static unsigned
 parse_eobi_trd_reg_ts_time_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_trd_reg_ts_time_in, tvb, offset, EOBI_TRD_REG_TS_TIME_IN_SIZE, &empty, "%s", "No Value");
@@ -4187,7 +4187,7 @@ parse_eobi_trd_reg_ts_time_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
 static unsigned
 parse_eobi_trd_reg_ts_time_priority(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_eobi_trd_reg_ts_time_priority, tvb, offset, EOBI_TRD_REG_TS_TIME_PRIORITY_SIZE, &empty, "%s", "No Value");
@@ -4224,14 +4224,14 @@ static const value_string eobi_trd_type_vals[] = {
 static void
 eobi_format_trd_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, eobi_trd_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, eobi_trd_type_vals, "Unknown"), value);
 }
 
 static unsigned

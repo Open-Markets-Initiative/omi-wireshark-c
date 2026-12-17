@@ -53,6 +53,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <epan/conversation.h>
+#include <epan/dissectors/packet-tcp.h>
 #include <wsutil/array.h>
 #include <wsutil/str_util.h>
 
@@ -843,8 +844,22 @@ xti_conversation_of(packet_info *pinfo)
 
     if (state == NULL) {
         state = wmem_new0(wmem_file_scope(), xti_conversation);
-        copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
-        state->port = pinfo->srcport;
+        bool first = !xti_pref_swap_sides;
+        const struct tcp_analysis *tcp = get_tcp_conversation_data_idempotent(conversation);
+
+        /* A connect tells the sides, whoever sent the first frame */
+        if (tcp != NULL && tcp->server_port != 0 && pinfo->srcport != pinfo->destport) {
+            first = pinfo->srcport != tcp->server_port;
+        }
+
+        if (first) {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
+            state->port = pinfo->srcport;
+        } else {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->dst);
+            state->port = pinfo->destport;
+        }
+
         conversation_add_proto_data(conversation, proto_xti, state);
     }
 
@@ -910,7 +925,7 @@ xti_format_decimal_4_64_nullable(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -937,7 +952,7 @@ xti_format_decimal_7_64_nullable(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -964,7 +979,7 @@ xti_format_decimal_8_64_nullable(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -991,7 +1006,7 @@ xti_format_nullable_int32_0x80000000(char *buf, uint32_t raw)
 {
     int64_t value = (int32_t)raw;
 
-    if (value == 0x80000000) {
+    if (value == INT32_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1005,7 +1020,7 @@ xti_format_nullable_int64_0x8000000000000000(char *buf, uint64_t raw)
 {
     int64_t value = (int64_t)raw;
 
-    if (value == 0x8000000000000000) {
+    if (value == INT64_MIN) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1019,7 +1034,7 @@ xti_format_nullable_uint32_0xff(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1033,7 +1048,7 @@ xti_format_nullable_uint32_0xffff(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1047,7 +1062,7 @@ xti_format_nullable_uint32_0xffffffff(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1061,7 +1076,7 @@ xti_format_nullable_uint64_0xffffffffffffffff(char *buf, uint64_t raw)
 {
     uint64_t value = (uint64_t)raw;
 
-    if (value == 0xFFFFFFFFFFFFFFFF) {
+    if (value == UINT64_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
@@ -1219,14 +1234,14 @@ static const value_string xti_alloc_method_vals[] = {
 static void
 xti_format_alloc_method(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_alloc_method_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_alloc_method_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1336,14 +1351,14 @@ static const value_string xti_appl_id_vals[] = {
 static void
 xti_format_appl_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_appl_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_appl_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1367,14 +1382,14 @@ static const value_string xti_appl_id_status_vals[] = {
 static void
 xti_format_appl_id_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_appl_id_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_appl_id_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1419,14 +1434,14 @@ static const value_string xti_appl_resend_flag_vals[] = {
 static void
 xti_format_appl_resend_flag(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_appl_resend_flag_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_appl_resend_flag_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1451,14 +1466,14 @@ static const value_string xti_appl_seq_indicator_vals[] = {
 static void
 xti_format_appl_seq_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_appl_seq_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_appl_seq_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1495,14 +1510,14 @@ static const value_string xti_appl_seq_status_vals[] = {
 static void
 xti_format_appl_seq_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_appl_seq_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_appl_seq_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1665,7 +1680,7 @@ parse_xti_auto_approval_rule_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tre
 static unsigned
 parse_xti_auto_exec_expiry_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_auto_exec_expiry_time, tvb, offset, XTI_AUTO_EXEC_EXPIRY_TIME_SIZE, &empty, "%s", "No Value");
@@ -1741,14 +1756,14 @@ static const value_string xti_auto_exec_type_vals[] = {
 static void
 xti_format_auto_exec_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_auto_exec_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_auto_exec_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1772,14 +1787,14 @@ static const value_string xti_bbo_setting_vals[] = {
 static void
 xti_format_bbo_setting(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_bbo_setting_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_bbo_setting_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1888,14 +1903,14 @@ static const value_string xti_bid_px_is_locked_vals[] = {
 static void
 xti_format_bid_px_is_locked(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_bid_px_is_locked_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_bid_px_is_locked_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1993,14 +2008,14 @@ static const value_string xti_clearing_instruction_vals[] = {
 static void
 xti_format_clearing_instruction(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_clearing_instruction_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_clearing_instruction_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2074,14 +2089,14 @@ static const value_string xti_cross_match_instruction_vals[] = {
 static void
 xti_format_cross_match_instruction(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_cross_match_instruction_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_cross_match_instruction_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2106,14 +2121,14 @@ static const value_string xti_crossed_vals[] = {
 static void
 xti_format_crossed(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_crossed_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_crossed_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2138,14 +2153,14 @@ static const value_string xti_crossed_indicator_vals[] = {
 static void
 xti_format_crossed_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_crossed_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_crossed_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2309,14 +2324,14 @@ static const value_string xti_delete_reason_vals[] = {
 static void
 xti_format_delete_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_delete_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_delete_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2344,14 +2359,14 @@ static const value_string xti_delivery_type_vals[] = {
 static void
 xti_format_delivery_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_delivery_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_delivery_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2524,14 +2539,14 @@ static const value_string xti_event_type_vals[] = {
 static void
 xti_format_event_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_event_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_event_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2555,14 +2570,14 @@ static const value_string xti_ex_destination_type_vals[] = {
 static void
 xti_format_ex_destination_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_ex_destination_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_ex_destination_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2580,7 +2595,7 @@ parse_xti_ex_destination_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
 static unsigned
 parse_xti_exec_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_exec_id, tvb, offset, XTI_EXEC_ID_SIZE, &empty, "%s", "No Value");
@@ -2609,14 +2624,14 @@ static const value_string xti_exec_inst_vals[] = {
 static void
 xti_format_exec_inst(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_exec_inst_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_exec_inst_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2695,14 +2710,14 @@ static const value_string xti_exec_restatement_reason_vals[] = {
 static void
 xti_format_exec_restatement_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_exec_restatement_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_exec_restatement_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2765,14 +2780,14 @@ static const value_string xti_executing_trader_qualifier_vals[] = {
 static void
 xti_format_executing_trader_qualifier(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_executing_trader_qualifier_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_executing_trader_qualifier_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2802,7 +2817,7 @@ parse_xti_expire_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, u
 static unsigned
 parse_xti_expire_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_expire_time, tvb, offset, XTI_EXPIRE_TIME_SIZE, &empty, "%s", "No Value");
@@ -2846,14 +2861,14 @@ static const value_string xti_fill_liquidity_ind_vals[] = {
 static void
 xti_format_fill_liquidity_ind(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_fill_liquidity_ind_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_fill_liquidity_ind_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3163,14 +3178,14 @@ static const value_string xti_gateway_status_vals[] = {
 static void
 xti_format_gateway_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_gateway_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_gateway_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3267,14 +3282,14 @@ static const value_string xti_inventory_check_type_vals[] = {
 static void
 xti_format_inventory_check_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_inventory_check_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_inventory_check_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3304,14 +3319,14 @@ static const value_string xti_last_coupon_deviation_indicator_vals[] = {
 static void
 xti_format_last_coupon_deviation_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_last_coupon_deviation_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_last_coupon_deviation_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3356,14 +3371,14 @@ static const value_string xti_last_fragment_vals[] = {
 static void
 xti_format_last_fragment(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_last_fragment_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_last_fragment_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3400,14 +3415,14 @@ static const value_string xti_last_mkt_vals[] = {
 static void
 xti_format_last_mkt(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_last_mkt_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_last_mkt_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3534,14 +3549,14 @@ static const value_string xti_market_id_vals[] = {
 static void
 xti_format_market_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_market_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_market_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3578,14 +3593,14 @@ static const value_string xti_marketwide_analytics_and_risk_service_status_vals[
 static void
 xti_format_marketwide_analytics_and_risk_service_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_marketwide_analytics_and_risk_service_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_marketwide_analytics_and_risk_service_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3633,14 +3648,14 @@ static const value_string xti_mass_action_reason_vals[] = {
 static void
 xti_format_mass_action_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_mass_action_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_mass_action_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3658,7 +3673,7 @@ parse_xti_mass_action_reason(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 static unsigned
 parse_xti_mass_action_report_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_mass_action_report_id, tvb, offset, XTI_MASS_ACTION_REPORT_ID_SIZE, &empty, "%s", "No Value");
@@ -3685,14 +3700,14 @@ static const value_string xti_mass_action_type_vals[] = {
 static void
 xti_format_mass_action_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_mass_action_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_mass_action_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3745,14 +3760,14 @@ static const value_string xti_match_sub_type_vals[] = {
 static void
 xti_format_match_sub_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_match_sub_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_match_sub_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3786,14 +3801,14 @@ static const value_string xti_match_type_vals[] = {
 static void
 xti_format_match_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_match_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_match_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3818,14 +3833,14 @@ static const value_string xti_matching_engine_status_vals[] = {
 static void
 xti_format_matching_engine_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_matching_engine_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_matching_engine_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3862,14 +3877,14 @@ static const value_string xti_md_book_type_vals[] = {
 static void
 xti_format_md_book_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_md_book_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_md_book_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3893,14 +3908,14 @@ static const value_string xti_md_sub_book_type_vals[] = {
 static void
 xti_format_md_sub_book_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_md_sub_book_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_md_sub_book_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3948,14 +3963,14 @@ static const value_string xti_mid_point_type_vals[] = {
 static void
 xti_format_mid_point_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_mid_point_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_mid_point_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4009,7 +4024,7 @@ parse_xti_negotiation_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 static unsigned
 parse_xti_negotiation_start_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_negotiation_start_time, tvb, offset, XTI_NEGOTIATION_START_TIME_SIZE, &empty, "%s", "No Value");
@@ -4059,14 +4074,14 @@ static const value_string xti_news_rtm_service_status_vals[] = {
 static void
 xti_format_news_rtm_service_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_news_rtm_service_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_news_rtm_service_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4384,7 +4399,7 @@ parse_xti_not_affected_security_id_v140(tvbuff_t *tvb, packet_info *pinfo _U_, p
 static unsigned
 parse_xti_notification_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_notification_in, tvb, offset, XTI_NOTIFICATION_IN_SIZE, &empty, "%s", "No Value");
@@ -4422,14 +4437,14 @@ static const value_string xti_number_of_resp_disclosure_instruction_vals[] = {
 static void
 xti_format_number_of_resp_disclosure_instruction(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_number_of_resp_disclosure_instruction_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_number_of_resp_disclosure_instruction_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4502,14 +4517,14 @@ static const value_string xti_offer_px_is_locked_vals[] = {
 static void
 xti_format_offer_px_is_locked(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_offer_px_is_locked_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_offer_px_is_locked_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4584,14 +4599,14 @@ static const value_string xti_ord_type_vals[] = {
 static void
 xti_format_ord_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_ord_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_ord_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4616,14 +4631,14 @@ static const value_string xti_order_attribute_liquidity_provision_vals[] = {
 static void
 xti_format_order_attribute_liquidity_provision(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_order_attribute_liquidity_provision_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_order_attribute_liquidity_provision_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4666,14 +4681,14 @@ static const value_string xti_order_deletion_instruction_vals[] = {
 static void
 xti_format_order_deletion_instruction(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_order_deletion_instruction_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_order_deletion_instruction_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4733,14 +4748,14 @@ static const value_string xti_order_event_reason_vals[] = {
 static void
 xti_format_order_event_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_order_event_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_order_event_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4764,14 +4779,14 @@ static const value_string xti_order_event_type_vals[] = {
 static void
 xti_format_order_event_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_order_event_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_order_event_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4820,14 +4835,14 @@ static const value_string xti_order_origination_vals[] = {
 static void
 xti_format_order_origination(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_order_origination_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_order_origination_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4899,7 +4914,7 @@ parse_xti_orig_cl_ord_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 static unsigned
 parse_xti_orig_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_orig_time, tvb, offset, XTI_ORIG_TIME_SIZE, &empty, "%s", "No Value");
@@ -4949,14 +4964,14 @@ static const value_string xti_ownership_indicator_vals[] = {
 static void
 xti_format_ownership_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_ownership_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_ownership_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5168,14 +5183,14 @@ static const value_string xti_party_action_type_vals[] = {
 static void
 xti_format_party_action_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_party_action_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_party_action_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5297,14 +5312,14 @@ static const value_string xti_party_detail_role_qualifier_vals[] = {
 static void
 xti_format_party_detail_role_qualifier(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_party_detail_role_qualifier_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_party_detail_role_qualifier_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5329,14 +5344,14 @@ static const value_string xti_party_detail_status_vals[] = {
 static void
 xti_format_party_detail_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_party_detail_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_party_detail_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5493,14 +5508,14 @@ static const value_string xti_party_id_entering_firm_vals[] = {
 static void
 xti_format_party_id_entering_firm(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_party_id_entering_firm_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_party_id_entering_firm_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5573,14 +5588,14 @@ static const value_string xti_party_id_investment_decision_maker_qualifier_vals[
 static void
 xti_format_party_id_investment_decision_maker_qualifier(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_party_id_investment_decision_maker_qualifier_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_party_id_investment_decision_maker_qualifier_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5804,14 +5819,14 @@ static const value_string xti_price_validity_check_type_vals[] = {
 static void
 xti_format_price_validity_check_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_price_validity_check_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_price_validity_check_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5823,27 +5838,26 @@ parse_xti_price_validity_check_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto
 }
 
 /* Public Key */
-#define XTI_PUBLIC_KEY_FIX  25233
-#define XTI_PUBLIC_KEY_SIZE 814
+#define XTI_PUBLIC_KEY_FIX 25233
 
 static unsigned
-parse_xti_public_key(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+parse_xti_public_key(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, unsigned size)
 {
     /* Holds no value when its first byte is a null character */
     if (tvb_get_uint8(tvb, offset) == 0x00) {
-        proto_tree_add_string_format_value(tree, hf_xti_public_key, tvb, offset, XTI_PUBLIC_KEY_SIZE, "", "%s", "No Value");
+        proto_tree_add_string_format_value(tree, hf_xti_public_key, tvb, offset, size, "", "%s", "No Value");
 
-        return offset + XTI_PUBLIC_KEY_SIZE;
+        return offset + size;
     }
 
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, XTI_PUBLIC_KEY_SIZE, ENC_ASCII);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, size, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
 
-    proto_tree_add_string(tree, hf_xti_public_key, tvb, offset, XTI_PUBLIC_KEY_SIZE, text);
+    proto_tree_add_string(tree, hf_xti_public_key, tvb, offset, size, text);
 
-    return offset + XTI_PUBLIC_KEY_SIZE;
+    return offset + size;
 }
 
 /* Public Key Len */
@@ -5871,14 +5885,14 @@ static const value_string xti_quote_cancel_reason_vals[] = {
 static void
 xti_format_quote_cancel_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_cancel_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_cancel_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5902,14 +5916,14 @@ static const value_string xti_quote_cancel_type_vals[] = {
 static void
 xti_format_quote_cancel_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_cancel_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_cancel_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5999,14 +6013,14 @@ static const value_string xti_quote_entry_reject_reason_vals[] = {
 static void
 xti_format_quote_entry_reject_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_entry_reject_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_entry_reject_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6033,14 +6047,14 @@ static const value_string xti_quote_entry_status_vals[] = {
 static void
 xti_format_quote_entry_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_entry_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_entry_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6078,14 +6092,14 @@ static const value_string xti_quote_event_liquidity_ind_vals[] = {
 static void
 xti_format_quote_event_liquidity_ind(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_event_liquidity_ind_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_event_liquidity_ind_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6164,14 +6178,14 @@ static const value_string xti_quote_event_reason_vals[] = {
 static void
 xti_format_quote_event_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_event_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_event_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6196,14 +6210,14 @@ static const value_string xti_quote_event_side_vals[] = {
 static void
 xti_format_quote_event_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_event_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_event_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6231,14 +6245,14 @@ static const value_string xti_quote_event_type_vals[] = {
 static void
 xti_format_quote_event_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_event_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_event_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6317,14 +6331,14 @@ static const value_string xti_quote_request_reject_reason_vals[] = {
 static void
 xti_format_quote_request_reject_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_request_reject_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_request_reject_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6342,7 +6356,7 @@ parse_xti_quote_request_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U_, pro
 static unsigned
 parse_xti_quote_response_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_quote_response_id, tvb, offset, XTI_QUOTE_RESPONSE_ID_SIZE, &empty, "%s", "No Value");
@@ -6368,14 +6382,14 @@ static const value_string xti_quote_size_type_vals[] = {
 static void
 xti_format_quote_size_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_size_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_size_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6401,14 +6415,14 @@ static const value_string xti_quote_status_vals[] = {
 static void
 xti_format_quote_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6437,14 +6451,14 @@ static const value_string xti_quote_type_vals[] = {
 static void
 xti_format_quote_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quote_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quote_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6469,14 +6483,14 @@ static const value_string xti_quoting_frequency_vals[] = {
 static void
 xti_format_quoting_frequency(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quoting_frequency_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quoting_frequency_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6504,14 +6518,14 @@ static const value_string xti_quoting_status_vals[] = {
 static void
 xti_format_quoting_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_quoting_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_quoting_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6545,14 +6559,14 @@ static const value_string xti_ref_appl_id_vals[] = {
 static void
 xti_format_ref_appl_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_ref_appl_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_ref_appl_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6621,14 +6635,14 @@ static const value_string xti_refinancing_eligibility_indicator_vals[] = {
 static void
 xti_format_refinancing_eligibility_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_refinancing_eligibility_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_refinancing_eligibility_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6670,7 +6684,7 @@ parse_xti_regulatory_trade_id(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
 static unsigned
 parse_xti_request_out(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_request_out, tvb, offset, XTI_REQUEST_OUT_SIZE, &empty, "%s", "No Value");
@@ -6689,7 +6703,7 @@ parse_xti_request_out(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, u
 static unsigned
 parse_xti_request_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_request_time, tvb, offset, XTI_REQUEST_TIME_SIZE, &empty, "%s", "No Value");
@@ -6811,14 +6825,14 @@ static const value_string xti_requesting_party_id_entering_firm_vals[] = {
 static void
 xti_format_requesting_party_id_entering_firm(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_requesting_party_id_entering_firm_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_requesting_party_id_entering_firm_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6842,14 +6856,14 @@ static const value_string xti_requesting_party_id_executing_system_vals[] = {
 static void
 xti_format_requesting_party_id_executing_system(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_requesting_party_id_executing_system_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_requesting_party_id_executing_system_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6886,14 +6900,14 @@ static const value_string xti_requesting_side_vals[] = {
 static void
 xti_format_requesting_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_requesting_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_requesting_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -6991,14 +7005,14 @@ static const value_string xti_respondent_type_vals[] = {
 static void
 xti_format_respondent_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_respondent_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_respondent_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7016,7 +7030,7 @@ parse_xti_respondent_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 static unsigned
 parse_xti_response_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_response_in, tvb, offset, XTI_RESPONSE_IN_SIZE, &empty, "%s", "No Value");
@@ -7042,14 +7056,14 @@ static const value_string xti_reversal_indicator_vals[] = {
 static void
 xti_format_reversal_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_reversal_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_reversal_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7067,7 +7081,7 @@ parse_xti_reversal_indicator(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 static unsigned
 parse_xti_reversal_initiation_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_reversal_initiation_time, tvb, offset, XTI_REVERSAL_INITIATION_TIME_SIZE, &empty, "%s", "No Value");
@@ -7098,14 +7112,14 @@ static const value_string xti_rfq_publish_indicator_vals[] = {
 static void
 xti_format_rfq_publish_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_rfq_publish_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_rfq_publish_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7130,14 +7144,14 @@ static const value_string xti_rfq_requester_disclosure_instruction_vals[] = {
 static void
 xti_format_rfq_requester_disclosure_instruction(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_rfq_requester_disclosure_instruction_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_rfq_requester_disclosure_instruction_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7162,14 +7176,14 @@ static const value_string xti_risk_control_rtm_service_status_vals[] = {
 static void
 xti_format_risk_control_rtm_service_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_control_rtm_service_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_control_rtm_service_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7195,14 +7209,14 @@ static const value_string xti_risk_limit_action_vals[] = {
 static void
 xti_format_risk_limit_action(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_action_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_action_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7263,14 +7277,14 @@ static const value_string xti_risk_limit_group_status_vals[] = {
 static void
 xti_format_risk_limit_group_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_group_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_group_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7296,14 +7310,14 @@ static const value_string xti_risk_limit_level_vals[] = {
 static void
 xti_format_risk_limit_level(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_level_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_level_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7352,14 +7366,14 @@ static const value_string xti_risk_limit_platform_vals[] = {
 static void
 xti_format_risk_limit_platform(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_platform_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_platform_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7397,14 +7411,14 @@ static const value_string xti_risk_limit_requesting_party_role_vals[] = {
 static void
 xti_format_risk_limit_requesting_party_role(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_requesting_party_role_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_requesting_party_role_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7431,14 +7445,14 @@ static const value_string xti_risk_limit_type_vals[] = {
 static void
 xti_format_risk_limit_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7463,14 +7477,14 @@ static const value_string xti_risk_limit_violation_indicator_vals[] = {
 static void
 xti_format_risk_limit_violation_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_risk_limit_violation_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_risk_limit_violation_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -7891,14 +7905,14 @@ static const value_string xti_root_party_id_investment_decision_maker_qualifier_
 static void
 xti_format_root_party_id_investment_decision_maker_qualifier(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_root_party_id_investment_decision_maker_qualifier_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_root_party_id_investment_decision_maker_qualifier_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8055,14 +8069,14 @@ static const value_string xti_secondary_gateway_status_vals[] = {
 static void
 xti_format_secondary_gateway_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_secondary_gateway_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_secondary_gateway_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8136,14 +8150,14 @@ static const value_string xti_security_status_vals[] = {
 static void
 xti_format_security_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_security_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_security_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8161,7 +8175,7 @@ parse_xti_security_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 static unsigned
 parse_xti_security_status_report_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_security_status_report_id, tvb, offset, XTI_SECURITY_STATUS_REPORT_ID_SIZE, &empty, "%s", "No Value");
@@ -8187,14 +8201,14 @@ static const value_string xti_security_trading_status_vals[] = {
 static void
 xti_format_security_trading_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_security_trading_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_security_trading_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8219,14 +8233,14 @@ static const value_string xti_selective_request_for_quote_rtm_service_status_val
 static void
 xti_format_selective_request_for_quote_rtm_service_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_selective_request_for_quote_rtm_service_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_selective_request_for_quote_rtm_service_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8251,14 +8265,14 @@ static const value_string xti_selective_request_for_quote_service_status_vals[] 
 static void
 xti_format_selective_request_for_quote_service_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_selective_request_for_quote_service_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_selective_request_for_quote_service_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8300,7 +8314,7 @@ parse_xti_sender_sub_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree,
 static unsigned
 parse_xti_sending_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_sending_time, tvb, offset, XTI_SENDING_TIME_SIZE, &empty, "%s", "No Value");
@@ -8340,14 +8354,14 @@ static const value_string xti_session_mode_vals[] = {
 static void
 xti_format_session_mode(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_session_mode_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_session_mode_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8413,14 +8427,14 @@ static const value_string xti_session_reject_reason_vals[] = {
 static void
 xti_format_session_reject_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFFFFFF) {
+    if (value == UINT32_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_session_reject_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_session_reject_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8445,14 +8459,14 @@ static const value_string xti_session_status_vals[] = {
 static void
 xti_format_session_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_session_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_session_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8480,14 +8494,14 @@ static const value_string xti_session_sub_mode_vals[] = {
 static void
 xti_format_session_sub_mode(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_session_sub_mode_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_session_sub_mode_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8572,14 +8586,14 @@ static const value_string xti_side_vals[] = {
 static void
 xti_format_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8604,14 +8618,14 @@ static const value_string xti_side_disclosure_instruction_vals[] = {
 static void
 xti_format_side_disclosure_instruction(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_side_disclosure_instruction_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_side_disclosure_instruction_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8648,14 +8662,14 @@ static const value_string xti_side_is_locked_vals[] = {
 static void
 xti_format_side_is_locked(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_side_is_locked_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_side_is_locked_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8681,14 +8695,14 @@ static const value_string xti_side_liquidity_ind_vals[] = {
 static void
 xti_format_side_liquidity_ind(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_side_liquidity_ind_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_side_liquidity_ind_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8737,14 +8751,14 @@ static const value_string xti_sold_out_indicator_vals[] = {
 static void
 xti_format_sold_out_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_sold_out_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_sold_out_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8793,14 +8807,14 @@ static const value_string xti_stop_px_indicator_vals[] = {
 static void
 xti_format_stop_px_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_stop_px_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_stop_px_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8837,14 +8851,14 @@ static const value_string xti_t_7_entry_service_rtm_status_vals[] = {
 static void
 xti_format_t_7_entry_service_rtm_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_t_7_entry_service_rtm_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_t_7_entry_service_rtm_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -8881,14 +8895,14 @@ static const value_string xti_t_7_entry_service_status_vals[] = {
 static void
 xti_format_t_7_entry_service_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_t_7_entry_service_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_t_7_entry_service_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9057,14 +9071,14 @@ static const value_string xti_target_side_vals[] = {
 static void
 xti_format_target_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_target_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_target_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9395,14 +9409,14 @@ static const value_string xti_template_id_vals[] = {
 static void
 xti_format_template_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_template_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_template_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9491,14 +9505,14 @@ static const value_string xti_time_in_force_vals[] = {
 static void
 xti_format_time_in_force(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_time_in_force_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_time_in_force_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9526,14 +9540,14 @@ static const value_string xti_trad_ses_event_vals[] = {
 static void
 xti_format_trad_ses_event(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trad_ses_event_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trad_ses_event_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9561,14 +9575,14 @@ static const value_string xti_trad_ses_mode_vals[] = {
 static void
 xti_format_trad_ses_mode(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trad_ses_mode_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trad_ses_mode_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9596,14 +9610,14 @@ static const value_string xti_trade_alloc_status_vals[] = {
 static void
 xti_format_trade_alloc_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trade_alloc_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trade_alloc_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9628,14 +9642,14 @@ static const value_string xti_trade_at_close_opt_in_vals[] = {
 static void
 xti_format_trade_at_close_opt_in(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trade_at_close_opt_in_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trade_at_close_opt_in_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9684,14 +9698,14 @@ static const value_string xti_trade_manager_status_vals[] = {
 static void
 xti_format_trade_manager_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trade_manager_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trade_manager_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9740,14 +9754,14 @@ static const value_string xti_trade_platform_vals[] = {
 static void
 xti_format_trade_platform(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trade_platform_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trade_platform_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9774,14 +9788,14 @@ static const value_string xti_trade_publish_indicator_vals[] = {
 static void
 xti_format_trade_publish_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trade_publish_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trade_publish_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9860,14 +9874,14 @@ static const value_string xti_trade_report_type_vals[] = {
 static void
 xti_format_trade_report_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trade_report_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trade_report_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9898,14 +9912,14 @@ static const value_string xti_trading_capacity_vals[] = {
 static void
 xti_format_trading_capacity(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trading_capacity_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trading_capacity_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9937,14 +9951,14 @@ static const value_string xti_trading_session_sub_id_vals[] = {
 static void
 xti_format_trading_session_sub_id(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trading_session_sub_id_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trading_session_sub_id_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -9962,7 +9976,7 @@ parse_xti_trading_session_sub_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
 static unsigned
 parse_xti_trans_bkd_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_trans_bkd_time, tvb, offset, XTI_TRANS_BKD_TIME_SIZE, &empty, "%s", "No Value");
@@ -9981,7 +9995,7 @@ parse_xti_trans_bkd_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree
 static unsigned
 parse_xti_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_transact_time, tvb, offset, XTI_TRANSACT_TIME_SIZE, &empty, "%s", "No Value");
@@ -10023,14 +10037,14 @@ static const value_string xti_transaction_cost_code_vals[] = {
 static void
 xti_format_transaction_cost_code(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_transaction_cost_code_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_transaction_cost_code_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10055,14 +10069,14 @@ static const value_string xti_transaction_delay_indicator_vals[] = {
 static void
 xti_format_transaction_delay_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_transaction_delay_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_transaction_delay_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10087,14 +10101,14 @@ static const value_string xti_transfer_reason_vals[] = {
 static void
 xti_format_transfer_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_transfer_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_transfer_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10124,7 +10138,7 @@ parse_xti_trd_match_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, 
 static unsigned
 parse_xti_trd_reg_ts_entry_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_trd_reg_ts_entry_time, tvb, offset, XTI_TRD_REG_TS_ENTRY_TIME_SIZE, &empty, "%s", "No Value");
@@ -10143,7 +10157,7 @@ parse_xti_trd_reg_ts_entry_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tre
 static unsigned
 parse_xti_trd_reg_ts_execution_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_trd_reg_ts_execution_time, tvb, offset, XTI_TRD_REG_TS_EXECUTION_TIME_SIZE, &empty, "%s", "No Value");
@@ -10162,7 +10176,7 @@ parse_xti_trd_reg_ts_execution_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto
 static unsigned
 parse_xti_trd_reg_ts_time_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_trd_reg_ts_time_in, tvb, offset, XTI_TRD_REG_TS_TIME_IN_SIZE, &empty, "%s", "No Value");
@@ -10181,7 +10195,7 @@ parse_xti_trd_reg_ts_time_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 static unsigned
 parse_xti_trd_reg_ts_time_out(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_trd_reg_ts_time_out, tvb, offset, XTI_TRD_REG_TS_TIME_OUT_SIZE, &empty, "%s", "No Value");
@@ -10200,7 +10214,7 @@ parse_xti_trd_reg_ts_time_out(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree 
 static unsigned
 parse_xti_trd_reg_ts_time_priority(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_trd_reg_ts_time_priority, tvb, offset, XTI_TRD_REG_TS_TIME_PRIORITY_SIZE, &empty, "%s", "No Value");
@@ -10230,14 +10244,14 @@ static const value_string xti_trd_rpt_status_vals[] = {
 static void
 xti_format_trd_rpt_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trd_rpt_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trd_rpt_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10263,14 +10277,14 @@ static const value_string xti_trd_type_vals[] = {
 static void
 xti_format_trd_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFFFF) {
+    if (value == UINT16_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_trd_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_trd_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10296,14 +10310,14 @@ static const value_string xti_triggered_vals[] = {
 static void
 xti_format_triggered(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_triggered_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_triggered_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10329,14 +10343,14 @@ static const value_string xti_user_status_vals[] = {
 static void
 xti_format_user_status(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_user_status_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_user_status_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10366,7 +10380,7 @@ parse_xti_username(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsi
 static unsigned
 parse_xti_valid_until_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0xFFFFFFFFFFFFFFFF) {
+    if (tvb_get_letoh64(tvb, offset) == UINT64_MAX) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_xti_valid_until_time, tvb, offset, XTI_VALID_UNTIL_TIME_SIZE, &empty, "%s", "No Value");
@@ -10392,14 +10406,14 @@ static const value_string xti_value_check_type_quantity_vals[] = {
 static void
 xti_format_value_check_type_quantity(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_value_check_type_quantity_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_value_check_type_quantity_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10424,14 +10438,14 @@ static const value_string xti_value_check_type_value_vals[] = {
 static void
 xti_format_value_check_type_value(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
-    if (value == 0xFF) {
+    if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, xti_value_check_type_value_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, xti_value_check_type_value_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -10443,27 +10457,26 @@ parse_xti_value_check_type_value(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
 }
 
 /* Var Text */
-#define XTI_VAR_TEXT_FIX  30355
-#define XTI_VAR_TEXT_SIZE 2000
+#define XTI_VAR_TEXT_FIX 30355
 
 static unsigned
-parse_xti_var_text(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+parse_xti_var_text(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, unsigned size)
 {
     /* Holds no value when its first byte is a null character */
     if (tvb_get_uint8(tvb, offset) == 0x00) {
-        proto_tree_add_string_format_value(tree, hf_xti_var_text, tvb, offset, XTI_VAR_TEXT_SIZE, "", "%s", "No Value");
+        proto_tree_add_string_format_value(tree, hf_xti_var_text, tvb, offset, size, "", "%s", "No Value");
 
-        return offset + XTI_VAR_TEXT_SIZE;
+        return offset + size;
     }
 
-    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, XTI_VAR_TEXT_SIZE, ENC_ASCII);
+    char *text = (char *)tvb_get_string_enc(pinfo->pool, tvb, offset, size, ENC_ASCII);
 
     /* The spaces filling the field out are no part of the value */
     text = g_strchomp(text);
 
-    proto_tree_add_string(tree, hf_xti_var_text, tvb, offset, XTI_VAR_TEXT_SIZE, text);
+    proto_tree_add_string(tree, hf_xti_var_text, tvb, offset, size, text);
 
-    return offset + XTI_VAR_TEXT_SIZE;
+    return offset + size;
 }
 
 /* Var Text Len */
@@ -11741,8 +11754,10 @@ dissect_xti_enter_tes_trade_request(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -11872,8 +11887,10 @@ dissect_xti_issuer_security_state_change_request(tvbuff_t *tvb, packet_info *pin
     /* Security Status Event Grp Comp: No Events entries */
     uint32_t no_events = tvb_get_uint8(tvb, start + 38);
 
-    for (uint32_t index = 0; index < no_events; index++) {
-        offset = dissect_xti_security_status_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_events; index++) {
+            offset = dissect_xti_security_status_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -11980,8 +11997,10 @@ dissect_xti_mass_quote_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 60);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12141,8 +12160,10 @@ dissect_xti_modify_tes_trade_request(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12274,8 +12295,10 @@ dissect_xti_otc_upload_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Side Alloc Otc Grp Comp: No Side Otc Allocs entries */
     uint32_t no_side_otc_allocs = tvb_get_uint8(tvb, start + 75);
 
-    for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
-        offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_otc_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
+            offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12330,8 +12353,10 @@ dissect_xti_overall_risk_limits_definition_request(tvbuff_t *tvb, packet_info *p
     /* Risk Limit Types Grp Comp: No Risk Limit Types entries */
     uint32_t no_risk_limit_types = tvb_get_uint8(tvb, start + 34);
 
-    for (uint32_t index = 0; index < no_risk_limit_types; index++) {
-        offset = dissect_xti_risk_limit_types_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_types != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_types; index++) {
+            offset = dissect_xti_risk_limit_types_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12397,8 +12422,10 @@ dissect_xti_pre_trade_risk_limits_definition_request(tvbuff_t *tvb, packet_info 
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 23);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12821,8 +12848,10 @@ dissect_xti_xetra_en_light_open_negotiation_request(tvbuff_t *tvb, packet_info *
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 110);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12930,8 +12959,10 @@ dissect_xti_xetra_en_light_update_negotiation_request(tvbuff_t *tvb, packet_info
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 98);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -12941,6 +12972,8 @@ dissect_xti_xetra_en_light_update_negotiation_request(tvbuff_t *tvb, packet_info
 static unsigned
 dissect_xti_broadcast_error_notification(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -12948,7 +12981,14 @@ dissect_xti_broadcast_error_notification(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -13039,22 +13079,28 @@ dissect_xti_delete_all_order_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 102);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13208,22 +13254,28 @@ dissect_xti_delete_all_order_response(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13281,8 +13333,10 @@ dissect_xti_delete_all_quote_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 90);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13327,8 +13381,10 @@ dissect_xti_delete_all_quote_response(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 58);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13474,10 +13530,19 @@ dissect_xti_extended_deletion_report(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_forced_logout_notification(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -13487,12 +13552,21 @@ dissect_xti_forced_logout_notification(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_forced_user_logout_notification(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -13523,8 +13597,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response(tvbuff_t *tvb, packet_info 
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13597,8 +13673,10 @@ dissect_xti_inquire_session_list_response(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13647,8 +13725,10 @@ dissect_xti_inquire_user_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13721,12 +13801,21 @@ dissect_xti_issuer_security_state_change_response(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_xti_legal_notification_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -13763,6 +13852,8 @@ dissect_xti_rbc_header_comp(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 static unsigned
 dissect_xti_logon_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_throttle_time_interval(tvb, pinfo, tree, offset);
@@ -13777,7 +13868,14 @@ dissect_xti_logon_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, 
     offset = parse_xti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
     offset = parse_xti_partition_id(tvb, pinfo, tree, offset);
-    offset = parse_xti_public_key(tvb, pinfo, tree, offset);
+
+    /* Public Key: spans Public Key Len */
+    uint32_t public_key = tvb_get_letohs(tvb, start + 54);
+
+    if (public_key > 0 && public_key != UINT16_MAX) {
+        offset = parse_xti_public_key(tvb, pinfo, tree, offset, public_key);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -13810,8 +13908,10 @@ dissect_xti_mass_quote_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     /* Quote Entry Ack Grp Comp: No Quote Side Entries entries */
     uint32_t no_quote_side_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_side_entries; index++) {
-        offset = dissect_xti_quote_entry_ack_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_side_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_side_entries; index++) {
+            offset = dissect_xti_quote_entry_ack_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13878,8 +13978,10 @@ dissect_xti_modify_order_nr_response(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 142);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13946,8 +14048,10 @@ dissect_xti_modify_order_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 166);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -13981,8 +14085,10 @@ dissect_xti_new_order_nr_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 110);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14018,8 +14124,10 @@ dissect_xti_new_order_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 142);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14029,12 +14137,21 @@ dissect_xti_new_order_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 static unsigned
 dissect_xti_news_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -14087,8 +14204,10 @@ dissect_xti_otc_upload_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     /* Side Alloc Otc Grp Comp: No Side Otc Allocs entries */
     uint32_t no_side_otc_allocs = tvb_get_uint8(tvb, start + 119);
 
-    for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
-        offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_otc_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
+            offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14129,15 +14248,19 @@ dissect_xti_order_exec_notification(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 168);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 169);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14242,15 +14365,19 @@ dissect_xti_order_exec_report_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 351);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 352);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14293,15 +14420,19 @@ dissect_xti_order_exec_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 172);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 173);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14337,8 +14468,10 @@ dissect_xti_overall_risk_limits_report(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Risk Limit Types Grp Comp: No Risk Limit Types entries */
     uint32_t no_risk_limit_types = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limit_types; index++) {
-        offset = dissect_xti_risk_limit_types_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_types != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_types; index++) {
+            offset = dissect_xti_risk_limit_types_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14416,8 +14549,10 @@ dissect_xti_pre_trade_risk_limit_response(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14476,8 +14611,10 @@ dissect_xti_quote_activation_notification(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14498,8 +14635,10 @@ dissect_xti_quote_activation_response(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 58);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14521,8 +14660,10 @@ dissect_xti_quote_execution_report(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14661,12 +14802,21 @@ dissect_xti_rfq_specialist_issuer_broadcast(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_xti_reject(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -14805,15 +14955,19 @@ dissect_xti_specialist_delete_all_order_broadcast(tvbuff_t *tvb, packet_info *pi
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14889,8 +15043,10 @@ dissect_xti_specialist_order_book_notification(tvbuff_t *tvb, packet_info *pinfo
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 200);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -14936,6 +15092,8 @@ dissect_xti_subscribe_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
 static unsigned
 dissect_xti_tes_approve_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -14972,7 +15130,14 @@ dissect_xti_tes_approve_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     offset = parse_xti_free_text_1(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -15011,10 +15176,19 @@ dissect_xti_tes_broadcast(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, u
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 101);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -15339,8 +15513,10 @@ dissect_xti_trading_action_response(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Matching Engine Status Grp Comp: No Partition I Ds entries */
     uint32_t no_partition_i_ds = tvb_get_uint8(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_partition_i_ds; index++) {
-        offset = dissect_xti_matching_engine_status_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_partition_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_partition_i_ds; index++) {
+            offset = dissect_xti_matching_engine_status_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -15486,8 +15662,10 @@ dissect_xti_xetra_en_light_create_deal_notification(tvbuff_t *tvb, packet_info *
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 116);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -15653,8 +15831,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification(tvbuff_t *tvb, pac
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 166);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -15765,8 +15945,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification(tvbuff_t *tvb
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 162);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -15822,8 +16004,10 @@ dissect_xti_xetra_en_light_quote_requester_notification(tvbuff_t *tvb, packet_in
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -15897,8 +16081,10 @@ dissect_xti_xetra_en_light_quote_snapshot_notification(tvbuff_t *tvb, packet_inf
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 34);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16011,8 +16197,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v141(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16033,8 +16221,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v141(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16082,8 +16272,10 @@ dissect_xti_inquire_session_list_response_v141(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16131,8 +16323,10 @@ dissect_xti_inquire_user_response_v141(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16203,8 +16397,10 @@ dissect_xti_otc_upload_broadcast_v141(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Side Alloc Otc Grp Comp: No Side Otc Allocs entries */
     uint32_t no_side_otc_allocs = tvb_get_uint8(tvb, start + 123);
 
-    for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
-        offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_otc_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
+            offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16247,8 +16443,10 @@ dissect_xti_pre_trade_risk_limit_response_v141(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16356,8 +16554,10 @@ dissect_xti_specialist_order_book_notification_v141(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16824,8 +17024,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v140(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16901,22 +17103,28 @@ dissect_xti_delete_all_order_response_v140(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16945,8 +17153,10 @@ dissect_xti_delete_all_quote_broadcast_v140(tvbuff_t *tvb, packet_info *pinfo, p
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 90);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -16991,8 +17201,10 @@ dissect_xti_delete_all_quote_response_v140(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 58);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17045,8 +17257,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v140(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17066,8 +17280,10 @@ dissect_xti_inquire_session_list_response_v140(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17088,8 +17304,10 @@ dissect_xti_inquire_user_response_v140(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17130,8 +17348,10 @@ dissect_xti_otc_upload_broadcast_v140(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Side Alloc Otc Grp Comp: No Side Otc Allocs entries */
     uint32_t no_side_otc_allocs = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
-        offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_otc_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
+            offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17206,15 +17426,19 @@ dissect_xti_order_exec_report_broadcast_v140(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 348);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17257,8 +17481,10 @@ dissect_xti_pre_trade_risk_limit_response_v140(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17284,8 +17510,10 @@ dissect_xti_quote_activation_notification_v140(tvbuff_t *tvb, packet_info *pinfo
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17306,8 +17534,10 @@ dissect_xti_quote_activation_response_v140(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 58);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17366,15 +17596,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v140(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17435,8 +17669,10 @@ dissect_xti_specialist_order_book_notification_v140(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -17659,8 +17895,10 @@ dissect_xti_mass_quote_request_v131(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18054,8 +18292,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v131(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18129,22 +18369,28 @@ dissect_xti_delete_all_order_response_v131(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18197,8 +18443,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v131(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18218,8 +18466,10 @@ dissect_xti_inquire_session_list_response_v131(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18240,8 +18490,10 @@ dissect_xti_inquire_user_response_v131(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18251,6 +18503,8 @@ dissect_xti_inquire_user_response_v131(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_logon_response_v131(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_throttle_time_interval(tvb, pinfo, tree, offset);
@@ -18264,7 +18518,14 @@ dissect_xti_logon_response_v131(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_xti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    offset = parse_xti_public_key(tvb, pinfo, tree, offset);
+
+    /* Public Key: spans Public Key Len */
+    uint32_t public_key = tvb_get_letohs(tvb, start + 54);
+
+    if (public_key > 0 && public_key != UINT16_MAX) {
+        offset = parse_xti_public_key(tvb, pinfo, tree, offset, public_key);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -18305,8 +18566,10 @@ dissect_xti_otc_upload_broadcast_v131(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Side Alloc Otc Grp Comp: No Side Otc Allocs entries */
     uint32_t no_side_otc_allocs = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
-        offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_otc_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
+            offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18381,15 +18644,19 @@ dissect_xti_order_exec_report_broadcast_v131(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 348);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18432,8 +18699,10 @@ dissect_xti_pre_trade_risk_limit_response_v131(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18474,15 +18743,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v131(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18543,8 +18816,10 @@ dissect_xti_specialist_order_book_notification_v131(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -18902,8 +19177,10 @@ dissect_xti_mass_quote_request_v130(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19119,8 +19396,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v130(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19211,22 +19490,28 @@ dissect_xti_delete_all_order_response_v130(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19279,8 +19564,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v130(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19300,8 +19587,10 @@ dissect_xti_inquire_session_list_response_v130(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19322,8 +19611,10 @@ dissect_xti_inquire_user_response_v130(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19353,6 +19644,8 @@ dissect_xti_issuer_notification_v130(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_logon_response_v130(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_throttle_time_interval(tvb, pinfo, tree, offset);
@@ -19366,7 +19659,14 @@ dissect_xti_logon_response_v130(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_xti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    offset = parse_xti_public_key(tvb, pinfo, tree, offset);
+
+    /* Public Key: spans Public Key Len */
+    uint32_t public_key = tvb_get_letohs(tvb, start + 54);
+
+    if (public_key > 0 && public_key != UINT16_MAX) {
+        offset = parse_xti_public_key(tvb, pinfo, tree, offset, public_key);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -19407,8 +19707,10 @@ dissect_xti_otc_upload_broadcast_v130(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Side Alloc Otc Grp Comp: No Side Otc Allocs entries */
     uint32_t no_side_otc_allocs = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
-        offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_otc_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_otc_allocs; index++) {
+            offset = dissect_xti_side_alloc_otc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19483,15 +19785,19 @@ dissect_xti_order_exec_report_broadcast_v130(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 348);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19534,8 +19840,10 @@ dissect_xti_pre_trade_risk_limit_response_v130(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19576,15 +19884,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v130(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -19645,8 +19957,10 @@ dissect_xti_specialist_order_book_notification_v130(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20032,8 +20346,10 @@ dissect_xti_mass_quote_request_v121(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20418,8 +20734,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v121(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20493,22 +20811,28 @@ dissect_xti_delete_all_order_response_v121(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20617,8 +20941,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v121(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20638,8 +20964,10 @@ dissect_xti_inquire_session_list_response_v121(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20660,8 +20988,10 @@ dissect_xti_inquire_user_response_v121(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20691,6 +21021,8 @@ dissect_xti_issuer_notification_v121(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_logon_response_v121(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_throttle_time_interval(tvb, pinfo, tree, offset);
@@ -20704,7 +21036,14 @@ dissect_xti_logon_response_v121(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_xti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    offset = parse_xti_public_key(tvb, pinfo, tree, offset);
+
+    /* Public Key: spans Public Key Len */
+    uint32_t public_key = tvb_get_letohs(tvb, start + 54);
+
+    if (public_key > 0 && public_key != UINT16_MAX) {
+        offset = parse_xti_public_key(tvb, pinfo, tree, offset, public_key);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -20777,15 +21116,19 @@ dissect_xti_order_exec_report_broadcast_v121(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 338);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 339);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20828,8 +21171,10 @@ dissect_xti_pre_trade_risk_limit_response_v121(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20870,15 +21215,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v121(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -20939,8 +21288,10 @@ dissect_xti_specialist_order_book_notification_v121(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21293,8 +21644,10 @@ dissect_xti_mass_quote_request_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21319,8 +21672,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v120(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21394,22 +21749,28 @@ dissect_xti_delete_all_order_response_v120(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21518,8 +21879,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v120(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21539,8 +21902,10 @@ dissect_xti_inquire_session_list_response_v120(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21561,8 +21926,10 @@ dissect_xti_inquire_user_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21592,6 +21959,8 @@ dissect_xti_issuer_notification_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_logon_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_throttle_time_interval(tvb, pinfo, tree, offset);
@@ -21605,7 +21974,14 @@ dissect_xti_logon_response_v120(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_xti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    offset = parse_xti_public_key(tvb, pinfo, tree, offset);
+
+    /* Public Key: spans Public Key Len */
+    uint32_t public_key = tvb_get_letohs(tvb, start + 54);
+
+    if (public_key > 0 && public_key != UINT16_MAX) {
+        offset = parse_xti_public_key(tvb, pinfo, tree, offset, public_key);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -21678,15 +22054,19 @@ dissect_xti_order_exec_report_broadcast_v120(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 338);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 339);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21729,8 +22109,10 @@ dissect_xti_pre_trade_risk_limit_response_v120(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21771,15 +22153,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v120(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -21840,8 +22226,10 @@ dissect_xti_specialist_order_book_notification_v120(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22124,8 +22512,10 @@ dissect_xti_enter_tes_trade_request_v111(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22226,8 +22616,10 @@ dissect_xti_mass_quote_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22312,8 +22704,10 @@ dissect_xti_modify_tes_trade_request_v111(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22390,8 +22784,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v111(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22436,6 +22832,8 @@ dissect_xti_single_quote_request_v111(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static unsigned
 dissect_xti_broadcast_error_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -22444,7 +22842,14 @@ dissect_xti_broadcast_error_notification_v111(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -22483,22 +22888,28 @@ dissect_xti_delete_all_order_response_v111(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22597,11 +23008,20 @@ dissect_xti_extended_deletion_report_v111(tvbuff_t *tvb, packet_info *pinfo, pro
 static unsigned
 dissect_xti_forced_logout_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -22611,13 +23031,22 @@ dissect_xti_forced_logout_notification_v111(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_xti_forced_user_logout_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -22638,8 +23067,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v111(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22659,8 +23090,10 @@ dissect_xti_inquire_session_list_response_v111(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22681,8 +23114,10 @@ dissect_xti_inquire_user_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22712,13 +23147,22 @@ dissect_xti_issuer_notification_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_legal_notification_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -22728,6 +23172,8 @@ dissect_xti_legal_notification_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo,
 static unsigned
 dissect_xti_logon_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_response_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_throttle_time_interval(tvb, pinfo, tree, offset);
@@ -22741,7 +23187,14 @@ dissect_xti_logon_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_xti_trad_ses_mode(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_id(tvb, pinfo, tree, offset);
     offset = parse_xti_default_cstm_appl_ver_sub_id(tvb, pinfo, tree, offset);
-    offset = parse_xti_public_key(tvb, pinfo, tree, offset);
+
+    /* Public Key: spans Public Key Len */
+    uint32_t public_key = tvb_get_letohs(tvb, start + 54);
+
+    if (public_key > 0 && public_key != UINT16_MAX) {
+        offset = parse_xti_public_key(tvb, pinfo, tree, offset, public_key);
+    }
+
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
 
     return offset;
@@ -22778,8 +23231,10 @@ dissect_xti_modify_order_nr_response_v111(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22817,8 +23272,10 @@ dissect_xti_modify_order_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 165);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22851,8 +23308,10 @@ dissect_xti_new_order_nr_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 109);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22887,8 +23346,10 @@ dissect_xti_new_order_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -22898,13 +23359,22 @@ dissect_xti_new_order_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_news_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -22945,15 +23415,19 @@ dissect_xti_order_exec_notification_v111(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 168);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23026,15 +23500,19 @@ dissect_xti_order_exec_report_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 346);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23076,15 +23554,19 @@ dissect_xti_order_exec_response_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 172);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23127,8 +23609,10 @@ dissect_xti_pre_trade_risk_limit_response_v111(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23150,8 +23634,10 @@ dissect_xti_quote_execution_report_v111(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23195,13 +23681,22 @@ dissect_xti_quote_event_grp_comp_v111(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static unsigned
 dissect_xti_reject_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -23242,15 +23737,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v111(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23311,8 +23810,10 @@ dissect_xti_specialist_order_book_notification_v111(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23322,6 +23823,8 @@ dissect_xti_specialist_order_book_notification_v111(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_xti_tes_approve_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -23358,7 +23861,14 @@ dissect_xti_tes_approve_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
     offset = parse_xti_pad7(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -23397,10 +23907,19 @@ dissect_xti_tes_broadcast_v111(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -23683,8 +24202,10 @@ dissect_xti_enter_tes_trade_request_v110(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23760,8 +24281,10 @@ dissect_xti_mass_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23792,8 +24315,10 @@ dissect_xti_modify_tes_trade_request_v110(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23818,8 +24343,10 @@ dissect_xti_pre_trade_risk_limits_definition_request_v110(tvbuff_t *tvb, packet_
     /* Risk Limit Amount Grp Comp: No Risk Limit Amount entries */
     uint32_t no_risk_limit_amount = tvb_get_uint8(tvb, start + 22);
 
-    for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
-        offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limit_amount != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limit_amount; index++) {
+            offset = dissect_xti_risk_limit_amount_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -23864,6 +24391,8 @@ dissect_xti_single_quote_request_v110(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static unsigned
 dissect_xti_broadcast_error_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -23872,7 +24401,14 @@ dissect_xti_broadcast_error_notification_v110(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -23911,22 +24447,28 @@ dissect_xti_delete_all_order_response_v110(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24025,11 +24567,20 @@ dissect_xti_extended_deletion_report_v110(tvbuff_t *tvb, packet_info *pinfo, pro
 static unsigned
 dissect_xti_forced_logout_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -24039,13 +24590,22 @@ dissect_xti_forced_logout_notification_v110(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_xti_forced_user_logout_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -24066,8 +24626,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v110(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24087,8 +24649,10 @@ dissect_xti_inquire_session_list_response_v110(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24109,8 +24673,10 @@ dissect_xti_inquire_user_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24140,13 +24706,22 @@ dissect_xti_issuer_notification_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_legal_notification_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -24203,8 +24778,10 @@ dissect_xti_modify_order_nr_response_v110(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24242,8 +24819,10 @@ dissect_xti_modify_order_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 165);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24276,8 +24855,10 @@ dissect_xti_new_order_nr_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 109);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24312,8 +24893,10 @@ dissect_xti_new_order_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24323,13 +24906,22 @@ dissect_xti_new_order_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_news_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -24370,15 +24962,19 @@ dissect_xti_order_exec_notification_v110(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 168);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24451,15 +25047,19 @@ dissect_xti_order_exec_report_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 346);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24501,15 +25101,19 @@ dissect_xti_order_exec_response_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 172);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24552,8 +25156,10 @@ dissect_xti_pre_trade_risk_limit_response_v110(tvbuff_t *tvb, packet_info *pinfo
     /* Risk Limits Rpt Grp Comp: No Risk Limits entries */
     uint32_t no_risk_limits = tvb_get_uint8(tvb, start + 62);
 
-    for (uint32_t index = 0; index < no_risk_limits; index++) {
-        offset = dissect_xti_risk_limits_rpt_grp_comp_v110(tvb, pinfo, tree, offset, index + 1);
+    if (no_risk_limits != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_risk_limits; index++) {
+            offset = dissect_xti_risk_limits_rpt_grp_comp_v110(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24606,8 +25212,10 @@ dissect_xti_quote_execution_report_v110(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24617,13 +25225,22 @@ dissect_xti_quote_execution_report_v110(tvbuff_t *tvb, packet_info *pinfo, proto
 static unsigned
 dissect_xti_reject_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -24664,15 +25281,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v110(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24733,8 +25354,10 @@ dissect_xti_specialist_order_book_notification_v110(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -24744,6 +25367,8 @@ dissect_xti_specialist_order_book_notification_v110(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_xti_tes_approve_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -24780,7 +25405,14 @@ dissect_xti_tes_approve_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
     offset = parse_xti_pad7(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -24819,10 +25451,19 @@ dissect_xti_tes_broadcast_v110(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -25105,8 +25746,10 @@ dissect_xti_enter_tes_trade_request_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25167,8 +25810,10 @@ dissect_xti_mass_quote_request_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25199,8 +25844,10 @@ dissect_xti_modify_tes_trade_request_v101(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25326,8 +25973,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v101(tvbuff_t *tvb, packet_i
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 114);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25380,8 +26029,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v101(tvbuff_t *tvb, packet
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 102);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25391,6 +26042,8 @@ dissect_xti_xetra_en_light_update_negotiation_request_v101(tvbuff_t *tvb, packet
 static unsigned
 dissect_xti_broadcast_error_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -25399,7 +26052,14 @@ dissect_xti_broadcast_error_notification_v101(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -25438,22 +26098,28 @@ dissect_xti_delete_all_order_response_v101(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25552,11 +26218,20 @@ dissect_xti_extended_deletion_report_v101(tvbuff_t *tvb, packet_info *pinfo, pro
 static unsigned
 dissect_xti_forced_logout_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -25566,13 +26241,22 @@ dissect_xti_forced_logout_notification_v101(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_xti_forced_user_logout_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -25593,8 +26277,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v101(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25614,8 +26300,10 @@ dissect_xti_inquire_session_list_response_v101(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25636,8 +26324,10 @@ dissect_xti_inquire_user_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25667,13 +26357,22 @@ dissect_xti_issuer_notification_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_legal_notification_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -25730,8 +26429,10 @@ dissect_xti_modify_order_nr_response_v101(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25769,8 +26470,10 @@ dissect_xti_modify_order_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 165);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25803,8 +26506,10 @@ dissect_xti_new_order_nr_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 109);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25839,8 +26544,10 @@ dissect_xti_new_order_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25850,13 +26557,22 @@ dissect_xti_new_order_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_news_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -25897,15 +26613,19 @@ dissect_xti_order_exec_notification_v101(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 168);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -25978,15 +26698,19 @@ dissect_xti_order_exec_report_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 346);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26028,15 +26752,19 @@ dissect_xti_order_exec_response_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 172);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26077,8 +26805,10 @@ dissect_xti_quote_execution_report_v101(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26088,13 +26818,22 @@ dissect_xti_quote_execution_report_v101(tvbuff_t *tvb, packet_info *pinfo, proto
 static unsigned
 dissect_xti_reject_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -26134,15 +26873,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v101(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26203,8 +26946,10 @@ dissect_xti_specialist_order_book_notification_v101(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26214,6 +26959,8 @@ dissect_xti_specialist_order_book_notification_v101(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_xti_tes_approve_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -26250,7 +26997,14 @@ dissect_xti_tes_approve_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
     offset = parse_xti_pad7(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -26289,10 +27043,19 @@ dissect_xti_tes_broadcast_v101(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -26582,8 +27345,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v101(tvbuff_t *tvb
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 166);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26678,8 +27443,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v101(tvbuff_t
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 162);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26734,8 +27501,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v101(tvbuff_t *tvb, pack
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26802,8 +27571,10 @@ dissect_xti_enter_tes_trade_request_v100(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26864,8 +27635,10 @@ dissect_xti_mass_quote_request_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -26896,8 +27669,10 @@ dissect_xti_modify_tes_trade_request_v100(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27001,8 +27776,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v100(tvbuff_t *tvb, packet_i
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27035,8 +27812,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v100(tvbuff_t *tvb, packet
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27046,6 +27825,8 @@ dissect_xti_xetra_en_light_update_negotiation_request_v100(tvbuff_t *tvb, packet
 static unsigned
 dissect_xti_broadcast_error_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -27054,7 +27835,14 @@ dissect_xti_broadcast_error_notification_v100(tvbuff_t *tvb, packet_info *pinfo,
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27093,22 +27881,28 @@ dissect_xti_delete_all_order_response_v100(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27207,11 +28001,20 @@ dissect_xti_extended_deletion_report_v100(tvbuff_t *tvb, packet_info *pinfo, pro
 static unsigned
 dissect_xti_forced_logout_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27221,13 +28024,22 @@ dissect_xti_forced_logout_notification_v100(tvbuff_t *tvb, packet_info *pinfo, p
 static unsigned
 dissect_xti_forced_user_logout_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27248,8 +28060,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v100(tvbuff_t *tvb, packet_
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27269,8 +28083,10 @@ dissect_xti_inquire_session_list_response_v100(tvbuff_t *tvb, packet_info *pinfo
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27291,8 +28107,10 @@ dissect_xti_inquire_user_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27322,13 +28140,22 @@ dissect_xti_issuer_notification_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tr
 static unsigned
 dissect_xti_legal_notification_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27385,8 +28212,10 @@ dissect_xti_modify_order_nr_response_v100(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27424,8 +28253,10 @@ dissect_xti_modify_order_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 165);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27458,8 +28289,10 @@ dissect_xti_new_order_nr_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 109);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27494,8 +28327,10 @@ dissect_xti_new_order_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 141);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27505,13 +28340,22 @@ dissect_xti_new_order_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_news_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27552,15 +28396,19 @@ dissect_xti_order_exec_notification_v100(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 168);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27633,15 +28481,19 @@ dissect_xti_order_exec_report_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, 
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 346);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27683,15 +28535,19 @@ dissect_xti_order_exec_response_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tr
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Order Event Grp Comp: No Order Events entries */
     uint32_t no_order_events = tvb_get_uint8(tvb, start + 172);
 
-    for (uint32_t index = 0; index < no_order_events; index++) {
-        offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_events; index++) {
+            offset = dissect_xti_order_event_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27732,8 +28588,10 @@ dissect_xti_quote_execution_report_v100(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27743,13 +28601,22 @@ dissect_xti_quote_execution_report_v100(tvbuff_t *tvb, packet_info *pinfo, proto
 static unsigned
 dissect_xti_reject_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27789,15 +28656,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v100(tvbuff_t *tvb, packet_inf
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27858,8 +28729,10 @@ dissect_xti_specialist_order_book_notification_v100(tvbuff_t *tvb, packet_info *
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -27869,6 +28742,8 @@ dissect_xti_specialist_order_book_notification_v100(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_xti_tes_approve_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -27905,7 +28780,14 @@ dissect_xti_tes_approve_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
     offset = parse_xti_pad7(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -27944,10 +28826,19 @@ dissect_xti_tes_broadcast_v100(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -28200,8 +29091,10 @@ dissect_xti_xetra_en_light_create_deal_notification_v100(tvbuff_t *tvb, packet_i
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28267,8 +29160,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v100(tvbuff_t *tvb
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 111);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28356,8 +29251,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v100(tvbuff_t
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28410,8 +29307,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v100(tvbuff_t *tvb, pack
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28442,8 +29341,10 @@ dissect_xti_enter_tes_trade_request_v91(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28504,8 +29405,10 @@ dissect_xti_mass_quote_request_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28536,8 +29439,10 @@ dissect_xti_modify_tes_trade_request_v91(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28641,8 +29546,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v91(tvbuff_t *tvb, packet_in
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28675,8 +29582,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v91(tvbuff_t *tvb, packet_
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28686,6 +29595,8 @@ dissect_xti_xetra_en_light_update_negotiation_request_v91(tvbuff_t *tvb, packet_
 static unsigned
 dissect_xti_broadcast_error_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -28694,7 +29605,14 @@ dissect_xti_broadcast_error_notification_v91(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -28733,22 +29651,28 @@ dissect_xti_delete_all_order_response_v91(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28847,11 +29771,20 @@ dissect_xti_extended_deletion_report_v91(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -28861,13 +29794,22 @@ dissect_xti_forced_logout_notification_v91(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -28888,8 +29830,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v91(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28909,8 +29853,10 @@ dissect_xti_inquire_session_list_response_v91(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28931,8 +29877,10 @@ dissect_xti_inquire_user_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -28962,13 +29910,22 @@ dissect_xti_issuer_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_legal_notification_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -29101,13 +30058,22 @@ dissect_xti_new_order_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -29147,8 +30113,10 @@ dissect_xti_order_exec_notification_v91(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29220,8 +30188,10 @@ dissect_xti_order_exec_report_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 346);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29262,8 +30232,10 @@ dissect_xti_order_exec_response_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29304,8 +30276,10 @@ dissect_xti_quote_execution_report_v91(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29315,13 +30289,22 @@ dissect_xti_quote_execution_report_v91(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_reject_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -29360,15 +30343,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v91(tvbuff_t *tvb, packet_info
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29429,8 +30416,10 @@ dissect_xti_specialist_order_book_notification_v91(tvbuff_t *tvb, packet_info *p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29440,6 +30429,8 @@ dissect_xti_specialist_order_book_notification_v91(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_xti_tes_approve_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -29476,7 +30467,14 @@ dissect_xti_tes_approve_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
     offset = parse_xti_pad7(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -29515,10 +30513,19 @@ dissect_xti_tes_broadcast_v91(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -29770,8 +30777,10 @@ dissect_xti_xetra_en_light_create_deal_notification_v91(tvbuff_t *tvb, packet_in
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29837,8 +30846,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v91(tvbuff_t *tvb,
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 111);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29926,8 +30937,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v91(tvbuff_t 
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -29980,8 +30993,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v91(tvbuff_t *tvb, packe
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30012,8 +31027,10 @@ dissect_xti_enter_tes_trade_request_v90(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30074,8 +31091,10 @@ dissect_xti_mass_quote_request_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30106,8 +31125,10 @@ dissect_xti_modify_tes_trade_request_v90(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30211,8 +31232,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v90(tvbuff_t *tvb, packet_in
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30245,8 +31268,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v90(tvbuff_t *tvb, packet_
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30256,6 +31281,8 @@ dissect_xti_xetra_en_light_update_negotiation_request_v90(tvbuff_t *tvb, packet_
 static unsigned
 dissect_xti_broadcast_error_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -30264,7 +31291,14 @@ dissect_xti_broadcast_error_notification_v90(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -30303,22 +31337,28 @@ dissect_xti_delete_all_order_response_v90(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30417,11 +31457,20 @@ dissect_xti_extended_deletion_report_v90(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -30431,13 +31480,22 @@ dissect_xti_forced_logout_notification_v90(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 14);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -30458,8 +31516,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v90(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30479,8 +31539,10 @@ dissect_xti_inquire_session_list_response_v90(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30501,8 +31563,10 @@ dissect_xti_inquire_user_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30532,13 +31596,22 @@ dissect_xti_issuer_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_legal_notification_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -30671,13 +31744,22 @@ dissect_xti_new_order_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -30717,8 +31799,10 @@ dissect_xti_order_exec_notification_v90(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30790,8 +31874,10 @@ dissect_xti_order_exec_report_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 346);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30832,8 +31918,10 @@ dissect_xti_order_exec_response_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30874,8 +31962,10 @@ dissect_xti_quote_execution_report_v90(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30885,13 +31975,22 @@ dissect_xti_quote_execution_report_v90(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_reject_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -30930,15 +32029,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v90(tvbuff_t *tvb, packet_info
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -30999,8 +32102,10 @@ dissect_xti_specialist_order_book_notification_v90(tvbuff_t *tvb, packet_info *p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31010,6 +32115,8 @@ dissect_xti_specialist_order_book_notification_v90(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_xti_tes_approve_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -31044,7 +32151,14 @@ dissect_xti_tes_approve_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_xti_free_text_1(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -31082,10 +32196,19 @@ dissect_xti_tes_broadcast_v90(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 99);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -31335,8 +32458,10 @@ dissect_xti_xetra_en_light_create_deal_notification_v90(tvbuff_t *tvb, packet_in
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31402,8 +32527,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v90(tvbuff_t *tvb,
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 111);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31491,8 +32618,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v90(tvbuff_t 
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31545,8 +32674,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v90(tvbuff_t *tvb, packe
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31607,8 +32738,10 @@ dissect_xti_enter_tes_trade_request_v81(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31669,8 +32802,10 @@ dissect_xti_mass_quote_request_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31790,8 +32925,10 @@ dissect_xti_modify_tes_trade_request_v81(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -31981,8 +33118,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v81(tvbuff_t *tvb, packet_in
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32015,8 +33154,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v81(tvbuff_t *tvb, packet_
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32065,6 +33206,8 @@ dissect_xti_best_quote_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
 static unsigned
 dissect_xti_broadcast_error_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -32073,7 +33216,14 @@ dissect_xti_broadcast_error_notification_v81(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32112,22 +33262,28 @@ dissect_xti_delete_all_order_response_v81(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32227,11 +33383,20 @@ dissect_xti_extended_deletion_report_v81(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32241,6 +33406,8 @@ dissect_xti_forced_logout_notification_v81(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -32248,7 +33415,14 @@ dissect_xti_forced_user_logout_notification_v81(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32269,8 +33443,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v81(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32290,8 +33466,10 @@ dissect_xti_inquire_session_list_response_v81(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32312,8 +33490,10 @@ dissect_xti_inquire_user_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32343,13 +33523,22 @@ dissect_xti_issuer_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_legal_notification_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32482,13 +33671,22 @@ dissect_xti_new_order_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32528,8 +33726,10 @@ dissect_xti_order_exec_notification_v81(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32601,8 +33801,10 @@ dissect_xti_order_exec_report_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32643,8 +33845,10 @@ dissect_xti_order_exec_response_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32685,8 +33889,10 @@ dissect_xti_quote_execution_report_v81(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32696,13 +33902,22 @@ dissect_xti_quote_execution_report_v81(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_reject_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32741,15 +33956,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v81(tvbuff_t *tvb, packet_info
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32810,8 +34029,10 @@ dissect_xti_specialist_order_book_notification_v81(tvbuff_t *tvb, packet_info *p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -32821,6 +34042,8 @@ dissect_xti_specialist_order_book_notification_v81(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_xti_tes_approve_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_security_id(tvb, pinfo, tree, offset);
@@ -32855,7 +34078,14 @@ dissect_xti_tes_approve_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_t
     offset = parse_xti_free_text_1(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_2(tvb, pinfo, tree, offset);
     offset = parse_xti_free_text_4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 112);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -32893,10 +34123,19 @@ dissect_xti_tes_broadcast_v81(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 99);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 96);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -33146,8 +34385,10 @@ dissect_xti_xetra_en_light_create_deal_notification_v81(tvbuff_t *tvb, packet_in
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33213,8 +34454,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v81(tvbuff_t *tvb,
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 111);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33302,8 +34545,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v81(tvbuff_t 
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33356,8 +34601,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v81(tvbuff_t *tvb, packe
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33423,8 +34670,10 @@ dissect_xti_enter_tes_trade_request_v80(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33513,8 +34762,10 @@ dissect_xti_mass_quote_request_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 59);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33545,8 +34796,10 @@ dissect_xti_modify_tes_trade_request_v80(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33684,8 +34937,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v80(tvbuff_t *tvb, packet_in
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33718,8 +34973,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v80(tvbuff_t *tvb, packet_
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33729,6 +34986,8 @@ dissect_xti_xetra_en_light_update_negotiation_request_v80(tvbuff_t *tvb, packet_
 static unsigned
 dissect_xti_broadcast_error_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -33737,7 +34996,14 @@ dissect_xti_broadcast_error_notification_v80(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -33776,22 +35042,28 @@ dissect_xti_delete_all_order_response_v80(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33891,11 +35163,20 @@ dissect_xti_extended_deletion_report_v80(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -33905,6 +35186,8 @@ dissect_xti_forced_logout_notification_v80(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -33912,7 +35195,14 @@ dissect_xti_forced_user_logout_notification_v80(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -33933,8 +35223,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v80(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33954,8 +35246,10 @@ dissect_xti_inquire_session_list_response_v80(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -33976,8 +35270,10 @@ dissect_xti_inquire_user_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34007,13 +35303,22 @@ dissect_xti_issuer_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_legal_notification_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -34146,13 +35451,22 @@ dissect_xti_new_order_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -34192,8 +35506,10 @@ dissect_xti_order_exec_notification_v80(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 167);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34265,8 +35581,10 @@ dissect_xti_order_exec_report_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 347);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34307,8 +35625,10 @@ dissect_xti_order_exec_response_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34349,8 +35669,10 @@ dissect_xti_quote_execution_report_v80(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34360,13 +35682,22 @@ dissect_xti_quote_execution_report_v80(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_reject_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -34405,15 +35736,19 @@ dissect_xti_specialist_delete_all_order_broadcast_v80(tvbuff_t *tvb, packet_info
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34474,8 +35809,10 @@ dissect_xti_specialist_order_book_notification_v80(tvbuff_t *tvb, packet_info *p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 198);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34550,8 +35887,10 @@ dissect_xti_tes_broadcast_v80(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 93);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34830,8 +36169,10 @@ dissect_xti_xetra_en_light_create_deal_notification_v80(tvbuff_t *tvb, packet_in
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34897,8 +36238,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v80(tvbuff_t *tvb,
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 111);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -34986,8 +36329,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v80(tvbuff_t 
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35040,8 +36385,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v80(tvbuff_t *tvb, packe
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35152,8 +36499,10 @@ dissect_xti_enter_tes_trade_request_v71(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35213,8 +36562,10 @@ dissect_xti_mass_quote_request_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 58);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35331,8 +36682,10 @@ dissect_xti_modify_tes_trade_request_v71(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35533,8 +36886,10 @@ dissect_xti_xetra_en_light_open_negotiation_request_v71(tvbuff_t *tvb, packet_in
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35567,8 +36922,10 @@ dissect_xti_xetra_en_light_update_negotiation_request_v71(tvbuff_t *tvb, packet_
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 54);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35578,6 +36935,8 @@ dissect_xti_xetra_en_light_update_negotiation_request_v71(tvbuff_t *tvb, packet_
 static unsigned
 dissect_xti_broadcast_error_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -35586,7 +36945,14 @@ dissect_xti_broadcast_error_notification_v71(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -35625,22 +36991,28 @@ dissect_xti_delete_all_order_response_v71(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Order Requests Grp Comp: No Affected Order Requests entries */
     uint32_t no_affected_order_requests = tvb_get_letohs(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_affected_order_requests; index++) {
-        offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_order_requests != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_order_requests; index++) {
+            offset = dissect_xti_affected_order_requests_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35731,11 +37103,20 @@ dissect_xti_extended_deletion_report_v71(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -35745,6 +37126,8 @@ dissect_xti_forced_logout_notification_v71(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -35752,7 +37135,14 @@ dissect_xti_forced_user_logout_notification_v71(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -35773,8 +37163,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v71(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35794,8 +37186,10 @@ dissect_xti_inquire_session_list_response_v71(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35816,8 +37210,10 @@ dissect_xti_inquire_user_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -35847,13 +37243,22 @@ dissect_xti_issuer_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_legal_notification_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -35896,8 +37301,10 @@ dissect_xti_mass_quote_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Ack Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_ack_grp_comp_v71(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_ack_grp_comp_v71(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36039,13 +37446,22 @@ dissect_xti_new_order_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -36084,8 +37500,10 @@ dissect_xti_order_exec_notification_v71(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 166);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36151,8 +37569,10 @@ dissect_xti_order_exec_report_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 316);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36193,8 +37613,10 @@ dissect_xti_order_exec_response_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 171);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36235,8 +37657,10 @@ dissect_xti_quote_execution_report_v71(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36246,13 +37670,22 @@ dissect_xti_quote_execution_report_v71(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_reject_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -36340,8 +37773,10 @@ dissect_xti_tes_broadcast_v71(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 93);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36584,8 +38019,10 @@ dissect_xti_xetra_en_light_create_deal_notification_v71(tvbuff_t *tvb, packet_in
     /* Order Book Item Grp Comp: No Order Book Items entries */
     uint32_t no_order_book_items = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_order_book_items; index++) {
-        offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_order_book_items != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_order_book_items; index++) {
+            offset = dissect_xti_order_book_item_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36651,8 +38088,10 @@ dissect_xti_xetra_en_light_negotiation_requester_notification_v71(tvbuff_t *tvb,
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 111);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36740,8 +38179,10 @@ dissect_xti_xetra_en_light_open_negotiation_requester_notification_v71(tvbuff_t 
     /* Xetra En Light Target Parties Comp: No Target Party I Ds entries */
     uint32_t no_target_party_i_ds = tvb_get_uint8(tvb, start + 115);
 
-    for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
-        offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_target_party_i_ds != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_target_party_i_ds; index++) {
+            offset = dissect_xti_xetra_en_light_target_parties_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36794,8 +38235,10 @@ dissect_xti_xetra_en_light_quote_requester_notification_v71(tvbuff_t *tvb, packe
     /* Srqs Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_srqs_quote_entry_grp_comp_v101(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36906,8 +38349,10 @@ dissect_xti_enter_tes_trade_request_v70(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 61);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -36983,8 +38428,10 @@ dissect_xti_mass_quote_request_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 58);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37015,8 +38462,10 @@ dissect_xti_modify_tes_trade_request_v70(tvbuff_t *tvb, packet_info *pinfo, prot
     /* Side Alloc Grp Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 53);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37044,6 +38493,8 @@ dissect_xti_rfq_request_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 static unsigned
 dissect_xti_broadcast_error_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -37052,7 +38503,14 @@ dissect_xti_broadcast_error_notification_v70(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -37083,15 +38541,19 @@ dissect_xti_delete_all_order_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37129,15 +38591,19 @@ dissect_xti_delete_all_order_response_v70(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 74);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 76);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37270,11 +38736,20 @@ dissect_xti_extended_deletion_report_v70(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -37284,6 +38759,8 @@ dissect_xti_forced_logout_notification_v70(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -37291,7 +38768,14 @@ dissect_xti_forced_user_logout_notification_v70(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -37312,8 +38796,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v70(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37333,8 +38819,10 @@ dissect_xti_inquire_session_list_response_v70(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37355,8 +38843,10 @@ dissect_xti_inquire_user_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37386,13 +38876,22 @@ dissect_xti_issuer_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tre
 static unsigned
 dissect_xti_legal_notification_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -37435,8 +38934,10 @@ dissect_xti_mass_quote_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Ack Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_ack_grp_comp_v71(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_ack_grp_comp_v71(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37545,13 +39046,22 @@ dissect_xti_new_order_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -37590,8 +39100,10 @@ dissect_xti_order_exec_notification_v70(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 166);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37657,8 +39169,10 @@ dissect_xti_order_exec_report_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 316);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37698,8 +39212,10 @@ dissect_xti_order_exec_response_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 170);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37740,8 +39256,10 @@ dissect_xti_quote_execution_report_v70(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v111(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -37751,13 +39269,22 @@ dissect_xti_quote_execution_report_v70(tvbuff_t *tvb, packet_info *pinfo, proto_
 static unsigned
 dissect_xti_reject_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 54);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -37832,8 +39359,10 @@ dissect_xti_tes_broadcast_v70(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tre
     /* Side Alloc Grp Bc Comp: No Side Allocs entries */
     uint32_t no_side_allocs = tvb_get_uint8(tvb, start + 93);
 
-    for (uint32_t index = 0; index < no_side_allocs; index++) {
-        offset = dissect_xti_side_alloc_grp_bc_comp_v80(tvb, pinfo, tree, offset, index + 1);
+    if (no_side_allocs != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_side_allocs; index++) {
+            offset = dissect_xti_side_alloc_grp_bc_comp_v80(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38170,8 +39699,10 @@ dissect_xti_mass_quote_request_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 57);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38460,6 +39991,8 @@ dissect_xti_nr_response_header_me_comp_v61(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_broadcast_error_notification_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -38468,7 +40001,14 @@ dissect_xti_broadcast_error_notification_v61(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -38510,15 +40050,19 @@ dissect_xti_delete_all_order_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38567,15 +40111,19 @@ dissect_xti_delete_all_order_response_v61(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 82);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 84);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38626,8 +40174,10 @@ dissect_xti_delete_all_quote_response_v61(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38760,11 +40310,20 @@ dissect_xti_extended_deletion_report_v61(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -38774,6 +40333,8 @@ dissect_xti_forced_logout_notification_v61(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -38781,7 +40342,14 @@ dissect_xti_forced_user_logout_notification_v61(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -38821,8 +40389,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v61(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38842,8 +40412,10 @@ dissect_xti_inquire_session_list_response_v61(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38864,8 +40436,10 @@ dissect_xti_inquire_user_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -38875,13 +40449,22 @@ dissect_xti_inquire_user_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static unsigned
 dissect_xti_legal_notification_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -38924,8 +40507,10 @@ dissect_xti_mass_quote_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Ack Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_ack_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_ack_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39063,13 +40648,22 @@ dissect_xti_new_order_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -39108,8 +40702,10 @@ dissect_xti_order_exec_notification_v61(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 150);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39204,8 +40800,10 @@ dissect_xti_order_exec_report_broadcast_v61(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 288);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39245,8 +40843,10 @@ dissect_xti_order_exec_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 162);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39286,8 +40886,10 @@ dissect_xti_quote_activation_response_v61(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39309,8 +40911,10 @@ dissect_xti_quote_execution_report_v61(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39381,13 +40985,22 @@ dissect_xti_rfq_response_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
 static unsigned
 dissect_xti_reject_v61(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp_v61(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 62);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -39616,8 +41229,10 @@ dissect_xti_mass_quote_request_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 57);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39710,6 +41325,8 @@ dissect_xti_rfq_request_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 static unsigned
 dissect_xti_broadcast_error_notification_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -39718,7 +41335,14 @@ dissect_xti_broadcast_error_notification_v60(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -39760,15 +41384,19 @@ dissect_xti_delete_all_order_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39817,15 +41445,19 @@ dissect_xti_delete_all_order_response_v60(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 82);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 84);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39846,8 +41478,10 @@ dissect_xti_delete_all_quote_response_v60(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -39979,11 +41613,20 @@ dissect_xti_extended_deletion_report_v60(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -39993,6 +41636,8 @@ dissect_xti_forced_logout_notification_v60(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -40000,7 +41645,14 @@ dissect_xti_forced_user_logout_notification_v60(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -40021,8 +41673,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v60(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40042,8 +41696,10 @@ dissect_xti_inquire_session_list_response_v60(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40064,8 +41720,10 @@ dissect_xti_inquire_user_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40075,13 +41733,22 @@ dissect_xti_inquire_user_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static unsigned
 dissect_xti_legal_notification_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -40124,8 +41791,10 @@ dissect_xti_mass_quote_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Ack Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_ack_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_ack_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40234,13 +41903,22 @@ dissect_xti_new_order_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -40279,8 +41957,10 @@ dissect_xti_order_exec_notification_v60(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 150);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40346,8 +42026,10 @@ dissect_xti_order_exec_report_broadcast_v60(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 288);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40387,8 +42069,10 @@ dissect_xti_order_exec_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 162);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40428,8 +42112,10 @@ dissect_xti_quote_activation_response_v60(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40451,8 +42137,10 @@ dissect_xti_quote_execution_report_v60(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40490,13 +42178,22 @@ dissect_xti_rfq_response_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
 static unsigned
 dissect_xti_reject_v60(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp_v61(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 62);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -40741,8 +42438,10 @@ dissect_xti_mass_quote_request_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree
     /* Quote Entry Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 46);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -40910,6 +42609,8 @@ dissect_xti_rfq_request_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree,
 static unsigned
 dissect_xti_broadcast_error_notification_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_appl_id_status(tvb, pinfo, tree, offset);
@@ -40918,7 +42619,14 @@ dissect_xti_broadcast_error_notification_v50(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_xti_ref_appl_id(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad4(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -40960,15 +42668,19 @@ dissect_xti_delete_all_order_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, pr
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 98);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 100);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41001,15 +42713,19 @@ dissect_xti_delete_all_order_response_v50(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Orders Grp Comp: No Not Affected Orders entries */
     uint32_t no_not_affected_orders = tvb_get_letohs(tvb, start + 82);
 
-    for (uint32_t index = 0; index < no_not_affected_orders; index++) {
-        offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_orders; index++) {
+            offset = dissect_xti_not_affected_orders_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     /* Affected Ord Grp Comp: No Affected Orders entries */
     uint32_t no_affected_orders = tvb_get_letohs(tvb, start + 84);
 
-    for (uint32_t index = 0; index < no_affected_orders; index++) {
-        offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+    if (no_affected_orders != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_affected_orders; index++) {
+            offset = dissect_xti_affected_ord_grp_comp(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41030,8 +42746,10 @@ dissect_xti_delete_all_quote_response_v50(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41158,11 +42876,20 @@ dissect_xti_extended_deletion_report_v50(tvbuff_t *tvb, packet_info *pinfo, prot
 static unsigned
 dissect_xti_forced_logout_notification_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 10);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -41172,6 +42899,8 @@ dissect_xti_forced_logout_notification_v50(tvbuff_t *tvb, packet_info *pinfo, pr
 static unsigned
 dissect_xti_forced_user_logout_notification_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_notif_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
@@ -41179,7 +42908,14 @@ dissect_xti_forced_user_logout_notification_v50(tvbuff_t *tvb, packet_info *pinf
     offset = parse_xti_username(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 18);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -41217,8 +42953,10 @@ dissect_xti_inquire_enrichment_rule_id_list_response_v50(tvbuff_t *tvb, packet_i
     /* Enrichment Rules Grp Comp: No Enrichment Rules entries */
     uint32_t no_enrichment_rules = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_enrichment_rules; index++) {
-        offset = dissect_xti_enrichment_rules_grp_comp_v50(tvb, pinfo, tree, offset, index + 1);
+    if (no_enrichment_rules != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_enrichment_rules; index++) {
+            offset = dissect_xti_enrichment_rules_grp_comp_v50(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41265,8 +43003,10 @@ dissect_xti_inquire_session_list_response_v50(tvbuff_t *tvb, packet_info *pinfo,
     /* Sessions Grp Comp: No Sessions entries */
     uint32_t no_sessions = tvb_get_letohs(tvb, start + 26);
 
-    for (uint32_t index = 0; index < no_sessions; index++) {
-        offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_sessions != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_sessions; index++) {
+            offset = dissect_xti_sessions_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41287,8 +43027,10 @@ dissect_xti_inquire_user_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_t
     /* Party Details Grp Comp: No Party Details entries */
     uint32_t no_party_details = tvb_get_letohs(tvb, start + 42);
 
-    for (uint32_t index = 0; index < no_party_details; index++) {
-        offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+    if (no_party_details != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_party_details; index++) {
+            offset = dissect_xti_party_details_grp_comp_v141(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41298,13 +43040,22 @@ dissect_xti_inquire_user_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_t
 static unsigned
 dissect_xti_legal_notification_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_transact_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_user_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad5(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -41346,8 +43097,10 @@ dissect_xti_mass_quote_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Quote Entry Ack Grp Comp: No Quote Entries entries */
     uint32_t no_quote_entries = tvb_get_uint8(tvb, start + 78);
 
-    for (uint32_t index = 0; index < no_quote_entries; index++) {
-        offset = dissect_xti_quote_entry_ack_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_entries != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_entries; index++) {
+            offset = dissect_xti_quote_entry_ack_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41456,13 +43209,22 @@ dissect_xti_new_order_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree
 static unsigned
 dissect_xti_news_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_rbc_header_comp(tvb, pinfo, tree, offset);
     offset = parse_xti_orig_time(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_headline(tvb, pinfo, tree, offset);
     offset = parse_xti_pad6(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 42);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -41498,8 +43260,10 @@ dissect_xti_order_exec_notification_v50(tvbuff_t *tvb, packet_info *pinfo, proto
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 129);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41560,8 +43324,10 @@ dissect_xti_order_exec_report_broadcast_v50(tvbuff_t *tvb, packet_info *pinfo, p
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 246);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41599,8 +43365,10 @@ dissect_xti_order_exec_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     /* Fills Grp Comp: No Fills entries */
     uint32_t no_fills = tvb_get_uint8(tvb, start + 161);
 
-    for (uint32_t index = 0; index < no_fills; index++) {
-        offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_fills != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_fills; index++) {
+            offset = dissect_xti_fills_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41640,8 +43408,10 @@ dissect_xti_quote_activation_response_v50(tvbuff_t *tvb, packet_info *pinfo, pro
     /* Not Affected Securities Grp Comp: No Not Affected Securities entries */
     uint32_t no_not_affected_securities = tvb_get_letohs(tvb, start + 66);
 
-    for (uint32_t index = 0; index < no_not_affected_securities; index++) {
-        offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+    if (no_not_affected_securities != UINT16_MAX) {
+        for (uint32_t index = 0; index < no_not_affected_securities; index++) {
+            offset = dissect_xti_not_affected_securities_grp_comp_v140(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41663,8 +43433,10 @@ dissect_xti_quote_execution_report_v50(tvbuff_t *tvb, packet_info *pinfo, proto_
     /* Quote Event Grp Comp: No Quote Events entries */
     uint32_t no_quote_events = tvb_get_uint8(tvb, start + 70);
 
-    for (uint32_t index = 0; index < no_quote_events; index++) {
-        offset = dissect_xti_quote_event_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+    if (no_quote_events != UINT8_MAX) {
+        for (uint32_t index = 0; index < no_quote_events; index++) {
+            offset = dissect_xti_quote_event_grp_comp_v61(tvb, pinfo, tree, offset, index + 1);
+        }
     }
 
     return offset;
@@ -41685,13 +43457,22 @@ dissect_xti_rfq_response_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree
 static unsigned
 dissect_xti_reject_v50(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_xti_pad2(tvb, pinfo, tree, offset);
     offset = dissect_xti_nr_response_header_me_comp_v61(tvb, pinfo, tree, offset);
     offset = parse_xti_session_reject_reason(tvb, pinfo, tree, offset);
     offset = parse_xti_var_text_len(tvb, pinfo, tree, offset);
     offset = parse_xti_session_status(tvb, pinfo, tree, offset);
     offset = parse_xti_pad1(tvb, pinfo, tree, offset);
-    offset = parse_xti_var_text(tvb, pinfo, tree, offset);
+
+    /* Var Text: spans Var Text Len */
+    uint32_t var_text = tvb_get_letohs(tvb, start + 62);
+
+    if (var_text > 0 && var_text != UINT16_MAX) {
+        offset = parse_xti_var_text(tvb, pinfo, tree, offset, var_text);
+    }
+
     /* Alignment Padding is a placeholder, it consumes no bytes */
 
     return offset;
@@ -49950,10 +51731,6 @@ xti_role(packet_info *pinfo)
     bool first = pinfo->srcport == session->port
         && addresses_equal(&pinfo->src, &session->initiator);
 
-    if (xti_pref_swap_sides) {
-        first = !first;
-    }
-
     if (session->swapped) {
         first = !first;
     }
@@ -54547,7 +56324,7 @@ proto_register_xti(void)
         preferences,
         "role.swapsides",
         "Swap sides",
-        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation. A connect tells the sides without it",
         &xti_pref_swap_sides);
 
     prefs_register_bool_preference(

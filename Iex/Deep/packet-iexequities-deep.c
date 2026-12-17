@@ -468,7 +468,7 @@ parse_iexequities_deep_event_flags(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
 static unsigned
 parse_iexequities_deep_extension_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_deep_extension_number, tvb, offset, IEXEQUITIES_DEEP_EXTENSION_NUMBER_SIZE, ENC_ASCII);
+    proto_tree_add_item(tree, hf_iexequities_deep_extension_number, tvb, offset, IEXEQUITIES_DEEP_EXTENSION_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_DEEP_EXTENSION_NUMBER_SIZE;
 }
@@ -1629,8 +1629,8 @@ proto_register_iexequities_deep(void)
         { &hf_iexequities_deep_extension_number,
             { "Extension Number",
               "iexequities.deep.extensionnumber",
-              FT_CHAR,
-              BASE_HEX,
+              FT_UINT8,
+              BASE_DEC,
               NULL,
               0x0,
               "Number of extensions an auction received",

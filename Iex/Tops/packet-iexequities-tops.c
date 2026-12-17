@@ -68,7 +68,6 @@ static int hf_iexequities_tops_detail;
 static int hf_iexequities_tops_etp;
 static int hf_iexequities_tops_extended_hours;
 static int hf_iexequities_tops_extension_number;
-static int hf_iexequities_tops_extension_number_v164;
 static int hf_iexequities_tops_first_message_sequence_number;
 static int hf_iexequities_tops_imbalance_shares;
 static int hf_iexequities_tops_imbalance_side;
@@ -525,17 +524,6 @@ parse_iexequities_tops_extension_number(tvbuff_t *tvb, packet_info *pinfo _U_, p
     proto_tree_add_item(tree, hf_iexequities_tops_extension_number, tvb, offset, IEXEQUITIES_TOPS_EXTENSION_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_TOPS_EXTENSION_NUMBER_SIZE;
-}
-
-/* Extension Number V164 */
-#define IEXEQUITIES_TOPS_EXTENSION_NUMBER_V164_SIZE 1
-
-static unsigned
-parse_iexequities_tops_extension_number_v164(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    proto_tree_add_item(tree, hf_iexequities_tops_extension_number_v164, tvb, offset, IEXEQUITIES_TOPS_EXTENSION_NUMBER_V164_SIZE, ENC_ASCII);
-
-    return offset + IEXEQUITIES_TOPS_EXTENSION_NUMBER_V164_SIZE;
 }
 
 /* First Message Sequence Number */
@@ -1156,7 +1144,6 @@ static unsigned dissect_iexequities_tops_official_price(tvbuff_t *tvb, packet_in
 static unsigned dissect_iexequities_tops_trade_break(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_auction_information(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_security_event(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_iexequities_tops_auction_information_v164(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_trade_report_v156(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_trade_break_v156(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_message_data(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
@@ -1342,28 +1329,6 @@ dissect_iexequities_tops_security_event(tvbuff_t *tvb, packet_info *pinfo, proto
     return offset;
 }
 
-/* Auction Information Message */
-static unsigned
-dissect_iexequities_tops_auction_information_v164(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
-{
-    offset = parse_iexequities_tops_auction_type(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_timestamp(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_symbol(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_paired_shares(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_reference_price(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_indicative_clearing_price(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_imbalance_shares(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_imbalance_side(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_extension_number_v164(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_scheduled_auction_time(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_auction_book_clearing_price(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_collar_reference_price(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_lower_auction_collar(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_upper_auction_collar(tvb, pinfo, tree, offset);
-
-    return offset;
-}
-
 /* Trade Report Message V156 */
 static unsigned
 dissect_iexequities_tops_trade_report_v156(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1486,7 +1451,7 @@ dissect_iexequities_tops_message_data_v164(tvbuff_t *tvb, packet_info *pinfo, pr
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADE_BREAK:
         return dissect_iexequities_tops_trade_break(tvb, pinfo, tree, offset);
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_AUCTION_INFORMATION:
-        return dissect_iexequities_tops_auction_information_v164(tvb, pinfo, tree, offset);
+        return dissect_iexequities_tops_auction_information(tvb, pinfo, tree, offset);
     }
 
     return offset;
@@ -1834,15 +1799,6 @@ proto_register_iexequities_tops(void)
               "iexequities.tops.extensionnumber",
               FT_UINT8,
               BASE_DEC,
-              NULL,
-              0x0,
-              "Number of extensions an auction received",
-              HFILL } },
-        { &hf_iexequities_tops_extension_number_v164,
-            { "Extension Number",
-              "iexequities.tops.extensionnumber",
-              FT_CHAR,
-              BASE_HEX,
               NULL,
               0x0,
               "Number of extensions an auction received",

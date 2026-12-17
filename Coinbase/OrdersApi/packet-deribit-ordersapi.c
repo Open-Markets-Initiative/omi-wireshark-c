@@ -882,15 +882,12 @@ parse_deribit_ordersapi_delta_level(tvbuff_t *tvb, packet_info *pinfo _U_, proto
     return offset + DERIBIT_ORDERSAPI_DELTA_LEVEL_SIZE;
 }
 
-/* Details Data */
-#define DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE 1
-
 static unsigned
-parse_deribit_ordersapi_details_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+parse_deribit_ordersapi_details_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_details_data, tvb, offset, DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE, ENC_ASCII);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_details_data, tvb, offset, size, ENC_ASCII);
 
-    return offset + DERIBIT_ORDERSAPI_DETAILS_DATA_SIZE;
+    return offset + size;
 }
 
 /* Details Length */
@@ -976,7 +973,7 @@ parse_deribit_ordersapi_frozen_until(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 static unsigned
 parse_deribit_ordersapi_frozen_until_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == INT64_MIN) {
+    if (tvb_get_letoh64(tvb, offset) == 0x8000000000000000) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_deribit_ordersapi_frozen_until_time, tvb, offset, DERIBIT_ORDERSAPI_FROZEN_UNTIL_TIME_SIZE, &empty, "%s", "No Value");
@@ -1277,16 +1274,6 @@ parse_deribit_ordersapi_order_reject_reason(tvbuff_t *tvb, packet_info *pinfo _U
     return offset + DERIBIT_ORDERSAPI_ORDER_REJECT_REASON_SIZE;
 }
 
-static unsigned
-parse_deribit_ordersapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    if (deribit_ordersapi_show_padding) {
-        proto_tree_add_item(tree, hf_deribit_ordersapi_padding, tvb, offset, DERIBIT_ORDERSAPI_PADDING_SIZE, ENC_NA);
-    }
-
-    return offset + DERIBIT_ORDERSAPI_PADDING_SIZE;
-}
-
 /* Padding 3 */
 #define DERIBIT_ORDERSAPI_PADDING_3_SIZE 3
 
@@ -1387,15 +1374,12 @@ parse_deribit_ordersapi_quote_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
     return offset + DERIBIT_ORDERSAPI_QUOTE_ID_SIZE;
 }
 
-/* Reason Data */
-#define DERIBIT_ORDERSAPI_REASON_DATA_SIZE 1
-
 static unsigned
-parse_deribit_ordersapi_reason_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
+parse_deribit_ordersapi_reason_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
 {
-    proto_tree_add_item(tree, hf_deribit_ordersapi_reason_data, tvb, offset, DERIBIT_ORDERSAPI_REASON_DATA_SIZE, ENC_ASCII);
+    proto_tree_add_item(tree, hf_deribit_ordersapi_reason_data, tvb, offset, size, ENC_ASCII);
 
-    return offset + DERIBIT_ORDERSAPI_REASON_DATA_SIZE;
+    return offset + size;
 }
 
 /* Reason Length */
@@ -2242,8 +2226,16 @@ dissect_deribit_ordersapi_logon(tvbuff_t *tvb, packet_info *pinfo, proto_tree *t
     offset = parse_deribit_ordersapi_secret(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_reset_seq_num(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_schema_version(tvb, pinfo, tree, offset);
-    offset = parse_deribit_ordersapi_session_cancel_on_disconnect(tvb, pinfo, tree, offset);
-    offset = parse_deribit_ordersapi_liquidation_notifications(tvb, pinfo, tree, offset);
+
+    /* Session Cancel On Disconnect: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_deribit_ordersapi_session_cancel_on_disconnect(tvb, pinfo, tree, offset);
+    }
+
+    /* Liquidation Notifications: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_deribit_ordersapi_liquidation_notifications(tvb, pinfo, tree, offset);
+    }
 
     return offset;
 }
@@ -2281,7 +2273,13 @@ dissect_deribit_ordersapi_reason(tvbuff_t *tvb, packet_info *pinfo, proto_tree *
     unsigned start = offset;
 
     offset = parse_deribit_ordersapi_reason_length(tvb, pinfo, group, offset);
-    offset = parse_deribit_ordersapi_reason_data(tvb, pinfo, group, offset);
+
+    /* Reason Data: spans Reason Length */
+    uint32_t reason_data = tvb_get_uint8(tvb, start);
+
+    if (reason_data > 0) {
+        offset = parse_deribit_ordersapi_reason_data(tvb, pinfo, group, offset, reason_data);
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -2359,7 +2357,13 @@ dissect_deribit_ordersapi_details(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     unsigned start = offset;
 
     offset = parse_deribit_ordersapi_details_length(tvb, pinfo, group, offset);
-    offset = parse_deribit_ordersapi_details_data(tvb, pinfo, group, offset);
+
+    /* Details Data: spans Details Length */
+    uint32_t details_data = tvb_get_uint8(tvb, start);
+
+    if (details_data > 0) {
+        offset = parse_deribit_ordersapi_details_data(tvb, pinfo, group, offset, details_data);
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -2687,6 +2691,8 @@ dissect_deribit_ordersapi_get_orders_mmp_status_request(tvbuff_t *tvb, packet_in
 static unsigned
 dissect_deribit_ordersapi_new_order_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_deribit_ordersapi_timestamp(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_exec_id(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_client_order_id(tvb, pinfo, tree, offset);
@@ -2701,7 +2707,12 @@ dissect_deribit_ordersapi_new_order_response(tvbuff_t *tvb, packet_info *pinfo, 
     offset = parse_deribit_ordersapi_side(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_status(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_cancel_reason(tvb, pinfo, tree, offset);
-    offset = parse_deribit_ordersapi_flags_order_flags_v15(tvb, pinfo, tree, offset);
+
+    /* Flags Order Flags: present where Schema Version > 18 */
+    if (tvb_get_letohs(tvb, start - 26) > 18) {
+        offset = parse_deribit_ordersapi_flags_order_flags_v15(tvb, pinfo, tree, offset);
+    }
+
     offset = dissect_deribit_ordersapi_new_order_response_message_fills_groups(tvb, pinfo, tree, offset);
     offset = dissect_deribit_ordersapi_new_order_response_message_legs_groups(tvb, pinfo, tree, offset);
 
@@ -3080,8 +3091,16 @@ dissect_deribit_ordersapi_cancel_order_response(tvbuff_t *tvb, packet_info *pinf
     offset = parse_deribit_ordersapi_order_id(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_instrument_id(tvb, pinfo, tree, offset);
     offset = parse_deribit_ordersapi_receive_time(tvb, pinfo, tree, offset);
-    offset = dissect_deribit_ordersapi_quantity_v15(tvb, pinfo, tree, offset);
-    offset = dissect_deribit_ordersapi_total_filled_v15(tvb, pinfo, tree, offset);
+
+    /* Quantity: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = dissect_deribit_ordersapi_quantity_v15(tvb, pinfo, tree, offset);
+    }
+
+    /* Total Filled: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = dissect_deribit_ordersapi_total_filled_v15(tvb, pinfo, tree, offset);
+    }
 
     return offset;
 }
@@ -5411,7 +5430,10 @@ dissect_deribit_ordersapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
 
     position = dissect_deribit_ordersapi_message_header(tvb, pinfo, message, position);
 
-    position = parse->dissect(tvb, pinfo, message, position, template_id);
+    /* What reads to the end of the message needs a buffer ending there */
+    tvbuff_t *bounded = tvb_new_subset_length(tvb, 0, offset + message_length);
+
+    position = parse->dissect(bounded, pinfo, message, position, template_id);
 
     /* Padding: Tcp sbe alignment padding */
     uint32_t padding = message_length - (uint32_t)(position - offset);
@@ -5746,8 +5768,8 @@ proto_register_deribit_ordersapi(void)
         { &hf_deribit_ordersapi_details_data,
             { "Details Data",
               "deribit.ordersapi.detailsdata",
-              FT_CHAR,
-              BASE_HEX,
+              FT_STRING,
+              BASE_NONE,
               NULL,
               0x0,
               NULL,
@@ -6070,8 +6092,8 @@ proto_register_deribit_ordersapi(void)
         { &hf_deribit_ordersapi_reason_data,
             { "Reason Data",
               "deribit.ordersapi.reasondata",
-              FT_CHAR,
-              BASE_HEX,
+              FT_STRING,
+              BASE_NONE,
               NULL,
               0x0,
               NULL,

@@ -36,6 +36,7 @@
 #include <epan/prefs.h>
 #include <epan/conversation.h>
 #include <epan/proto_data.h>
+#include <epan/dissectors/packet-tcp.h>
 #include <wsutil/array.h>
 #include <wsutil/str_util.h>
 
@@ -335,8 +336,22 @@ nsmequities_orders_conversation_of(packet_info *pinfo)
 
     if (state == NULL) {
         state = wmem_new0(wmem_file_scope(), nsmequities_orders_conversation);
-        copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
-        state->port = pinfo->srcport;
+        bool first = !nsmequities_orders_pref_swap_sides;
+        const struct tcp_analysis *tcp = get_tcp_conversation_data_idempotent(conversation);
+
+        /* A connect tells the sides, whoever sent the first frame */
+        if (tcp != NULL && tcp->server_port != 0 && pinfo->srcport != pinfo->destport) {
+            first = pinfo->srcport != tcp->server_port;
+        }
+
+        if (first) {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
+            state->port = pinfo->srcport;
+        } else {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->dst);
+            state->port = pinfo->destport;
+        }
+
         conversation_add_proto_data(conversation, proto_nsmequities_orders, state);
     }
 
@@ -1012,6 +1027,14 @@ parse_nsmequities_orders_customer_type_v422018(tvbuff_t *tvb, packet_info *pinfo
     proto_tree_add_item(tree, hf_nsmequities_orders_customer_type_v422018, tvb, offset, NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_ORDERS_CUSTOMER_TYPE_V422018_SIZE;
+}
+
+static unsigned
+parse_nsmequities_orders_debug_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_nsmequities_orders_debug_text, tvb, offset, size, ENC_ASCII);
+
+    return offset + size;
 }
 
 /* Decrement Shares */
@@ -2801,58 +2824,58 @@ static unsigned dissect_nsmequities_orders_debug_packet(tvbuff_t *tvb, packet_in
 static unsigned dissect_nsmequities_orders_login_request_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_unsequenced_data_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_enter_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_enter_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_enter_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_replace_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_replace_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_replace_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_cancel_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_cancel_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_cancel_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_modify_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_modify_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_modify_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_account_query(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_account_query_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_account_query_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_mass_cancel_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_mass_cancel_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_mass_cancel_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_disable_order_entry_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_disable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_disable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_enable_order_entry_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_enable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_enable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_server_packet_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_login_accepted_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_login_rejected_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_sequenced_data_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_system_event(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_order_accepted(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_order_accepted_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_order_accepted_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_replaced(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_replaced_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_replaced_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_canceled(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_canceled_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_canceled_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_aiq_canceled(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_aiq_canceled_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_aiq_canceled_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_order_executed(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_order_executed_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_order_executed_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_broken_trade(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_broken_trade_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_broken_trade_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_rejected_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_rejected_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_rejected_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_cancel_pending(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_cancel_pending_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_cancel_pending_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_cancel_reject(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_cancel_reject_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_cancel_reject_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_order_priority_update(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_order_priority_update_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_order_priority_update_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_order_modified(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_order_modified_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_order_modified_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_order_restated(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_order_restated_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_order_restated_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_account_query_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_account_query_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_account_query_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_mass_cancel_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_mass_cancel_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_mass_cancel_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_disable_order_entry_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_disable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_disable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_enable_order_entry_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_nsmequities_orders_enable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
+static unsigned dissect_nsmequities_orders_enable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size);
 static unsigned dissect_nsmequities_orders_unsequenced_data_packet_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_enter_order_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_nsmequities_orders_replace_order_v422018(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
@@ -2930,9 +2953,16 @@ dissect_nsmequities_orders_client_packet_header(tvbuff_t *tvb, packet_info *pinf
 
 /* Debug Packet */
 static unsigned
-dissect_nsmequities_orders_debug_packet(tvbuff_t *tvb _U_, packet_info *pinfo _U_, proto_tree *tree _U_, unsigned offset)
+dissect_nsmequities_orders_debug_packet(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    /* Debug Text is a placeholder, it consumes no bytes */
+    unsigned start = offset;
+
+    /* Debug Text: spans Packet Length */
+    uint32_t debug_text = tvb_get_ntohs(tvb, start - 3) - 1;
+
+    if (debug_text > 0) {
+        offset = parse_nsmequities_orders_debug_text(tvb, pinfo, tree, offset, debug_text);
+    }
 
     return offset;
 }
@@ -2968,6 +2998,8 @@ dissect_nsmequities_orders_unsequenced_data_packet(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_nsmequities_orders_enter_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_side(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
@@ -2980,14 +3012,20 @@ dissect_nsmequities_orders_enter_order(tvbuff_t *tvb, packet_info *pinfo, proto_
     offset = parse_nsmequities_orders_cross_type(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_clordid(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_enter_order_appendage(tvb, pinfo, tree, offset);
+
+    /* Enter Order Appendage: spans Appendage Length from here */
+    uint32_t enter_order_appendage = tvb_get_ntohs(tvb, start + 44);
+
+    if (enter_order_appendage > 0) {
+        offset = dissect_nsmequities_orders_enter_order_appendage(tvb, pinfo, tree, offset, enter_order_appendage);
+    }
 
     return offset;
 }
 
 /* Enter Order Appendage */
 static unsigned
-dissect_nsmequities_orders_enter_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_enter_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -2998,12 +3036,21 @@ dissect_nsmequities_orders_enter_order_appendage(tvbuff_t *tvb, packet_info *pin
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_enter_order_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t enter_order_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_enter_order_optional_value(tvb, pinfo, group, offset, enter_order_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_enter_order_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t enter_order_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_enter_order_optional_value(tvb, pinfo, group, offset, enter_order_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3014,6 +3061,8 @@ dissect_nsmequities_orders_enter_order_appendage(tvbuff_t *tvb, packet_info *pin
 static unsigned
 dissect_nsmequities_orders_replace_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_orig_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
@@ -3023,14 +3072,20 @@ dissect_nsmequities_orders_replace_order(tvbuff_t *tvb, packet_info *pinfo, prot
     offset = parse_nsmequities_orders_inter_market_sweep_eligibility(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_clordid(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_replace_order_appendage(tvb, pinfo, tree, offset);
+
+    /* Replace Order Appendage: spans Appendage Length from here */
+    uint32_t replace_order_appendage = tvb_get_ntohs(tvb, start + 37);
+
+    if (replace_order_appendage > 0) {
+        offset = dissect_nsmequities_orders_replace_order_appendage(tvb, pinfo, tree, offset, replace_order_appendage);
+    }
 
     return offset;
 }
 
 /* Replace Order Appendage */
 static unsigned
-dissect_nsmequities_orders_replace_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_replace_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3041,12 +3096,21 @@ dissect_nsmequities_orders_replace_order_appendage(tvbuff_t *tvb, packet_info *p
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_replace_order_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t replace_order_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_replace_order_optional_value(tvb, pinfo, group, offset, replace_order_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_replace_order_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t replace_order_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_replace_order_optional_value(tvb, pinfo, group, offset, replace_order_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3057,17 +3121,29 @@ dissect_nsmequities_orders_replace_order_appendage(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_nsmequities_orders_cancel_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_cancel_order_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Cancel Order Appendage: spans Appendage Length from here */
+        uint32_t cancel_order_appendage = tvb_get_ntohs(tvb, start + 8);
+
+        if (cancel_order_appendage > 0) {
+            offset = dissect_nsmequities_orders_cancel_order_appendage(tvb, pinfo, tree, offset, cancel_order_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Cancel Order Appendage */
 static unsigned
-dissect_nsmequities_orders_cancel_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_cancel_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3078,12 +3154,21 @@ dissect_nsmequities_orders_cancel_order_appendage(tvbuff_t *tvb, packet_info *pi
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_cancel_order_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t cancel_order_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_cancel_order_optional_value(tvb, pinfo, group, offset, cancel_order_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_cancel_order_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t cancel_order_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_cancel_order_optional_value(tvb, pinfo, group, offset, cancel_order_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3094,18 +3179,30 @@ dissect_nsmequities_orders_cancel_order_appendage(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_modify_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_side(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_modify_order_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Modify Order Appendage: spans Appendage Length from here */
+        uint32_t modify_order_appendage = tvb_get_ntohs(tvb, start + 9);
+
+        if (modify_order_appendage > 0) {
+            offset = dissect_nsmequities_orders_modify_order_appendage(tvb, pinfo, tree, offset, modify_order_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Modify Order Appendage */
 static unsigned
-dissect_nsmequities_orders_modify_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_modify_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3116,12 +3213,21 @@ dissect_nsmequities_orders_modify_order_appendage(tvbuff_t *tvb, packet_info *pi
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_modify_order_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t modify_order_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_modify_order_optional_value(tvb, pinfo, group, offset, modify_order_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_modify_order_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t modify_order_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_modify_order_optional_value(tvb, pinfo, group, offset, modify_order_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3132,15 +3238,26 @@ dissect_nsmequities_orders_modify_order_appendage(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_account_query(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_account_query_appendage(tvb, pinfo, tree, offset);
+    unsigned start = offset;
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Account Query Appendage: spans Appendage Length from here */
+        uint32_t account_query_appendage = tvb_get_ntohs(tvb, start);
+
+        if (account_query_appendage > 0) {
+            offset = dissect_nsmequities_orders_account_query_appendage(tvb, pinfo, tree, offset, account_query_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Account Query Appendage */
 static unsigned
-dissect_nsmequities_orders_account_query_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_account_query_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3151,12 +3268,21 @@ dissect_nsmequities_orders_account_query_appendage(tvbuff_t *tvb, packet_info *p
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_account_query_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t account_query_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_account_query_optional_value(tvb, pinfo, group, offset, account_query_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_account_query_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t account_query_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_account_query_optional_value(tvb, pinfo, group, offset, account_query_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3167,18 +3293,26 @@ dissect_nsmequities_orders_account_query_appendage(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_nsmequities_orders_mass_cancel_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_firm(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_symbol(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_mass_cancel_request_appendage(tvb, pinfo, tree, offset);
+
+    /* Mass Cancel Request Appendage: spans Appendage Length from here */
+    uint32_t mass_cancel_request_appendage = tvb_get_ntohs(tvb, start + 16);
+
+    if (mass_cancel_request_appendage > 0) {
+        offset = dissect_nsmequities_orders_mass_cancel_request_appendage(tvb, pinfo, tree, offset, mass_cancel_request_appendage);
+    }
 
     return offset;
 }
 
 /* Mass Cancel Request Appendage */
 static unsigned
-dissect_nsmequities_orders_mass_cancel_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_mass_cancel_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3189,12 +3323,21 @@ dissect_nsmequities_orders_mass_cancel_request_appendage(tvbuff_t *tvb, packet_i
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_mass_cancel_request_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t mass_cancel_request_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_mass_cancel_request_optional_value(tvb, pinfo, group, offset, mass_cancel_request_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_mass_cancel_request_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t mass_cancel_request_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_mass_cancel_request_optional_value(tvb, pinfo, group, offset, mass_cancel_request_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3205,17 +3348,25 @@ dissect_nsmequities_orders_mass_cancel_request_appendage(tvbuff_t *tvb, packet_i
 static unsigned
 dissect_nsmequities_orders_disable_order_entry_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_firm(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_disable_order_entry_request_appendage(tvb, pinfo, tree, offset);
+
+    /* Disable Order Entry Request Appendage: spans Appendage Length from here */
+    uint32_t disable_order_entry_request_appendage = tvb_get_ntohs(tvb, start + 8);
+
+    if (disable_order_entry_request_appendage > 0) {
+        offset = dissect_nsmequities_orders_disable_order_entry_request_appendage(tvb, pinfo, tree, offset, disable_order_entry_request_appendage);
+    }
 
     return offset;
 }
 
 /* Disable Order Entry Request Appendage */
 static unsigned
-dissect_nsmequities_orders_disable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_disable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3226,12 +3377,21 @@ dissect_nsmequities_orders_disable_order_entry_request_appendage(tvbuff_t *tvb, 
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_disable_order_entry_request_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t disable_order_entry_request_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_disable_order_entry_request_optional_value(tvb, pinfo, group, offset, disable_order_entry_request_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_disable_order_entry_request_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t disable_order_entry_request_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_disable_order_entry_request_optional_value(tvb, pinfo, group, offset, disable_order_entry_request_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3242,17 +3402,25 @@ dissect_nsmequities_orders_disable_order_entry_request_appendage(tvbuff_t *tvb, 
 static unsigned
 dissect_nsmequities_orders_enable_order_entry_request(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_firm(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_enable_order_entry_request_appendage(tvb, pinfo, tree, offset);
+
+    /* Enable Order Entry Request Appendage: spans Appendage Length from here */
+    uint32_t enable_order_entry_request_appendage = tvb_get_ntohs(tvb, start + 8);
+
+    if (enable_order_entry_request_appendage > 0) {
+        offset = dissect_nsmequities_orders_enable_order_entry_request_appendage(tvb, pinfo, tree, offset, enable_order_entry_request_appendage);
+    }
 
     return offset;
 }
 
 /* Enable Order Entry Request Appendage */
 static unsigned
-dissect_nsmequities_orders_enable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_enable_order_entry_request_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3263,12 +3431,21 @@ dissect_nsmequities_orders_enable_order_entry_request_appendage(tvbuff_t *tvb, p
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_enable_order_entry_request_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t enable_order_entry_request_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_enable_order_entry_request_optional_value(tvb, pinfo, group, offset, enable_order_entry_request_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_enable_order_entry_request_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t enable_order_entry_request_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_enable_order_entry_request_optional_value(tvb, pinfo, group, offset, enable_order_entry_request_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3351,6 +3528,8 @@ dissect_nsmequities_orders_system_event(tvbuff_t *tvb, packet_info *pinfo, proto
 static unsigned
 dissect_nsmequities_orders_order_accepted(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_side(tvb, pinfo, tree, offset);
@@ -3366,14 +3545,20 @@ dissect_nsmequities_orders_order_accepted(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_nsmequities_orders_order_state(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_clordid(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_order_accepted_appendage(tvb, pinfo, tree, offset);
+
+    /* Order Accepted Appendage: spans Appendage Length from here */
+    uint32_t order_accepted_appendage = tvb_get_ntohs(tvb, start + 61);
+
+    if (order_accepted_appendage > 0) {
+        offset = dissect_nsmequities_orders_order_accepted_appendage(tvb, pinfo, tree, offset, order_accepted_appendage);
+    }
 
     return offset;
 }
 
 /* Order Accepted Appendage */
 static unsigned
-dissect_nsmequities_orders_order_accepted_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_order_accepted_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3384,12 +3569,21 @@ dissect_nsmequities_orders_order_accepted_appendage(tvbuff_t *tvb, packet_info *
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_order_accepted_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t order_accepted_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_order_accepted_optional_value(tvb, pinfo, group, offset, order_accepted_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_order_accepted_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t order_accepted_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_order_accepted_optional_value(tvb, pinfo, group, offset, order_accepted_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3400,6 +3594,8 @@ dissect_nsmequities_orders_order_accepted_appendage(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_nsmequities_orders_replaced(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_orig_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
@@ -3416,14 +3612,20 @@ dissect_nsmequities_orders_replaced(tvbuff_t *tvb, packet_info *pinfo, proto_tre
     offset = parse_nsmequities_orders_order_state(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_clordid(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_replaced_message_appendage(tvb, pinfo, tree, offset);
+
+    /* Replaced Message Appendage: spans Appendage Length from here */
+    uint32_t replaced_message_appendage = tvb_get_ntohs(tvb, start + 65);
+
+    if (replaced_message_appendage > 0) {
+        offset = dissect_nsmequities_orders_replaced_message_appendage(tvb, pinfo, tree, offset, replaced_message_appendage);
+    }
 
     return offset;
 }
 
 /* Replaced Message Appendage */
 static unsigned
-dissect_nsmequities_orders_replaced_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_replaced_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3434,12 +3636,21 @@ dissect_nsmequities_orders_replaced_message_appendage(tvbuff_t *tvb, packet_info
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_replaced_message_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t replaced_message_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_replaced_message_optional_value(tvb, pinfo, group, offset, replaced_message_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_replaced_message_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t replaced_message_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_replaced_message_optional_value(tvb, pinfo, group, offset, replaced_message_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3450,19 +3661,31 @@ dissect_nsmequities_orders_replaced_message_appendage(tvbuff_t *tvb, packet_info
 static unsigned
 dissect_nsmequities_orders_canceled(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_cancel_order_reason(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_canceled_message_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Canceled Message Appendage: spans Appendage Length from here */
+        uint32_t canceled_message_appendage = tvb_get_ntohs(tvb, start + 17);
+
+        if (canceled_message_appendage > 0) {
+            offset = dissect_nsmequities_orders_canceled_message_appendage(tvb, pinfo, tree, offset, canceled_message_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Canceled Message Appendage */
 static unsigned
-dissect_nsmequities_orders_canceled_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_canceled_message_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3473,12 +3696,21 @@ dissect_nsmequities_orders_canceled_message_appendage(tvbuff_t *tvb, packet_info
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_canceled_message_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t canceled_message_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_canceled_message_optional_value(tvb, pinfo, group, offset, canceled_message_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_canceled_message_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t canceled_message_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_canceled_message_optional_value(tvb, pinfo, group, offset, canceled_message_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3489,6 +3721,8 @@ dissect_nsmequities_orders_canceled_message_appendage(tvbuff_t *tvb, packet_info
 static unsigned
 dissect_nsmequities_orders_aiq_canceled(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_decrement_shares(tvb, pinfo, tree, offset);
@@ -3497,15 +3731,25 @@ dissect_nsmequities_orders_aiq_canceled(tvbuff_t *tvb, packet_info *pinfo, proto
     offset = parse_nsmequities_orders_execution_price(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_liquidity_flag(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_aiq_strategy(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_aiq_canceled_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Aiq Canceled Appendage: spans Appendage Length from here */
+        uint32_t aiq_canceled_appendage = tvb_get_ntohs(tvb, start + 31);
+
+        if (aiq_canceled_appendage > 0) {
+            offset = dissect_nsmequities_orders_aiq_canceled_appendage(tvb, pinfo, tree, offset, aiq_canceled_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Aiq Canceled Appendage */
 static unsigned
-dissect_nsmequities_orders_aiq_canceled_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_aiq_canceled_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3516,12 +3760,21 @@ dissect_nsmequities_orders_aiq_canceled_appendage(tvbuff_t *tvb, packet_info *pi
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_aiq_canceled_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t aiq_canceled_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_aiq_canceled_optional_value(tvb, pinfo, group, offset, aiq_canceled_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_aiq_canceled_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t aiq_canceled_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_aiq_canceled_optional_value(tvb, pinfo, group, offset, aiq_canceled_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3532,6 +3785,8 @@ dissect_nsmequities_orders_aiq_canceled_appendage(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_order_executed(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
@@ -3539,14 +3794,20 @@ dissect_nsmequities_orders_order_executed(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_nsmequities_orders_liquidity_flag(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_match_number(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_order_executed_appendage(tvb, pinfo, tree, offset);
+
+    /* Order Executed Appendage: spans Appendage Length from here */
+    uint32_t order_executed_appendage = tvb_get_ntohs(tvb, start + 33);
+
+    if (order_executed_appendage > 0) {
+        offset = dissect_nsmequities_orders_order_executed_appendage(tvb, pinfo, tree, offset, order_executed_appendage);
+    }
 
     return offset;
 }
 
 /* Order Executed Appendage */
 static unsigned
-dissect_nsmequities_orders_order_executed_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_order_executed_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3557,12 +3818,21 @@ dissect_nsmequities_orders_order_executed_appendage(tvbuff_t *tvb, packet_info *
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_order_executed_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t order_executed_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_order_executed_optional_value(tvb, pinfo, group, offset, order_executed_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_order_executed_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t order_executed_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_order_executed_optional_value(tvb, pinfo, group, offset, order_executed_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3573,20 +3843,32 @@ dissect_nsmequities_orders_order_executed_appendage(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_nsmequities_orders_broken_trade(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_match_number(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_broken_trade_reason(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_clordid(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_broken_trade_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Broken Trade Appendage: spans Appendage Length from here */
+        uint32_t broken_trade_appendage = tvb_get_ntohs(tvb, start + 35);
+
+        if (broken_trade_appendage > 0) {
+            offset = dissect_nsmequities_orders_broken_trade_appendage(tvb, pinfo, tree, offset, broken_trade_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Broken Trade Appendage */
 static unsigned
-dissect_nsmequities_orders_broken_trade_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_broken_trade_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3597,12 +3879,21 @@ dissect_nsmequities_orders_broken_trade_appendage(tvbuff_t *tvb, packet_info *pi
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_broken_trade_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t broken_trade_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_broken_trade_optional_value(tvb, pinfo, group, offset, broken_trade_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_broken_trade_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t broken_trade_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_broken_trade_optional_value(tvb, pinfo, group, offset, broken_trade_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3613,19 +3904,31 @@ dissect_nsmequities_orders_broken_trade_appendage(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_nsmequities_orders_rejected_order(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_rejected_order_reason(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_clordid(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_rejected_order_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Rejected Order Appendage: spans Appendage Length from here */
+        uint32_t rejected_order_appendage = tvb_get_ntohs(tvb, start + 28);
+
+        if (rejected_order_appendage > 0) {
+            offset = dissect_nsmequities_orders_rejected_order_appendage(tvb, pinfo, tree, offset, rejected_order_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Rejected Order Appendage */
 static unsigned
-dissect_nsmequities_orders_rejected_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_rejected_order_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3636,12 +3939,21 @@ dissect_nsmequities_orders_rejected_order_appendage(tvbuff_t *tvb, packet_info *
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_rejected_order_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t rejected_order_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_rejected_order_optional_value(tvb, pinfo, group, offset, rejected_order_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_rejected_order_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t rejected_order_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_rejected_order_optional_value(tvb, pinfo, group, offset, rejected_order_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3652,17 +3964,29 @@ dissect_nsmequities_orders_rejected_order_appendage(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_nsmequities_orders_cancel_pending(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_cancel_pending_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Cancel Pending Appendage: spans Appendage Length from here */
+        uint32_t cancel_pending_appendage = tvb_get_ntohs(tvb, start + 12);
+
+        if (cancel_pending_appendage > 0) {
+            offset = dissect_nsmequities_orders_cancel_pending_appendage(tvb, pinfo, tree, offset, cancel_pending_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Cancel Pending Appendage */
 static unsigned
-dissect_nsmequities_orders_cancel_pending_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_cancel_pending_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3673,12 +3997,21 @@ dissect_nsmequities_orders_cancel_pending_appendage(tvbuff_t *tvb, packet_info *
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_cancel_pending_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t cancel_pending_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_cancel_pending_optional_value(tvb, pinfo, group, offset, cancel_pending_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_cancel_pending_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t cancel_pending_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_cancel_pending_optional_value(tvb, pinfo, group, offset, cancel_pending_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3689,17 +4022,29 @@ dissect_nsmequities_orders_cancel_pending_appendage(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_nsmequities_orders_cancel_reject(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_cancel_reject_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Cancel Reject Appendage: spans Appendage Length from here */
+        uint32_t cancel_reject_appendage = tvb_get_ntohs(tvb, start + 12);
+
+        if (cancel_reject_appendage > 0) {
+            offset = dissect_nsmequities_orders_cancel_reject_appendage(tvb, pinfo, tree, offset, cancel_reject_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Cancel Reject Appendage */
 static unsigned
-dissect_nsmequities_orders_cancel_reject_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_cancel_reject_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3710,12 +4055,21 @@ dissect_nsmequities_orders_cancel_reject_appendage(tvbuff_t *tvb, packet_info *p
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_cancel_reject_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t cancel_reject_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_cancel_reject_optional_value(tvb, pinfo, group, offset, cancel_reject_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_cancel_reject_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t cancel_reject_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_cancel_reject_optional_value(tvb, pinfo, group, offset, cancel_reject_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3726,20 +4080,32 @@ dissect_nsmequities_orders_cancel_reject_appendage(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_nsmequities_orders_order_priority_update(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_price(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_display(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_reference_number(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_order_priority_update_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Order Priority Update Appendage: spans Appendage Length from here */
+        uint32_t order_priority_update_appendage = tvb_get_ntohs(tvb, start + 29);
+
+        if (order_priority_update_appendage > 0) {
+            offset = dissect_nsmequities_orders_order_priority_update_appendage(tvb, pinfo, tree, offset, order_priority_update_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Order Priority Update Appendage */
 static unsigned
-dissect_nsmequities_orders_order_priority_update_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_order_priority_update_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3750,12 +4116,21 @@ dissect_nsmequities_orders_order_priority_update_appendage(tvbuff_t *tvb, packet
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_order_priority_update_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t order_priority_update_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_order_priority_update_optional_value(tvb, pinfo, group, offset, order_priority_update_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_order_priority_update_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t order_priority_update_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_order_priority_update_optional_value(tvb, pinfo, group, offset, order_priority_update_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3766,19 +4141,31 @@ dissect_nsmequities_orders_order_priority_update_appendage(tvbuff_t *tvb, packet
 static unsigned
 dissect_nsmequities_orders_order_modified(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_side(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_quantity(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_order_modified_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Order Modified Appendage: spans Appendage Length from here */
+        uint32_t order_modified_appendage = tvb_get_ntohs(tvb, start + 17);
+
+        if (order_modified_appendage > 0) {
+            offset = dissect_nsmequities_orders_order_modified_appendage(tvb, pinfo, tree, offset, order_modified_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Order Modified Appendage */
 static unsigned
-dissect_nsmequities_orders_order_modified_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_order_modified_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3789,12 +4176,21 @@ dissect_nsmequities_orders_order_modified_appendage(tvbuff_t *tvb, packet_info *
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_order_modified_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t order_modified_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_order_modified_optional_value(tvb, pinfo, group, offset, order_modified_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_order_modified_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t order_modified_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_order_modified_optional_value(tvb, pinfo, group, offset, order_modified_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3805,18 +4201,26 @@ dissect_nsmequities_orders_order_modified_appendage(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_nsmequities_orders_order_restated(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_order_restated_reason(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_order_restated_appendage(tvb, pinfo, tree, offset);
+
+    /* Order Restated Appendage: spans Appendage Length from here */
+    uint32_t order_restated_appendage = tvb_get_ntohs(tvb, start + 13);
+
+    if (order_restated_appendage > 0) {
+        offset = dissect_nsmequities_orders_order_restated_appendage(tvb, pinfo, tree, offset, order_restated_appendage);
+    }
 
     return offset;
 }
 
 /* Order Restated Appendage */
 static unsigned
-dissect_nsmequities_orders_order_restated_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_order_restated_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3827,12 +4231,21 @@ dissect_nsmequities_orders_order_restated_appendage(tvbuff_t *tvb, packet_info *
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_order_restated_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t order_restated_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_order_restated_optional_value(tvb, pinfo, group, offset, order_restated_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_order_restated_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t order_restated_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_order_restated_optional_value(tvb, pinfo, group, offset, order_restated_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3843,17 +4256,29 @@ dissect_nsmequities_orders_order_restated_appendage(tvbuff_t *tvb, packet_info *
 static unsigned
 dissect_nsmequities_orders_account_query_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_next_user_ref_num(tvb, pinfo, tree, offset);
-    offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_account_query_response_appendage(tvb, pinfo, tree, offset);
+
+    /* Appendage Length: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_nsmequities_orders_appendage_length_v50(tvb, pinfo, tree, offset);
+
+        /* Account Query Response Appendage: spans Appendage Length from here */
+        uint32_t account_query_response_appendage = tvb_get_ntohs(tvb, start + 12);
+
+        if (account_query_response_appendage > 0) {
+            offset = dissect_nsmequities_orders_account_query_response_appendage(tvb, pinfo, tree, offset, account_query_response_appendage);
+        }
+    }
 
     return offset;
 }
 
 /* Account Query Response Appendage */
 static unsigned
-dissect_nsmequities_orders_account_query_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_account_query_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3864,12 +4289,21 @@ dissect_nsmequities_orders_account_query_response_appendage(tvbuff_t *tvb, packe
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_account_query_response_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t account_query_response_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_account_query_response_optional_value(tvb, pinfo, group, offset, account_query_response_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_account_query_response_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t account_query_response_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_account_query_response_optional_value(tvb, pinfo, group, offset, account_query_response_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3880,19 +4314,27 @@ dissect_nsmequities_orders_account_query_response_appendage(tvbuff_t *tvb, packe
 static unsigned
 dissect_nsmequities_orders_mass_cancel_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_firm(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_symbol(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_mass_cancel_response_appendage(tvb, pinfo, tree, offset);
+
+    /* Mass Cancel Response Appendage: spans Appendage Length from here */
+    uint32_t mass_cancel_response_appendage = tvb_get_ntohs(tvb, start + 24);
+
+    if (mass_cancel_response_appendage > 0) {
+        offset = dissect_nsmequities_orders_mass_cancel_response_appendage(tvb, pinfo, tree, offset, mass_cancel_response_appendage);
+    }
 
     return offset;
 }
 
 /* Mass Cancel Response Appendage */
 static unsigned
-dissect_nsmequities_orders_mass_cancel_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_mass_cancel_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3903,12 +4345,21 @@ dissect_nsmequities_orders_mass_cancel_response_appendage(tvbuff_t *tvb, packet_
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_mass_cancel_response_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t mass_cancel_response_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_mass_cancel_response_optional_value(tvb, pinfo, group, offset, mass_cancel_response_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_mass_cancel_response_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t mass_cancel_response_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_mass_cancel_response_optional_value(tvb, pinfo, group, offset, mass_cancel_response_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3919,18 +4370,26 @@ dissect_nsmequities_orders_mass_cancel_response_appendage(tvbuff_t *tvb, packet_
 static unsigned
 dissect_nsmequities_orders_disable_order_entry_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_firm(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_disable_order_entry_response_appendage(tvb, pinfo, tree, offset);
+
+    /* Disable Order Entry Response Appendage: spans Appendage Length from here */
+    uint32_t disable_order_entry_response_appendage = tvb_get_ntohs(tvb, start + 16);
+
+    if (disable_order_entry_response_appendage > 0) {
+        offset = dissect_nsmequities_orders_disable_order_entry_response_appendage(tvb, pinfo, tree, offset, disable_order_entry_response_appendage);
+    }
 
     return offset;
 }
 
 /* Disable Order Entry Response Appendage */
 static unsigned
-dissect_nsmequities_orders_disable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_disable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3941,12 +4400,21 @@ dissect_nsmequities_orders_disable_order_entry_response_appendage(tvbuff_t *tvb,
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_disable_order_entry_response_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t disable_order_entry_response_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_disable_order_entry_response_optional_value(tvb, pinfo, group, offset, disable_order_entry_response_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_disable_order_entry_response_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t disable_order_entry_response_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_disable_order_entry_response_optional_value(tvb, pinfo, group, offset, disable_order_entry_response_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -3957,18 +4425,26 @@ dissect_nsmequities_orders_disable_order_entry_response_appendage(tvbuff_t *tvb,
 static unsigned
 dissect_nsmequities_orders_enable_order_entry_response(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_orders_timestamp(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_user_ref_num(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_firm(tvb, pinfo, tree, offset);
     offset = parse_nsmequities_orders_appendage_length(tvb, pinfo, tree, offset);
-    offset = dissect_nsmequities_orders_enable_order_entry_response_appendage(tvb, pinfo, tree, offset);
+
+    /* Enable Order Entry Response Appendage: spans Appendage Length from here */
+    uint32_t enable_order_entry_response_appendage = tvb_get_ntohs(tvb, start + 16);
+
+    if (enable_order_entry_response_appendage > 0) {
+        offset = dissect_nsmequities_orders_enable_order_entry_response_appendage(tvb, pinfo, tree, offset, enable_order_entry_response_appendage);
+    }
 
     return offset;
 }
 
 /* Enable Order Entry Response Appendage */
 static unsigned
-dissect_nsmequities_orders_enable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
+dissect_nsmequities_orders_enable_order_entry_response_appendage(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, int size)
 {
     proto_item *item = NULL;
     proto_tree *group = tree;
@@ -3979,12 +4455,21 @@ dissect_nsmequities_orders_enable_order_entry_response_appendage(tvbuff_t *tvb, 
 
     unsigned start = offset;
 
-    offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
-    offset = parse_nsmequities_orders_enable_order_entry_response_optional_field(tvb, pinfo, group, offset);
+    unsigned end = offset + size;
 
-    uint32_t enable_order_entry_response_optional_field = tvb_get_uint8(tvb, start + 1);
+    while (offset < end) {
+        unsigned entry = offset;
+        unsigned consumed = tvb_get_uint8(tvb, entry) + 1;
 
-    offset = dissect_nsmequities_orders_enable_order_entry_response_optional_value(tvb, pinfo, group, offset, enable_order_entry_response_optional_field);
+        offset = parse_nsmequities_orders_optional_field_length(tvb, pinfo, group, offset);
+        offset = parse_nsmequities_orders_enable_order_entry_response_optional_field(tvb, pinfo, group, offset);
+
+        uint32_t enable_order_entry_response_optional_field = tvb_get_uint8(tvb, entry + 1);
+
+        offset = dissect_nsmequities_orders_enable_order_entry_response_optional_value(tvb, pinfo, group, offset, enable_order_entry_response_optional_field);
+
+        offset = entry + consumed;
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -5359,10 +5844,6 @@ nsmequities_orders_role(packet_info *pinfo)
     bool first = pinfo->srcport == session->port
         && addresses_equal(&pinfo->src, &session->initiator);
 
-    if (nsmequities_orders_pref_swap_sides) {
-        first = !first;
-    }
-
     if (session->swapped) {
         first = !first;
     }
@@ -5405,7 +5886,10 @@ dissect_nsmequities_orders_client_packet_message(tvbuff_t *tvb, packet_info *pin
 
     position = dissect_nsmequities_orders_client_packet_header(tvb, pinfo, message, position);
 
-    position = parse->dissect(tvb, pinfo, message, position, client_packet_type);
+    /* What reads to the end of the message needs a buffer ending there */
+    tvbuff_t *bounded = tvb_new_subset_length(tvb, 0, offset + packet_length + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT);
+
+    position = parse->dissect(bounded, pinfo, message, position, client_packet_type);
 
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + NSMEQUITIES_ORDERS_CLIENT_PACKET_MESSAGE_ADJUSTMENT) {
@@ -5507,7 +5991,10 @@ dissect_nsmequities_orders_server_packet_message(tvbuff_t *tvb, packet_info *pin
 
     position = dissect_nsmequities_orders_server_packet_header(tvb, pinfo, message, position);
 
-    position = parse->dissect(tvb, pinfo, message, position, server_packet_type);
+    /* What reads to the end of the message needs a buffer ending there */
+    tvbuff_t *bounded = tvb_new_subset_length(tvb, 0, offset + packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT);
+
+    position = parse->dissect(bounded, pinfo, message, position, server_packet_type);
 
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + NSMEQUITIES_ORDERS_SERVER_PACKET_MESSAGE_ADJUSTMENT) {
@@ -6938,7 +7425,7 @@ proto_register_nsmequities_orders(void)
         preferences,
         "role.swapsides",
         "Swap sides",
-        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation. A connect tells the sides without it",
         &nsmequities_orders_pref_swap_sides);
 
     range_convert_str(

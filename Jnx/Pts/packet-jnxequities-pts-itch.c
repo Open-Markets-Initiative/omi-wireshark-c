@@ -34,6 +34,7 @@
 #include <epan/prefs.h>
 #include <epan/conversation.h>
 #include <epan/proto_data.h>
+#include <epan/dissectors/packet-tcp.h>
 #include <wsutil/array.h>
 #include <wsutil/str_util.h>
 
@@ -239,8 +240,22 @@ jnxequities_pts_itch_conversation_of(packet_info *pinfo)
 
     if (state == NULL) {
         state = wmem_new0(wmem_file_scope(), jnxequities_pts_itch_conversation);
-        copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
-        state->port = pinfo->srcport;
+        bool first = !jnxequities_pts_itch_pref_swap_sides;
+        const struct tcp_analysis *tcp = get_tcp_conversation_data_idempotent(conversation);
+
+        /* A connect tells the sides, whoever sent the first frame */
+        if (tcp != NULL && tcp->server_port != 0 && pinfo->srcport != pinfo->destport) {
+            first = pinfo->srcport != tcp->server_port;
+        }
+
+        if (first) {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
+            state->port = pinfo->srcport;
+        } else {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->dst);
+            state->port = pinfo->destport;
+        }
+
         conversation_add_proto_data(conversation, proto_jnxequities_pts_itch, state);
     }
 
@@ -538,6 +553,14 @@ parse_jnxequities_pts_itch_client_packet_type(tvbuff_t *tvb, packet_info *pinfo 
     proto_tree_add_item(tree, hf_jnxequities_pts_itch_client_packet_type, tvb, offset, JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE, ENC_ASCII);
 
     return offset + JNXEQUITIES_PTS_ITCH_CLIENT_PACKET_TYPE_SIZE;
+}
+
+static unsigned
+parse_jnxequities_pts_itch_debug_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_debug_text, tvb, offset, size, ENC_ASCII);
+
+    return offset + size;
 }
 
 /* Executed Quantity */
@@ -1128,6 +1151,14 @@ parse_jnxequities_pts_itch_trading_state(tvbuff_t *tvb, packet_info *pinfo _U_, 
     return offset + JNXEQUITIES_PTS_ITCH_TRADING_STATE_SIZE;
 }
 
+static unsigned
+parse_jnxequities_pts_itch_unsequenced_message(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_jnxequities_pts_itch_unsequenced_message, tvb, offset, size, ENC_NA);
+
+    return offset + size;
+}
+
 /* Unsequenced Message Type */
 #define JNXEQUITIES_PTS_ITCH_UNSEQUENCED_MESSAGE_TYPE_SIZE 1
 
@@ -1219,9 +1250,16 @@ dissect_jnxequities_pts_itch_client_packet_header(tvbuff_t *tvb, packet_info *pi
 
 /* Debug Packet */
 static unsigned
-dissect_jnxequities_pts_itch_debug_packet(tvbuff_t *tvb _U_, packet_info *pinfo _U_, proto_tree *tree _U_, unsigned offset)
+dissect_jnxequities_pts_itch_debug_packet(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    /* Debug Text is a placeholder, it consumes no bytes */
+    unsigned start = offset;
+
+    /* Debug Text: spans Packet Length */
+    uint32_t debug_text = tvb_get_ntohs(tvb, start - 3) - 1;
+
+    if (debug_text > 0) {
+        offset = parse_jnxequities_pts_itch_debug_text(tvb, pinfo, tree, offset, debug_text);
+    }
 
     return offset;
 }
@@ -1242,8 +1280,16 @@ dissect_jnxequities_pts_itch_login_request_packet(tvbuff_t *tvb, packet_info *pi
 static unsigned
 dissect_jnxequities_pts_itch_unsequenced_data_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_jnxequities_pts_itch_unsequenced_message_type(tvb, pinfo, tree, offset);
-    /* Unsequenced Message is a placeholder, it consumes no bytes */
+
+    /* Unsequenced Message: spans Packet Length */
+    uint32_t unsequenced_message = tvb_get_ntohs(tvb, start - 3) - 2;
+
+    if (unsequenced_message > 0) {
+        offset = parse_jnxequities_pts_itch_unsequenced_message(tvb, pinfo, tree, offset, unsequenced_message);
+    }
 
     return offset;
 }
@@ -1780,10 +1826,6 @@ jnxequities_pts_itch_role(packet_info *pinfo)
 
     bool first = pinfo->srcport == session->port
         && addresses_equal(&pinfo->src, &session->initiator);
-
-    if (jnxequities_pts_itch_pref_swap_sides) {
-        first = !first;
-    }
 
     if (session->swapped) {
         first = !first;
@@ -2900,7 +2942,7 @@ proto_register_jnxequities_pts_itch(void)
         preferences,
         "role.swapsides",
         "Swap sides",
-        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation. A connect tells the sides without it",
         &jnxequities_pts_itch_pref_swap_sides);
 
     prefs_register_bool_preference(

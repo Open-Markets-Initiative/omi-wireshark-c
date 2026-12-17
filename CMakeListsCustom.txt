@@ -24,6 +24,8 @@ set(CUSTOM_DISSECTOR_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-jnxequities-pts-itch.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-nsmequities-orders.c
 	${CMAKE_CURRENT_SOURCE_DIR}/packet-nsmequities-totalview.c
+	${CMAKE_CURRENT_SOURCE_DIR}/packet-iexequities-orderentry.c
+	${CMAKE_CURRENT_SOURCE_DIR}/packet-nsmequities-orderentry.c
 )
 
 # Replaces Wireshark's own: packet-eobi.c

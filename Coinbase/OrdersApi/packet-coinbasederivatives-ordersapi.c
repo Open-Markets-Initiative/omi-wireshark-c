@@ -583,6 +583,14 @@ parse_coinbasederivatives_ordersapi_data_length(tvbuff_t *tvb, packet_info *pinf
     return offset + COINBASEDERIVATIVES_ORDERSAPI_DATA_LENGTH_SIZE;
 }
 
+static unsigned
+parse_coinbasederivatives_ordersapi_data_value(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_data_value, tvb, offset, size, ENC_NA);
+
+    return offset + size;
+}
+
 /* Details */
 #define COINBASEDERIVATIVES_ORDERSAPI_DETAILS_SIZE 64
 
@@ -1080,16 +1088,6 @@ parse_coinbasederivatives_ordersapi_order_reject_reason(tvbuff_t *tvb, packet_in
     proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_order_reject_reason, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_ORDERSAPI_ORDER_REJECT_REASON_SIZE;
-}
-
-static unsigned
-parse_coinbasederivatives_ordersapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    if (coinbasederivatives_ordersapi_show_padding) {
-        proto_tree_add_item(tree, hf_coinbasederivatives_ordersapi_padding, tvb, offset, COINBASEDERIVATIVES_ORDERSAPI_PADDING_SIZE, ENC_NA);
-    }
-
-    return offset + COINBASEDERIVATIVES_ORDERSAPI_PADDING_SIZE;
 }
 
 /* Password */
@@ -1899,7 +1897,13 @@ dissect_coinbasederivatives_ordersapi_data(tvbuff_t *tvb, packet_info *pinfo, pr
     unsigned start = offset;
 
     offset = parse_coinbasederivatives_ordersapi_data_length(tvb, pinfo, group, offset);
-    /* Data Value is a placeholder, it consumes no bytes */
+
+    /* Data Value: spans Data Length */
+    uint32_t data_value = tvb_get_uint8(tvb, start);
+
+    if (data_value > 0) {
+        offset = parse_coinbasederivatives_ordersapi_data_value(tvb, pinfo, group, offset, data_value);
+    }
 
     proto_item_set_len(item, offset - start);
 

@@ -43,7 +43,7 @@ jobs:
       - name: Check every dissector registered
         run: |
           ./build/run/tshark -G protocols | cut -f3 > registered
-          for filter in globex.mdp3 globex.ilink3 coinbasederivatives.marketdataapi coinbasederivatives.ordersapi deribit.marketdataapi deribit.ordersapi eobi eti xti iexequities.deep iexequities.deepplus iexequities.deepplussnap iexequities.deepsnap iexequities.tops iexequities.topssnap jnxequities.pts.itch nsmequities.orders nsmequities.totalview; do
+          for filter in globex.mdp3 globex.ilink3 coinbasederivatives.marketdataapi coinbasederivatives.ordersapi deribit.marketdataapi deribit.ordersapi eobi eti xti iexequities.deep iexequities.deepplus iexequities.deepplussnap iexequities.deepsnap iexequities.tops iexequities.topssnap jnxequities.pts.itch nsmequities.orders nsmequities.totalview iexequities.orderentry nsmequities.orderentry; do
             if ! grep -qx "$filter" registered; then
               echo "::error::$filter did not register"
               exit 1

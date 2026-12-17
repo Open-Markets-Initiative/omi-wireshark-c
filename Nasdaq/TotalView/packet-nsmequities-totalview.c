@@ -50,6 +50,7 @@
 #include <epan/prefs.h>
 #include <epan/conversation.h>
 #include <epan/proto_data.h>
+#include <epan/dissectors/packet-tcp.h>
 #include <wsutil/array.h>
 #include <wsutil/str_util.h>
 
@@ -206,12 +207,14 @@ static int hf_nsmequities_totalview_stock;
 static int hf_nsmequities_totalview_stock_v40;
 static int hf_nsmequities_totalview_stock_halted;
 static int hf_nsmequities_totalview_stock_locate;
+static int hf_nsmequities_totalview_text;
 static int hf_nsmequities_totalview_timestamp;
 static int hf_nsmequities_totalview_timestamp_v20a;
 static int hf_nsmequities_totalview_timestamp_v10;
 static int hf_nsmequities_totalview_tracking_number;
 static int hf_nsmequities_totalview_trading_state;
 static int hf_nsmequities_totalview_unsequenced_message;
+static int hf_nsmequities_totalview_unsequenced_message_v32;
 static int hf_nsmequities_totalview_unsequenced_message_type;
 static int hf_nsmequities_totalview_upper_auction_collar_price;
 static int hf_nsmequities_totalview_upper_price_range_collar;
@@ -522,8 +525,22 @@ nsmequities_totalview_conversation_of(packet_info *pinfo)
 
     if (state == NULL) {
         state = wmem_new0(wmem_file_scope(), nsmequities_totalview_conversation);
-        copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
-        state->port = pinfo->srcport;
+        bool first = !nsmequities_totalview_pref_swap_sides;
+        const struct tcp_analysis *tcp = get_tcp_conversation_data_idempotent(conversation);
+
+        /* A connect tells the sides, whoever sent the first frame */
+        if (tcp != NULL && tcp->server_port != 0 && pinfo->srcport != pinfo->destport) {
+            first = pinfo->srcport != tcp->server_port;
+        }
+
+        if (first) {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
+            state->port = pinfo->srcport;
+        } else {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->dst);
+            state->port = pinfo->destport;
+        }
+
         conversation_add_proto_data(conversation, proto_nsmequities_totalview, state);
     }
 
@@ -1281,6 +1298,14 @@ parse_nsmequities_totalview_current_reference_price_v32(tvbuff_t *tvb, packet_in
     proto_tree_add_double_format_value(tree, hf_nsmequities_totalview_current_reference_price_v32, tvb, offset, NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE, value, "%.4f", value);
 
     return offset + NSMEQUITIES_TOTALVIEW_CURRENT_REFERENCE_PRICE_V32_SIZE;
+}
+
+static unsigned
+parse_nsmequities_totalview_debug_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_debug_text, tvb, offset, size, ENC_ASCII);
+
+    return offset + size;
 }
 
 /* Display */
@@ -3469,6 +3494,14 @@ parse_nsmequities_totalview_stock_locate(tvbuff_t *tvb, packet_info *pinfo _U_, 
     return offset + NSMEQUITIES_TOTALVIEW_STOCK_LOCATE_SIZE;
 }
 
+static unsigned
+parse_nsmequities_totalview_text(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_text, tvb, offset, size, ENC_ASCII);
+
+    return offset + size;
+}
+
 /* Timestamp */
 #define NSMEQUITIES_TOTALVIEW_TIMESTAMP_SIZE 6
 
@@ -3620,6 +3653,22 @@ parse_nsmequities_totalview_trading_state(tvbuff_t *tvb, packet_info *pinfo _U_,
     proto_tree_add_item(tree, hf_nsmequities_totalview_trading_state, tvb, offset, NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE, ENC_ASCII);
 
     return offset + NSMEQUITIES_TOTALVIEW_TRADING_STATE_SIZE;
+}
+
+static unsigned
+parse_nsmequities_totalview_unsequenced_message(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_unsequenced_message, tvb, offset, size, ENC_NA);
+
+    return offset + size;
+}
+
+static unsigned
+parse_nsmequities_totalview_unsequenced_message_v32(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_nsmequities_totalview_unsequenced_message_v32, tvb, offset, size, ENC_NA);
+
+    return offset + size;
 }
 
 /* Unsequenced Message Type */
@@ -3982,9 +4031,16 @@ dissect_nsmequities_totalview_client_packet_header(tvbuff_t *tvb, packet_info *p
 
 /* Debug Packet */
 static unsigned
-dissect_nsmequities_totalview_debug_packet(tvbuff_t *tvb _U_, packet_info *pinfo _U_, proto_tree *tree _U_, unsigned offset)
+dissect_nsmequities_totalview_debug_packet(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    /* Debug Text is a placeholder, it consumes no bytes */
+    unsigned start = offset;
+
+    /* Debug Text: spans Packet Length */
+    uint32_t debug_text = tvb_get_ntohs(tvb, start - 3) - 1;
+
+    if (debug_text > 0) {
+        offset = parse_nsmequities_totalview_debug_text(tvb, pinfo, tree, offset, debug_text);
+    }
 
     return offset;
 }
@@ -4005,8 +4061,16 @@ dissect_nsmequities_totalview_login_request_packet(tvbuff_t *tvb, packet_info *p
 static unsigned
 dissect_nsmequities_totalview_unsequenced_data_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
 {
+    unsigned start = offset;
+
     offset = parse_nsmequities_totalview_unsequenced_message_type(tvb, pinfo, tree, offset);
-    /* Unsequenced Message is a placeholder, it consumes no bytes */
+
+    /* Unsequenced Message: spans Packet Length */
+    uint32_t unsequenced_message = tvb_get_ntohs(tvb, start - 3) - 2;
+
+    if (unsequenced_message > 0) {
+        offset = parse_nsmequities_totalview_unsequenced_message(tvb, pinfo, tree, offset, unsequenced_message);
+    }
 
     return offset;
 }
@@ -5261,9 +5325,14 @@ dissect_nsmequities_totalview_client_packet_header_v32(tvbuff_t *tvb, packet_inf
 
 /* Debug Packet */
 static unsigned
-dissect_nsmequities_totalview_debug_packet_v32(tvbuff_t *tvb _U_, packet_info *pinfo _U_, proto_tree *tree _U_, unsigned offset)
+dissect_nsmequities_totalview_debug_packet_v32(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    /* Text is a placeholder, it consumes no bytes */
+    /* Text: spans what is left of the message */
+    uint32_t text = tvb_reported_length_remaining(tvb, offset) - 1;
+
+    if (text > 0) {
+        offset = parse_nsmequities_totalview_text(tvb, pinfo, tree, offset, text);
+    }
 
     return offset;
 }
@@ -5282,9 +5351,14 @@ dissect_nsmequities_totalview_login_request_packet_v32(tvbuff_t *tvb, packet_inf
 
 /* Unsequenced Data Packet */
 static unsigned
-dissect_nsmequities_totalview_unsequenced_data_packet_v32(tvbuff_t *tvb _U_, packet_info *pinfo _U_, proto_tree *tree _U_, unsigned offset)
+dissect_nsmequities_totalview_unsequenced_data_packet_v32(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    /* Unsequenced Message is a placeholder, it consumes no bytes */
+    /* Unsequenced Message: spans what is left of the message */
+    uint32_t unsequenced_message = tvb_reported_length_remaining(tvb, offset) - 1;
+
+    if (unsequenced_message > 0) {
+        offset = parse_nsmequities_totalview_unsequenced_message_v32(tvb, pinfo, tree, offset, unsequenced_message);
+    }
 
     return offset;
 }
@@ -9939,10 +10013,6 @@ nsmequities_totalview_role(packet_info *pinfo)
     bool first = pinfo->srcport == session->port
         && addresses_equal(&pinfo->src, &session->initiator);
 
-    if (nsmequities_totalview_pref_swap_sides) {
-        first = !first;
-    }
-
     if (session->swapped) {
         first = !first;
     }
@@ -9985,7 +10055,10 @@ dissect_nsmequities_totalview_client_packet_message(tvbuff_t *tvb, packet_info *
 
     position = dissect_nsmequities_totalview_client_packet_header(tvb, pinfo, message, position);
 
-    position = parse->dissect(tvb, pinfo, message, position, client_packet_type);
+    /* What reads to the end of the message needs a buffer ending there */
+    tvbuff_t *bounded = tvb_new_subset_length(tvb, 0, offset + packet_length + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT);
+
+    position = parse->dissect(bounded, pinfo, message, position, client_packet_type);
 
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + NSMEQUITIES_TOTALVIEW_CLIENT_PACKET_MESSAGE_ADJUSTMENT) {
@@ -10095,7 +10168,10 @@ dissect_nsmequities_totalview_server_packet_message(tvbuff_t *tvb, packet_info *
 
     position = dissect_nsmequities_totalview_server_packet_header(tvb, pinfo, message, position);
 
-    position = parse->dissect(tvb, pinfo, message, position, server_packet_type);
+    /* What reads to the end of the message needs a buffer ending there */
+    tvbuff_t *bounded = tvb_new_subset_length(tvb, 0, offset + packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT);
+
+    position = parse->dissect(bounded, pinfo, message, position, server_packet_type);
 
     /* The parsed fields must account for the declared length exactly */
     if (position != offset + packet_length + NSMEQUITIES_TOTALVIEW_SERVER_PACKET_MESSAGE_ADJUSTMENT) {
@@ -12047,6 +12123,15 @@ proto_register_nsmequities_totalview(void)
               0x0,
               "Locate Code uniquely assigned to the security symbol for the day",
               HFILL } },
+        { &hf_nsmequities_totalview_text,
+            { "Text",
+              "nsmequities.totalview.text",
+              FT_STRING,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Free form human readable text",
+              HFILL } },
         { &hf_nsmequities_totalview_timestamp,
             { "Timestamp",
               "nsmequities.totalview.timestamp",
@@ -12100,6 +12185,15 @@ proto_register_nsmequities_totalview(void)
               NULL,
               0x0,
               "The unsequenced (client to server) message carried by the packet, opaque bytes unless an application source dispatches it",
+              HFILL } },
+        { &hf_nsmequities_totalview_unsequenced_message_v32,
+            { "Unsequenced Message",
+              "nsmequities.totalview.unsequencedmessage",
+              FT_BYTES,
+              BASE_NONE,
+              NULL,
+              0x0,
+              "Raw unsequenced message bytes",
               HFILL } },
         { &hf_nsmequities_totalview_unsequenced_message_type,
             { "Unsequenced Message Type",
@@ -12381,7 +12475,7 @@ proto_register_nsmequities_totalview(void)
         preferences,
         "role.swapsides",
         "Swap sides",
-        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation. A connect tells the sides without it",
         &nsmequities_totalview_pref_swap_sides);
 
     prefs_register_bool_preference(

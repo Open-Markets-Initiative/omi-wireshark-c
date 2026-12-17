@@ -41,6 +41,7 @@
 #include <epan/expert.h>
 #include <epan/prefs.h>
 #include <epan/conversation.h>
+#include <epan/dissectors/packet-tcp.h>
 #include <wsutil/array.h>
 #include <wsutil/str_util.h>
 
@@ -610,8 +611,22 @@ globex_ilink3_conversation_of(packet_info *pinfo)
 
     if (state == NULL) {
         state = wmem_new0(wmem_file_scope(), globex_ilink3_conversation);
-        copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
-        state->port = pinfo->srcport;
+        bool first = !globex_ilink3_pref_swap_sides;
+        const struct tcp_analysis *tcp = get_tcp_conversation_data_idempotent(conversation);
+
+        /* A connect tells the sides, whoever sent the first frame */
+        if (tcp != NULL && tcp->server_port != 0 && pinfo->srcport != pinfo->destport) {
+            first = pinfo->srcport != tcp->server_port;
+        }
+
+        if (first) {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->src);
+            state->port = pinfo->srcport;
+        } else {
+            copy_address_wmem(wmem_file_scope(), &state->initiator, &pinfo->dst);
+            state->port = pinfo->destport;
+        }
+
         conversation_add_proto_data(conversation, proto_globex_ilink3, state);
     }
 
@@ -970,14 +985,14 @@ static const value_string globex_ilink3_avg_px_indicator_vals[] = {
 static void
 globex_ilink3_format_avg_px_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_avg_px_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_avg_px_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1193,14 +1208,14 @@ static const value_string globex_ilink3_clearing_account_type_vals[] = {
 static void
 globex_ilink3_format_clearing_account_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_clearing_account_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_clearing_account_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1225,14 +1240,14 @@ static const value_string globex_ilink3_clearing_trade_price_type_vals[] = {
 static void
 globex_ilink3_format_clearing_trade_price_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_clearing_trade_price_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_clearing_trade_price_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1266,6 +1281,14 @@ parse_globex_ilink3_cmta_giveup_cd(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
     proto_tree_add_item(tree, hf_globex_ilink3_cmta_giveup_cd, tvb, offset, GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE, ENC_ASCII);
 
     return offset + GLOBEX_ILINK3_CMTA_GIVEUP_CD_SIZE;
+}
+
+static unsigned
+parse_globex_ilink3_credentials_data(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset, unsigned size)
+{
+    proto_tree_add_item(tree, hf_globex_ilink3_credentials_data, tvb, offset, size, ENC_NA);
+
+    return offset + size;
 }
 
 /* Credentials Length */
@@ -1386,14 +1409,14 @@ static const value_string globex_ilink3_cust_order_capacity_vals[] = {
 static void
 globex_ilink3_format_cust_order_capacity(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_cust_order_capacity_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_cust_order_capacity_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1447,14 +1470,14 @@ static const value_string globex_ilink3_cxl_linked_sessions_vals[] = {
 static void
 globex_ilink3_format_cxl_linked_sessions(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_cxl_linked_sessions_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_cxl_linked_sessions_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1733,14 +1756,14 @@ static const value_string globex_ilink3_exec_restatement_reason_vals[] = {
 static void
 globex_ilink3_format_exec_restatement_reason(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_exec_restatement_reason_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_exec_restatement_reason_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1820,14 +1843,14 @@ static const value_string globex_ilink3_expiration_cycle_vals[] = {
 static void
 globex_ilink3_format_expiration_cycle(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_expiration_cycle_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_expiration_cycle_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -1887,14 +1910,14 @@ static const value_string globex_ilink3_fault_tolerance_indicator_vals[] = {
 static void
 globex_ilink3_format_fault_tolerance_indicator(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_fault_tolerance_indicator_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_fault_tolerance_indicator_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2123,14 +2146,14 @@ static const value_string globex_ilink3_last_rpt_requested_vals[] = {
 static void
 globex_ilink3_format_last_rpt_requested(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_last_rpt_requested_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_last_rpt_requested_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2318,14 +2341,14 @@ static const value_string globex_ilink3_liquidity_flag_vals[] = {
 static void
 globex_ilink3_format_liquidity_flag(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_liquidity_flag_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_liquidity_flag_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2392,14 +2415,14 @@ static const value_string globex_ilink3_managed_order_vals[] = {
 static void
 globex_ilink3_format_managed_order(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_managed_order_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_managed_order_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2464,14 +2487,14 @@ static const value_string globex_ilink3_manual_order_indicator_optional_vals[] =
 static void
 globex_ilink3_format_manual_order_indicator_optional(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_manual_order_indicator_optional_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_manual_order_indicator_optional_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2596,14 +2619,14 @@ static const value_string globex_ilink3_mass_cancel_request_type_vals[] = {
 static void
 globex_ilink3_format_mass_cancel_request_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_mass_cancel_request_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_mass_cancel_request_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2629,14 +2652,14 @@ static const value_string globex_ilink3_mass_cancel_tif_vals[] = {
 static void
 globex_ilink3_format_mass_cancel_tif(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_mass_cancel_tif_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_mass_cancel_tif_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -2707,14 +2730,14 @@ static const value_string globex_ilink3_mass_status_tif_vals[] = {
 static void
 globex_ilink3_format_mass_status_tif(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_mass_status_tif_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_mass_status_tif_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3050,14 +3073,14 @@ static const value_string globex_ilink3_ord_status_req_type_vals[] = {
 static void
 globex_ilink3_format_ord_status_req_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_ord_status_req_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_ord_status_req_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3248,14 +3271,14 @@ static const value_string globex_ilink3_order_event_type_vals[] = {
 static void
 globex_ilink3_format_order_event_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_order_event_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_order_event_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3691,14 +3714,14 @@ static const value_string globex_ilink3_quote_entry_control_vals[] = {
 static void
 globex_ilink3_format_quote_entry_control(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_quote_entry_control_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_quote_entry_control_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3735,14 +3758,14 @@ static const value_string globex_ilink3_quote_entry_open_vals[] = {
 static void
 globex_ilink3_format_quote_entry_open(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_quote_entry_open_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_quote_entry_open_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -3880,14 +3903,14 @@ static const value_string globex_ilink3_quote_type_vals[] = {
 static void
 globex_ilink3_format_quote_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_quote_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_quote_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4077,14 +4100,14 @@ static const value_string globex_ilink3_rfq_side_vals[] = {
 static void
 globex_ilink3_format_rfq_side(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_rfq_side_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_rfq_side_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4394,14 +4417,14 @@ static const value_string globex_ilink3_short_sale_type_vals[] = {
 static void
 globex_ilink3_format_short_sale_type(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_short_sale_type_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_short_sale_type_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4445,14 +4468,14 @@ static const value_string globex_ilink3_side_optional_vals[] = {
 static void
 globex_ilink3_format_side_optional(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_side_optional_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_side_optional_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4520,14 +4543,14 @@ static const value_string globex_ilink3_split_msg_vals[] = {
 static void
 globex_ilink3_format_split_msg(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_split_msg_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_split_msg_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -4761,14 +4784,14 @@ static const value_string globex_ilink3_time_in_force_vals[] = {
 static void
 globex_ilink3_format_time_in_force(char *buf, uint32_t raw)
 {
-    int64_t value = (int32_t)raw;
+    uint64_t value = (uint32_t)raw;
 
     if (value == UINT8_MAX) {
         snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Value");
         return;
     }
 
-    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRId64 ")", val_to_str_const(raw, globex_ilink3_time_in_force_vals, "Unknown"), value);
+    snprintf(buf, ITEM_LABEL_LENGTH, "%s (%" PRIu64 ")", val_to_str_const(raw, globex_ilink3_time_in_force_vals, "Unknown"), value);
 }
 
 static unsigned
@@ -5570,7 +5593,13 @@ dissect_globex_ilink3_credentials(tvbuff_t *tvb, packet_info *pinfo, proto_tree 
     unsigned start = offset;
 
     offset = parse_globex_ilink3_credentials_length(tvb, pinfo, group, offset);
-    /* Credentials Data is a placeholder, it consumes no bytes */
+
+    /* Credentials Data: spans Credentials Length */
+    uint32_t credentials_data = tvb_get_letohs(tvb, start);
+
+    if (credentials_data > 0) {
+        offset = parse_globex_ilink3_credentials_data(tvb, pinfo, group, offset, credentials_data);
+    }
 
     proto_item_set_len(item, offset - start);
 
@@ -17476,10 +17505,6 @@ globex_ilink3_role(packet_info *pinfo)
     bool first = pinfo->srcport == session->port
         && addresses_equal(&pinfo->src, &session->initiator);
 
-    if (globex_ilink3_pref_swap_sides) {
-        first = !first;
-    }
-
     if (session->swapped) {
         first = !first;
     }
@@ -20556,7 +20581,7 @@ proto_register_globex_ilink3(void)
         preferences,
         "role.swapsides",
         "Swap sides",
-        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation",
+        "The first frame seen of each conversation was the acceptor's, not the initiator's, for captures that start mid conversation. A connect tells the sides without it",
         &globex_ilink3_pref_swap_sides);
 
     prefs_register_bool_preference(

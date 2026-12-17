@@ -581,7 +581,7 @@ parse_deribit_marketdataapi_channel_id(tvbuff_t *tvb, packet_info *pinfo _U_, pr
 static unsigned
 parse_deribit_marketdataapi_creation_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == INT64_MIN) {
+    if (tvb_get_letoh64(tvb, offset) == 0x8000000000000000) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_creation_time, tvb, offset, DERIBIT_MARKETDATAAPI_CREATION_TIME_SIZE, &empty, "%s", "No Value");
@@ -665,7 +665,7 @@ parse_deribit_marketdataapi_estimated_delivery_price(tvbuff_t *tvb, packet_info 
 static unsigned
 parse_deribit_marketdataapi_execution_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == INT64_MIN) {
+    if (tvb_get_letoh64(tvb, offset) == 0x8000000000000000) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_execution_timestamp, tvb, offset, DERIBIT_MARKETDATAAPI_EXECUTION_TIMESTAMP_SIZE, &empty, "%s", "No Value");
@@ -683,7 +683,7 @@ parse_deribit_marketdataapi_execution_timestamp(tvbuff_t *tvb, packet_info *pinf
 static unsigned
 parse_deribit_marketdataapi_expiry_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == INT64_MIN) {
+    if (tvb_get_letoh64(tvb, offset) == 0x8000000000000000) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_expiry_time, tvb, offset, DERIBIT_MARKETDATAAPI_EXPIRY_TIME_SIZE, &empty, "%s", "No Value");
@@ -1037,16 +1037,6 @@ parse_deribit_marketdataapi_order_id(tvbuff_t *tvb, packet_info *pinfo _U_, prot
     proto_tree_add_item(tree, hf_deribit_marketdataapi_order_id, tvb, offset, DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + DERIBIT_MARKETDATAAPI_ORDER_ID_SIZE;
-}
-
-static unsigned
-parse_deribit_marketdataapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    if (deribit_marketdataapi_show_padding) {
-        proto_tree_add_item(tree, hf_deribit_marketdataapi_padding, tvb, offset, DERIBIT_MARKETDATAAPI_PADDING_SIZE, ENC_NA);
-    }
-
-    return offset + DERIBIT_MARKETDATAAPI_PADDING_SIZE;
 }
 
 /* Padding 2 */
@@ -1419,7 +1409,7 @@ parse_deribit_marketdataapi_trading_status(tvbuff_t *tvb, packet_info *pinfo _U_
 static unsigned
 parse_deribit_marketdataapi_transact_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == 0) {
+    if (tvb_get_letoh64(tvb, offset) == 0) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_deribit_marketdataapi_transact_time, tvb, offset, DERIBIT_MARKETDATAAPI_TRANSACT_TIME_SIZE, &empty, "%s", "No Value");
@@ -2029,8 +2019,16 @@ dissect_deribit_marketdataapi_block_trade(tvbuff_t *tvb, packet_info *pinfo, pro
     offset = parse_deribit_marketdataapi_implied_volatility(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_taker_flags(tvb, pinfo, tree, offset);
     offset = parse_deribit_marketdataapi_number_of_legs(tvb, pinfo, tree, offset);
-    offset = parse_deribit_marketdataapi_padding_2(tvb, pinfo, tree, offset);
-    offset = parse_deribit_marketdataapi_execution_timestamp(tvb, pinfo, tree, offset);
+
+    /* Padding 2: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_deribit_marketdataapi_padding_2(tvb, pinfo, tree, offset);
+    }
+
+    /* Execution Timestamp: left out where the message ends before it */
+    if (tvb_reported_length_remaining(tvb, offset) > 0) {
+        offset = parse_deribit_marketdataapi_execution_timestamp(tvb, pinfo, tree, offset);
+    }
 
     return offset;
 }
@@ -2502,7 +2500,10 @@ dissect_deribit_marketdataapi_message(tvbuff_t *tvb, packet_info *pinfo, proto_t
 
     position = dissect_deribit_marketdataapi_md_message_header(tvb, pinfo, message, position);
 
-    position = parse->dissect(tvb, pinfo, message, position, template_id);
+    /* What reads to the end of the message needs a buffer ending there */
+    tvbuff_t *bounded = tvb_new_subset_length(tvb, 0, offset + message_length);
+
+    position = parse->dissect(bounded, pinfo, message, position, template_id);
 
     /* Padding: Alignment padding out to the message length */
     uint32_t padding = message_length - (uint32_t)(position - offset);

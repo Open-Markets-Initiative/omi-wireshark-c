@@ -429,7 +429,7 @@ parse_iexequities_topssnap_detail(tvbuff_t *tvb, packet_info *pinfo _U_, proto_t
 static unsigned
 parse_iexequities_topssnap_extension_number(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_iexequities_topssnap_extension_number, tvb, offset, IEXEQUITIES_TOPSSNAP_EXTENSION_NUMBER_SIZE, ENC_ASCII);
+    proto_tree_add_item(tree, hf_iexequities_topssnap_extension_number, tvb, offset, IEXEQUITIES_TOPSSNAP_EXTENSION_NUMBER_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_TOPSSNAP_EXTENSION_NUMBER_SIZE;
 }
@@ -1734,8 +1734,8 @@ proto_register_iexequities_topssnap(void)
         { &hf_iexequities_topssnap_extension_number,
             { "Extension Number",
               "iexequities.topssnap.extensionnumber",
-              FT_CHAR,
-              BASE_HEX,
+              FT_UINT8,
+              BASE_DEC,
               NULL,
               0x0,
               "Number of extensions an auction received",

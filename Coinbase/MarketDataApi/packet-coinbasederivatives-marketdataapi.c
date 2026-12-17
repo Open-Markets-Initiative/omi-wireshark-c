@@ -872,7 +872,7 @@ parse_coinbasederivatives_marketdataapi_final_funding_rate(tvbuff_t *tvb, packet
 static unsigned
 parse_coinbasederivatives_marketdataapi_final_funding_rate_timestamp(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == INT64_MIN) {
+    if (tvb_get_letoh64(tvb, offset) == 0x8000000000000000) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_coinbasederivatives_marketdataapi_final_funding_rate_timestamp, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_FINAL_FUNDING_RATE_TIMESTAMP_SIZE, &empty, "%s", "No Value");
@@ -1111,7 +1111,7 @@ parse_coinbasederivatives_marketdataapi_last_trade_qty(tvbuff_t *tvb, packet_inf
 static unsigned
 parse_coinbasederivatives_marketdataapi_last_trade_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    if ((int64_t)tvb_get_letoh64(tvb, offset) == INT64_MIN) {
+    if (tvb_get_letoh64(tvb, offset) == 0x8000000000000000) {
         nstime_t empty = NSTIME_INIT_ZERO;
 
         proto_tree_add_time_format_value(tree, hf_coinbasederivatives_marketdataapi_last_trade_time, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_LAST_TRADE_TIME_SIZE, &empty, "%s", "No Value");
@@ -1415,16 +1415,6 @@ parse_coinbasederivatives_marketdataapi_order_id(tvbuff_t *tvb, packet_info *pin
     proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_order_id, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE, ENC_LITTLE_ENDIAN);
 
     return offset + COINBASEDERIVATIVES_MARKETDATAAPI_ORDER_ID_SIZE;
-}
-
-static unsigned
-parse_coinbasederivatives_marketdataapi_padding(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    if (coinbasederivatives_marketdataapi_show_padding) {
-        proto_tree_add_item(tree, hf_coinbasederivatives_marketdataapi_padding, tvb, offset, COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_SIZE, ENC_NA);
-    }
-
-    return offset + COINBASEDERIVATIVES_MARKETDATAAPI_PADDING_SIZE;
 }
 
 /* Predicted Funding Rate */
