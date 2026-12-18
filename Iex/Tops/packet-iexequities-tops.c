@@ -1,4 +1,3 @@
-// packet-iexequities-tops.c
 /* packet-iexequities-tops.c
  * IEX TOPS Wireshark Dissector
  *
@@ -1655,6 +1654,19 @@ iexequities_tops_heur_identifier(tvbuff_t *tvb)
     return tvb_get_uint8(tvb, 0) == 0x01;
 }
 
+/* Message Protocol Id, each value a version pins it to */
+static bool
+iexequities_tops_heur_identifier_message_protocol_id(tvbuff_t *tvb)
+{
+    switch (tvb_get_letohs(tvb, 2)) {
+    case 0x8003: /* Iex Tops, 1.66, 1.64 */
+    case 0x8002: /* Iex Tops, 1.56 */
+        return true;
+    default:
+        return false;
+    }
+}
+
 /* The declared payload length accounts for the datagram exactly */
 static bool
 iexequities_tops_heur_payload(tvbuff_t *tvb)
@@ -1667,6 +1679,10 @@ static bool
 iexequities_tops_heur_accepts(tvbuff_t *tvb, packet_info *pinfo _U_)
 {
     if (!iexequities_tops_heur_identifier(tvb)) {
+        return false;
+    }
+
+    if (!iexequities_tops_heur_identifier_message_protocol_id(tvb)) {
         return false;
     }
 

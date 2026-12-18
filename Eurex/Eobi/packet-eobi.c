@@ -1,4 +1,3 @@
-// packet-eobi.c
 /* packet-eobi.c
  * Eurex T7 Eobi Wireshark Dissector
  *

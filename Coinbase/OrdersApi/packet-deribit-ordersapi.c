@@ -1,4 +1,3 @@
-// packet-deribit-ordersapi.c
 /* packet-deribit-ordersapi.c
  * Deribit OrdersApi Wireshark Dissector
  *

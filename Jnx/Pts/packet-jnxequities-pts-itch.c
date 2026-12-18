@@ -1,4 +1,3 @@
-// packet-jnxequities-pts-itch.c
 /* packet-jnxequities-pts-itch.c
  * Jnx Pts Itch Wireshark Dissector
  *
@@ -429,6 +428,24 @@ static void
 jnxequities_pts_itch_format_decimal_1_32_unsigned(char *buf, uint32_t raw)
 {
     uint64_t value = (uint32_t)raw;
+    uint64_t units = value / 10;
+    uint64_t fraction = value % 10;
+
+    snprintf(buf, ITEM_LABEL_LENGTH, "%" PRIu64 ".%01" PRIu64, units, fraction);
+
+    jnxequities_pts_itch_decimal_places(buf);
+}
+
+/* Format an implied 1 decimal place value */
+static void
+jnxequities_pts_itch_format_decimal_1_32_unsigned_nullable(char *buf, uint32_t raw)
+{
+    uint64_t value = (uint32_t)raw;
+
+    if (value == 2147483647) {
+        snprintf(buf, ITEM_LABEL_LENGTH, "%s", "No Reference Price Available");
+        return;
+    }
     uint64_t units = value / 10;
     uint64_t fraction = value % 10;
 
@@ -2584,7 +2601,7 @@ proto_register_jnxequities_pts_itch(void)
               "jnxequities.pts.itch.price",
               FT_UINT32,
               BASE_CUSTOM,
-              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned),
+              CF_FUNC(jnxequities_pts_itch_format_decimal_1_32_unsigned_nullable),
               0x0,
               "Price of the order; for a reference price message, a value of 214,748,364.7 (7FFFFFFF hex) denotes no reference price available.",
               HFILL } },

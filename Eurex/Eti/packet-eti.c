@@ -1,4 +1,3 @@
-// packet-eti.c
 /* packet-eti.c
  * Eurex T7 Eti Wireshark Dissector
  *

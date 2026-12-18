@@ -1,4 +1,3 @@
-// packet-xti.c
 /* packet-xti.c
  * Eurex T7 Xti Wireshark Dissector
  *

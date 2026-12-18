@@ -1,4 +1,3 @@
-// packet-nsmequities-orders.c
 /* packet-nsmequities-orders.c
  * Nasdaq Ouch Orders Wireshark Dissector
  *

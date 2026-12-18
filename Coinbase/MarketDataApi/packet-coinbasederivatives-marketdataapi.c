@@ -1,4 +1,3 @@
-// packet-coinbasederivatives-marketdataapi.c
 /* packet-coinbasederivatives-marketdataapi.c
  * CoinbaseDerivatives MarketDataApi Wireshark Dissector
  *

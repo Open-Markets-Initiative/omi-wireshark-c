@@ -1,4 +1,3 @@
-// packet-globex-ilink3.c
 /* packet-globex-ilink3.c
  * Cme iLink3 Wireshark Dissector
  *
@@ -17771,6 +17770,13 @@ globex_ilink3_client_packet_heur_identifier(tvbuff_t *tvb)
     return tvb_get_letohs(tvb, 2) == 0xCAFE;
 }
 
+/* Schema Id: iLink3 */
+static bool
+globex_ilink3_client_packet_heur_identifier_schema_id(tvbuff_t *tvb)
+{
+    return tvb_get_letohs(tvb, 8) == 0x0008;
+}
+
 /* The first frame's declared length fits the stream */
 static bool
 globex_ilink3_client_packet_heur_frame(tvbuff_t *tvb)
@@ -17829,6 +17835,10 @@ globex_ilink3_client_packet_heur_accepts(tvbuff_t *tvb, packet_info *pinfo _U_)
         return false;
     }
 
+    if (!globex_ilink3_client_packet_heur_identifier_schema_id(tvb)) {
+        return false;
+    }
+
     if (!globex_ilink3_client_packet_heur_frame(tvb)) {
         return false;
     }
@@ -17845,6 +17855,13 @@ static bool
 globex_ilink3_server_packet_heur_identifier(tvbuff_t *tvb)
 {
     return tvb_get_letohs(tvb, 2) == 0xCAFE;
+}
+
+/* Schema Id: iLink3 */
+static bool
+globex_ilink3_server_packet_heur_identifier_schema_id(tvbuff_t *tvb)
+{
+    return tvb_get_letohs(tvb, 8) == 0x0008;
 }
 
 /* The first frame's declared length fits the stream */
@@ -17912,6 +17929,10 @@ static bool
 globex_ilink3_server_packet_heur_accepts(tvbuff_t *tvb, packet_info *pinfo _U_)
 {
     if (!globex_ilink3_server_packet_heur_identifier(tvb)) {
+        return false;
+    }
+
+    if (!globex_ilink3_server_packet_heur_identifier_schema_id(tvb)) {
         return false;
     }
 

@@ -29,6 +29,22 @@ jobs:
           ref: master
           path: wireshark
 
+      - name: Check every dissector was generated
+        run: |
+          for file in Cme/Mdp3/packet-globex-mdp3.c Cme/iLink3/packet-globex-ilink3.c Coinbase/MarketDataApi/packet-coinbasederivatives-marketdataapi.c Coinbase/OrdersApi/packet-coinbasederivatives-ordersapi.c Coinbase/MarketDataApi/packet-deribit-marketdataapi.c Coinbase/OrdersApi/packet-deribit-ordersapi.c Eurex/Eobi/packet-eobi.c Eurex/Eti/packet-eti.c Eurex/Xti/packet-xti.c Iex/Deep/packet-iexequities-deep.c Iex/DeepPlus/packet-iexequities-deepplus.c Iex/DeepPlus/packet-iexequities-deepplussnap.c Iex/Deep/packet-iexequities-deepsnap.c Iex/Tops/packet-iexequities-tops.c Iex/Tops/packet-iexequities-topssnap.c Jnx/Pts/packet-jnxequities-pts-itch.c Nasdaq/Orders/packet-nsmequities-orders.c Nasdaq/TotalView/packet-nsmequities-totalview.c Iex/OrderEntryFix/packet-iexequities-orderentry.c Nasdaq/OrderEntryFix/packet-nsmequities-orderentry.c; do
+            if [ ! -s "dissectors/$file" ]; then
+              echo "::error::$file was not generated"
+              exit 1
+            fi
+            for part in proto_register_protocol proto_reg_handoff_ hf_register_info; do
+              if ! grep -q "$part" "dissectors/$file"; then
+                echo "::error::$file has no $part"
+                exit 1
+              fi
+            done
+            echo "  $file"
+          done
+
       - name: Add the dissectors to the build
         run: |
           cp $(find dissectors -name 'packet-*.c') wireshark/epan/dissectors/
@@ -50,3 +66,96 @@ jobs:
             fi
             echo "  $filter"
           done
+
+      - name: Check out the captures
+        uses: actions/checkout@v5
+        with:
+          repository: Open-Markets-Initiative/omi-data-packets
+          path: omi-data-packets
+
+      - name: Dissect the Globex Mdp3 captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/globex-mdp3-Test.sh
+
+      - name: Dissect the Globex iLink3 captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/globex-ilink3-Test.sh
+
+      - name: Dissect the CoinbaseDerivatives MarketDataApi captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/coinbasederivatives-marketdataapi-Test.sh
+
+      - name: Dissect the CoinbaseDerivatives OrdersApi captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/coinbasederivatives-ordersapi-Test.sh
+
+      - name: Dissect the Deribit MarketDataApi captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/deribit-marketdataapi-Test.sh
+
+      - name: Dissect the Deribit OrdersApi captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/deribit-ordersapi-Test.sh
+
+      - name: Dissect the T7 Eobi captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/eobi-Test.sh
+
+      - name: Dissect the T7 Eti captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/eti-Test.sh
+
+      - name: Dissect the IexEquities Deep captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/iexequities-deep-Test.sh
+
+      - name: Dissect the IexEquities DeepPlus captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/iexequities-deepplus-Test.sh
+
+      - name: Dissect the IexEquities Tops captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/iexequities-tops-Test.sh
+
+      - name: Dissect the JnxEquities Pts captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/jnxequities-pts-itch-Test.sh
+
+      - name: Dissect the NsmEquities Orders captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/nsmequities-orders-Test.sh
+
+      - name: Dissect the NsmEquities TotalView captures
+        env:
+          TSHARK: ./build/run/tshark
+          PACKETS: omi-data-packets
+        run: bash dissectors/.github/tests/nsmequities-totalview-Test.sh
+
+      - name: Dissectors without public captures
+        run: echo "xti iexequities.deepplussnap iexequities.deepsnap iexequities.topssnap iexequities.orderentry nsmequities.orderentry"

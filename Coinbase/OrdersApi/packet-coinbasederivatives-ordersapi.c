@@ -1,4 +1,3 @@
-// packet-coinbasederivatives-ordersapi.c
 /* packet-coinbasederivatives-ordersapi.c
  * CoinbaseDerivatives OrdersApi Wireshark Dissector
  *

@@ -1,4 +1,3 @@
-// packet-iexequities-topssnap.c
 /* packet-iexequities-topssnap.c
  * IEX TOPS SNAP Wireshark Dissector
  *

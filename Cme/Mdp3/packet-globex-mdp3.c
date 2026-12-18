@@ -1,4 +1,3 @@
-// packet-globex-mdp3.c
 /* packet-globex-mdp3.c
  * Cme Mdp3 Wireshark Dissector
  *
@@ -57,8 +56,8 @@ static int proto_globex_mdp3;
  */
 
 #define GLOBEX_MDP3_UDP_PACKET_HEADER_SIZE 12 /* Binary Packet Header */
-#define GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE 235 /* Client Tcp Frame */
-#define GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE 3840 /* Server Tcp Frame */
+#define GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE 24 /* Client Tcp Frame */
+#define GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE 24 /* Server Tcp Frame */
 
 /*
  * Globex Mdp3 Field Handles
@@ -14848,18 +14847,6 @@ dissect_globex_mdp3_udp_packet(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tr
     return (int)position;
 }
 
-/* Client Tcp Frame */
-static unsigned
-dissect_globex_mdp3_client_tcp_packet_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
-{
-    proto_tree *header = proto_tree_add_subtree(tree, tvb, offset, GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE,
-        ett_globex_mdp3_header, NULL, "Client Tcp Frame");
-
-    offset = dissect_globex_mdp3_client_technical_header(tvb, pinfo, header, offset);
-
-    return offset;
-}
-
 /* Globex Mdp3 message size adjusts the declared length */
 #define GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT 14
 
@@ -14908,14 +14895,18 @@ dissect_globex_mdp3_client_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
     while (offset < tvb_reported_length(tvb)) {
         unsigned remaining = tvb_reported_length(tvb) - offset;
 
-        if (remaining < GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE + 16) {
+        if (remaining < 16) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
-        unsigned frame = GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE + tvb_get_letohs(tvb, offset + GLOBEX_MDP3_CLIENT_TCP_PACKET_HEADER_SIZE + 14) + GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT;
+        unsigned frame = tvb_get_letohs(tvb, offset + 14) + GLOBEX_MDP3_CLIENT_TCP_PACKET_MESSAGE_ADJUSTMENT;
+
+        if (frame < 16) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
@@ -14924,7 +14915,6 @@ dissect_globex_mdp3_client_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
             return tvb_captured_length(tvb);
         }
 
-        offset = dissect_globex_mdp3_client_tcp_packet_header(tvb, pinfo, tree, offset);
         offset += dissect_globex_mdp3_client_tcp_packet_message(tvb, pinfo, tree, offset, parse);
         messages++;
     }
@@ -14963,18 +14953,6 @@ dissect_globex_mdp3_client_tcp_packet(tvbuff_t *tvb, packet_info *pinfo, proto_t
     position = dissect_globex_mdp3_client_tcp_packet_messages(tvb, pinfo, packet, position, parse);
 
     return (int)position;
-}
-
-/* Server Tcp Frame */
-static unsigned
-dissect_globex_mdp3_server_tcp_packet_header(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
-{
-    proto_tree *header = proto_tree_add_subtree(tree, tvb, offset, GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE,
-        ett_globex_mdp3_header, NULL, "Server Tcp Frame");
-
-    offset = dissect_globex_mdp3_server_technical_header(tvb, pinfo, header, offset);
-
-    return offset;
 }
 
 /* Globex Mdp3 message size adjusts the declared length */
@@ -15025,14 +15003,18 @@ dissect_globex_mdp3_server_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
     while (offset < tvb_reported_length(tvb)) {
         unsigned remaining = tvb_reported_length(tvb) - offset;
 
-        if (remaining < GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE + 16) {
+        if (remaining < 16) {
             pinfo->desegment_offset = (int)offset;
             pinfo->desegment_len = DESEGMENT_ONE_MORE_SEGMENT;
             if (messages > 0) { col_append_sep_fstr(pinfo->cinfo, COL_INFO, ", ", "%u SBE %s", messages, plurality(messages, "Message", "Messages")); }
             return tvb_captured_length(tvb);
         }
 
-        unsigned frame = GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE + tvb_get_letohs(tvb, offset + GLOBEX_MDP3_SERVER_TCP_PACKET_HEADER_SIZE + 14) + GLOBEX_MDP3_SERVER_TCP_PACKET_MESSAGE_ADJUSTMENT;
+        unsigned frame = tvb_get_letohs(tvb, offset + 14) + GLOBEX_MDP3_SERVER_TCP_PACKET_MESSAGE_ADJUSTMENT;
+
+        if (frame < 16) {
+            break;
+        }
 
         if (remaining < frame) {
             pinfo->desegment_offset = (int)offset;
@@ -15041,7 +15023,6 @@ dissect_globex_mdp3_server_tcp_packet_messages(tvbuff_t *tvb, packet_info *pinfo
             return tvb_captured_length(tvb);
         }
 
-        offset = dissect_globex_mdp3_server_tcp_packet_header(tvb, pinfo, tree, offset);
         offset += dissect_globex_mdp3_server_tcp_packet_message(tvb, pinfo, tree, offset, parse);
         messages++;
     }

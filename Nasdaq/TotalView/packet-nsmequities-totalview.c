@@ -1,4 +1,3 @@
-// packet-nsmequities-totalview.c
 /* packet-nsmequities-totalview.c
  * Nasdaq TotalView Itch Wireshark Dissector
  *

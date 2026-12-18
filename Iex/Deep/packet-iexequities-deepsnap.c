@@ -1,4 +1,3 @@
-// packet-iexequities-deepsnap.c
 /* packet-iexequities-deepsnap.c
  * IEX DEEP SNAP Wireshark Dissector
  *

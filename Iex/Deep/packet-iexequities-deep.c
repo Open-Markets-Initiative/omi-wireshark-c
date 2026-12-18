@@ -1,4 +1,3 @@
-// packet-iexequities-deep.c
 /* packet-iexequities-deep.c
  * IEX DEEP Wireshark Dissector
  *
@@ -1514,6 +1513,13 @@ iexequities_deep_heur_identifier(tvbuff_t *tvb)
     return tvb_get_uint8(tvb, 0) == 0x01;
 }
 
+/* Message Protocol Id: Iex Deep */
+static bool
+iexequities_deep_heur_identifier_message_protocol_id(tvbuff_t *tvb)
+{
+    return tvb_get_letohs(tvb, 2) == 0x8004;
+}
+
 /* The declared payload length accounts for the datagram exactly */
 static bool
 iexequities_deep_heur_payload(tvbuff_t *tvb)
@@ -1526,6 +1532,10 @@ static bool
 iexequities_deep_heur_accepts(tvbuff_t *tvb, packet_info *pinfo _U_)
 {
     if (!iexequities_deep_heur_identifier(tvb)) {
+        return false;
+    }
+
+    if (!iexequities_deep_heur_identifier_message_protocol_id(tvb)) {
         return false;
     }
 

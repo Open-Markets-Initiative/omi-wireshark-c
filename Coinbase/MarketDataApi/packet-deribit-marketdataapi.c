@@ -1,4 +1,3 @@
-// packet-deribit-marketdataapi.c
 /* packet-deribit-marketdataapi.c
  * Deribit MarketDataApi Wireshark Dissector
  *
