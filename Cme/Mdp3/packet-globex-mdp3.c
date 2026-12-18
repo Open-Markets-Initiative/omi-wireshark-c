@@ -663,9 +663,26 @@ static range_t *globex_mdp3_pref_ports;
  * Globex Mdp3 Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch */
+/* Can the version have written the schema the frame declares? */
+static bool
+globex_mdp3_declares(int declared, int version)
+{
+    switch (declared) {
+    case 13: return version == GLOBEX_MDP3_VERSION_1_13;
+    case 12: return version == GLOBEX_MDP3_VERSION_1_12;
+    case 11: return version == GLOBEX_MDP3_VERSION_1_11;
+    case 10: return version == GLOBEX_MDP3_VERSION_1_10;
+    case 9: return version == GLOBEX_MDP3_VERSION_1_9;
+    case 8: return version == GLOBEX_MDP3_VERSION_1_8;
+    case 6: return version == GLOBEX_MDP3_VERSION_1_6;
+    case 5: return version == GLOBEX_MDP3_VERSION_1_5;
+    default: return true;
+    }
+}
+
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch, among the versions that
+   can have written the schema the frame declares */
 static int
 globex_mdp3_version(uint64_t seconds, int declared)
 {
@@ -673,46 +690,63 @@ globex_mdp3_version(uint64_t seconds, int declared)
         return globex_mdp3_pref_version;
     }
 
-    switch (declared) {
-    case 13: return GLOBEX_MDP3_VERSION_1_13;
-    case 12: return GLOBEX_MDP3_VERSION_1_12;
-    case 11: return GLOBEX_MDP3_VERSION_1_11;
-    case 10: return GLOBEX_MDP3_VERSION_1_10;
-    case 9: return GLOBEX_MDP3_VERSION_1_9;
-    case 8: return GLOBEX_MDP3_VERSION_1_8;
-    case 6: return GLOBEX_MDP3_VERSION_1_6;
-    case 5: return GLOBEX_MDP3_VERSION_1_5;
-    }
-
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_13) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_13 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_13)) {
         return GLOBEX_MDP3_VERSION_1_13;
     }
 
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_12) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_12 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_12)) {
         return GLOBEX_MDP3_VERSION_1_12;
     }
 
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_11) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_11 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_11)) {
         return GLOBEX_MDP3_VERSION_1_11;
     }
 
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_10) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_10 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_10)) {
         return GLOBEX_MDP3_VERSION_1_10;
     }
 
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_9) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_9 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_9)) {
         return GLOBEX_MDP3_VERSION_1_9;
     }
 
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_8) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_8 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_8)) {
         return GLOBEX_MDP3_VERSION_1_8;
     }
 
-    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_6) {
+    if (seconds >= GLOBEX_MDP3_EFFECTIVE_1_6 && globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_6)) {
         return GLOBEX_MDP3_VERSION_1_6;
     }
 
-    return GLOBEX_MDP3_VERSION_1_5;
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_5)) {
+        return GLOBEX_MDP3_VERSION_1_5;
+    }
+
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_6)) {
+        return GLOBEX_MDP3_VERSION_1_6;
+    }
+
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_8)) {
+        return GLOBEX_MDP3_VERSION_1_8;
+    }
+
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_9)) {
+        return GLOBEX_MDP3_VERSION_1_9;
+    }
+
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_10)) {
+        return GLOBEX_MDP3_VERSION_1_10;
+    }
+
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_11)) {
+        return GLOBEX_MDP3_VERSION_1_11;
+    }
+
+    if (globex_mdp3_declares(declared, GLOBEX_MDP3_VERSION_1_12)) {
+        return GLOBEX_MDP3_VERSION_1_12;
+    }
+
+    return GLOBEX_MDP3_VERSION_1_13;
 }
 
 /* What this protocol remembers across the frames of a conversation */

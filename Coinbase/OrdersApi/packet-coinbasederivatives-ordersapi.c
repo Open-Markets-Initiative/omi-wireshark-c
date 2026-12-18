@@ -243,37 +243,72 @@ static unsigned coinbasederivatives_ordersapi_pref_decimal_places = 9;
  * CoinbaseDerivatives OrdersApi Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch */
+/* Can the version have written the schema the frame declares? */
+static bool
+coinbasederivatives_ordersapi_declares(int declared, int version)
+{
+    switch (declared) {
+    case 2: return version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_8;
+    case 8: return version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_8;
+    case 0: return version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_7 || version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_6 || version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_5 || version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_4 || version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_3;
+    case 7: return version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_7;
+    case 6: return version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_6;
+    case 3: return version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_5 || version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_4 || version == COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_3;
+    default: return true;
+    }
+}
+
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch, among the versions that
+   can have written the schema the frame declares */
 static int
-coinbasederivatives_ordersapi_version(uint64_t seconds)
+coinbasederivatives_ordersapi_version(uint64_t seconds, int declared)
 {
     if (coinbasederivatives_ordersapi_pref_version != COINBASEDERIVATIVES_ORDERSAPI_VERSION_AUTOMATIC) {
         return coinbasederivatives_ordersapi_pref_version;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_8) {
+    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_8 && coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_8)) {
         return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_8;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_7) {
+    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_7 && coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_7)) {
         return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_7;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_6) {
+    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_6 && coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_6)) {
         return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_6;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_5) {
+    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_5 && coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_5)) {
         return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_5;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_4) {
+    if (seconds >= COINBASEDERIVATIVES_ORDERSAPI_EFFECTIVE_1_4 && coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_4)) {
         return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_4;
     }
 
-    return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_3;
+    if (coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_3)) {
+        return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_3;
+    }
+
+    if (coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_4)) {
+        return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_4;
+    }
+
+    if (coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_5)) {
+        return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_5;
+    }
+
+    if (coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_6)) {
+        return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_6;
+    }
+
+    if (coinbasederivatives_ordersapi_declares(declared, COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_7)) {
+        return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_7;
+    }
+
+    return COINBASEDERIVATIVES_ORDERSAPI_VERSION_1_8;
 }
 
 /* Round the fraction to the preferred decimal places, half away from zero */
@@ -3645,7 +3680,12 @@ dissect_coinbasederivatives_ordersapi(tvbuff_t *tvb, packet_info *pinfo, proto_t
     proto_tree *packet = proto_item_add_subtree(item, ett_coinbasederivatives_ordersapi);
 
     uint64_t seconds = (uint64_t)pinfo->abs_ts.secs;
-    int version = coinbasederivatives_ordersapi_version(seconds);
+    int declared = -1;
+
+    if (tvb_captured_length(tvb) >= 32) {
+        declared = (int)tvb_get_letohs(tvb, 30);
+    }
+    int version = coinbasederivatives_ordersapi_version(seconds, declared);
 
     proto_item_append_text(item, " %s", coinbasederivatives_ordersapi_version_name(version));
 

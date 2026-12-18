@@ -280,9 +280,22 @@ static bool coinbasederivatives_marketdataapi_pref_show_indexes = true;
  * CoinbaseDerivatives MarketDataApi Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch */
+/* Can the version have written the schema the frame declares? */
+static bool
+coinbasederivatives_marketdataapi_declares(int declared, int version)
+{
+    switch (declared) {
+    case 9: return version == COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_9;
+    case 7: return version == COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_7;
+    case 3: return version == COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_3;
+    case 2: return version == COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_2;
+    default: return true;
+    }
+}
+
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch, among the versions that
+   can have written the schema the frame declares */
 static int
 coinbasederivatives_marketdataapi_version(uint64_t seconds, int declared)
 {
@@ -290,26 +303,31 @@ coinbasederivatives_marketdataapi_version(uint64_t seconds, int declared)
         return coinbasederivatives_marketdataapi_pref_version;
     }
 
-    switch (declared) {
-    case 9: return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_9;
-    case 7: return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_7;
-    case 3: return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_3;
-    case 2: return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_2;
-    }
-
-    if (seconds >= COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_9) {
+    if (seconds >= COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_9 && coinbasederivatives_marketdataapi_declares(declared, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_9)) {
         return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_9;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_7) {
+    if (seconds >= COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_7 && coinbasederivatives_marketdataapi_declares(declared, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_7)) {
         return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_7;
     }
 
-    if (seconds >= COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_3) {
+    if (seconds >= COINBASEDERIVATIVES_MARKETDATAAPI_EFFECTIVE_1_3 && coinbasederivatives_marketdataapi_declares(declared, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_3)) {
         return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_3;
     }
 
-    return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_2;
+    if (coinbasederivatives_marketdataapi_declares(declared, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_2)) {
+        return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_2;
+    }
+
+    if (coinbasederivatives_marketdataapi_declares(declared, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_3)) {
+        return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_3;
+    }
+
+    if (coinbasederivatives_marketdataapi_declares(declared, COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_7)) {
+        return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_7;
+    }
+
+    return COINBASEDERIVATIVES_MARKETDATAAPI_VERSION_1_9;
 }
 
 /* Round the fraction to the preferred decimal places, half away from zero */

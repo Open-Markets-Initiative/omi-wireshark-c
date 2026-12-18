@@ -5,6 +5,9 @@ set -o pipefail
 
 status=0
 
+# Dissectors that recognize the same transport by content, and could claim these frames first
+disable=(--disable-protocol globex.mdp3 --disable-protocol coinbasederivatives.ordersapi --disable-protocol eti --disable-protocol xti --disable-protocol nsmequities.totalview)
+
 # $1 is the capture, $2 the transport its ports are decoded as on, empty where the
 # dissector recognizes the frames by their content
 check() {
@@ -22,7 +25,7 @@ check() {
       echo "::warning::$1 has no port to decode as"; return
     fi
   fi
-  if ! $TSHARK -r "$PACKETS/$1" "${decode[@]}" -T fields -e frame.protocols -e _ws.expert.severity > dissected 2> stderr; then
+  if ! $TSHARK -r "$PACKETS/$1" "${disable[@]}" "${decode[@]}" -T fields -e frame.protocols -e _ws.expert.severity > dissected 2> stderr; then
     echo "::error::$1: tshark failed"; cat stderr; status=1; return
   fi
   if ! grep -qE "(^|:)globex\.ilink3(:|[[:space:]]|$)" dissected; then
@@ -38,6 +41,6 @@ check "Cme/Globex.iLink3.Sbe.v8.5/ExecutionReportStatus.pcap" ""
 check "Cme/Globex.iLink3.Sbe.v8.5/QuoteCancel.pcap" ""
 check "Cme/Globex.iLink3.Sbe.v8.5/QuoteCancelAck.pcap" ""
 check "Cme/Globex.iLink3.Sbe.v8.5/Sequence.pcap" ""
-check "Cme/Globex.iLink3.Sbe.v8.5/Reassembly.pcap" ""
+check "Cme/Globex.iLink3.Sbe.v8.5/Reassembly.pcap" "tcp"
 
 exit $status

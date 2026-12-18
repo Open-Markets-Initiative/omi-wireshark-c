@@ -420,9 +420,10 @@ static bool eobi_pref_show_indexes = true;
  * T7 Eobi Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch against the environment's dates */
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch against the environment's
+   dates, among the versions that can have written the schema the
+   frame declares */
 static int
 eobi_version(uint64_t seconds, int environment _U_)
 {

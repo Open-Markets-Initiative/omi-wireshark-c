@@ -422,9 +422,9 @@ static bool nsmequities_totalview_pref_show_indexes = true;
  * NsmEquities TotalView Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch */
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch, among the versions that
+   can have written the schema the frame declares */
 static int
 nsmequities_totalview_version(uint64_t seconds)
 {

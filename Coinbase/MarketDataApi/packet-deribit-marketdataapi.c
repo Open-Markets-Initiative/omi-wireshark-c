@@ -244,9 +244,9 @@ static bool deribit_marketdataapi_pref_show_indexes = true;
  * Deribit MarketDataApi Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch */
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch, among the versions that
+   can have written the schema the frame declares */
 static int
 deribit_marketdataapi_version(uint64_t seconds)
 {

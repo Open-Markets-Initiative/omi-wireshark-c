@@ -542,9 +542,26 @@ static bool globex_ilink3_pref_show_indexes = true;
  * Globex iLink3 Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch */
+/* Can the version have written the schema the frame declares? */
+static bool
+globex_ilink3_declares(int declared, int version)
+{
+    switch (declared) {
+    case 9: return version == GLOBEX_ILINK3_VERSION_8_9;
+    case 8: return version == GLOBEX_ILINK3_VERSION_8_8;
+    case 7: return version == GLOBEX_ILINK3_VERSION_8_7;
+    case 6: return version == GLOBEX_ILINK3_VERSION_8_6;
+    case 5: return version == GLOBEX_ILINK3_VERSION_8_5;
+    case 4: return version == GLOBEX_ILINK3_VERSION_8_4;
+    case 3: return version == GLOBEX_ILINK3_VERSION_8_3;
+    case 2: return version == GLOBEX_ILINK3_VERSION_8_2;
+    default: return true;
+    }
+}
+
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch, among the versions that
+   can have written the schema the frame declares */
 static int
 globex_ilink3_version(uint64_t seconds, int declared)
 {
@@ -552,46 +569,63 @@ globex_ilink3_version(uint64_t seconds, int declared)
         return globex_ilink3_pref_version;
     }
 
-    switch (declared) {
-    case 9: return GLOBEX_ILINK3_VERSION_8_9;
-    case 8: return GLOBEX_ILINK3_VERSION_8_8;
-    case 7: return GLOBEX_ILINK3_VERSION_8_7;
-    case 6: return GLOBEX_ILINK3_VERSION_8_6;
-    case 5: return GLOBEX_ILINK3_VERSION_8_5;
-    case 4: return GLOBEX_ILINK3_VERSION_8_4;
-    case 3: return GLOBEX_ILINK3_VERSION_8_3;
-    case 2: return GLOBEX_ILINK3_VERSION_8_2;
-    }
-
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_9) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_9 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_9)) {
         return GLOBEX_ILINK3_VERSION_8_9;
     }
 
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_8) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_8 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_8)) {
         return GLOBEX_ILINK3_VERSION_8_8;
     }
 
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_7) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_7 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_7)) {
         return GLOBEX_ILINK3_VERSION_8_7;
     }
 
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_6) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_6 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_6)) {
         return GLOBEX_ILINK3_VERSION_8_6;
     }
 
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_5) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_5 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_5)) {
         return GLOBEX_ILINK3_VERSION_8_5;
     }
 
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_4) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_4 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_4)) {
         return GLOBEX_ILINK3_VERSION_8_4;
     }
 
-    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_3) {
+    if (seconds >= GLOBEX_ILINK3_EFFECTIVE_8_3 && globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_3)) {
         return GLOBEX_ILINK3_VERSION_8_3;
     }
 
-    return GLOBEX_ILINK3_VERSION_8_2;
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_2)) {
+        return GLOBEX_ILINK3_VERSION_8_2;
+    }
+
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_3)) {
+        return GLOBEX_ILINK3_VERSION_8_3;
+    }
+
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_4)) {
+        return GLOBEX_ILINK3_VERSION_8_4;
+    }
+
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_5)) {
+        return GLOBEX_ILINK3_VERSION_8_5;
+    }
+
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_6)) {
+        return GLOBEX_ILINK3_VERSION_8_6;
+    }
+
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_7)) {
+        return GLOBEX_ILINK3_VERSION_8_7;
+    }
+
+    if (globex_ilink3_declares(declared, GLOBEX_ILINK3_VERSION_8_8)) {
+        return GLOBEX_ILINK3_VERSION_8_8;
+    }
+
+    return GLOBEX_ILINK3_VERSION_8_9;
 }
 
 /* What this protocol remembers across the frames of a conversation */

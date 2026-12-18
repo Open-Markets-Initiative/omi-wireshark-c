@@ -5,6 +5,9 @@ set -o pipefail
 
 status=0
 
+# Dissectors that recognize the same transport by content, and could claim these frames first
+disable=(--disable-protocol globex.mdp3 --disable-protocol globex.ilink3 --disable-protocol coinbasederivatives.ordersapi --disable-protocol xti --disable-protocol nsmequities.totalview)
+
 # $1 is the capture, $2 the transport its ports are decoded as on, empty where the
 # dissector recognizes the frames by their content
 check() {
@@ -22,7 +25,7 @@ check() {
       echo "::warning::$1 has no port to decode as"; return
     fi
   fi
-  if ! $TSHARK -r "$PACKETS/$1" "${decode[@]}" -T fields -e frame.protocols -e _ws.expert.severity > dissected 2> stderr; then
+  if ! $TSHARK -r "$PACKETS/$1" "${disable[@]}" "${decode[@]}" -T fields -e frame.protocols -e _ws.expert.severity > dissected 2> stderr; then
     echo "::error::$1: tshark failed"; cat stderr; status=1; return
   fi
   if ! grep -qE "(^|:)eti(:|[[:space:]]|$)" dissected; then
@@ -35,10 +38,10 @@ check() {
 }
 
 check "Eurex/T7.Eti.Fbe.v10.0/OrderExecResponse.pcap" ""
-check "Eurex/T7.Eti.Fbe.v10.0/Reassembly.pcap" ""
+check "Eurex/T7.Eti.Fbe.v10.0/Reassembly.pcap" "tcp"
 check "Eurex/T7.Eti.Fbe.v6.1/Heartbeat.pcap" ""
 check "Eurex/T7.Eti.Fbe.v6.1/RetransmitMeMessageRequest.pcap" ""
 check "Eurex/T7.Eti.Fbe.v6.1/UserLoginResponse.pcap" ""
-check "Eurex/T7.Eti.Fbe.v6.1/Reassembly.pcap" ""
+check "Eurex/T7.Eti.Fbe.v6.1/Reassembly.pcap" "tcp"
 
 exit $status

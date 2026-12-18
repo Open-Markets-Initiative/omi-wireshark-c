@@ -177,7 +177,7 @@ static int iexequities_tops_pref_version = IEXEQUITIES_TOPS_VERSION_AUTOMATIC;
 
 /* Version effective times, seconds since the unix epoch */
 #define IEXEQUITIES_TOPS_EFFECTIVE_1_66 UINT64_C(1633910400) /* 2021-10-11 */
-#define IEXEQUITIES_TOPS_EFFECTIVE_1_64 UINT64_C(1588550400) /* 2020-05-04 */
+#define IEXEQUITIES_TOPS_EFFECTIVE_1_64 UINT64_C(1504569600) /* 2017-09-05 */
 
 /* Testing effective times, where a version went live apart from production */
 #define IEXEQUITIES_TOPS_TESTING_EFFECTIVE_1_66 UINT64_C(1626652800) /* 2021-07-19 */
@@ -219,37 +219,65 @@ static bool iexequities_tops_pref_show_indexes = true;
  * IexEquities Tops Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch against the environment's dates */
+/* Can the version have written the schema the frame declares? */
+static bool
+iexequities_tops_declares(int declared, int version)
+{
+    switch (declared) {
+    case 32771: return version == IEXEQUITIES_TOPS_VERSION_1_66 || version == IEXEQUITIES_TOPS_VERSION_1_64;
+    case 32770: return version == IEXEQUITIES_TOPS_VERSION_1_56;
+    default: return true;
+    }
+}
+
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch against the environment's
+   dates, among the versions that can have written the schema the
+   frame declares */
 static int
-iexequities_tops_version(uint64_t seconds, int environment)
+iexequities_tops_version(uint64_t seconds, int declared, int environment)
 {
     if (iexequities_tops_pref_version != IEXEQUITIES_TOPS_VERSION_AUTOMATIC) {
         return iexequities_tops_pref_version;
     }
 
     if (environment == IEXEQUITIES_TOPS_ENVIRONMENT_TESTING) {
-        if (seconds >= IEXEQUITIES_TOPS_TESTING_EFFECTIVE_1_66) {
+        if (seconds >= IEXEQUITIES_TOPS_TESTING_EFFECTIVE_1_66 && iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_66)) {
             return IEXEQUITIES_TOPS_VERSION_1_66;
         }
 
-        if (seconds >= IEXEQUITIES_TOPS_EFFECTIVE_1_64) {
+        if (seconds >= IEXEQUITIES_TOPS_EFFECTIVE_1_64 && iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_64)) {
             return IEXEQUITIES_TOPS_VERSION_1_64;
         }
 
-        return IEXEQUITIES_TOPS_VERSION_1_56;
-    }
+        if (iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_56)) {
+            return IEXEQUITIES_TOPS_VERSION_1_56;
+        }
 
-    if (seconds >= IEXEQUITIES_TOPS_EFFECTIVE_1_66) {
+        if (iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_64)) {
+            return IEXEQUITIES_TOPS_VERSION_1_64;
+        }
+
         return IEXEQUITIES_TOPS_VERSION_1_66;
     }
 
-    if (seconds >= IEXEQUITIES_TOPS_EFFECTIVE_1_64) {
+    if (seconds >= IEXEQUITIES_TOPS_EFFECTIVE_1_66 && iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_66)) {
+        return IEXEQUITIES_TOPS_VERSION_1_66;
+    }
+
+    if (seconds >= IEXEQUITIES_TOPS_EFFECTIVE_1_64 && iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_64)) {
         return IEXEQUITIES_TOPS_VERSION_1_64;
     }
 
-    return IEXEQUITIES_TOPS_VERSION_1_56;
+    if (iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_56)) {
+        return IEXEQUITIES_TOPS_VERSION_1_56;
+    }
+
+    if (iexequities_tops_declares(declared, IEXEQUITIES_TOPS_VERSION_1_64)) {
+        return IEXEQUITIES_TOPS_VERSION_1_64;
+    }
+
+    return IEXEQUITIES_TOPS_VERSION_1_66;
 }
 
 /* Round the fraction to the preferred decimal places, half away from zero */
@@ -1621,7 +1649,12 @@ dissect_iexequities_tops(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, vo
 
     uint32_t count = tvb_get_letohs(tvb, 14);
     uint64_t seconds = tvb_get_letoh64(tvb, 32) / UINT64_C(1000000000);
-    int version = iexequities_tops_version(seconds, iexequities_tops_environment(endpoint));
+    int declared = -1;
+
+    if (tvb_captured_length(tvb) >= 4) {
+        declared = (int)tvb_get_letohs(tvb, 2);
+    }
+    int version = iexequities_tops_version(seconds, declared, iexequities_tops_environment(endpoint));
 
     proto_item_append_text(item, " %s", iexequities_tops_version_name(version));
 

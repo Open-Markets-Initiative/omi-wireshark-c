@@ -201,9 +201,10 @@ static bool iexequities_deep_pref_show_indexes = true;
  * IexEquities Deep Methods
  */
 
-/* Select the protocol version, from the preference, the
-   schema the frame declares, or the capture clock in seconds
-   since the unix epoch against the environment's dates */
+/* Select the protocol version, from the preference or the capture
+   clock in seconds since the unix epoch against the environment's
+   dates, among the versions that can have written the schema the
+   frame declares */
 static int
 iexequities_deep_version(uint64_t seconds, int environment)
 {

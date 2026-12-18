@@ -5,6 +5,9 @@ set -o pipefail
 
 status=0
 
+# Dissectors that recognize the same transport by content, and could claim these frames first
+disable=(--disable-protocol iexequities.deepplus --disable-protocol iexequities.tops)
+
 # $1 is the capture, $2 the transport its ports are decoded as on, empty where the
 # dissector recognizes the frames by their content
 check() {
@@ -22,7 +25,7 @@ check() {
       echo "::warning::$1 has no port to decode as"; return
     fi
   fi
-  if ! $TSHARK -r "$PACKETS/$1" "${decode[@]}" -T fields -e frame.protocols -e _ws.expert.severity > dissected 2> stderr; then
+  if ! $TSHARK -r "$PACKETS/$1" "${disable[@]}" "${decode[@]}" -T fields -e frame.protocols -e _ws.expert.severity > dissected 2> stderr; then
     echo "::error::$1: tshark failed"; cat stderr; status=1; return
   fi
   if ! grep -qE "(^|:)iexequities\.deep(:|[[:space:]]|$)" dissected; then
