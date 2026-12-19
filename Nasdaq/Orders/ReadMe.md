@@ -28,4 +28,5 @@ was generated from, never in the C, which is overwritten on the next run.
 [Spicy.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-spicy-definitions "Omi Spicy Definitions"
 [Dfdl.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-dfdl-definitions "Omi Dfdl Definitions"
 [P4.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-p4-definitions "Omi P4 Definitions"
+[EverParse.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-everparse-definitions "Omi EverParse Definitions"
 [Nasdaq.Organization]: https://github.com/Open-Markets-Initiative/Open-Markets-Initiative/tree/main/Organizations/Nasdaq "Nasdaq"

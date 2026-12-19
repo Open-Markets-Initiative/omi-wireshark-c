@@ -97,7 +97,6 @@ static int hf_iexequities_tops_sale_condition_flags;
 static int hf_iexequities_tops_sale_condition_flags_v156;
 static int hf_iexequities_tops_scheduled_auction_time;
 static int hf_iexequities_tops_security_directory_flags;
-static int hf_iexequities_tops_security_event;
 static int hf_iexequities_tops_send_time;
 static int hf_iexequities_tops_session_id;
 static int hf_iexequities_tops_short_sale_price_test_status;
@@ -687,7 +686,6 @@ parse_iexequities_tops_message_protocol_id(tvbuff_t *tvb, packet_info *pinfo _U_
 #define IEXEQUITIES_TOPS_MESSAGE_TYPE_OFFICIAL_PRICE               'X'
 #define IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADE_BREAK                  'B'
 #define IEXEQUITIES_TOPS_MESSAGE_TYPE_AUCTION_INFORMATION          'A'
-#define IEXEQUITIES_TOPS_MESSAGE_TYPE_SECURITY_EVENT               'E'
 
 /* Message Type */
 #define IEXEQUITIES_TOPS_MESSAGE_TYPE_SIZE 1
@@ -704,7 +702,6 @@ static const value_string iexequities_tops_message_type_vals[] = {
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_OFFICIAL_PRICE, "Official Price Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADE_BREAK, "Trade Break Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_AUCTION_INFORMATION, "Auction Information Message" },
-    { IEXEQUITIES_TOPS_MESSAGE_TYPE_SECURITY_EVENT, "Security Event Message" },
     { 0, NULL }
 };
 
@@ -886,23 +883,6 @@ parse_iexequities_tops_scheduled_auction_time(tvbuff_t *tvb, packet_info *pinfo 
     proto_tree_add_item(tree, hf_iexequities_tops_scheduled_auction_time, tvb, offset, IEXEQUITIES_TOPS_SCHEDULED_AUCTION_TIME_SIZE, ENC_TIME_SECS | ENC_LITTLE_ENDIAN);
 
     return offset + IEXEQUITIES_TOPS_SCHEDULED_AUCTION_TIME_SIZE;
-}
-
-/* Security Event */
-#define IEXEQUITIES_TOPS_SECURITY_EVENT_SIZE 1
-
-static const value_string iexequities_tops_security_event_vals[] = {
-    { 'O', "Opening Process Complete" },
-    { 'C', "Closing Process Complete" },
-    { 0, NULL }
-};
-
-static unsigned
-parse_iexequities_tops_security_event(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
-{
-    proto_tree_add_item(tree, hf_iexequities_tops_security_event, tvb, offset, IEXEQUITIES_TOPS_SECURITY_EVENT_SIZE, ENC_ASCII);
-
-    return offset + IEXEQUITIES_TOPS_SECURITY_EVENT_SIZE;
 }
 
 /* Send Time */
@@ -1170,7 +1150,6 @@ static unsigned dissect_iexequities_tops_trade_report(tvbuff_t *tvb, packet_info
 static unsigned dissect_iexequities_tops_official_price(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_trade_break(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_auction_information(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
-static unsigned dissect_iexequities_tops_security_event(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_trade_report_v156(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_trade_break_v156(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset);
 static unsigned dissect_iexequities_tops_message_data(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset, uint32_t message_type);
@@ -1345,17 +1324,6 @@ dissect_iexequities_tops_auction_information(tvbuff_t *tvb, packet_info *pinfo, 
     return offset;
 }
 
-/* Security Event Message */
-static unsigned
-dissect_iexequities_tops_security_event(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
-{
-    offset = parse_iexequities_tops_security_event(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_timestamp(tvb, pinfo, tree, offset);
-    offset = parse_iexequities_tops_symbol(tvb, pinfo, tree, offset);
-
-    return offset;
-}
-
 /* Trade Report Message V156 */
 static unsigned
 dissect_iexequities_tops_trade_report_v156(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, unsigned offset)
@@ -1443,7 +1411,6 @@ static const value_string iexequities_tops_messages_v164[] = {
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADING_STATUS, "Trading Status Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_OPERATIONAL_HALT_STATUS, "Operational Halt Status Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_SHORT_SALE_PRICE_TEST_STATUS, "Short Sale Price Test Status Message" },
-    { IEXEQUITIES_TOPS_MESSAGE_TYPE_SECURITY_EVENT, "Security Event Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_QUOTE_UPDATE, "Quote Update Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADE_REPORT, "Trade Report Message" },
     { IEXEQUITIES_TOPS_MESSAGE_TYPE_OFFICIAL_PRICE, "Official Price Message" },
@@ -1467,8 +1434,6 @@ dissect_iexequities_tops_message_data_v164(tvbuff_t *tvb, packet_info *pinfo, pr
         return dissect_iexequities_tops_operational_halt_status(tvb, pinfo, tree, offset);
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_SHORT_SALE_PRICE_TEST_STATUS:
         return dissect_iexequities_tops_short_sale_price_test_status(tvb, pinfo, tree, offset);
-    case IEXEQUITIES_TOPS_MESSAGE_TYPE_SECURITY_EVENT:
-        return dissect_iexequities_tops_security_event(tvb, pinfo, tree, offset);
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_QUOTE_UPDATE:
         return dissect_iexequities_tops_quote_update(tvb, pinfo, tree, offset);
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADE_REPORT:
@@ -1533,8 +1498,6 @@ iexequities_tops_show(uint32_t message_type)
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_TRADE_BREAK:
         return iexequities_tops_show_application_messages;
     case IEXEQUITIES_TOPS_MESSAGE_TYPE_AUCTION_INFORMATION:
-        return iexequities_tops_show_application_messages;
-    case IEXEQUITIES_TOPS_MESSAGE_TYPE_SECURITY_EVENT:
         return iexequities_tops_show_application_messages;
     }
 
@@ -2058,15 +2021,6 @@ proto_register_iexequities_tops(void)
               NULL,
               0x0,
               "Projected time of the auction match",
-              HFILL } },
-        { &hf_iexequities_tops_security_event,
-            { "Security Event",
-              "iexequities.tops.securityevent",
-              FT_CHAR,
-              BASE_HEX,
-              VALS(iexequities_tops_security_event_vals),
-              0x0,
-              "Security event identifier",
               HFILL } },
         { &hf_iexequities_tops_send_time,
             { "Send Time",

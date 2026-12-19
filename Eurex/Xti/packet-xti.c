@@ -1142,7 +1142,15 @@ parse_xti_accrued_interest_amt(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 static unsigned
 parse_xti_activation_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_activation_date, tvb, offset, XTI_ACTIVATION_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_activation_date, tvb, offset, XTI_ACTIVATION_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_ACTIVATION_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_activation_date, tvb, offset, XTI_ACTIVATION_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_ACTIVATION_DATE_SIZE;
 }
@@ -1534,7 +1542,15 @@ parse_xti_appl_seq_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tre
 static unsigned
 parse_xti_appl_seq_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_appl_seq_trade_date, tvb, offset, XTI_APPL_SEQ_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_appl_seq_trade_date, tvb, offset, XTI_APPL_SEQ_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_APPL_SEQ_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_appl_seq_trade_date, tvb, offset, XTI_APPL_SEQ_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_APPL_SEQ_TRADE_DATE_SIZE;
 }
@@ -2491,7 +2507,15 @@ parse_xti_enrichment_rule_id(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *
 static unsigned
 parse_xti_event_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_event_date, tvb, offset, XTI_EVENT_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_event_date, tvb, offset, XTI_EVENT_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_EVENT_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_event_date, tvb, offset, XTI_EVENT_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_EVENT_DATE_SIZE;
 }
@@ -2804,7 +2828,15 @@ parse_xti_executing_trader_qualifier(tvbuff_t *tvb, packet_info *pinfo _U_, prot
 static unsigned
 parse_xti_expire_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_expire_date, tvb, offset, XTI_EXPIRE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_expire_date, tvb, offset, XTI_EXPIRE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_EXPIRE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_expire_date, tvb, offset, XTI_EXPIRE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_EXPIRE_DATE_SIZE;
 }
@@ -3724,7 +3756,15 @@ parse_xti_mass_action_type(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tr
 static unsigned
 parse_xti_match_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_match_date, tvb, offset, XTI_MATCH_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_match_date, tvb, offset, XTI_MATCH_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_MATCH_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_match_date, tvb, offset, XTI_MATCH_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_MATCH_DATE_SIZE;
 }
@@ -3857,7 +3897,15 @@ parse_xti_matching_engine_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tr
 static unsigned
 parse_xti_matching_engine_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_matching_engine_trade_date, tvb, offset, XTI_MATCHING_ENGINE_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_matching_engine_trade_date, tvb, offset, XTI_MATCHING_ENGINE_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_MATCHING_ENGINE_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_matching_engine_trade_date, tvb, offset, XTI_MATCHING_ENGINE_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_MATCHING_ENGINE_TRADE_DATE_SIZE;
 }
@@ -8289,7 +8337,15 @@ parse_xti_selective_request_for_quote_service_status(tvbuff_t *tvb, packet_info 
 static unsigned
 parse_xti_selective_request_for_quote_service_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_selective_request_for_quote_service_trade_date, tvb, offset, XTI_SELECTIVE_REQUEST_FOR_QUOTE_SERVICE_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_selective_request_for_quote_service_trade_date, tvb, offset, XTI_SELECTIVE_REQUEST_FOR_QUOTE_SERVICE_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_SELECTIVE_REQUEST_FOR_QUOTE_SERVICE_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_selective_request_for_quote_service_trade_date, tvb, offset, XTI_SELECTIVE_REQUEST_FOR_QUOTE_SERVICE_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_SELECTIVE_REQUEST_FOR_QUOTE_SERVICE_TRADE_DATE_SIZE;
 }
@@ -8566,7 +8622,15 @@ parse_xti_settl_currency(tvbuff_t *tvb, packet_info *pinfo, proto_tree *tree, un
 static unsigned
 parse_xti_settl_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_settl_date, tvb, offset, XTI_SETTL_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_settl_date, tvb, offset, XTI_SETTL_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_SETTL_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_settl_date, tvb, offset, XTI_SETTL_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_SETTL_DATE_SIZE;
 }
@@ -8875,7 +8939,15 @@ parse_xti_t_7_entry_service_rtm_status(tvbuff_t *tvb, packet_info *pinfo _U_, pr
 static unsigned
 parse_xti_t_7_entry_service_rtm_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_t_7_entry_service_rtm_trade_date, tvb, offset, XTI_T7_ENTRY_SERVICE_RTM_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_t_7_entry_service_rtm_trade_date, tvb, offset, XTI_T7_ENTRY_SERVICE_RTM_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_T7_ENTRY_SERVICE_RTM_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_t_7_entry_service_rtm_trade_date, tvb, offset, XTI_T7_ENTRY_SERVICE_RTM_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_T7_ENTRY_SERVICE_RTM_TRADE_DATE_SIZE;
 }
@@ -8919,7 +8991,15 @@ parse_xti_t_7_entry_service_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
 static unsigned
 parse_xti_t_7_entry_service_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_t_7_entry_service_trade_date, tvb, offset, XTI_T7_ENTRY_SERVICE_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_t_7_entry_service_trade_date, tvb, offset, XTI_T7_ENTRY_SERVICE_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_T7_ENTRY_SERVICE_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_t_7_entry_service_trade_date, tvb, offset, XTI_T7_ENTRY_SERVICE_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_T7_ENTRY_SERVICE_TRADE_DATE_SIZE;
 }
@@ -9666,7 +9746,15 @@ parse_xti_trade_at_close_opt_in(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tre
 static unsigned
 parse_xti_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_trade_date, tvb, offset, XTI_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_trade_date, tvb, offset, XTI_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_trade_date, tvb, offset, XTI_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_TRADE_DATE_SIZE;
 }
@@ -9722,7 +9810,15 @@ parse_xti_trade_manager_status(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree
 static unsigned
 parse_xti_trade_manager_trade_date(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_xti_trade_manager_trade_date, tvb, offset, XTI_TRADE_MANAGER_TRADE_DATE_SIZE, ENC_LITTLE_ENDIAN);
+    uint64_t value = tvb_get_letohl(tvb, offset);
+
+    if (value == UINT32_MAX) {
+        proto_tree_add_uint_format_value(tree, hf_xti_trade_manager_trade_date, tvb, offset, XTI_TRADE_MANAGER_TRADE_DATE_SIZE, (uint32_t)value, "%s", "No Value");
+
+        return offset + XTI_TRADE_MANAGER_TRADE_DATE_SIZE;
+    }
+
+    proto_tree_add_uint_format_value(tree, hf_xti_trade_manager_trade_date, tvb, offset, XTI_TRADE_MANAGER_TRADE_DATE_SIZE, (uint32_t)value, "%04u-%02u-%02u", (unsigned)(value / 10000), (unsigned)(value / 100 % 100), (unsigned)(value % 100));
 
     return offset + XTI_TRADE_MANAGER_TRADE_DATE_SIZE;
 }
@@ -52287,8 +52383,8 @@ proto_register_xti(void)
             { "Activation Date",
               "xti.activationdate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -52467,8 +52563,8 @@ proto_register_xti(void)
             { "Appl Seq Trade Date",
               "xti.applseqtradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -52962,8 +53058,8 @@ proto_register_xti(void)
             { "Event Date",
               "xti.eventdate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -53052,8 +53148,8 @@ proto_register_xti(void)
             { "Expire Date",
               "xti.expiredate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -53439,8 +53535,8 @@ proto_register_xti(void)
             { "Match Date",
               "xti.matchdate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -53484,8 +53580,8 @@ proto_register_xti(void)
             { "Matching Engine Trade Date",
               "xti.matchingenginetradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -55446,8 +55542,8 @@ proto_register_xti(void)
             { "Selective Request For Quote Service Trade Date",
               "xti.selectiverequestforquoteservicetradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -55545,8 +55641,8 @@ proto_register_xti(void)
             { "Settl Date",
               "xti.settldate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -55671,8 +55767,8 @@ proto_register_xti(void)
             { "T 7 Entry Service Rtm Trade Date",
               "xti.t7entryservicertmtradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -55689,8 +55785,8 @@ proto_register_xti(void)
             { "T 7 Entry Service Trade Date",
               "xti.t7entryservicetradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -55869,8 +55965,8 @@ proto_register_xti(void)
             { "Trade Date",
               "xti.tradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },
@@ -55896,8 +55992,8 @@ proto_register_xti(void)
             { "Trade Manager Trade Date",
               "xti.trademanagertradedate",
               FT_UINT32,
-              BASE_CUSTOM,
-              CF_FUNC(xti_format_nullable_uint32_0xffffffff),
+              BASE_DEC,
+              NULL,
               0x0,
               NULL,
               HFILL } },

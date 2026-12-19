@@ -1043,6 +1043,15 @@ add_missing(fix_message *message, proto_item *item, int hf)
     expert_add_info_format(message->pinfo, item, &ei_iexequities_orderentry_field_required, "Required field is missing: %s", proto_registrar_get_name(hf));
 }
 
+/* Note a value longer than its field allows */
+static inline void
+limit_value(fix_message *message, const fix_field *field, int size)
+{
+    if (field->length > size) {
+        expert_add_info_format(message->pinfo, message->field, &ei_iexequities_orderentry_value_long, "Value is %d bytes, the specification allows %d", field->length, size);
+    }
+}
+
 /* ExecInst (18) */
 static const char *
 name_execinst_field(const fix_message *message, const fix_field *field)
@@ -2112,6 +2121,7 @@ dissect_client_newordersingle(fix_message *message, int offset)
         switch (field.tag) {
         case TAG_CLORDID:
             add_text(message, hf_iexequities_orderentry_clordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_CLORDID);
             break;
         case TAG_EXECINST:
@@ -2156,6 +2166,7 @@ dissect_client_newordersingle(fix_message *message, int offset)
             break;
         case TAG_ACCOUNT:
             add_text(message, hf_iexequities_orderentry_account, &field);
+            limit_value(message, &field, 16);
             mark_field(message, seen, SEEN_ACCOUNT);
             break;
         case TAG_TEXT:
@@ -2290,6 +2301,7 @@ dissect_client_ordercancelrequest(fix_message *message, int offset)
         switch (field.tag) {
         case TAG_CLORDID:
             add_text(message, hf_iexequities_orderentry_clordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_CLORDID);
             break;
         case TAG_ORDERQTY:
@@ -2298,6 +2310,7 @@ dissect_client_ordercancelrequest(fix_message *message, int offset)
             break;
         case TAG_ORIGCLORDID:
             add_text(message, hf_iexequities_orderentry_origclordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_ORIGCLORDID);
             break;
         case TAG_SIDE:
@@ -2386,6 +2399,7 @@ dissect_client_ordercancelreplacerequest(fix_message *message, int offset)
         switch (field.tag) {
         case TAG_CLORDID:
             add_text(message, hf_iexequities_orderentry_clordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_CLORDID);
             break;
         case TAG_EXECINST:
@@ -2406,6 +2420,7 @@ dissect_client_ordercancelreplacerequest(fix_message *message, int offset)
             break;
         case TAG_ORIGCLORDID:
             add_text(message, hf_iexequities_orderentry_origclordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_ORIGCLORDID);
             break;
         case TAG_ORDERCAPACITY:
@@ -2430,6 +2445,7 @@ dissect_client_ordercancelreplacerequest(fix_message *message, int offset)
             break;
         case TAG_ACCOUNT:
             add_text(message, hf_iexequities_orderentry_account, &field);
+            limit_value(message, &field, 16);
             mark_field(message, seen, SEEN_ACCOUNT);
             break;
         case TAG_PRICE:
@@ -2810,6 +2826,7 @@ dissect_exchange_executionreport(fix_message *message, int offset)
             break;
         case TAG_CLORDID:
             add_text(message, hf_iexequities_orderentry_clordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_CLORDID);
             break;
         case TAG_CUMQTY:
@@ -2906,6 +2923,7 @@ dissect_exchange_executionreport(fix_message *message, int offset)
             break;
         case TAG_ACCOUNT:
             add_text(message, hf_iexequities_orderentry_account, &field);
+            limit_value(message, &field, 16);
             mark_field(message, seen, SEEN_ACCOUNT);
             break;
         case TAG_SYMBOLSFX:
@@ -2970,6 +2988,7 @@ dissect_exchange_executionreport(fix_message *message, int offset)
             break;
         case TAG_ORIGCLORDID:
             add_text(message, hf_iexequities_orderentry_origclordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_ORIGCLORDID);
             break;
         case TAG_TEXT:
@@ -3058,6 +3077,7 @@ dissect_exchange_ordercancelreject(fix_message *message, int offset)
         switch (field.tag) {
         case TAG_CLORDID:
             add_text(message, hf_iexequities_orderentry_clordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_CLORDID);
             break;
         case TAG_ORDERID:
@@ -3070,6 +3090,7 @@ dissect_exchange_ordercancelreject(fix_message *message, int offset)
             break;
         case TAG_ORIGCLORDID:
             add_text(message, hf_iexequities_orderentry_origclordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_ORIGCLORDID);
             break;
         case TAG_CXLREJREASON:
@@ -3082,6 +3103,7 @@ dissect_exchange_ordercancelreject(fix_message *message, int offset)
             break;
         case TAG_ACCOUNT:
             add_text(message, hf_iexequities_orderentry_account, &field);
+            limit_value(message, &field, 16);
             mark_field(message, seen, SEEN_ACCOUNT);
             break;
         case TAG_TEXT:
@@ -3158,6 +3180,7 @@ dissect_exchange_iextradebust(fix_message *message, int offset)
         switch (field.tag) {
         case TAG_CLORDID:
             add_text(message, hf_iexequities_orderentry_clordid, &field);
+            limit_value(message, &field, 20);
             mark_field(message, seen, SEEN_CLORDID);
             break;
         case TAG_EXECID:
@@ -3210,6 +3233,7 @@ dissect_exchange_iextradebust(fix_message *message, int offset)
             break;
         case TAG_ACCOUNT:
             add_text(message, hf_iexequities_orderentry_account, &field);
+            limit_value(message, &field, 16);
             mark_field(message, seen, SEEN_ACCOUNT);
             break;
         case TAG_SYMBOLSFX:

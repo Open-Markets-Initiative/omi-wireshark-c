@@ -62,6 +62,7 @@ The same models generate definitions for other parsers and data planes:
 - [Spicy][Spicy.Definitions.Repository]: grammars for the Spicy toolchain and Zeek
 - [DFDL][Dfdl.Definitions.Repository]: Data Format Description Language schemas
 - [P4][P4.Definitions.Repository]: software and hardware data planes
+- [EverParse][EverParse.Definitions.Repository]: 3D definitions EverParse writes formally verified C validators from
 
 ## Support Wireshark
 
@@ -92,3 +93,4 @@ regulations, see [Omi Directory][Omi.Directory].
 [Spicy.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-spicy-definitions "Omi Spicy Definitions"
 [Dfdl.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-dfdl-definitions "Omi Dfdl Definitions"
 [P4.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-p4-definitions "Omi P4 Definitions"
+[EverParse.Definitions.Repository]: https://github.com/Open-Markets-Initiative/omi-everparse-definitions "Omi EverParse Definitions"

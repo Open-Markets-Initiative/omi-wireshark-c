@@ -4029,7 +4029,7 @@ parse_globex_ilink3_request_result(tvbuff_t *tvb, packet_info *pinfo _U_, proto_
 static unsigned
 parse_globex_ilink3_request_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_request_time, tvb, offset, GLOBEX_ILINK3_REQUEST_TIME_SIZE, ENC_LITTLE_ENDIAN);
+    proto_tree_add_item(tree, hf_globex_ilink3_request_time, tvb, offset, GLOBEX_ILINK3_REQUEST_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_REQUEST_TIME_SIZE;
 }
@@ -5028,7 +5028,7 @@ parse_globex_ilink3_trading_system_version(tvbuff_t *tvb, packet_info *pinfo _U_
 static unsigned
 parse_globex_ilink3_trans_bkd_time(tvbuff_t *tvb, packet_info *pinfo _U_, proto_tree *tree, unsigned offset)
 {
-    proto_tree_add_item(tree, hf_globex_ilink3_trans_bkd_time, tvb, offset, GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE, ENC_LITTLE_ENDIAN);
+    proto_tree_add_item(tree, hf_globex_ilink3_trans_bkd_time, tvb, offset, GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE, ENC_TIME_NSECS | ENC_LITTLE_ENDIAN);
 
     return offset + GLOBEX_ILINK3_TRANS_BKD_TIME_SIZE;
 }
@@ -19783,8 +19783,8 @@ proto_register_globex_ilink3(void)
         { &hf_globex_ilink3_request_time,
             { "Request Time",
               "globex.ilink3.requesttime",
-              FT_UINT64,
-              BASE_DEC,
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
               0x0,
               "Information carried on a response to convey the time (UTC) when the request was received by the MSGW application. UTC timestamps are sent in number of nanoseconds since the UNIX epoch with microsecond precision",
@@ -20287,8 +20287,8 @@ proto_register_globex_ilink3(void)
         { &hf_globex_ilink3_trans_bkd_time,
             { "Trans Bkd Time",
               "globex.ilink3.transbkdtime",
-              FT_UINT64,
-              BASE_DEC,
+              FT_ABSOLUTE_TIME,
+              ABSOLUTE_TIME_UTC,
               NULL,
               0x0,
               "For derivatives a date and time stamp to indicate when this order was booked with the agent prior to submission to the exchange. Indicates the time at which the order was finalized between the buyer and seller prior to submission. Expressed as nanoseconds since epoch time",
